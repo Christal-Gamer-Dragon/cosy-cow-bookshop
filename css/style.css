@@ -753,3 +753,4 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .badge.bell svg * { stroke: #fff; }
 .badge.bell svg [fill]:not([fill="none"]) { fill: #fff; }
 @keyframes bellRing { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 82% { transform: rotate(-12deg); } 89% { transform: rotate(8deg); } 95% { transform: rotate(-4deg); } }
+.stack-prop .badge.bell { top: -7px; right: -1px; width: 20px; height: 20px; }

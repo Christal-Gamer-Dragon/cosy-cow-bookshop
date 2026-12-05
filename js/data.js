@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051745';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051751';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
