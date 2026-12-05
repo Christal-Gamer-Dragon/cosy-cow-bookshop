@@ -1,11 +1,11 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
 // Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051948';
-import { BOOKS } from './data.js?v=202612051948';
-import { money, ico, esc, confetti } from './ui.js?v=202612051948';
-import { play } from './audio.js?v=202612051948';
-import { addHelp } from './gamehelp.js?v=202612051948';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051958';
+import { BOOKS } from './data.js?v=202612051958';
+import { money, ico, esc, confetti } from './ui.js?v=202612051958';
+import { play } from './audio.js?v=202612051958';
+import { addHelp } from './gamehelp.js?v=202612051958';
 
 export const REWARDED_PLAYS = 3;
 const BOOK_H = 28;
@@ -44,7 +44,7 @@ function showIntro(wrap, close) {
   wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>Book Stack</h2>
     <p>Tap anywhere to drop the sliding book onto the pile. Line it up neatly: any part that hangs over the edge falls off!</p>
     <p class="small">${left ? `${left} of ${REWARDED_PLAYS} daily games left. Beat your best for a bonus!` : `No daily games left. Come back tomorrow!`}</p>
-    ${left ? '<button class="pill go" id="stackGo">Start</button>' : '<button class="pill" id="stackGo">Close</button>'}</div>`;
+    ${left ? '<button class="pill go big-go" id="stackGo">Start</button>' : '<button class="pill big-go" id="stackGo">Close</button>'}</div>`;
   wrap.querySelector('#stackFoot').textContent = '';
   wrap.querySelector('#stackGo').onclick = (e) => { e.stopPropagation(); if (left) start(wrap, close); else close(); };
 }

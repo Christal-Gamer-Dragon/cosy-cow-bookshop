@@ -1,14 +1,14 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051948';
-import { COWS, SHELVES } from './data.js?v=202612051948';
-import { cowSVG } from './art.js?v=202612051948';
-import { heart } from './cowstyles.js?v=202612051948';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051948';
-import { play } from './audio.js?v=202612051948';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051948';
-import { addHelp } from './gamehelp.js?v=202612051948';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051948';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051958';
+import { COWS, SHELVES } from './data.js?v=202612051958';
+import { cowSVG } from './art.js?v=202612051958';
+import { heart } from './cowstyles.js?v=202612051958';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051958';
+import { play } from './audio.js?v=202612051958';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051958';
+import { addHelp } from './gamehelp.js?v=202612051958';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051958';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -82,11 +82,15 @@ export function shell(title, unit, bestKey, onClose) {
   };
   wrap.querySelector('[data-close]').onclick = api.close;
   addHelp(wrap, bestKey.replace('Best', ''));
+  // Keep cards below the top bar so Close, points and Best stay visible.
+  const tb = wrap.querySelector('.stack-top');
+  api.msg.style.top = (tb.offsetTop + tb.offsetHeight + 2) + 'px';
   return api;
 }
 
 export function card(api, html, onGo, goLabel = 'Start') {
-  api.msg.innerHTML = `<div class="stack-card">${html}<div class="btns">${goLabel === 'Start' ? '' : '<button class="pill" data-done>Close</button>'}<button class="pill go" data-go>${goLabel}</button></div></div>`;
+  // One big main button, then a tidy row for any extra buttons (the top bar already has Close).
+  api.msg.innerHTML = `<div class="stack-card">${html}<button class="pill go big-go" data-go>${goLabel}</button><div class="btns sub-row"></div></div>`;
   api.msg.querySelector('[data-go]').onclick = (e) => { e.stopPropagation(); api.msg.innerHTML = ''; onGo(); };
   const d = api.msg.querySelector('[data-done]');
   if (d) d.onclick = api.close;
@@ -332,7 +336,8 @@ export function openCakeMatch(onClose) {
       <p class="small">${playsLine('match')}</p>`, () => play_(top), `Play level ${top}`);
     api.msg.querySelectorAll('[data-lvl]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); api.msg.innerHTML = ''; play_(+b.dataset.lvl); }; });
     const nx = api.msg.querySelector('.m3-lvl.next');
-    if (nx) nx.scrollIntoView({ block: 'center' });
+    const mp = api.msg.querySelector('.m3-map');
+    if (nx && mp) mp.scrollTop = nx.offsetTop - mp.offsetTop - mp.clientHeight / 2 + nx.offsetHeight / 2;
     const pb = document.createElement('button'); pb.className = 'pill'; pb.textContent = 'Power-ups';
     pb.onclick = (e) => { e.stopPropagation(); puShop(); };
     api.msg.querySelector('.btns').prepend(pb);

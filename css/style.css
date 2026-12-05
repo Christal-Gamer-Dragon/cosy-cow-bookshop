@@ -936,3 +936,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .treat-buy b{font:800 13px var(--head);text-align:center}
 .treat-buy .ico{width:13px;height:13px;vertical-align:-2px}
 .treat-buy .price{background:#dff3e6;border-radius:999px;padding:2px 8px;font-weight:800}
+/* mini game cards: one big main button, extras in an even row */
+.stack-card .big-go { display: block; width: 100%; margin-top: 12px; padding: 12px 10px; font-size: 18px; }
+.stack-card .btns.sub-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 10px; flex-wrap: nowrap; }
+.stack-card .btns.sub-row:empty { display: none; }
+.stack-card .btns.sub-row .pill { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+/* compact start cards so everything fits on a phone without scrolling */
+.mg-wrap .stack-card p { margin: 6px 0; }
+.mg-wrap .stack-card .gw-hero svg { width: 92px; }
+.mg-wrap .stack-card .mg-cakes svg { width: 48px; height: 48px; }
+.mg-wrap .m3-map { max-height: 19vh; }

@@ -1,12 +1,12 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051948';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051948';
-import { furnitureSVG } from './art.js?v=202612051948';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051948';
-import { play } from './audio.js?v=202612051948';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051948';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES } from './spirits.js?v=202612051948';
-import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051948';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051958';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051958';
+import { furnitureSVG } from './art.js?v=202612051958';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051958';
+import { play } from './audio.js?v=202612051958';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051958';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES } from './spirits.js?v=202612051958';
+import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051958';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -289,7 +289,6 @@ export function renderAptPanel() {
     const inStore = FURNITURE.filter((f) => storageCount(f.id) > 0);
     html += `<p class="hint">Tap an item to put it in the room, then drag it where you like. Tap a placed item to flip it or put it away.</p>`;
     if (!inStore.length) html += `<p class="hint"><b>Storage is empty.</b> Tap Shop to buy something cute.</p>`;
-    if (myPets().length < 2) { const k = myPet('cat') ? 'dog' : 'cat'; html += `<button class="pill go adopt-cta" data-adoptcta="1">${petSVG(PETS.find((p) => p.kind === k))}<span>Adopt a ${myPets().length ? k : 'pet'}!</span></button>`; }
     html += '<div class="cat-grid tray">';
     for (const f of inStore) {
       const n = storageCount(f.id);
