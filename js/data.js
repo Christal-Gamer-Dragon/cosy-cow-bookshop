@@ -1,10 +1,10 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052033';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052033';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052033';
-import { BEDS } from './beds.js?v=202612052033';
-import { PET_BEDS } from './pets.js?v=202612052033';
-import { PEDESTAL } from './spirits.js?v=202612052033';
-import { WINDOWS3 } from './windows3.js?v=202612052033';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052043';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052043';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052043';
+import { BEDS } from './beds.js?v=202612052043';
+import { PET_BEDS } from './pets.js?v=202612052043';
+import { PEDESTAL } from './spirits.js?v=202612052043';
+import { WINDOWS3 } from './windows3.js?v=202612052043';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -125,18 +125,28 @@ export const REQUESTS = [
   { text: "I want words that feel like a warm blanket: sunrises, rain on the barn roof, and best friends.", perfect: 'poems', close: ['milk', 'secret'] },
 ];
 
-// Upgrades in the first version (Lucky Clover Doormat and Gardening Gloves come with the second update).
+// Shop upgrades. Each one shows up in the shop scene and grows as it levels (see shopprops.js).
+// per: what one level adds. fx(level) says what you have at that level, for the "now -> next" line.
+// old: the max level before the overhaul, used to move old saves onto the new levels.
 export const UPGRADES = [
-  { id: 'bell', name: 'Welcome Bell', what: 'A brass bell and a chalkboard sign outside', effect: 'Cows arrive 3% more often', cost: 40, max: 5 },
-  { id: 'cushions', name: 'Comfy Cushions', what: 'Floor cushions to linger on', effect: 'Room for 1 more cow in the shop at once', cost: 30, max: 8 },
-  { id: 'tip', name: 'Tip Jar', what: 'A jar on the counter', effect: 'Cows tip 3% more', cost: 15, max: 5 },
-  { id: 'churn', name: 'Creamier Churn', what: "A friendly helper minds the till while you're away", effect: 'Away sales 8% faster. The churn still holds 12 hours.', cost: 100, max: 5 },
-  { id: 'nook', name: 'Reading Nook Chairs', what: 'Armchairs by the window', effect: '3% chance a cow buys a second book', cost: 120, max: 5 },
-  { id: 'cocoa', name: 'Hot Cocoa Bar', what: 'A little drinks counter', effect: 'Sales give a heart 3% more often', cost: 250, max: 10 },
-  { id: 'storytime', name: 'Storytime Hour', what: 'A weekly reading event', effect: 'Every 10 minutes a little group of cows arrives together', cost: 100, max: 5 },
-  { id: 'glasses', name: 'Reading Glasses Rack', what: 'A spinner of cute reading glasses', effect: 'Curious Cows visit more often, rewards +20%', cost: 60, max: 5 },
+  { id: 'bell', name: 'Welcome Bell', what: 'A brass bell over the door, then a chalkboard sign and flower pots', per: 0.10, cost: 60, max: 3, old: 5,
+    fx: (l) => (l ? `Cows come ${l * 10}% more often` : 'Cows come at the normal pace') },
+  { id: 'cushions', name: 'Comfy Cushions', what: 'A new floor cushion for every level', per: 2, cost: 40, max: 4, old: 8,
+    fx: (l) => `${4 + l * 2} cows can shop at once` },
+  { id: 'tip', name: 'Tip Jar', what: 'A jar on the counter that fills with coins', per: 0.06, cost: 30, max: 3, old: 5,
+    fx: (l) => (l ? `Tips +${l * 6}%` : 'No tips yet') },
+  { id: 'churn', name: 'Creamier Churn', what: 'A prize ribbon, a milk crate, then sparkles', per: 0.15, cost: 150, max: 3, old: 5,
+    fx: (l) => (l ? `Away sales +${l * 15}%` : 'Away sales at the normal pace') },
+  { id: 'nook', name: 'Reading Nook', what: 'A comfy armchair, a reading lamp, then a rug and cushion', per: 0.05, cost: 180, max: 3, old: 5,
+    fx: (l) => (l ? `${l * 5}% of cows buy 2 books` : 'Cows buy 1 book') },
+  { id: 'fireplace', name: 'Cosy Fireplace', what: 'A crackling fireplace, then a garland, then a log basket', per: 0.05, cost: 220, max: 3, old: 10, from: 'cocoa',
+    fx: (l) => (l ? `Sales +${l * 5}%, hearts +${l * 8}%` : 'No fireplace yet') },
+  { id: 'storytime', name: 'Storytime Hour', what: 'A storybook easel, then bunting, then a pile of picture books', per: 1, cost: 150, max: 3, old: 5,
+    fx: (l) => (l ? `${2 + l * 2} cows every ${12 - l * 2} min` : 'No storytime yet') },
+  { id: 'glasses', name: 'Reading Glasses Rack', what: 'A spinner that fills with colourful glasses', per: 0.15, cost: 90, max: 3, old: 5,
+    fx: (l) => (l ? `Curious Cows ${l * 15}% sooner, +${l * 30}% rewards` : 'Curious Cows at the normal pace') },
 ];
-export const UPGRADE_GROWTH = 1.5;
+export const UPGRADE_GROWTH = 2.2;
 
 // Star rating: review points needed for each half star from 1 to 5, then whole super stars up to 10.
 export const STAR_STEPS = [

@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612052033';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052033';
-import { saveNow, safetyBackup } from './save.js?v=202612052033';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612052033';
-import { toast, confetti, money } from './ui.js?v=202612052033';
-import { play } from './audio.js?v=202612052033';
+import * as E from './economy.js?v=202612052043';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052043';
+import { saveNow, safetyBackup } from './save.js?v=202612052043';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612052043';
+import { toast, confetti, money } from './ui.js?v=202612052043';
+import { play } from './audio.js?v=202612052043';
 
 export const G = {
   state: null,
@@ -68,7 +68,7 @@ export function earn(amount) {
 // A cow pays for its book(s) into the Milk Churn. Returns { amount, heart, books }.
 export function sale(shelfId) {
   const s = G.state;
-  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.decorMult(s) * E.fairMult(s);
+  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.fireMult(s) * E.decorMult(s) * E.fairMult(s);
   let books = 1;
   if (Math.random() < E.secondBookChance(s)) { amount *= 2; books = 2; }
   // Every sale's money goes into the Milk Churn. Tap the churn to collect it as coins.
@@ -129,6 +129,9 @@ export function buyUpgrade(id) {
   s.money -= c;
   s.upgrades[id] = (s.upgrades[id] || 0) + 1;
   play('coin');
+  const u = UPGRADES.find((x) => x.id === id);
+  const l = s.upgrades[id];
+  toast(l === 1 ? `<b>${u.name}</b> moved into your shop!` : l >= u.max ? `<b>${u.name}</b> is maxed! ★` : `<b>${u.name}</b> level ${l}!`);
   addReview(E.REVIEW.upgrade);
   save();
   changed('upgrades');

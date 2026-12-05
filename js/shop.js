@@ -1,17 +1,18 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052033';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052033';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052033';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052043';
+import { renderShopProps, PROP_ICON } from './shopprops.js?v=202612052043';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052043';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052043';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052033';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052033';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052033';
-import { COUNTERS } from './counters.js?v=202612052033';
-import { CHURNS } from './churns.js?v=202612052033';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052033';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052033';
-import { play } from './audio.js?v=202612052033';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052043';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052043';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052043';
+import { COUNTERS } from './counters.js?v=202612052043';
+import { CHURNS } from './churns.js?v=202612052043';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052043';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052043';
+import { play } from './audio.js?v=202612052043';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -52,6 +53,7 @@ export function applyShopLook() {
   $('#scene .floor').className = 'floor fl-' + look.floor;
   const c = COUNTERS[look.counter] ? look.counter : 'cozy';
   if ($('#counter').dataset.style !== c) { $('#counter').innerHTML = COUNTERS[c].svg(); $('#counter').dataset.style = c; }
+  renderShopProps(G.state.upgrades, scene());
 }
 
 function renderDecor() {
@@ -247,8 +249,8 @@ export function tickShop(dt) {
   if ((s.upgrades.storytime || 0) > 0) {
     s.storyNext -= dt;
     if (s.storyNext <= 0) {
-      s.storyNext = 600;
-      const n = 2 + s.upgrades.storytime;
+      s.storyNext = E.storyEvery(s);
+      const n = E.storyGroup(s);
       for (let i = 0; i < n; i++) setTimeout(() => spawnCow(), i * 700);
       toast('Storytime Hour! A little group of cows arrives.');
     }
@@ -390,13 +392,18 @@ function renderShelves() {
 
 function renderUpgrades() {
   const s = G.state;
-  let html = `<p class="hint">Upgrades make the shop cosier. Every purchase also earns review points toward your star rating.</p>`;
+  renderShopProps(s.upgrades, scene());
+  let html = `<p class="hint">Every upgrade moves into your shop and grows as you level it up. Each one also earns review points toward your stars.</p>`;
   for (const u of UPGRADES) {
     const lvl = s.upgrades[u.id] || 0;
     const c = E.upgradeCost(s, u.id);
-    html += `<div class="row"><div class="grow"><div class="name">${esc(u.name)}</div><div class="sub">${esc(u.what)}. ${esc(u.effect)}.</div>
-      <div class="lvl">Level ${lvl} of ${u.max}</div></div>
-      ${c == null ? '<span class="lvl">Maxed</span>' : `<button class="buy" data-upgrade="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`;
+    const maxed = c == null;
+    const pips = Array.from({ length: u.max }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('');
+    html += `<div class="row up-card ${maxed ? 'maxed' : ''} ${lvl ? '' : 'new'}"><div class="up-ico">${PROP_ICON[u.id](Math.max(1, lvl))}</div>
+      <div class="grow"><div class="name">${esc(u.name)}${maxed ? ' <span class="up-max">Max!</span>' : ''}</div><div class="sub">${esc(u.what)}.</div>
+      <div class="up-fx">${maxed ? `<b>${esc(u.fx(lvl))}</b>` : `${lvl ? `<span>${esc(u.fx(lvl))}</span><br><span class="arr">→ next:</span> ` : ''}<b>${esc(u.fx(lvl + 1))}</b>`}</div>
+      <div class="up-pips">${pips}</div></div>
+      ${maxed ? '<span class="up-done">★</span>' : `<button class="buy" data-upgrade="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${lvl ? '' : 'Get '}${money(c)}</button>`}</div>`;
   }
   html += fairCard(s);
   $('#panel').innerHTML = html;

@@ -12,6 +12,7 @@ export function newState(now = Date.now()) {
     shopName: 'The Dairy Tale',
     shelves: { picture: 0 },
     upgrades: {},
+    upgradesV: 2,
     churn: { secs: 0, money: 0, books: 0, hearts: 0, lastCollect: now, lastRewardedCollect: 0 },
     curious: { nextIn: 120, waiting: false },
     storyNext: 600,
@@ -121,7 +122,23 @@ export function migrate(s) {
     v += 1;
     s.version = v;
   }
+  upgradesV2(s);
   fillDefaults(s, newState(s.createdAt || Date.now()));
   if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
   return s;
+}
+
+// The upgrades overhaul: fewer, bigger levels, and the Hot Cocoa Bar became the Cosy Fireplace.
+// Old levels round up onto the new ones, so nobody loses anything they paid for. Runs once.
+const UP_V2 = { bell: [5, 3], cushions: [8, 4], tip: [5, 3], churn: [5, 3], nook: [5, 3], storytime: [5, 3], glasses: [5, 3], cocoa: [10, 3, 'fireplace'] };
+function upgradesV2(s) {
+  if (s.upgradesV >= 2) return;
+  const u = s.upgrades || {}; const out = {};
+  for (const [id, [oldMax, max, to]] of Object.entries(UP_V2)) {
+    const l = u[id] || 0;
+    if (l > 0) out[to || id] = Math.min(max, Math.ceil(l * max / oldMax));
+  }
+  for (const k of Object.keys(u)) if (!(k in UP_V2) && !(k in out)) out[k] = u[k];
+  s.upgrades = out;
+  s.upgradesV = 2;
 }

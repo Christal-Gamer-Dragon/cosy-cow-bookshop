@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052033';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052043';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -43,10 +43,13 @@ export function upgradeCost(s, id) {
   return Math.round(u.cost * Math.pow(UPGRADE_GROWTH, lvl));
 }
 
-export function tipMult(s) { return 1 + 0.02 * upgradeLevel(s, 'tip'); }
-export function secondBookChance(s) { return 0.02 * upgradeLevel(s, 'nook'); }
-export function saleHeartChance(s) { return TUNING.saleHeartChance + 0.03 * upgradeLevel(s, 'cocoa'); }
-export function capacity(s) { return TUNING.baseCapacity + upgradeLevel(s, 'cushions'); }
+export function tipMult(s) { return 1 + 0.06 * upgradeLevel(s, 'tip'); }
+export function secondBookChance(s) { return 0.05 * upgradeLevel(s, 'nook'); }
+export function saleHeartChance(s) { return TUNING.saleHeartChance + 0.08 * upgradeLevel(s, 'fireplace'); }
+export function fireMult(s) { return 1 + 0.05 * upgradeLevel(s, 'fireplace'); }
+export function storyEvery(s) { return 720 - 120 * upgradeLevel(s, 'storytime'); }
+export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime'); }
+export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, 'cushions'); }
 
 export function placedDecor(s) {
   return (s.apartment.placed || []).filter((p) => {
@@ -83,17 +86,17 @@ export function decorMult(s) {
 export function avgSale(s) {
   const shelves = unlockedShelves(s);
   const mean = shelves.reduce((a, sh) => a + shelfPrice(s, sh.id), 0) / shelves.length;
-  return mean * tipMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
+  return mean * tipMult(s) * fireMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
 }
 
 export function arrivalSeconds(s) {
   const star = starInfo(s.reviewPoints);
-  return TUNING.arrivalSeconds / (star.mult * (1 + 0.03 * upgradeLevel(s, 'bell')));
+  return TUNING.arrivalSeconds / (star.mult * (1 + 0.10 * upgradeLevel(s, 'bell')));
 }
 
 export function awayBooksPerHour(s) {
   const star = starInfo(s.reviewPoints);
-  return TUNING.awayPerHour * star.mult * (1 + 0.05 * upgradeLevel(s, 'churn'));
+  return TUNING.awayPerHour * star.mult * (1 + 0.15 * upgradeLevel(s, 'churn'));
 }
 
 export function churnMoneyPerSecond(s) { return (awayBooksPerHour(s) / 3600) * avgSale(s); }
@@ -116,11 +119,11 @@ export function fillChurn(s, dt) {
 
 export function curiousInterval(s) {
   const base = 300 + Math.random() * 300; // 5 to 10 minutes
-  return base * (1 - 0.1 * upgradeLevel(s, 'glasses'));
+  return base * (1 - 0.15 * upgradeLevel(s, 'glasses'));
 }
 
 export function recommendationReward(s, quality) {
-  const fiveMin = activeMoneyPerMinute(s) * 3 * (1 + 0.2 * upgradeLevel(s, 'glasses'));
+  const fiveMin = activeMoneyPerMinute(s) * 3 * (1 + 0.3 * upgradeLevel(s, 'glasses'));
   if (quality === 'perfect') return { money: fiveMin, hearts: 5, points: 10 };
   if (quality === 'close') return { money: fiveMin / 2, hearts: 2, points: 4 };
   return { money: fiveMin / 10, hearts: 1, points: 1 };
