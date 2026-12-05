@@ -48,6 +48,20 @@ const rack = (lv) => {
   return `<svg viewBox="0 0 38 72"><ellipse cx="19" cy="69" rx="12" ry="3" fill="#6fb8e8" ${S}/><path d="M19 66 V46" ${S}/><rect x="3" y="4" width="32" height="44" rx="6" fill="#fffaf0" ${S}/><path d="M3 18 H35 M3 30 H35" stroke="${O}" stroke-width="1.2" opacity=".35"/><circle cx="19" cy="2" r="3" fill="#ff8fb1" ${s1}/>${spots.slice(0, n).map(([x, y], i) => specs(x - 1, y, GL[i])).join('')}</svg>`;
 };
 
+// ---------- Bakery display case (a Coffee Rush prize, from café day 25) ----------
+const bakery = () => `<svg viewBox="0 0 60 50"><ellipse cx="30" cy="47" rx="27" ry="3" fill="${O}" opacity=".15"/>
+  <rect x="4" y="30" width="52" height="16" rx="3" fill="#f3b8cf" ${S}/><path d="M4 36 H56" stroke="#fff" stroke-width="2" opacity=".7"/>
+  <path d="M8 46 V48 M52 46 V48" ${S}/>
+  <path d="M6 30 V10 Q6 6 10 6 H50 Q54 6 54 10 V30Z" fill="#e6f6ff" fill-opacity=".75" ${S}/>
+  <path d="M6 19 H54" ${s1}/>
+  <path d="M10 17 Q10 12 15 12 Q20 12 20 17Z" fill="#f2c27a" ${s1}/><path d="M12 14 L14 17 M16 13 L17 17" stroke="#c98a3e" stroke-width="1"/>
+  <rect x="24" y="12" width="10" height="5" rx="1.5" fill="#ffd6e2" ${s1}/><path d="M24 13.5 H34" stroke="#fff" stroke-width="1.4"/><circle cx="29" cy="11" r="1.6" fill="#ff5c7a"/>
+  <path d="M38 17 Q38 11 44 11 Q50 11 50 17Z" fill="#8a5a3a" ${s1}/><path d="M40 13 Q44 15 48 13" stroke="#fff" stroke-width="1.2" fill="none"/>
+  ${[11, 19, 27].map((x) => `<circle cx="${x}" cy="26" r="3.2" fill="#f6cf55" ${s1}/><circle cx="${x}" cy="26" r="1.2" fill="#fff3d6"/>`).join('')}
+  <path d="M33 28 Q33 22 38 22 Q43 22 43 28Z" fill="#c9b2f0" ${s1}/><path d="M45 28 Q45 23 49.5 23 Q54 23 52 28Z" fill="#9fe3c4" ${s1}/>
+  <path d="M9 9 L15 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <rect x="20" y="1" width="20" height="6" rx="3" fill="#fff" ${s1}/><text x="30" y="5.6" text-anchor="middle" font-size="4.4" font-weight="800" fill="${O}" font-family="sans-serif">BAKERY</text></svg>`;
+
 export const PIECES = [
   { up: 'nook', lv: 3, x: 48, y: 76, w: 21, b: 70, svg: rug },
   { up: 'bell', lv: 1, x: 74.5, y: 14, w: 6, b: 30, svg: bell },
@@ -69,6 +83,7 @@ export const PIECES = [
   { up: 'storytime', lv: 1, x: 70, y: 80, w: 10, b: 99, svg: easel },
   { up: 'storytime', lv: 3, x: 79.5, y: 88, w: 6, b: 99, svg: bookpile },
   { up: 'tip', lv: 1, x: 2.5, y: 69, w: 5.5, b: 74, svg: jar },
+  { up: 'bakery', lv: 1, x: 62, y: 67, w: 13, b: 86, svg: bakery },
 ];
 
 // Small picture of an upgrade at a level, for its card in the Upgrades panel.
@@ -81,6 +96,7 @@ export const PROP_ICON = {
   fireplace: (l) => fireplace(Math.max(1, l)),
   storytime: (l) => easel(Math.max(1, l)),
   glasses: (l) => rack(Math.max(1, l)),
+  bakery: () => bakery(),
 };
 
 // Every piece gets a stable key so a player's own arrangement can be saved.

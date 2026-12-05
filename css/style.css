@@ -1004,3 +1004,27 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .arrange-bar { position: absolute; left: 6px; top: 6px; z-index: 500; display: flex; align-items: center; gap: 6px; background: #fff; border: 2.5px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font: 800 12px var(--head); white-space: nowrap; box-shadow: 0 3px 0 rgba(107,74,63,.2); }
 .secret-tag { font: 800 11px var(--head); color: #fff; background: linear-gradient(90deg,#ff8fa3,#ffb36b,#ffe07a,#9fdc8a,#7cc8f0,#b49af0); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 .rb-unlock { width: 70%; margin: 0 auto; animation: propPop .7s cubic-bezier(.3,1.6,.5,1); } .rb-unlock svg { width: 100%; display: block; }
+
+/* Coffee Rush days 11 to 50 and the endless café */
+.cf-ings.n5 { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.cf-ings.n5 .cf-ing { padding: 4px 1px 3px; font-size: 10.5px; border-radius: 12px; }
+.cf-ings.n5 .cf-ing svg { width: 24px; height: 24px; }
+.cf-title { display: inline-block; font: 800 13px var(--body); background: #fff6d6; border: 2px solid var(--line); border-radius: 999px; padding: 2px 10px; margin: 2px 0 4px; }
+.cf-stars-n { color: #e8a43a; }
+.cf-theme { font: 600 13px var(--body); background: #e8f6ff; border: 2px solid var(--line); border-radius: 12px; padding: 5px 8px; margin: 6px 0; }
+.cf-theme-tag { background: #e8f6ff; border-radius: 8px; padding: 0 6px; font-size: 12px; }
+.cf-rush { font: 800 14px var(--body); text-align: center; color: #fff; background: #ff7a59; border-radius: 10px; padding: 2px 0; margin: 2px 0; animation: cfPulse .6s ease-in-out infinite alternate; }
+@keyframes cfPulse { from { transform: scale(1); } to { transform: scale(1.04); } }
+.cf-bubble2 em.cr { background: #3b2d5c; color: #fff3a6; margin-right: 4px; }
+.cf-bubble2 em.th { background: #9fd8f0; margin-left: 4px; }
+.cf-bubble2 em.two { background: #c9b2f0; margin-left: 4px; }
+.cf-cow2.critic { position: relative; }
+.cf-monocle { position: absolute; left: 50%; top: 26%; width: 16px; height: 16px; border: 2.5px solid #3b2d5c; border-radius: 50%; background: rgba(255,255,255,.35); }
+.cf-starrow { text-align: center; font-size: 36px; letter-spacing: 6px; color: #e9dccb; line-height: 1.1; }
+.cf-starrow .on { color: #f7b928; text-shadow: 0 2px 0 #c98a2a; }
+.cf-prize { background: #fff6d6; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 8px; margin: 8px 0; text-align: center; font: 700 14px var(--body); }
+.cf-prize-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 4px; }
+.cf-prize-row > span { display: flex; flex-direction: column; align-items: center; font: 700 11px var(--body); }
+.cf-prize-row svg { width: 56px; height: 56px; }
+.cf-prize-gift svg { width: 16px !important; height: 16px !important; vertical-align: -3px; }
+.cf-prize-gift { font-size: 14px !important; display: block !important; }

@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052124';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052146';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -46,6 +46,10 @@ export function upgradeCost(s, id) {
 export function tipMult(s) { return 1 + 0.06 * upgradeLevel(s, 'tip'); }
 export function secondBookChance(s) { return 0.05 * upgradeLevel(s, 'nook'); }
 export function saleHeartChance(s) { return TUNING.saleHeartChance + 0.08 * upgradeLevel(s, 'fireplace'); }
+// Bakery display case: a Coffee Rush prize for finishing café day 25. +5% on every sale.
+export const BAKERY_DAY = 25;
+export const hasBakery = (s) => ((s.games && s.games.cafe && s.games.cafe.day) || 1) > BAKERY_DAY;
+export function bakeryMult(s) { return hasBakery(s) ? 1.05 : 1; }
 export function fireMult(s) { return 1 + 0.05 * upgradeLevel(s, 'fireplace'); }
 export function storyEvery(s) { return 720 - 120 * upgradeLevel(s, 'storytime'); }
 export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime'); }
@@ -86,7 +90,7 @@ export function decorMult(s) {
 export function avgSale(s) {
   const shelves = unlockedShelves(s);
   const mean = shelves.reduce((a, sh) => a + shelfPrice(s, sh.id), 0) / shelves.length;
-  return mean * tipMult(s) * fireMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
+  return mean * tipMult(s) * fireMult(s) * bakeryMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
 }
 
 export function arrivalSeconds(s) {
