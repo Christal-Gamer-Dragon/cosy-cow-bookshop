@@ -1,10 +1,10 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051849';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051849';
-import { furnitureSVG } from './art.js?v=202612051849';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051849';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051849';
-import { renderPet, myPet, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051849';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051859';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051859';
+import { furnitureSVG } from './art.js?v=202612051859';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051859';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051859';
+import { renderPet, myPet, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051859';
 
 let mode = 'storage';
 let selected = null;
@@ -54,23 +54,37 @@ function startDrag(e, p, el) {
   el.classList.add('dragging');
 }
 
+let moveRaf = 0;
 function onMove(e) {
+  if (!drag) return;
+  drag.cx = e.clientX; drag.cy = e.clientY;
+  if (!moveRaf) moveRaf = requestAnimationFrame(applyMove);
+}
+
+// Move with a GPU transform while dragging (iPhone Safari smears when left/top change every frame).
+function applyMove() {
+  moveRaf = 0;
   if (!drag) return;
   const { p, el, rect } = drag;
   const f = def(p.id);
-  const dx = ((e.clientX - drag.sx) / rect.width) * 100;
-  const dy = ((e.clientY - drag.sy) / rect.height) * 100;
+  const dx = ((drag.cx - drag.sx) / rect.width) * 100;
+  const dy = ((drag.cy - drag.sy) / rect.height) * 100;
   if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
   const lim = { y0: f.y0 ?? LIMITS[f.kind].y0, y1: f.y1 ?? LIMITS[f.kind].y1 };
   p.x = snap(Math.min(100 - f.w / 2, Math.max(f.w / 2, drag.ox + dx)));
   p.y = snap(Math.min(lim.y1, Math.max(lim.y0, drag.oy + dy)));
-  el.style.left = p.x + '%';
-  el.style.top = p.y + '%';
+  const tx = ((p.x - drag.ox) / 100) * rect.width;
+  const ty = ((p.y - drag.oy) / 100) * rect.height;
+  el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
   if (f.kind === 'floor') el.style.zIndex = String(20 + Math.round(p.y * 2));
 }
 
 function onUp() {
   if (!drag) return;
+  if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; applyMove(); }
+  drag.el.style.translate = '';
+  drag.el.style.left = drag.p.x + '%';
+  drag.el.style.top = drag.p.y + '%';
   drag.el.classList.remove('dragging');
   if (drag.moved) save();
   drag = null;

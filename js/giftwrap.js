@@ -1,12 +1,12 @@
 // Gift Wrap: a cow tells you a riddle about what they love. Pick the right book, pack it,
 // choose the wrapping paper they hint at, and add the bow they want. 5 cows a game.
-import { G, save } from './game.js?v=202612051849';
-import { COWS, BOOKS, REQUESTS } from './data.js?v=202612051849';
-import { cowSVG, bookCoverSVG } from './art.js?v=202612051849';
-import { heart } from './cowstyles.js?v=202612051849';
-import { ico, esc, confetti } from './ui.js?v=202612051849';
-import { play } from './audio.js?v=202612051849';
-import { shell, card, reward, usePlay, playsLine } from './minigames.js?v=202612051849';
+import { G, save } from './game.js?v=202612051859';
+import { COWS, BOOKS, REQUESTS } from './data.js?v=202612051859';
+import { cowSVG, bookCoverSVG } from './art.js?v=202612051859';
+import { heart } from './cowstyles.js?v=202612051859';
+import { ico, esc, confetti } from './ui.js?v=202612051859';
+import { play } from './audio.js?v=202612051859';
+import { shell, card, reward, usePlay, playsLine } from './minigames.js?v=202612051859';
 
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
@@ -56,10 +56,11 @@ export function boxSVG(stage, book, paper, bow) {
   let inside = '';
   if (stage >= 1 && stage < 3 && book) inside += `<g transform="translate(34 10) rotate(-6 16 20)"><svg width="32" height="42" viewBox="0 0 40 52">${bookCoverSVG(book).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></g>`;
   if (stage === 2) inside += `<path d="M16 34 L28 12 L40 30 L52 8 L62 28 L74 10 L84 34Z" fill="#ffe1ec" fill-opacity=".95" ${st(1.6)}/>`;
-  const lid = stage >= 3 ? `<rect x="10" y="26" width="80" height="14" rx="3" fill="${fill}" ${st()}/>` : '';
-  const ribbon = stage >= 4 && bow ? `<rect x="46" y="26" width="8" height="58" fill="${bow.c}" ${st(1.4)}/><rect x="14" y="52" width="72" height="7" fill="${bow.c}" ${st(1.4)}/>` : '';
-  const bowTop = stage >= 5 && bow ? bowSVG(bow, 50, 24, 1.5) : '';
-  return `<svg viewBox="0 0 100 92" aria-hidden="true">${defs}<ellipse cx="50" cy="88" rx="40" ry="4" fill="rgba(107,74,63,.15)"/>${inside}<rect x="14" y="34" width="72" height="50" rx="4" fill="${fill}" ${st()}/>${lid}${ribbon}${bowTop}</svg>`;
+  const lid = stage >= 3 ? `<g class="gw-lid"><rect x="10" y="26" width="80" height="14" rx="3" fill="${fill}" ${st()}/></g>` : '';
+  const ribbon = stage >= 4 && bow ? `<g class="gw-ribbon"><rect x="46" y="26" width="8" height="58" fill="${bow.c}" ${st(1.4)}/><rect x="14" y="52" width="72" height="7" fill="${bow.c}" ${st(1.4)}/></g>` : '';
+  const bowTop = stage >= 5 && bow ? `<g class="gw-bowtop">${bowSVG(bow, 50, 24, 1.5)}</g>` : '';
+  const flaps = stage < 3 ? `<path d="M14 34 L2 24 L14 22Z M86 34 L98 24 L86 22Z" fill="#f3e4cc" ${st(1.8)}/>` : '';
+  return `<svg viewBox="0 0 100 92" aria-hidden="true">${defs}<ellipse cx="50" cy="88" rx="40" ry="4" fill="rgba(107,74,63,.15)"/>${flaps}${inside}<rect x="14" y="34" width="72" height="50" rx="4" fill="${fill}" ${st()}/>${lid}${ribbon}${bowTop}</svg>`;
 }
 
 function wrapState() {
@@ -84,7 +85,7 @@ export function openGiftWrap(onClose) {
   const home = () => {
     const b = BOWS[0], p = PAPERS[0];
     card(api, `<h2>Gift Wrap</h2><div class="gw-hero">${boxSVG(5, null, p, b)}</div>
-      <p>Cows come in wanting a gift. Solve their <b>riddle</b> to pick the right book, pack it up, then choose the <b>paper</b> and <b>bow</b> they hint at.</p>
+      <p>Cows come in wanting a gift. Solve their <b>riddle</b> and drag the right book into the box. Tuck in tissue, tap to close the lid, then drag on the <b>paper</b> and <b>bow</b> they hint at.</p>
       <p class="small">Each right step scores a point. Be quick for a speed bonus. All four right is a <b>Perfect gift!</b> Fancy papers and bows earn double tips.</p>
       <div class="cf-tipline">${ico('coin')} <b>${W.tips}</b> tips saved &middot; Level ${W.level}</div>
       <p class="small">${playsLine('gift')}</p>`, start, 'Open the wrapping table');
@@ -146,7 +147,7 @@ export function openGiftWrap(onClose) {
       const bOpts = shuffle([wantB, ...pickN(bows, nOpts - 1, [wantB])]);
       let right_ = 0, chosen = null, paper = null, bow = null;
       const t0 = performance.now();
-      const fast = 14 + 3 * lvl('clock');
+      const fast = 20 + 3 * lvl('clock');
 
       const stage = (box, say, body) => {
         api.field.innerHTML = `<div class="gw-top"><span>Cow ${n} of ${cows}</span><span>${ico('coin')} ${tipsGot}</span></div>
@@ -156,27 +157,92 @@ export function openGiftWrap(onClose) {
       const flash = (ok) => { const f = document.createElement('div'); f.className = 'ss-pop' + (ok ? '' : ' bad'); f.textContent = ok ? '+1' : 'Oops!'; f.style.left = '45%'; f.style.top = '40%'; api.field.appendChild(f); setTimeout(() => f.remove(), 700); };
       const mark = (ok) => { if (ok) { right_ += 1; score += 1; api.setScore(score); play('tap'); } else play('pat'); flash(ok); };
 
-      // 1. Riddle: pick the book.
-      stage(boxSVG(0), `<b>${esc(cow.name)}</b>${esc(req.text)}`, `<div class="gw-books">${books.map((b, i) => `<button class="gw-book" data-i="${i}">${bookCoverSVG(b)}<span>${esc(b.title)}</span></button>`).join('')}</div>`);
-      api.field.querySelectorAll('.gw-book').forEach((el) => { el.onclick = () => {
-        chosen = books[+el.dataset.i]; mark(chosen === right); pack(0);
-      }; });
-      // 2. Pack: put the book in, add tissue, close the lid.
-      const pack = (k) => {
-        const steps = ['Put the book in the box', 'Add tissue paper', 'Close the lid'];
-        if (k >= steps.length) { score += 1; right_ += 1; api.setScore(score); return wrapIt(); }
-        stage(boxSVG(k, chosen), chosen === right ? 'Ooh, that sounds perfect!' : 'Hmm, not quite what I meant, but thank you!', `<button class="pill go gw-step">${steps[k]}</button>`);
-        api.field.querySelector('.gw-step').onclick = () => { play('tap'); pack(k + 1); };
+      const box = () => api.field.querySelector('.gw-box');
+      const burst = (n = 10, colors = ['#ff8fb1', '#ffd86b', '#8fd3ff', '#fff']) => {
+        const bx = box(); if (!bx) return;
+        for (let i = 0; i < n; i++) {
+          const sp = document.createElement('span'); sp.className = 'gw-spark';
+          const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 50;
+          sp.style.setProperty('--dx', `${Math.cos(a) * d}px`); sp.style.setProperty('--dy', `${Math.sin(a) * d - 20}px`);
+          sp.style.background = colors[i % colors.length];
+          bx.appendChild(sp); setTimeout(() => sp.remove(), 800);
+        }
       };
-      // 3. Paper.
+      const animate = (cls) => { const bx = box(); if (!bx) return; bx.classList.remove(cls); void bx.offsetWidth; bx.classList.add(cls); };
+      // Drag an option onto the box. Tapping wiggles it and reminds you to drag.
+      const draggable = (sel, onDrop, hint) => {
+        api.field.querySelectorAll(sel).forEach((el) => {
+          el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            const r = el.getBoundingClientRect();
+            const ghost = el.cloneNode(true); ghost.classList.add('gw-ghost');
+            Object.assign(ghost.style, { width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px' });
+            document.body.appendChild(ghost);
+            el.classList.add('gw-lifted');
+            const ox = e.clientX - r.left, oy = e.clientY - r.top;
+            let moved = false;
+            const over = (x, y) => { const b = box().getBoundingClientRect(); return x > b.left - 20 && x < b.right + 20 && y > b.top - 30 && y < b.bottom + 20; };
+            const move = (ev) => {
+              moved = moved || Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 6;
+              ghost.style.transform = `translate3d(${ev.clientX - ox - r.left}px, ${ev.clientY - oy - r.top}px, 0) scale(1.12) rotate(-4deg)`;
+              box().classList.toggle('gw-hover', over(ev.clientX, ev.clientY));
+            };
+            const up = (ev) => {
+              window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+              box().classList.remove('gw-hover');
+              el.classList.remove('gw-lifted');
+              if (moved && over(ev.clientX, ev.clientY)) { ghost.remove(); onDrop(+el.dataset.i); return; }
+              Object.assign(ghost.style, { transition: 'transform .25s, opacity .25s', transform: 'none', opacity: '0' });
+              setTimeout(() => ghost.remove(), 260);
+              if (!moved) { el.classList.remove('gw-wiggle'); void el.offsetWidth; el.classList.add('gw-wiggle'); toastHint(hint); }
+            };
+            window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+          });
+        });
+      };
+      const toastHint = (t) => { const h = api.field.querySelector('.gw-drag-hint'); if (h) { h.textContent = t; h.classList.remove('pulse'); void h.offsetWidth; h.classList.add('pulse'); } };
+      const hintRow = (t) => `<div class="gw-drag-hint">${t}</div>`;
+
+      // 1. Riddle: drag the right book into the box.
+      stage(boxSVG(0), `<b>${esc(cow.name)}</b>${esc(req.text)}`, `${hintRow('Drag the right book into the box')}<div class="gw-books">${books.map((b, i) => `<button class="gw-book" data-i="${i}">${bookCoverSVG(b)}<span>${esc(b.title)}</span></button>`).join('')}</div>`);
+      draggable('.gw-book', (i) => {
+        chosen = books[i]; mark(chosen === right);
+        tissue();
+      }, 'Drag the book into the box!');
+      // 2. Tissue: drag the tissue paper in.
+      const tissue = () => {
+        stage(boxSVG(1, chosen), chosen === right ? 'Ooh, that sounds perfect!' : 'Hmm, not quite what I meant, but thank you!', `${hintRow('Drag tissue paper in to keep it cosy')}<div class="gw-opts one"><button class="gw-opt gw-tissue" data-i="0"><svg viewBox="0 0 40 40"><path d="M6 30 L12 10 L20 24 L28 8 L34 30Z" fill="#ffe1ec" stroke="#6b4a3f" stroke-width="2" stroke-linejoin="round"/></svg><span>Tissue paper</span></button></div>`);
+        animate('gw-drop'); burst(8); play('tap');
+        draggable('.gw-tissue', () => { play('pat'); closeIt(); }, 'Drag the tissue into the box!');
+      };
+      // 3. Tap the box to close the lid.
+      const closeIt = () => {
+        stage(boxSVG(2, chosen), 'Now pop the lid on!', hintRow('Tap the box to close it'));
+        animate('gw-puff');
+        box().classList.add('gw-tappable');
+        box().onclick = () => {
+          box().onclick = null;
+          score += 1; right_ += 1; api.setScore(score);
+          stage(boxSVG(3, chosen), 'Lovely and snug!', hintRow(''));
+          animate('gw-lidfall'); play('tap'); flash(true);
+          setTimeout(wrapIt, 450);
+        };
+      };
+      // 4. Drag the matching paper onto the box: it sweeps around the box.
       const wrapIt = () => {
-        stage(boxSVG(3, chosen), `Could you wrap it in something <b class="gw-hint">${esc(wantP.hint)}</b>?`, `<div class="gw-opts">${pOpts.map((p, i) => `<button class="gw-opt" data-i="${i}">${paperSwatch(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`);
-        api.field.querySelectorAll('.gw-opt').forEach((el) => { el.onclick = () => { paper = pOpts[+el.dataset.i]; mark(paper === wantP); play('pat'); bowIt(); }; });
+        stage(boxSVG(3, chosen), `Could you wrap it in something <b class="gw-hint">${esc(wantP.hint)}</b>?`, `${hintRow('Drag the paper onto the box')}<div class="gw-opts">${pOpts.map((p, i) => `<button class="gw-opt" data-i="${i}">${paperSwatch(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`);
+        draggable('.gw-opt', (i) => {
+          paper = pOpts[i]; mark(paper === wantP);
+          const bx = box();
+          bx.innerHTML = `<div class="gw-layer">${boxSVG(3, chosen)}</div><div class="gw-layer gw-wrapping">${boxSVG(4, chosen, paper)}</div>`;
+          play('pat'); setTimeout(() => play('tap'), 180); setTimeout(() => play('tap'), 360);
+          setTimeout(() => { burst(10); bowIt(); }, 750);
+        }, 'Drag the paper onto the box!');
       };
-      // 4. Bow.
+      // 5. Drag the bow on top.
       const bowIt = () => {
-        stage(boxSVG(4, chosen, paper, wantB), `And on top, ${esc(wantB.hint)}, please!`, `<div class="gw-opts">${bOpts.map((b, i) => `<button class="gw-opt" data-i="${i}">${bowIcon(b)}<span>${esc(b.name)}</span></button>`).join('')}</div>`);
-        api.field.querySelectorAll('.gw-opt').forEach((el) => { el.onclick = () => { bow = bOpts[+el.dataset.i]; mark(bow === wantB); done(); }; });
+        stage(boxSVG(4, chosen, paper), `And on top, ${esc(wantB.hint)}, please!`, `${hintRow('Drag a bow onto the gift')}<div class="gw-opts">${bOpts.map((b, i) => `<button class="gw-opt" data-i="${i}">${bowIcon(b)}<span>${esc(b.name)}</span></button>`).join('')}</div>`);
+        draggable('.gw-opt', (i) => { bow = bOpts[i]; mark(bow === wantB); done(); }, 'Drag the bow onto the gift!');
       };
       const done = () => {
         const secs = (performance.now() - t0) / 1000;
@@ -190,8 +256,9 @@ export function openGiftWrap(onClose) {
         tipsGot += tip;
         const happy = right_ >= 3;
         stage(boxSVG(5, chosen, paper, bow), `<b>${perfect ? 'Perfect gift!' : happy ? 'Thank you!' : 'Oh! Thank you anyway.'}</b>${perfect ? 'Moo! I love it so much!' : `${right_} of 4 just right.`}${quick ? ' <em>Speedy!</em>' : ''}<br>+${tip} tips`, '');
+        animate('gw-bowpop'); burst(perfect ? 18 : 10, perfect ? ['#ff8fb1', '#ffd86b', '#8fd3ff', '#b9a6ec', '#fff'] : undefined);
         if (perfect) { confetti(25); play('moo'); } else play('coin');
-        setTimeout(next, perfect ? 1400 : 1100);
+        setTimeout(next, perfect ? 1700 : 1400);
       };
     };
     const finish = () => {

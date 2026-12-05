@@ -249,12 +249,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .room-window .sill { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: #fff; border-top: 2px solid var(--line); }
 .room-window::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: var(--line); transform: translateX(-50%); }
 .room-items { position: absolute; inset: 0; }
-.ritem { position: absolute; transform: translate(-50%, -100%); touch-action: none; cursor: grab; }
+.ritem { position: absolute; transform: translate(-50%, -100%); touch-action: none; cursor: grab; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .ritem svg { width: 100%; height: auto; display: block; pointer-events: none; }
 .ritem.flip svg { transform: scaleX(-1); }
 .ritem.rug { transform: translate(-50%, -50%); }
 .ritem.selected { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 4px #ffb3cf) drop-shadow(0 0 3px #ff8fab); }
-.ritem.dragging { cursor: grabbing; opacity: .9; }
+.ritem.dragging { cursor: grabbing; filter: none; will-change: translate; }
 .item-tools { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; z-index: 300; }
 .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .swatch { border: 2.5px solid var(--line); border-radius: 14px; padding: 0; overflow: hidden; background: #fff; text-align: center; font-size: 12px; font-weight: 600; }
@@ -827,3 +827,34 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes tourIn { from { transform: translateY(10px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
 .pet-name { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font: 800 10.5px var(--head); background: rgba(255,255,255,.92); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px; white-space: nowrap; color: var(--pink-d); pointer-events: none; }
 .rename-btn { font-size: 11px !important; padding: 2px 8px !important; vertical-align: middle; min-height: 0; }
+
+/* gift wrap: hands-on dragging */
+.gw-box { position: relative; transition: transform .15s; }
+.gw-box.gw-hover { transform: scale(1.08); filter: drop-shadow(0 0 8px #ffb3cf); }
+.gw-book, .gw-opt { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.gw-lifted { opacity: .35; }
+.gw-ghost { position: fixed; z-index: 9999; pointer-events: none; transform: scale(1.12) rotate(-4deg); box-shadow: 0 10px 18px rgba(107,74,63,.25); margin: 0; }
+.gw-wiggle { animation: gwWiggle .4s; }
+.gw-drag-hint { text-align: center; font: 800 13px var(--head); color: var(--pink-d); margin-bottom: 6px; min-height: 16px; width: 100%; }
+.gw-drag-hint.pulse { animation: gwPulse .5s; }
+.gw-pick { flex-direction: column; align-items: center; }
+.gw-opts.one { grid-template-columns: 110px; justify-content: center; }
+.gw-tappable { cursor: pointer; animation: gwBreathe 1.1s ease-in-out infinite; }
+.gw-layer { display: flex; justify-content: center; height: 100%; }
+.gw-layer + .gw-layer { position: absolute; inset: 0; }
+.gw-wrapping svg { animation: gwWrap .7s ease-in-out both; }
+.gw-drop svg { animation: gwSquash .35s ease-out; }
+.gw-puff svg { animation: gwSquash .3s ease-out; }
+.gw-lidfall .gw-lid { animation: gwLid .38s cubic-bezier(.3,1.6,.6,1) both; }
+.gw-bowpop .gw-bowtop { transform-box: fill-box; transform-origin: center; animation: gwBow .5s cubic-bezier(.3,1.8,.5,1) both; }
+.gw-bowpop .gw-ribbon { animation: gwFade .3s ease-out both; }
+.gw-spark { position: absolute; left: 50%; top: 45%; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line); pointer-events: none; animation: gwSpark .75s ease-out forwards; }
+@keyframes gwWiggle { 25% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } }
+@keyframes gwPulse { 50% { transform: scale(1.12); } }
+@keyframes gwBreathe { 50% { transform: scale(1.05); } }
+@keyframes gwWrap { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gwSquash { 0% { transform: scale(1); } 40% { transform: scale(1.08, .9); } 100% { transform: scale(1); } }
+@keyframes gwLid { from { transform: translateY(-34px); } to { transform: none; } }
+@keyframes gwBow { from { transform: translateY(-40px) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gwFade { from { opacity: 0; } }
+@keyframes gwSpark { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); opacity: 0; } }
