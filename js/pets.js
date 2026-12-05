@@ -1,5 +1,5 @@
 // Apartment pets: one dog and one cat can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612052025';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612052029';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -121,9 +121,18 @@ export const PET_BEDS = [
   { id: 'petbed-box', name: 'Cosy box pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 15, w: 15 },
   { id: 'petbed-cloud', name: 'Cloud pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 35, w: 16 },
   { id: 'petbed-teacup', name: 'Teacup pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 40, w: 15 },
+  { id: 'petbed-gothic', name: 'Gothic bat-wing pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 45, w: 17 },
 ];
 const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3" fill="rgba(107,74,63,.16)"/>`;
 export const PET_BED_ART = {
+  'petbed-gothic': () => `<svg viewBox="0 0 90 58">${sh(45, 54, 36)}
+    <path d="M14 30 Q2 22 2 10 Q8 16 12 13 Q12 20 18 18 Q16 24 22 26Z M76 30 Q88 22 88 10 Q82 16 78 13 Q78 20 72 18 Q74 24 68 26Z" fill="#2e2236" ${ts(1.8)}/>
+    <path d="M10 30 Q10 52 45 52 Q80 52 80 30 Q62 38 45 38 Q28 38 10 30Z" fill="#4a2a66" ${ts(2.4)}/>
+    <ellipse cx="45" cy="30" rx="35" ry="10" fill="#6b3f8f" ${ts(2)}/><ellipse cx="45" cy="31" rx="27" ry="6.4" fill="#8f5fb8"/>
+    <path d="M14 40 Q20 44 26 40 Q32 44 38 40 Q44 44 50 40 Q56 44 62 40 Q68 44 76 40" stroke="#e8d3ff" stroke-width="1.6" fill="none" stroke-dasharray="2 2"/>
+    <path d="M32 30 a3 3 0 0 1 5 -1.4 a3 3 0 0 1 5 1.4 q0 3 -5 6 q-5 -3 -5 -6Z" fill="#ff8fb5" opacity=".9" transform="translate(5 -3)"/>
+    <path d="M60 14 A6 6 0 1 0 64 24 A4.6 4.6 0 1 1 60 14Z" fill="#fff3b0" ${ts(1.2)}/>
+    <circle cx="45" cy="47" r="2.6" fill="#ffd36e" ${ts(1)}/></svg>`,
   'petbed-donut': () => `<svg viewBox="0 0 80 48">${sh(40, 44, 34)}<ellipse cx="40" cy="30" rx="36" ry="14" fill="#e8b86a" ${ts(2.4)}/>
     <path d="M6 28 Q8 16 40 15 Q72 16 74 28 Q70 22 62 26 Q56 20 48 25 Q40 19 32 25 Q24 20 18 26 Q10 22 6 28Z" fill="#ff9fc0" ${ts(2)}/>
     <ellipse cx="40" cy="27" rx="20" ry="6.4" fill="#f6dcc0" ${ts(1.8)}/>${[[14, 21, '#fff'], [22, 18, '#8fd3ff'], [58, 18, '#ffe08f'], [66, 21, '#9cd3a8'], [30, 17, '#ffe08f'], [50, 17, '#fff']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${c}" transform="rotate(${x % 3 ? 30 : -30} ${x} ${y})"/>`).join('')}</svg>`,
