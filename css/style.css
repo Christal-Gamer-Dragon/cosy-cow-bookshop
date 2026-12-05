@@ -995,3 +995,10 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .up-max { display: inline-block; font: 800 10px var(--head); background: #f2c14e; color: #fff; padding: 1px 7px; border-radius: 999px; vertical-align: middle; animation: maxGlow 1.6s ease-in-out infinite; }
 @keyframes maxGlow { 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.35); } }
 .up-done { font-size: 26px; color: #f2c14e; text-shadow: 0 2px 0 #c99a2e; padding: 0 8px; }
+.arrange-btn { display: block; margin: 0 auto 10px; }
+.scene.arranging .prop { pointer-events: auto; cursor: grab; touch-action: none; outline: 2px dashed rgba(224,107,153,.8); outline-offset: 1px; border-radius: 6px; animation: wiggle 1.6s ease-in-out infinite; }
+.scene.arranging .prop.dragging { cursor: grabbing; animation: none; outline-style: solid; filter: drop-shadow(0 6px 4px rgba(107,74,63,.3)); z-index: 400 !important; }
+.scene.arranging .cows, .scene.arranging .churn, .scene.arranging .stack-prop, .scene.arranging .bookcase { pointer-events: none; }
+.scene.arranging .cows { opacity: .35; }
+@keyframes wiggle { 25% { transform: rotate(-1.5deg); } 75% { transform: rotate(1.5deg); } }
+.arrange-bar { position: absolute; left: 6px; top: 6px; z-index: 500; display: flex; align-items: center; gap: 6px; background: #fff; border: 2.5px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font: 800 12px var(--head); white-space: nowrap; box-shadow: 0 3px 0 rgba(107,74,63,.2); }

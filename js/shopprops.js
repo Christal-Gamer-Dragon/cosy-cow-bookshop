@@ -83,17 +83,52 @@ export const PROP_ICON = {
   glasses: (l) => rack(Math.max(1, l)),
 };
 
+// Every piece gets a stable key so a player's own arrangement can be saved.
+PIECES.forEach((p, i) => { p.k = `${p.up}${p.lv}${PIECES.slice(0, i).filter((q) => q.up === p.up && q.lv === p.lv).length || ''}`; });
+
 // Draw the pieces for the current upgrade levels into the shop scene.
-export function renderShopProps(levels, host) {
+// pos holds pieces the player has moved: { key: { x, y } }.
+export function renderShopProps(levels, host, pos = {}) {
   let box = host.querySelector('.props');
   if (!box) { box = document.createElement('div'); box.className = 'props'; host.insertBefore(box, host.querySelector('.cows')); }
-  const key = JSON.stringify(levels);
+  const key = JSON.stringify([levels, pos]);
   if (box.dataset.key === key) return;
-  const before = box.dataset.key ? JSON.parse(box.dataset.key) : null;
+  const before = box.dataset.key ? JSON.parse(box.dataset.key)[0] : null;
   box.dataset.key = key;
   box.innerHTML = PIECES.filter((p) => (levels[p.up] || 0) >= p.lv).map((p) => {
     const lv = levels[p.up] || 0;
     const fresh = before && (before[p.up] || 0) < lv;
-    return `<div class="prop${fresh ? ' pop' : ''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;z-index:${Math.round(p.b * 2) - 1}">${p.svg(lv)}</div>`;
+    const at = pos[p.k] || p;
+    const b = p.b + (at.y - p.y);
+    return `<div class="prop${fresh ? ' pop' : ''}" data-prop="${p.k}" style="left:${at.x}%;top:${at.y}%;width:${p.w}%;z-index:${Math.max(1, Math.round(b * 2) - 1)}">${p.svg(lv)}</div>`;
   }).join('');
+}
+
+// Arrange mode: drag pieces around the scene. onMove(key, {x, y}) saves a new spot.
+export function startArrange(host, pos, onMove) {
+  host.classList.add('arranging');
+  const box = host.querySelector('.props');
+  let drag = null;
+  const down = (e) => {
+    const el = e.target.closest('.prop'); if (!el) return;
+    e.preventDefault();
+    const r = host.getBoundingClientRect();
+    drag = { el, r, k: el.dataset.prop, sx: e.clientX, sy: e.clientY, x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: parseFloat(el.style.width), h: el.offsetHeight / r.height * 100 };
+    el.classList.add('dragging'); el.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e) => {
+    if (!drag) return;
+    const { r } = drag;
+    drag.nx = Math.max(-1, Math.min(101 - drag.w, drag.x + (e.clientX - drag.sx) / r.width * 100));
+    drag.ny = Math.max(4, Math.min(100 - drag.h * 0.6, drag.y + (e.clientY - drag.sy) / r.height * 100));
+    drag.el.style.left = drag.nx + '%'; drag.el.style.top = drag.ny + '%';
+  };
+  const up = () => {
+    if (!drag) return;
+    drag.el.classList.remove('dragging');
+    if (drag.nx != null) onMove(drag.k, { x: +drag.nx.toFixed(1), y: +drag.ny.toFixed(1) });
+    drag = null;
+  };
+  box.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  return () => { host.classList.remove('arranging'); box.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
 }

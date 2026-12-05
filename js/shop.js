@@ -1,18 +1,18 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052043';
-import { renderShopProps, PROP_ICON } from './shopprops.js?v=202612052043';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052043';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052043';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052047';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052047';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052047';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052047';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052043';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052043';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052043';
-import { COUNTERS } from './counters.js?v=202612052043';
-import { CHURNS } from './churns.js?v=202612052043';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052043';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052043';
-import { play } from './audio.js?v=202612052043';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052047';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052047';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052047';
+import { COUNTERS } from './counters.js?v=202612052047';
+import { CHURNS } from './churns.js?v=202612052047';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052047';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052047';
+import { play } from './audio.js?v=202612052047';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -53,7 +53,7 @@ export function applyShopLook() {
   $('#scene .floor').className = 'floor fl-' + look.floor;
   const c = COUNTERS[look.counter] ? look.counter : 'cozy';
   if ($('#counter').dataset.style !== c) { $('#counter').innerHTML = COUNTERS[c].svg(); $('#counter').dataset.style = c; }
-  renderShopProps(G.state.upgrades, scene());
+  drawProps();
 }
 
 function renderDecor() {
@@ -390,10 +390,32 @@ function renderShelves() {
   $('#panel').innerHTML = html;
 }
 
+const propPos = () => G.state.shopLook.propPos || {};
+function drawProps() { renderShopProps(G.state.upgrades, scene(), propPos()); }
+
+// Arrange mode: drag your upgrades anywhere in the shop. The layout is saved; Reset puts everything back.
+let stopArrange = null;
+function openArrange() {
+  if (stopArrange) return;
+  const sc = scene();
+  sc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const bar = document.createElement('div');
+  bar.className = 'arrange-bar';
+  bar.innerHTML = `<span>Drag to move</span><button class="pill small" data-areset>Reset</button><button class="pill small go" data-adone>Done</button>`;
+  sc.appendChild(bar);
+  stopArrange = startArrange(sc, propPos(), (k, xy) => {
+    G.state.shopLook.propPos = { ...propPos(), [k]: xy };
+    save(); drawProps();
+  });
+  bar.querySelector('[data-areset]').onclick = (e) => { e.stopPropagation(); G.state.shopLook.propPos = {}; save(); drawProps(); toast('Everything is back in its spot.'); };
+  bar.querySelector('[data-adone]').onclick = (e) => { e.stopPropagation(); stopArrange(); stopArrange = null; bar.remove(); toast('Shop layout saved!'); };
+}
+
 function renderUpgrades() {
   const s = G.state;
-  renderShopProps(s.upgrades, scene());
+  drawProps();
   let html = `<p class="hint">Every upgrade moves into your shop and grows as you level it up. Each one also earns review points toward your stars.</p>`;
+  if (Object.values(s.upgrades).some((l) => l > 0)) html += `<button class="pill arrange-btn" data-arrange="1">✋ Move things around</button>`;
   for (const u of UPGRADES) {
     const lvl = s.upgrades[u.id] || 0;
     const c = E.upgradeCost(s, u.id);
@@ -495,6 +517,7 @@ export function bindShop() {
     if (b.dataset.restock) restock(b.dataset.restock);
     else if (b.dataset.unlock) unlockShelf(b.dataset.unlock);
     else if (b.dataset.upgrade) buyUpgrade(b.dataset.upgrade);
+    else if (b.dataset.arrange) openArrange();
     else if (b.dataset.fair) confirmFair();
     else if (b.dataset.churnstyle) {
       if (!buyShopStyle('churn', b.dataset.churnstyle, CHURNS)) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
