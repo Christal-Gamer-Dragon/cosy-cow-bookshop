@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051528';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051533';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -124,7 +124,7 @@ export const UPGRADES = [
   { id: 'bell', name: 'Welcome Bell', what: 'A brass bell and a chalkboard sign outside', effect: 'Cows arrive 3% more often', cost: 40, max: 5 },
   { id: 'cushions', name: 'Comfy Cushions', what: 'Floor cushions to linger on', effect: 'Room for 1 more cow in the shop at once', cost: 30, max: 8 },
   { id: 'tip', name: 'Tip Jar', what: 'A jar on the counter', effect: 'Cows tip 3% more', cost: 15, max: 5 },
-  { id: 'churn', name: 'Creamier Churn', what: "A friendly helper minds the till while you're away", effect: 'Away sales 8% faster. The churn still holds one day.', cost: 100, max: 5 },
+  { id: 'churn', name: 'Creamier Churn', what: "A friendly helper minds the till while you're away", effect: 'Away sales 8% faster. The churn still holds 12 hours.', cost: 100, max: 5 },
   { id: 'nook', name: 'Reading Nook Chairs', what: 'Armchairs by the window', effect: '3% chance a cow buys a second book', cost: 120, max: 5 },
   { id: 'cocoa', name: 'Hot Cocoa Bar', what: 'A little drinks counter', effect: 'Sales give a heart 3% more often', cost: 250, max: 10 },
   { id: 'storytime', name: 'Storytime Hour', what: 'A weekly reading event', effect: 'Every 10 minutes a little group of cows arrives together', cost: 100, max: 5 },

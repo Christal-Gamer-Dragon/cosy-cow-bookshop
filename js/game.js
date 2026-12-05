@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612051528';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051528';
-import { saveNow, safetyBackup } from './save.js?v=202612051528';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051528';
-import { toast, confetti, money } from './ui.js?v=202612051528';
-import { play } from './audio.js?v=202612051528';
+import * as E from './economy.js?v=202612051533';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051533';
+import { saveNow, safetyBackup } from './save.js?v=202612051533';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051533';
+import { toast, confetti, money } from './ui.js?v=202612051533';
+import { play } from './audio.js?v=202612051533';
 
 export const G = {
   state: null,
@@ -68,7 +68,7 @@ export function earn(amount) {
 // A cow pays for its book(s). Returns { amount, heart }.
 export function sale(shelfId) {
   const s = G.state;
-  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.decorMult(s);
+  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.decorMult(s) * E.fairMult(s);
   let books = 1;
   if (Math.random() < E.secondBookChance(s)) { amount *= 2; books = 2; }
   earn(amount);

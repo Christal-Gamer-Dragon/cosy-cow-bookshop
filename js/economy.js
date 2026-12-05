@@ -1,10 +1,10 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612051528';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612051533';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
   awayPerHour: 1.9,        // books sold per hour while you are away, at 1 star
-  churnCapSeconds: 86400,  // the Milk Churn holds one day
+  churnCapSeconds: 43200,  // the Milk Churn holds 12 hours
   saleHeartChance: 0.10,
   restockStep: 0.2,
   baseCapacity: 4,
@@ -94,7 +94,7 @@ export function churnMoneyPerSecond(s) { return (awayBooksPerHour(s) / 3600) * a
 
 export function activeMoneyPerMinute(s) { return (60 / arrivalSeconds(s)) * avgSale(s); }
 
-// Advance the Milk Churn by dt seconds. It fills in real time, up to one day since the last collect.
+// Advance the Milk Churn by dt seconds. It fills in real time, up to 12 hours since the last collect.
 export function fillChurn(s, dt) {
   const room = Math.max(0, TUNING.churnCapSeconds - s.churn.secs);
   const t = Math.min(room, Math.max(0, dt));

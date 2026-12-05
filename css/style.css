@@ -691,3 +691,31 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stk-prog { display: block; width: 70%; height: 6px; border-radius: 99px; background: #f0e2d4; overflow: hidden; margin-top: 2px; }
 .stk-prog span { display: block; height: 100%; background: #ff8fb1; }
 .toast-sticker svg { width: 34px; height: 34px; vertical-align: middle; }
+
+/* Shelf Sort */
+._ss .mg-field { gap: 10px; }
+.ss-bar { display: flex; align-items: center; gap: 8px; }
+.ss-time { flex: 1; height: 12px; border-radius: 99px; background: #f0e2d4; border: 2px solid var(--line); overflow: hidden; }
+.ss-time > div { height: 100%; width: 100%; background: #9fd8c4; transition: width .1s linear; }
+.ss-time > div.low { background: #ff8fb1; }
+.ss-combo { min-width: 70px; font: 800 14px var(--head); color: #e06b99; text-align: right; }
+.ss-shelves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ss-shelf { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 16px; background: #fff; border: 3px solid var(--c); font: 700 12px var(--head); color: var(--line); line-height: 1.1; touch-action: manipulation; }
+.ss-shelf svg { width: 100%; max-width: 86px; }
+.ss-shelf.ok { animation: ssOk .35s; }
+.ss-shelf.no { animation: ssNo .35s; }
+@keyframes ssOk { 40% { transform: scale(1.08); background: #e8f7ee; } }
+@keyframes ssNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ss-cart { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; background: #fff6ea; border: 3px solid var(--line); border-radius: 20px; }
+.ss-next { width: 74px; height: 104px; touch-action: none; cursor: grab; }
+.ss-next svg { width: 100%; height: 100%; }
+.ss-next.no { animation: ssNo .35s; }
+.ss-queue { display: flex; gap: 6px; opacity: .7; }
+.ss-queue span { width: 26px; height: 36px; }
+.ss-queue svg { width: 100%; height: 100%; }
+.ss-hint { font-size: 12px; opacity: .75; }
+.ss-drag { position: absolute; width: 56px; height: 80px; pointer-events: none; z-index: 20; opacity: .9; }
+.ss-drag svg { width: 100%; height: 100%; }
+.ss-pop { position: absolute; z-index: 15; font: 800 20px var(--head); color: #3f9a6e; pointer-events: none; animation: ssPop .7s ease-out forwards; }
+.ss-pop.bad { color: #e0325a; }
+@keyframes ssPop { to { transform: translateY(-30px); opacity: 0; } }

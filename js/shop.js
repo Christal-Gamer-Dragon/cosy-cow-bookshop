@@ -1,16 +1,16 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051528';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051528';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051528';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051533';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051533';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051533';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051528';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051528';
-import { COUNTERS } from './counters.js?v=202612051528';
-import { CHURNS } from './churns.js?v=202612051528';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051528';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051528';
-import { play } from './audio.js?v=202612051528';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051533';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051533';
+import { COUNTERS } from './counters.js?v=202612051533';
+import { CHURNS } from './churns.js?v=202612051533';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051533';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051533';
+import { play } from './audio.js?v=202612051533';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -340,7 +340,7 @@ export function renderChurn() {
 
 export function doCollect() {
   const got = collectChurn();
-  if (!got) { toast('The Milk Churn is still filling. Sales made while you are away collect in here, up to one day.'); return; }
+  if (!got) { toast('The Milk Churn is still filling. Sales made while you are away collect in here, up to 12 hours.'); return; }
   floater(32, 70, `+${money(got.money)}`);
   if (got.hearts) setTimeout(() => floater(36, 62, `+${got.hearts} ${ico('heart')}`, 'heart'), 300);
   toast(`Collected ${money(got.money)}${got.hearts ? ` and ${got.hearts} hearts` : ''} from the Milk Churn.`);
