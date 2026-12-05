@@ -1,16 +1,16 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051457';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051457';
-import { highlandCow } from './cowstyles.js?v=202612051457';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051504';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051504';
+import { highlandCow } from './cowstyles.js?v=202612051504';
 const RARE_ART = { highland: highlandCow };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051457';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051457';
-import { COUNTERS } from './counters.js?v=202612051457';
-import { CHURNS } from './churns.js?v=202612051457';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051457';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051457';
-import { play } from './audio.js?v=202612051457';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051504';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051504';
+import { COUNTERS } from './counters.js?v=202612051504';
+import { CHURNS } from './churns.js?v=202612051504';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051504';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051504';
+import { play } from './audio.js?v=202612051504';
 
 const scene = () => $('#scene');
 const cows = [];

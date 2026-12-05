@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051457';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051504';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -23,6 +23,8 @@ export const COWS = [
     blurb: 'Loves picture books with lots of pink in them.' },
   { id: 'cocoa', name: 'Cocoa Cow', base: '#fffaf3', spot: '#7a5240', snout: '#ffcfc0', acc: 'cookie', fav: 'mystery', shelf: 'picture',
     blurb: 'Always guesses the ending. Always wrong.' },
+  { id: 'eevee', name: 'Eevee Cow', base: '#f1fff8', spot: '#a9b8f5', snout: '#ffd6e2', acc: 'starclip', fav: 'picture', shelf: 'picture',
+    blurb: 'Makes a wish on every star she finds, even the ones in picture books.' },
   { id: 'banana', name: 'Banana Cow', base: '#fffdf2', spot: '#ffd86b', snout: '#ffd7c2', acc: 'banana', fav: 'silly', shelf: 'silly',
     blurb: 'Reads silly stories out loud to anyone nearby.' },
   { id: 'peach', name: 'Peach Cow', base: '#fffaf5', spot: '#ffb48a', snout: '#ffc9b5', acc: 'peach', fav: 'romance', shelf: 'romance',
