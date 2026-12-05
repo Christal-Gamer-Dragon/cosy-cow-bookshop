@@ -1,4 +1,5 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051759';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051804';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612051804';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -170,12 +171,14 @@ export const FURNITURE = [
   { id: 'wall-clock', name: 'Wall clock', set: null, kind: 'wall', hearts: 15, w: 11 },
   { id: 'cow-portrait', name: 'Framed cow portrait', set: null, kind: 'wall', hearts: 50, w: 16 },
   ...FURNITURE2,
+  ...FURNITURE3,
 ];
 
 export const SETS = [
   { id: 'banana', name: 'Banana set' },
   { id: 'orchard', name: 'Apple and pear orchard set' },
   ...SETS2,
+  ...SETS3,
 ];
 
 export const WALLPAPERS = [
@@ -195,6 +198,7 @@ export const WALLPAPERS = [
   { id: 'katrina-stars', name: 'Katrina midnight stars', hearts: 25 },
   { id: 'katrina-damask-blue', name: 'Katrina bats and moons (blue-black)', hearts: 30 },
   { id: 'katrina-stars-blue', name: 'Katrina midnight stars (blue-black)', hearts: 25 },
+  { id: 'galaxy', name: 'Dreamy galaxy', hearts: 30 },
   // Book Fair prizes. You can't buy these, you win them by hosting fairs.
   { id: 'fair-bunting', name: 'Book Fair bunting', hearts: 0, fair: 1 },
   { id: 'fair-stars', name: 'Golden fair stars', hearts: 0, fair: 3 },
@@ -214,6 +218,7 @@ export const FLOORS = [
   { id: 'katrina-ebony', name: 'Katrina ebony planks', hearts: 20 },
   { id: 'katrina-checker-blue', name: 'Katrina ice-blue checker (blue-black)', hearts: 25 },
   { id: 'katrina-ebony-blue', name: 'Katrina inkwood planks (blue-black)', hearts: 20 },
+  { id: 'stardust', name: 'Stardust carpet', hearts: 25 },
   { id: 'fair-ribbon', name: 'Prize ribbon checker', hearts: 0, fair: 2 },
 ];
 

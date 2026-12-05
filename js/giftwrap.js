@@ -1,12 +1,12 @@
 // Gift Wrap: a cow tells you a riddle about what they love. Pick the right book, pack it,
 // choose the wrapping paper they hint at, and add the bow they want. 5 cows a game.
-import { G, save } from './game.js?v=202612051759';
-import { COWS, BOOKS, REQUESTS } from './data.js?v=202612051759';
-import { cowSVG, bookCoverSVG } from './art.js?v=202612051759';
-import { heart } from './cowstyles.js?v=202612051759';
-import { ico, esc, confetti } from './ui.js?v=202612051759';
-import { play } from './audio.js?v=202612051759';
-import { shell, card, reward, usePlay, playsLine } from './minigames.js?v=202612051759';
+import { G, save } from './game.js?v=202612051804';
+import { COWS, BOOKS, REQUESTS } from './data.js?v=202612051804';
+import { cowSVG, bookCoverSVG } from './art.js?v=202612051804';
+import { heart } from './cowstyles.js?v=202612051804';
+import { ico, esc, confetti } from './ui.js?v=202612051804';
+import { play } from './audio.js?v=202612051804';
+import { shell, card, reward, usePlay, playsLine } from './minigames.js?v=202612051804';
 
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;

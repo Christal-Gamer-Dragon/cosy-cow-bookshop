@@ -1,5 +1,5 @@
-// Third batch of apartment furniture (mock-up stage): cosy cow, fruit, bookish, dreamy and seasonal pieces.
-import { heart } from './cowstyles.js?v=202612051759';
+// Third batch of apartment furniture: cosy cow, fruit, bookish, dreamy galaxy and seasonal pieces.
+import { heart } from './cowstyles.js?v=202612051804';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.4) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -27,15 +27,27 @@ export const FURNITURE3 = [
   { id: 'cloud-bed', name: 'Cloud bed with star canopy', set: 'dreamy', kind: 'floor', hearts: 95, w: 34 },
   { id: 'moon-lights', name: 'Moon fairy lights', set: 'dreamy', kind: 'wall', hearts: 25, w: 30 },
   { id: 'fireplace', name: 'Cosy fireplace with stockings', set: 'dreamy', kind: 'floor', hearts: 85, w: 24 },
+  // Dreamy galaxy extras
+  { id: 'saturn-lamp', name: 'Ringed planet lamp', set: 'dreamy', kind: 'floor', hearts: 40, w: 11 },
+  { id: 'star-pouf', name: 'Shooting star pouf', set: 'dreamy', kind: 'floor', hearts: 20, w: 11 },
+  { id: 'nebula-rug', name: 'Nebula swirl rug', set: 'dreamy', kind: 'rug', hearts: 35, w: 28 },
+  { id: 'telescope', name: 'Stargazing telescope', set: 'dreamy', kind: 'floor', hearts: 50, w: 14 },
+  { id: 'rocket-shelf', name: 'Rocket bookshelf', set: 'dreamy', kind: 'floor', hearts: 65, w: 13 },
+  { id: 'planet-mobile', name: 'Planet mobile', set: 'dreamy', kind: 'wall', hearts: 30, w: 16 },
   // Seasonal
   { id: 'pumpkin-lamp', name: 'Pumpkin lamp', set: null, kind: 'floor', hearts: 25, w: 9 },
   { id: 'snowglobe-shelf', name: 'Snow globe shelf', set: null, kind: 'wall', hearts: 30, w: 16 },
   { id: 'cocoa-cart', name: 'Hot cocoa cart', set: null, kind: 'floor', hearts: 45, w: 17 },
+  { id: 'holiday-tree', name: 'Pastel holiday tree', set: null, kind: 'floor', hearts: 60, w: 16 },
+  { id: 'snow-cow', name: 'Snow cow', set: null, kind: 'floor', hearts: 30, w: 11 },
+  { id: 'love-mailbox', name: 'Valentine mailbox', set: null, kind: 'floor', hearts: 25, w: 9 },
+  { id: 'leaf-garland', name: 'Autumn leaf garland', set: null, kind: 'wall', hearts: 15, w: 30 },
+  { id: 'egg-chair', name: 'Spring egg chair', set: null, kind: 'floor', hearts: 45, w: 15 },
 ];
 export const SETS3 = [
   { id: 'cosycow', name: 'Cosy cow set' },
   { id: 'bookish', name: 'Bookish set' },
-  { id: 'dreamy', name: 'Dreamy set' },
+  { id: 'dreamy', name: 'Dreamy galaxy set' },
 ];
 
 export const F3 = {
@@ -91,4 +103,36 @@ export const F3 = {
     <path d="M10 34 L16 18 H64 L70 34" fill="none" ${st(2)}/><path d="M16 18 Q24 12 32 18 Q40 12 48 18 Q56 12 64 18" fill="#fff" ${st(1.6)}/><text x="40" y="56" font-size="9" font-weight="800" text-anchor="middle" fill="${OUT}" font-family="sans-serif">COCOA</text>
     <path d="M22 26 H32 V34 H22Z" fill="#8a5a3a" ${st(1.4)}/><ellipse cx="27" cy="26" rx="5" ry="2" fill="#fff" ${st(1)}/><path d="M46 24 H58 V34 H46Z" fill="#fff" ${st(1.4)}/><circle cx="52" cy="22" r="3.4" fill="#fff" ${st(1)}/>
     <circle cx="18" cy="68" r="6" fill="#fff" ${st(2)}/><circle cx="62" cy="68" r="6" fill="#fff" ${st(2)}/><path d="M27 22 Q25 18 27 14 M31 22 Q29 18 31 14" stroke="#c9a27a" stroke-width="1.2" fill="none"/></svg>`,
+  'saturn-lamp': () => `<svg viewBox="0 0 50 90">${shadow(25, 86, 14)}<path d="M25 44 V82 M15 84 H35" ${st(3)}/><circle cx="25" cy="26" r="20" fill="#d6c8ff" opacity=".35"/>
+    <circle cx="25" cy="26" r="13" fill="#b9a3ec" ${st()}/><path d="M15 22 Q25 18 35 24" stroke="#e6dcff" stroke-width="3" fill="none"/><ellipse cx="25" cy="27" rx="23" ry="6" fill="none" stroke="#ffd36e" stroke-width="3" transform="rotate(-14 25 27)"/>${star(42, 8, 3, '#fff3b0')}</svg>`,
+  'star-pouf': () => `<svg viewBox="0 0 60 50">${shadow(30, 46, 22)}<path d="M4 20 Q14 18 18 14 M2 30 Q12 28 16 24" stroke="#c9b8f5" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g transform="translate(34 26)">${star(0, 0, 20, '#ffd36e')}</g><circle cx="29" cy="25" r="1.6" fill="${OUT}"/><circle cx="39" cy="25" r="1.6" fill="${OUT}"/><path d="M31 30 Q34 33 37 30" ${st(1.4)} fill="none"/><circle cx="27" cy="29" r="2" fill="#ffb3c7"/><circle cx="41" cy="29" r="2" fill="#ffb3c7"/></svg>`,
+  'nebula-rug': () => `<svg viewBox="0 0 120 50"><defs><radialGradient id="neb3" cx="45%" cy="50%"><stop offset="0" stop-color="#ffb3d9"/><stop offset=".45" stop-color="#b9a3ec"/><stop offset="1" stop-color="#3b4672"/></radialGradient></defs>
+    <ellipse cx="60" cy="25" rx="56" ry="21" fill="url(#neb3)" ${st()}/><path d="M24 26 Q44 8 66 22 Q84 34 98 20" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${[[30, 16], [52, 34], [80, 14], [94, 30], [40, 30], [70, 32]].map(([x, y], i) => i % 2 ? `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>` : star(x, y, 3, '#fff3b0')).join('')}</svg>`,
+  telescope: () => `<svg viewBox="0 0 60 80">${shadow(30, 76, 20)}<path d="M30 46 L16 74 M30 46 L44 74 M30 46 V74" ${st(2.6)}/>
+    <g transform="rotate(-32 30 40)"><rect x="8" y="34" width="44" height="12" rx="4" fill="#a9c8f5" ${st()}/><rect x="48" y="32" width="8" height="16" rx="2" fill="#6fb8e8" ${st(2)}/><rect x="2" y="36" width="8" height="8" rx="2" fill="#ffd36e" ${st(1.6)}/><path d="M22 34 V46" ${st(1.6)}/></g>${star(50, 8, 4, '#fff3b0')}${star(38, 4, 2.4, '#fff3b0')}</svg>`,
+  'rocket-shelf': () => `<svg viewBox="0 0 56 100">${shadow(28, 96, 22)}<path d="M12 70 L2 90 H14Z M44 70 L54 90 H42Z" fill="#ff8fb1" ${st(2)}/>
+    <path d="M28 2 Q48 18 46 50 V88 H10 V50 Q8 18 28 2Z" fill="#f3ecff" ${st()}/><circle cx="28" cy="26" r="7" fill="#a9c8f5" ${st(2)}/><path d="M25 23 Q27 21 30 22" stroke="#fff" stroke-width="1.6" fill="none"/>
+    <path d="M12 56 H44 M12 74 H44" ${st(2)}/>${[['#ff8fb1', 14], ['#ffd36e', 20], ['#9fd8c4', 26], ['#b9a3ec', 32]].map(([c, x], i) => book(x, 42 + (i % 2) * 2, 5, 13 - (i % 2) * 2, c)).join('')}${[['#6fb8e8', 15], ['#ffc9d9', 21], ['#ffd36e', 27], ['#a8d68c', 33]].map(([c, x]) => book(x, 60, 5, 13, c)).join('')}
+    <path d="M18 88 Q22 98 28 92 Q34 98 38 88Z" fill="#ff9e5e" ${st(1.6)}/></svg>`,
+  'planet-mobile': () => `<svg viewBox="0 0 80 70"><path d="M10 8 H70" ${st(2.6)}/><path d="M40 2 V8" ${st(2)}/>
+    ${[[14, 34, 7, '#ff9fbd'], [32, 50, 9, '#9fd8c4'], [52, 40, 6, '#ffd36e'], [68, 28, 5, '#a9c8f5']].map(([x, y, r, c]) => `<path d="M${x} 8 V${y - r}" stroke="${OUT}" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${st(1.6)}/>`).join('')}
+    <ellipse cx="32" cy="50" rx="14" ry="3.4" fill="none" stroke="#b9a3ec" stroke-width="2.2" transform="rotate(-14 32 50)"/>${star(52, 62, 4, '#fff3b0')}</svg>`,
+  'holiday-tree': () => `<svg viewBox="0 0 70 100">${shadow(35, 96, 24)}<rect x="22" y="80" width="26" height="14" rx="3" fill="#ffc9d9" ${st(2)}/><rect x="31" y="74" width="8" height="8" fill="#a07a5a"/>
+    <path d="M35 10 L12 44 H22 L8 74 H62 L48 44 H58Z" fill="#9fd8c4" ${st()}/><path d="M18 60 Q35 66 54 56 M22 34 Q35 40 48 32" stroke="#ff8fb1" stroke-width="2.4" fill="none"/>
+    ${[[24, 52, '#ffd36e'], [44, 48, '#ff8fb1'], [32, 66, '#b9a3ec'], [50, 68, '#ffd36e'], [36, 30, '#a9c8f5'], [20, 70, '#ff8fb1']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}" ${st(1.2)}/>`).join('')}${star(35, 9, 7)}</svg>`,
+  'snow-cow': () => `<svg viewBox="0 0 50 80">${shadow(25, 76, 18)}<circle cx="25" cy="58" r="17" fill="#fff" ${st()}/><circle cx="25" cy="28" r="13" fill="#fff" ${st()}/>
+    <path d="M14 18 L10 10 L18 15 M36 18 L40 10 L32 15" fill="#fff4d6" ${st(1.6)}/><ellipse cx="25" cy="33" rx="7" ry="4.6" fill="#ffc9d9" ${st(1.4)}/><circle cx="22" cy="33" r="1" fill="#c96a84"/><circle cx="28" cy="33" r="1" fill="#c96a84"/>
+    <circle cx="20" cy="25" r="1.6" fill="${OUT}"/><circle cx="30" cy="25" r="1.6" fill="${OUT}"/><path d="M12 42 Q25 48 38 42 L36 48 Q25 52 14 48Z" fill="#ff8fb1" ${st(1.6)}/><path d="M34 46 L38 58" stroke="#ff8fb1" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="25" cy="56" r="2" fill="#a9c8f5"/><circle cx="25" cy="64" r="2" fill="#a9c8f5"/><ellipse cx="14" cy="58" rx="4" ry="3" fill="#4a3a35"/></svg>`,
+  'love-mailbox': () => `<svg viewBox="0 0 40 80">${shadow(20, 76, 12)}<path d="M20 44 V74" ${st(3.4)}/><path d="M4 26 Q4 12 20 12 Q36 12 36 26 V44 H4Z" fill="#ff8fb1" ${st()}/>
+    <path d="M10 30 H30" ${st(2)}/>${heart(20, 22, 10, '#fff', OUT)}<path d="M36 22 H40 V12 H34" fill="none" stroke="#e0325a" stroke-width="2.4"/><path d="M34 12 L38 8 V14Z" fill="#e0325a"/>
+    <rect x="6" y="2" width="12" height="9" rx="1.4" fill="#fff" ${st(1.4)} transform="rotate(-10 12 6)"/>${heart(12, 7, 5, '#ff5c7a')}</svg>`,
+  'leaf-garland': () => `<svg viewBox="0 0 140 40"><path d="M4 6 Q70 34 136 6" stroke="${OUT}" stroke-width="1.6" fill="none"/>
+    ${[[14, 12, '#ff9e5e'], [30, 18, '#ffd36e'], [48, 23, '#e0606e'], [66, 25, '#ff9e5e'], [84, 23, '#ffd36e'], [102, 18, '#e0606e'], [120, 12, '#ff9e5e']].map(([x, y, c], i) => `<g transform="translate(${x} ${y + 6}) rotate(${i % 2 ? 20 : -20})"><path d="M0 -8 Q6 -4 5 2 Q3 7 0 8 Q-3 7 -5 2 Q-6 -4 0 -8Z" fill="${c}" ${st(1.3)}/><path d="M0 -6 V8" stroke="${OUT}" stroke-width="1"/></g>`).join('')}</svg>`,
+  'egg-chair': () => `<svg viewBox="0 0 64 90">${shadow(32, 86, 22)}<path d="M32 76 V84 M22 86 H42" ${st(3)}/>
+    <path d="M32 4 C50 4 58 30 58 50 C58 68 46 78 32 78 C18 78 6 68 6 50 C6 30 14 4 32 4Z" fill="#c9f0dc" ${st()}/><path d="M8 40 L16 34 L24 40 L32 34 L40 40 L48 34 L56 40" stroke="#ff8fb1" stroke-width="2.6" fill="none"/>
+    <path d="M14 50 C14 34 24 26 32 26 C40 26 50 34 50 50 C50 64 42 72 32 72 C22 72 14 64 14 50Z" fill="#fff6c9" ${st(2)}/><rect x="20" y="52" width="24" height="12" rx="6" fill="#ffc9d9" ${st(1.6)}/>
+    ${[[20, 18, '#b9a3ec'], [44, 20, '#ffd36e']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${c}"/>`).join('')}</svg>`,
 };
