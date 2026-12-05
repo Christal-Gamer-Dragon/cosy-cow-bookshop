@@ -1,17 +1,17 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051725';
-import { loadBest, askPersist } from './save.js?v=202612051725';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051725';
-import { ICONS, setCowStyle } from './art.js?v=202612051725';
-import { sound } from './audio.js?v=202612051725';
-import { music } from './music.js?v=202612051725';
-import { openCalendar, canClaim } from './calendar.js?v=202612051725';
-import { checkStickers } from './stickers.js?v=202612051725';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051725';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051725';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051725';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051725';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051725';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051745';
+import { loadBest, askPersist } from './save.js?v=202612051745';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051745';
+import { ICONS, setCowStyle } from './art.js?v=202612051745';
+import { sound } from './audio.js?v=202612051745';
+import { music } from './music.js?v=202612051745';
+import { openCalendar, canClaim } from './calendar.js?v=202612051745';
+import { checkStickers } from './stickers.js?v=202612051745';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051745';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051745';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051745';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051745';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051745';
 
 let view = 'shop';
 let last = performance.now();
@@ -30,7 +30,12 @@ function renderTop() {
 
 function renderBadges() {
   const left = totalPlaysLeft();
-  $('#stackBadge').textContent = left ? String(left) : '';
+  // A little bell shows while there are daily games left to play.
+  const bd = $('#stackBadge');
+  bd.classList.toggle('bell', left > 0);
+  if (left > 0 && !bd.firstChild) bd.innerHTML = ICONS.bell;
+  else if (!left) bd.innerHTML = '';
+  bd.setAttribute('aria-label', left ? `${left} daily games left` : '');
   const blooms = readyBlooms();
   $('#toPatio').classList.toggle('ready', blooms > 0);
   $('#upBtn').classList.toggle('ready', blooms > 0);
