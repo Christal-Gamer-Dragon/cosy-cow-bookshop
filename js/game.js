@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612052121';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052121';
-import { saveNow, safetyBackup } from './save.js?v=202612052121';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612052121';
-import { toast, confetti, money } from './ui.js?v=202612052121';
-import { play } from './audio.js?v=202612052121';
+import * as E from './economy.js?v=202612052124';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052124';
+import { saveNow, safetyBackup } from './save.js?v=202612052124';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612052124';
+import { toast, confetti, money } from './ui.js?v=202612052124';
+import { play } from './audio.js?v=202612052124';
 
 export const G = {
   state: null,
@@ -85,14 +85,18 @@ export function sale(shelfId) {
   return { amount, heart, books };
 }
 
+export const PAT_HEARTS_PER_DAY = 60;
 export function pat() {
   const s = G.state;
-  s.hearts += 1;
-  s.totals.pats += 1;
   if (s.patsToday.day !== today()) s.patsToday = { day: today(), count: 0 };
   s.patsToday.count += 1;
+  s.totals.pats += 1;
+  // Only the first 60 pats each day give a heart, so very long sessions don't race through the decor.
+  const heart = s.patsToday.count <= PAT_HEARTS_PER_DAY;
+  if (heart) s.hearts += 1;
   if (s.patsToday.count <= 30) addReview(E.REVIEW.pat);
   changed('hearts');
+  return heart;
 }
 
 export function unlockShelf(id) {
