@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052048';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052104';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -40,7 +40,7 @@ export function upgradeCost(s, id) {
   const u = UPGRADES.find((x) => x.id === id);
   const lvl = upgradeLevel(s, id);
   if (lvl >= u.max) return null;
-  return Math.round(u.cost * Math.pow(UPGRADE_GROWTH, lvl));
+  return u.costs[lvl];
 }
 
 export function tipMult(s) { return 1 + 0.06 * upgradeLevel(s, 'tip'); }

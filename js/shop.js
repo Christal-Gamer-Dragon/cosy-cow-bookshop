@@ -1,18 +1,18 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052048';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052048';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052048';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052048';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052104';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052104';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052104';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052104';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052048';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052048';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052048';
-import { COUNTERS } from './counters.js?v=202612052048';
-import { CHURNS } from './churns.js?v=202612052048';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052048';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052048';
-import { play } from './audio.js?v=202612052048';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052104';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052104';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052104';
+import { COUNTERS } from './counters.js?v=202612052104';
+import { CHURNS } from './churns.js?v=202612052104';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052104';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052104';
+import { play } from './audio.js?v=202612052104';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -416,7 +416,9 @@ function renderUpgrades() {
   drawProps();
   let html = `<p class="hint">Every upgrade moves into your shop and grows as you level it up. Each one also earns review points toward your stars.</p>`;
   if (Object.values(s.upgrades).some((l) => l > 0)) html += `<button class="pill arrange-btn" data-arrange="1">✋ Move things around</button>`;
-  for (const u of UPGRADES) {
+  // Cheapest next purchase first; finished upgrades sink to the bottom (above the Book Fair).
+  const sorted = [...UPGRADES].sort((x, y) => (E.upgradeCost(s, x.id) ?? 1e12) - (E.upgradeCost(s, y.id) ?? 1e12));
+  for (const u of sorted) {
     const lvl = s.upgrades[u.id] || 0;
     const c = E.upgradeCost(s, u.id);
     const maxed = c == null;

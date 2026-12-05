@@ -1,17 +1,17 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612052048';
-import { loadBest, askPersist } from './save.js?v=202612052048';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612052048';
-import { ICONS, setCowStyle } from './art.js?v=202612052048';
-import { sound } from './audio.js?v=202612052048';
-import { music } from './music.js?v=202612052048';
-import { openCalendar, canClaim } from './calendar.js?v=202612052048';
-import { checkStickers } from './stickers.js?v=202612052048';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612052048';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612052048';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612052048';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612052048';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612052048';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612052104';
+import { loadBest, askPersist } from './save.js?v=202612052104';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612052104';
+import { ICONS, setCowStyle } from './art.js?v=202612052104';
+import { sound } from './audio.js?v=202612052104';
+import { music } from './music.js?v=202612052104';
+import { openCalendar, canClaim } from './calendar.js?v=202612052104';
+import { checkStickers } from './stickers.js?v=202612052104';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612052104';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612052104';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612052104';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612052104';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612052104';
 
 let view = 'shop';
 let last = performance.now();
@@ -143,6 +143,9 @@ async function boot() {
   renderChurn();
   requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
 
+  let guideDone = false;
+  try { guideDone = localStorage.getItem('dairytale.guideDone') === '1'; } catch { /* private mode */ }
+  if (guideDone) { state.settings.tourDone = true; state.settings.guideSeen = true; }
   if (!state.settings.tourDone) startTour(() => setTimeout(cloudPrompt, 400));
   else if (!state.settings.guideSeen) setTimeout(() => startTour(() => { if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs); }), 600);
   else if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs);

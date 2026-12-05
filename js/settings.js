@@ -1,20 +1,20 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612052048';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612052048';
-import { newState } from './state.js?v=202612052048';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612052048';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612052048';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612052048';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612052048';
-import { sound, play } from './audio.js?v=202612052048';
-import { music, TRACKS } from './music.js?v=202612052048';
-import { CHURNS } from './churns.js?v=202612052048';
-import { COUNTERS } from './counters.js?v=202612052048';
-import { slotSVG } from './garden.js?v=202612052048';
-import { F2 } from './furniture2.js?v=202612052048';
-import { cakeSVG, CAKES } from './minigames.js?v=202612052048';
-import { petSVG, PETS } from './pets.js?v=202612052048';
-import { furnitureSVG } from './art.js?v=202612052048';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612052104';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612052104';
+import { newState } from './state.js?v=202612052104';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612052104';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612052104';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612052104';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612052104';
+import { sound, play } from './audio.js?v=202612052104';
+import { music, TRACKS } from './music.js?v=202612052104';
+import { CHURNS } from './churns.js?v=202612052104';
+import { COUNTERS } from './counters.js?v=202612052104';
+import { slotSVG } from './garden.js?v=202612052104';
+import { F2 } from './furniture2.js?v=202612052104';
+import { cakeSVG, CAKES } from './minigames.js?v=202612052104';
+import { petSVG, PETS } from './pets.js?v=202612052104';
+import { furnitureSVG } from './art.js?v=202612052104';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -158,8 +158,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612052048').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612052048').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612052104').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612052104').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -223,6 +223,7 @@ function confirmReset() {
     $('#yes2').onclick = () => {
       const fresh = newState();
       fresh.settings.tourDone = true;
+      fresh.settings.guideSeen = true;
       fresh.settings.sound = G.state.settings.sound;
       fresh.settings.homeTipShown = G.state.settings.homeTipShown;
       replaceState(fresh, 'Before reset');
@@ -253,6 +254,12 @@ export function startTour(after) {
     { bg: 'sky', art: ICONS.gear, title: 'Your shop is safe',
       tips: [tip(I('gear'), 'Saves by itself', 'In Settings, turn on cloud save and music, or open this guide again.'), tip(I('heart'), 'Moving phones?', 'Turn on cloud save first, so your shop comes with you.')] },
   ];
+  // Count the guide as seen as soon as it opens, on this save and on this phone, so it can never
+  // pop up again by surprise (even if it gets closed some other way, the app reloads, or a save is restored).
+  G.state.settings.tourDone = true;
+  G.state.settings.guideSeen = true;
+  try { localStorage.setItem('dairytale.guideDone', '1'); } catch { /* private mode */ }
+  save();
   let i = 0;
   const show = () => {
     const st = steps[i];
