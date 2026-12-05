@@ -2,6 +2,9 @@
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
+// Old pet ids that were replaced, mapped to the closest current pet.
+export const PET_FALLBACK = {};
+
 export const PETS = [
   { id: 'beagle', name: 'Beagle', kind: 'dog', ears: 'flop', base: '#d9984f', light: '#fffaf2', earC: '#7a4a2a', marks: ['blaze', 'saddle'], dark: '#7a4a2a', eye: '#3a2a24' },
   { id: 'shiba-red', name: 'Red Shiba', kind: 'dog', ears: 'prick', base: '#e7a052', light: '#fff6e8', marks: ['urajiro'], eye: '#3a2a24' },

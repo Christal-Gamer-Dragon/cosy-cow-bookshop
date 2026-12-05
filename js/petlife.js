@@ -1,16 +1,48 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612051933';
-import { PETS, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612051933';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051933';
-import { play } from './audio.js?v=202612051933';
+import { G, save, changed, dayKey } from './game.js?v=202612051939';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612051939';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051939';
+import { play } from './audio.js?v=202612051939';
 
 export const FEEDS_PER_DAY = 3;
 const NAMES = ['Mochi', 'Biscuit', 'Pudding', 'Bean', 'Muffin', 'Peaches', 'Dumpling', 'Sprinkles', 'Waffles', 'Cocoa'];
 const BED_IDS = new Set(PET_BEDS.map((b) => b.id).concat(['katrina-catbed', 'katrina-catbed-blue']));
 
-export const myPet = () => PETS.find((p) => p.id === G.state.pet.id) || null;
-export function fedToday() { const p = G.state.pet; return p.fedDay === dayKey() ? p.fed : 0; }
-export const feedsLeft = () => Math.max(0, FEEDS_PER_DAY - fedToday());
+// One dog and one cat can live together. Each has its own name, bed naps and 3 treats a day.
+export const KINDS = ['dog', 'cat'];
+const blank = () => ({ id: null, name: '', fedDay: '', fed: 0, adopted: 0, fedTotal: 0 });
+export function petSlots() {
+  const s = G.state;
+  if (!s.pets || typeof s.pets !== 'object') s.pets = {};
+  for (const k of KINDS) if (!s.pets[k] || typeof s.pets[k] !== 'object') s.pets[k] = blank();
+  // Carry over the single pet from older saves.
+  if (s.pet.id) {
+    const p = findPet(s.pet.id);
+    if (p && !s.pets[p.kind].id) {
+      const o = s.pet;
+      Object.assign(s.pets[p.kind], { id: p.id, name: o.name || p.name, fedDay: o.fedDay || '', fed: o.fed || 0, adopted: o.adopted || Date.now(), fedTotal: o.fedTotal || 0 });
+    }
+    s.pet.id = null;
+  }
+  for (const k of KINDS) {
+    const st = s.pets[k];
+    if (st.id) { const p = findPet(st.id); if (!p || p.kind !== k) st.id = null; else st.id = p.id; }
+  }
+  return s.pets;
+}
+const findPet = (id) => PETS.find((p) => p.id === id) || PETS.find((p) => p.id === (PET_FALLBACK[id] || ''));
+export const myPet = (kind) => {
+  const sl = petSlots();
+  const k = kind || KINDS.find((x) => sl[x].id);
+  return k && sl[k].id ? findPet(sl[k].id) : null;
+};
+export const myPets = () => KINDS.filter((k) => petSlots()[k].id).map((k) => ({ kind: k, p: myPet(k), st: G.state.pets[k] }));
+export function fedToday(kind) {
+  if (!kind) return myPets().reduce((a, x) => a + fedToday(x.kind), 0);
+  const p = petSlots()[kind];
+  return p.fedDay === dayKey() ? p.fed : 0;
+}
+export const feedsLeft = (kind) => kind ? Math.max(0, FEEDS_PER_DAY - fedToday(kind)) : myPets().reduce((a, x) => a + feedsLeft(x.kind), 0);
 export const treatCount = () => Object.values(G.state.pet.treats).reduce((a, b) => a + b, 0);
 
 export function buyTreat(id) {
@@ -25,29 +57,33 @@ export function buyTreat(id) {
   return true;
 }
 
-export function feedPet(id) {
+export function feedPet(kind, id) {
   const s = G.state;
   const t = TREATS.find((x) => x.id === id);
-  if (!t || !s.pet.id || !(s.pet.treats[id] > 0) || feedsLeft() <= 0) return false;
-  if (s.pet.fedDay !== dayKey()) { s.pet.fedDay = dayKey(); s.pet.fed = 0; }
+  const pt = petSlots()[kind];
+  if (!t || !pt || !pt.id || !(s.pet.treats[id] > 0) || feedsLeft(kind) <= 0) return false;
+  if (pt.fedDay !== dayKey()) { pt.fedDay = dayKey(); pt.fed = 0; }
   s.pet.treats[id] -= 1;
-  s.pet.fed += 1;
-  s.pet.fedTotal = (s.pet.fedTotal || 0) + 1;
+  pt.fed += 1;
+  pt.fedTotal = (pt.fedTotal || 0) + 1;
   s.hearts += t.hearts;
   play('pat');
   save();
   changed('hearts');
-  celebrate(t.hearts);
+  celebrate(kind, t.hearts);
   return true;
 }
 
 // ---------- adopting ----------
 export function openAdopt(onDone) {
   let pick = null;
-  const draw = () => `<h2>Adopt a pet</h2>
-    <p style="text-align:center">Pick one friend to live in your apartment. <b>You can only adopt one</b>, so choose your favourite!</p>
-    <div class="section-title">Dogs</div><div class="pet-grid">${PETS.filter((p) => p.kind === 'dog').map(card).join('')}</div>
-    <div class="section-title">Cats</div><div class="pet-grid">${PETS.filter((p) => p.kind === 'cat').map(card).join('')}</div>
+  const sl = petSlots();
+  const open = KINDS.filter((k) => !sl[k].id);
+  if (!open.length) { toast('You already have a dog and a cat!'); return; }
+  const section = (k) => `<div class="section-title">${k === 'dog' ? 'Dogs' : 'Cats'}</div><div class="pet-grid">${PETS.filter((p) => p.kind === k).map(card).join('')}</div>`;
+  const draw = () => `<h2>Adopt a ${open.length === 2 ? 'pet' : open[0]}</h2>
+    <p style="text-align:center">${open.length === 2 ? 'You can adopt <b>one dog and one cat</b>. Pick your first friend!' : `You can have one dog and one cat. Pick a ${open[0]} to join ${esc(sl[open[0] === 'dog' ? 'cat' : 'dog'].name)}!`}</p>
+    ${open.map(section).join('')}
     <div class="btns sticky-btns"><button class="pill" id="adoptCancel">Not yet</button><button class="pill go" id="adoptNext" ${pick ? '' : 'disabled'}>${pick ? `Adopt the ${esc(PETS.find((p) => p.id === pick).name)}` : 'Tap a pet'}</button></div>`;
   const card = (p) => `<button class="pet-card ${pick === p.id ? 'on' : ''}" data-pet="${p.id}">${petSVG(p)}<span>${esc(p.name)}</span></button>`;
   const m = openModal(draw());
@@ -71,30 +107,30 @@ function nameStep(id, onDone) {
   m.querySelector('#petBack').onclick = () => openAdopt(onDone);
   m.querySelector('#petYes').onclick = () => {
     const s = G.state;
-    if (s.pet.id) { closeModal(); return; }
-    s.pet.id = id;
-    s.pet.name = (m.querySelector('#petName').value || suggestion).trim().slice(0, 14) || suggestion;
-    s.pet.adopted = Date.now();
+    const pt = petSlots()[p.kind];
+    if (pt.id) { closeModal(); return; }
+    Object.assign(pt, blank(), { id, name: (m.querySelector('#petName').value || suggestion).trim().slice(0, 14) || suggestion, adopted: Date.now() });
     play('yay');
     save();
     closeModal();
-    toast(`${esc(s.pet.name)} moved in! Tap your pet to feed it treats.`);
+    toast(`${esc(pt.name)} moved in! Tap your pet to feed it treats.`);
     changed('apartment');
     if (onDone) onDone();
   };
 }
 
 // ---------- feeding ----------
-export function openPetMenu(openShop) {
+export function openPetMenu(kind, openShop) {
   const s = G.state;
-  const p = myPet();
+  const p = myPet(kind);
   if (!p) return;
+  const pt = s.pets[kind];
   const draw = () => {
-    const left = feedsLeft();
+    const left = feedsLeft(kind);
     const owned = TREATS.filter((t) => s.pet.treats[t.id] > 0);
-    return `<div class="hero pet-hero">${petSVG(p, { mood: left ? 'happy' : 'sleepy' })}</div><h2>${esc(s.pet.name)} <button class="pill small rename-btn" id="petRename">Rename</button></h2>
-      <div class="pet-meals">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < fedToday() ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div>
-      <p style="text-align:center">${left ? `${s.pet.name} can have <b>${left} more treat${left > 1 ? 's' : ''}</b> today.` : `${esc(s.pet.name)} has a full tummy! Come back tomorrow for more treats.`}</p>
+    return `<div class="hero pet-hero">${petSVG(p, { mood: left ? 'happy' : 'sleepy' })}</div><h2>${esc(pt.name)} <button class="pill small rename-btn" id="petRename">Rename</button></h2>
+      <div class="pet-meals">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < fedToday(kind) ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div>
+      <p style="text-align:center">${left ? `${esc(pt.name)} can have <b>${left} more treat${left > 1 ? 's' : ''}</b> today.` : `${esc(pt.name)} has a full tummy! Come back tomorrow for more treats.`}</p>
       ${owned.length ? `<div class="treat-list">${owned.map((t) => `<button class="treat-btn" data-feed="${t.id}" ${left ? '' : 'disabled'}><div class="treat-art">${treatSVG(t.id)}</div><b>${esc(t.name)}</b><span>x${s.pet.treats[t.id]} · +${t.hearts} ${ico('heart')}</span></button>`).join('')}</div>`
         : `<p class="hint" style="text-align:center">You have no treats yet. Buy some in the furniture <b>Shop</b> under <b>Pets</b>.</p>`}
       <div class="btns"><button class="pill" id="petClose">Close</button><button class="pill go" id="petShop">Buy treats</button></div>`;
@@ -104,65 +140,66 @@ export function openPetMenu(openShop) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.id === 'petClose') { closeModal(); return; }
-    if (b.id === 'petRename') { renamePet(() => openPetMenu(openShop)); return; }
+    if (b.id === 'petRename') { renamePet(kind, () => openPetMenu(kind, openShop)); return; }
     if (b.id === 'petShop') { closeModal(); openShop && openShop('pets'); return; }
-    if (b.dataset.feed && feedPet(b.dataset.feed)) {
+    if (b.dataset.feed && feedPet(kind, b.dataset.feed)) {
       closeModal();
     }
   };
 }
 
-export function renamePet(back) {
-  const s = G.state;
-  const m = openModal(`<div class="hero pet-hero">${petSVG(myPet())}</div><h2>Rename your pet</h2>
-    <input type="text" id="petName" maxlength="14" value="${esc(s.pet.name)}" aria-label="Pet name">
+export function renamePet(kind, back) {
+  const pt = petSlots()[kind];
+  const m = openModal(`<div class="hero pet-hero">${petSVG(myPet(kind))}</div><h2>Rename your ${kind}</h2>
+    <input type="text" id="petName" maxlength="14" value="${esc(pt.name)}" aria-label="Pet name">
     <div class="btns"><button class="pill" id="rnBack">Cancel</button><button class="pill go" id="rnSave">Save name</button></div>`);
   m.querySelector('#rnBack').onclick = () => back();
   m.querySelector('#rnSave').onclick = () => {
     const n = m.querySelector('#petName').value.trim().slice(0, 14);
-    if (n) { s.pet.name = n; save(); changed('apartment'); toast(`Your pet is now called ${esc(n)}!`); }
+    if (n) { pt.name = n; save(); changed('apartment'); toast(`Your ${kind} is now called ${esc(n)}!`); }
     back();
   };
 }
 
 // ---------- wandering in the room ----------
-let walker = null;
+let walkers = [];
 let timer = null;
-let napping = 0;
 
 export function renderPet(box, openShop) {
-  const p = myPet();
-  walker = null;
-  if (!p) return;
-  const el = document.createElement('div');
-  el.className = 'pet-walker';
-  el.id = 'petWalker';
-  el.innerHTML = `<span class="pet-name">${esc(G.state.pet.name)}</span><div class="pet-bob">${petSVG(p)}</div>`;
-  const st = G.state.pet;
-  if (st._x == null) { st._x = 60; st._y = 92; }
-  el.style.left = st._x + '%';
-  el.style.top = st._y + '%';
-  el.style.zIndex = String(20 + Math.round(st._y * 2) + 1);
-  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
-  el.addEventListener('click', (e) => { e.stopPropagation(); openPetMenu(openShop); });
-  box.appendChild(el);
-  walker = { el, p };
-  if (!timer) timer = setInterval(wander, 3200);
+  walkers = [];
+  myPets().forEach(({ kind, p, st }, i) => {
+    const el = document.createElement('div');
+    el.className = 'pet-walker';
+    el.id = kind === 'dog' ? 'petWalker' : 'petWalkerCat';
+    el.dataset.kind = kind;
+    el.innerHTML = `<span class="pet-name">${esc(st.name)}</span><div class="pet-bob">${petSVG(p)}</div>`;
+    if (st._x == null) { st._x = i ? 34 : 60; st._y = i ? 88 : 92; }
+    el.style.left = st._x + '%';
+    el.style.top = st._y + '%';
+    el.style.zIndex = String(20 + Math.round(st._y * 2) + 1);
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    el.addEventListener('click', (e) => { e.stopPropagation(); openPetMenu(kind, openShop); });
+    box.appendChild(el);
+    walkers.push({ el, p, kind, nap: 0, bed: null });
+  });
+  if (!timer) timer = setInterval(() => walkers.forEach(wander), 3200);
 }
 
-function wander() {
-  if (!walker || !walker.el.isConnected || document.hidden) return;
-  const st = G.state.pet;
-  const { el, p } = walker;
+function wander(w) {
+  if (!w.el.isConnected || document.hidden) return;
+  const st = G.state.pets[w.kind];
+  const { el, p } = w;
   const bob = el.querySelector('.pet-bob');
-  if (napping > 0) { napping--; if (!napping) { bob.innerHTML = petSVG(p); el.classList.remove('napping'); } return; }
-  const beds = G.state.apartment.placed.filter((q) => BED_IDS.has(q.id));
+  if (w.nap > 0) { w.nap--; if (!w.nap) { bob.innerHTML = petSVG(p); el.classList.remove('napping'); w.bed = null; } return; }
+  // Each pet naps in its own bed: skip a bed the other pet is using.
+  const taken = new Set(walkers.filter((o) => o !== w && o.bed).map((o) => o.bed));
+  const beds = G.state.apartment.placed.filter((q) => BED_IDS.has(q.id) && !taken.has(q));
   let x, y;
   if (beds.length && Math.random() < 0.22) {
     const b = beds[Math.floor(Math.random() * beds.length)];
     x = b.x; y = b.y - 2.5;
-    napping = 4;
-    setTimeout(() => { if (napping && walker) { bob.innerHTML = petSVG(p, { mood: 'sleepy' }) ; el.classList.add('napping'); } }, 2300);
+    w.nap = 4; w.bed = b;
+    setTimeout(() => { if (w.nap) { bob.innerHTML = petSVG(p, { mood: 'sleepy' }); el.classList.add('napping'); } }, 2300);
   } else if (Math.random() < 0.3) {
     return; // sit and look cute for a moment
   } else {
@@ -178,8 +215,11 @@ function wander() {
   el.style.zIndex = String(20 + Math.round(y * 2) + 1);
 }
 
-function celebrate(n) {
-  const el = walker && walker.el;
+function celebrate(kind, n) {
+  const w = walkers.find((x) => x.kind === kind);
+  const name = G.state.pets[kind].name;
+  setTimeout(() => toast(`${esc(name)} loved it! +${n} hearts`), 200);
+  const el = w && w.el;
   if (!el || !el.isConnected) return;
   el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy');
   for (let i = 0; i < Math.min(n, 6); i++) {
@@ -191,5 +231,4 @@ function celebrate(n) {
     el.appendChild(h);
     setTimeout(() => h.remove(), 1600);
   }
-  setTimeout(() => toast(`${esc(G.state.pet.name)} loved it! +${n} hearts`), 200);
 }

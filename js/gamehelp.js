@@ -1,5 +1,5 @@
 // First-time directions for each mini game, shown automatically once and again from the "?" button.
-import { G, save } from './game.js?v=202612051933';
+import { G, save } from './game.js?v=202612051939';
 
 const HELP = {
   match: { title: 'How to play Cake Match', steps: [
