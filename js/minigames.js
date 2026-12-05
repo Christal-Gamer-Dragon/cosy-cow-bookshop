@@ -1,12 +1,13 @@
-// The games corner: Gift Wrap, Cake Match, Coffee Rush and Shelf Sort.
+// The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 25 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051804';
-import { COWS, SHELVES } from './data.js?v=202612051804';
-import { cowSVG } from './art.js?v=202612051804';
-import { heart } from './cowstyles.js?v=202612051804';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051804';
-import { play } from './audio.js?v=202612051804';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051804';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051805';
+import { COWS, SHELVES } from './data.js?v=202612051805';
+import { cowSVG } from './art.js?v=202612051805';
+import { heart } from './cowstyles.js?v=202612051805';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051805';
+import { play } from './audio.js?v=202612051805';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051805';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051805';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -22,7 +23,7 @@ export function playsLeftFor(key) {
 }
 
 export function totalPlaysLeft() {
-  return playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee') + playsLeftFor('sort');
+  return stackPlaysLeft() + playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee');
 }
 
 // score is about 10 to 25 for a good game.
@@ -90,7 +91,7 @@ export function card(api, html, onGo, goLabel = 'Start') {
 }
 
 export function playsLine(key) {
-  const left = playsLeftFor(key);
+  const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
   return left ? `${left} of ${capFor(key)} daily games left.` : 'No daily games left. Come back tomorrow!';
 }
 
@@ -787,138 +788,9 @@ export function openCoffeeRush(onClose) {
 }
 
 // ---------- the games menu ----------
-// ---------- Shelf Sort ----------
-// Books pile up on the cart. Tap the right shelf (or drag the book onto it) before the cows arrive.
-// Each shelf has its own colour and a little symbol, so it works without telling colours apart.
-const SORT_SECONDS = 45;
-const SORT_MARKS = ['heart', 'star', 'moon', 'drop', 'leaf', 'note'];
-// Six clearly different colours, so no two shelves look alike.
-const SORT_COLORS = ['#ff8fb1', '#ffd36e', '#7a6fb0', '#7cc4a0', '#6fb8e8', '#ff9e5e'];
-function sortMark(kind, x, y, r, fill = '#fff') {
-  if (kind === 'heart') return heart(x, y + r * 0.1, r * 2, fill, OUT);
-  if (kind === 'star') return `<path d="${Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r; return `${i ? 'L' : 'M'}${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`; }).join(' ')}Z" fill="${fill}" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>`;
-  if (kind === 'moon') return `<path d="M${x + r * 0.3} ${y - r} A${r} ${r} 0 1 0 ${x + r * 0.3} ${y + r} A${r * 0.75} ${r * 0.75} 0 1 1 ${x + r * 0.3} ${y - r}Z" fill="${fill}" stroke="${OUT}" stroke-width="1.2"/>`;
-  if (kind === 'drop') return `<path d="M${x} ${y - r} Q${x + r} ${y + r * 0.2} ${x} ${y + r} Q${x - r} ${y + r * 0.2} ${x} ${y - r}Z" fill="${fill}" stroke="${OUT}" stroke-width="1.2"/>`;
-  if (kind === 'leaf') return `<path d="M${x - r} ${y + r} Q${x - r} ${y - r} ${x + r} ${y - r} Q${x + r} ${y + r} ${x - r} ${y + r}Z" fill="${fill}" stroke="${OUT}" stroke-width="1.2"/>`;
-  return `<circle cx="${x - r * 0.3}" cy="${y + r * 0.55}" r="${r * 0.42}" fill="${fill}" stroke="${OUT}" stroke-width="1.2"/><path d="M${x + r * 0.1} ${y + r * 0.55} V${y - r} L${x + r} ${y - r * 0.6}" stroke="${OUT}" stroke-width="1.6" fill="none"/>`;
-}
-function sortBookSVG(k, tilt = 0) {
-  return `<svg viewBox="0 0 40 56" aria-hidden="true"><g transform="rotate(${tilt} 20 28)"><rect x="6" y="4" width="28" height="48" rx="3" fill="${k.color}" stroke="${OUT}" stroke-width="2.2"/>
-    <rect x="6" y="10" width="28" height="4" fill="rgba(255,255,255,.55)"/><rect x="6" y="42" width="28" height="4" fill="rgba(255,255,255,.55)"/>${sortMark(k.mark, 20, 28, 8)}</g></svg>`;
-}
-function sortShelfSVG(k) {
-  const books = [0, 1, 2].map((i) => `<rect x="${10 + i * 11}" y="${8 + (i % 2) * 2}" width="9" height="${22 - (i % 2) * 2}" rx="1.5" fill="${k.color}" stroke="${OUT}" stroke-width="1.4"/>`).join('');
-  return `<svg viewBox="0 0 60 44" aria-hidden="true"><rect x="2" y="2" width="56" height="40" rx="5" fill="#e8c193" stroke="${OUT}" stroke-width="2.2"/><rect x="6" y="6" width="48" height="26" rx="3" fill="#c9965f"/>${books}<rect x="42" y="10" width="10" height="20" rx="3" fill="#fff" stroke="${OUT}" stroke-width="1.2"/>${sortMark(k.mark, 47, 20, 4, k.color)}<rect x="2" y="32" width="56" height="10" rx="3" fill="#d9a873" stroke="${OUT}" stroke-width="2"/></svg>`;
-}
-
-export function openShelfSort(onClose) {
-  const s = G.state;
-  const g = s.games;
-  const api = shell('Shelf Sort', 'points', 'sortBest', onClose);
-  api.wrap.classList.add('_ss');
-  // Use the shop's own shelves (unlocked first), so the game grows with the shop.
-  const order = [...SHELVES.filter((sh) => E.isUnlocked(s, sh.id)), ...SHELVES.filter((sh) => !E.isUnlocked(s, sh.id))];
-  const kinds = order.slice(0, 6).map((sh, i) => ({ id: sh.id, name: sh.name, color: SORT_COLORS[i], mark: SORT_MARKS[i] }));
-
-  const start = () => {
-    if (!usePlay(api, 'sort')) return;
-    let score = 0, combo = 0, time = SORT_SECONDS, over = false, open = 3, queue = [];
-    const pick = () => kinds[Math.floor(Math.random() * open)];
-    const fill = () => { while (queue.length < 4) queue.push(pick()); };
-    api.setScore(0);
-    api.field.innerHTML = `<div class="ss-bar"><div class="ss-time"><div></div></div><span class="ss-combo"></span></div>
-      <div class="ss-shelves"></div><div class="ss-cart"><div class="ss-next"></div><div class="ss-queue"></div><div class="ss-hint">Tap the shelf with the same colour and symbol</div></div>`;
-    const shelvesEl = api.field.querySelector('.ss-shelves');
-    const nextEl = api.field.querySelector('.ss-next');
-    const queueEl = api.field.querySelector('.ss-queue');
-    const timeEl = api.field.querySelector('.ss-time > div');
-    const comboEl = api.field.querySelector('.ss-combo');
-    const drawShelves = () => {
-      shelvesEl.innerHTML = kinds.slice(0, open).map((k, i) => `<button class="ss-shelf" data-i="${i}" style="--c:${k.color}">${sortShelfSVG(k)}<span>${esc(k.name)}</span></button>`).join('');
-      shelvesEl.dataset.n = open;
-    };
-    const drawCart = () => {
-      fill();
-      nextEl.innerHTML = sortBookSVG(queue[0], -4);
-      queueEl.innerHTML = queue.slice(1).map((k) => `<span>${sortBookSVG(k)}</span>`).join('');
-    };
-    drawShelves(); drawCart();
-    const flash = (t, x, y, bad) => { const f = document.createElement('div'); f.className = 'ss-pop' + (bad ? ' bad' : ''); f.textContent = t; f.style.left = x + 'px'; f.style.top = y + 'px'; api.field.appendChild(f); setTimeout(() => f.remove(), 700); };
-    const place = (i, el) => {
-      if (over) return;
-      const want = queue[0];
-      const r = el.getBoundingClientRect(), fr = api.field.getBoundingClientRect();
-      const x = r.left - fr.left + r.width / 2, y = r.top - fr.top + 10;
-      if (kinds[i] === want) {
-        combo += 1;
-        const pts = combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
-        score += pts;
-        api.setScore(score);
-        flash('+' + pts, x, y);
-        el.classList.remove('ok'); void el.offsetWidth; el.classList.add('ok');
-        play('tap');
-        queue.shift();
-        // More shelves open as you get going: 4 at 8 points, 5 at 20, 6 at 36.
-        const want_ = score >= 36 ? 6 : score >= 20 ? 5 : score >= 8 ? 4 : 3;
-        if (want_ > open) { open = want_; drawShelves(); flash('New shelf!', fr.width / 2 - 40, 60); play('coin'); }
-        drawCart();
-      } else {
-        combo = 0;
-        time = Math.max(0, time - 2);
-        flash('-2s', x, y, true);
-        el.classList.remove('no'); void el.offsetWidth; el.classList.add('no');
-        nextEl.classList.remove('no'); void nextEl.offsetWidth; nextEl.classList.add('no');
-        play('pat');
-      }
-      comboEl.textContent = combo >= 3 ? `Combo x${combo}` : '';
-    };
-    shelvesEl.addEventListener('click', (e) => { const b = e.target.closest('.ss-shelf'); if (b) place(+b.dataset.i, b); });
-    // Drag the top book onto a shelf, for anyone who likes dragging.
-    let drag = null;
-    nextEl.addEventListener('pointerdown', (e) => {
-      if (over) return;
-      drag = nextEl.cloneNode(true); drag.className = 'ss-drag';
-      api.field.appendChild(drag);
-      const move = (ev) => { const fr = api.field.getBoundingClientRect(); drag.style.left = ev.clientX - fr.left - 28 + 'px'; drag.style.top = ev.clientY - fr.top - 40 + 'px'; };
-      move(e);
-      const up = (ev) => {
-        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
-        drag.remove(); drag = null;
-        const hit = document.elementFromPoint(ev.clientX, ev.clientY);
-        const b = hit && hit.closest('.ss-shelf');
-        if (b) place(+b.dataset.i, b);
-      };
-      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-    });
-    const tick = setInterval(() => {
-      if (over) return;
-      time -= 0.1;
-      timeEl.style.width = Math.max(0, (100 * time) / SORT_SECONDS) + '%';
-      timeEl.classList.toggle('low', time < 10);
-      if (time <= 0) finish();
-    }, 100);
-    api.timers.push(tick);
-    const finish = () => {
-      over = true;
-      clearInterval(tick);
-      // With combos a tidy game scores 60 to 100, so divide by 5 to match the other games' reward scale.
-      const prevBest = g.sortBest || 0;
-      const r = reward('sort', Math.round(score / 5));
-      g.sortBest = Math.max(prevBest, score);
-      r.best = score > prevBest;
-      save();
-      api.setBest(g.sortBest);
-      if (score >= 40) play('yay');
-      card(api, `<h2>${score >= 80 ? 'Perfectly tidy!' : score >= 40 ? 'Lovely shelves!' : 'Time for tea!'}</h2><p>You scored <b>${score}</b> points.${r.best ? ' New best!' : ''}</p>${r.html}<p class="small">${playsLine('sort')}</p>`, start, 'Play again');
-    };
-  };
-  card(api, `<h2>Shelf Sort</h2><p>A big delivery just arrived! Put each book on the shelf with the <b>same colour and symbol</b>. Tap the shelf, or drag the book onto it.</p>
-    <p class="small">You have ${SORT_SECONDS} seconds. Sorting in a row builds a combo, and a wrong shelf costs 2 seconds. More shelves open as you go.</p><p class="small">${playsLine('sort')}</p>`, start);
-}
-
 export function openGames(onClose) {
   const row = (key, title, what, art, best, bestLabel = 'Best') => {
-    const left = playsLeftFor(key);
+    const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
       <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
       <span class="game-left ${left ? '' : 'none'}">${left ? `${left} daily ${left === 1 ? 'game' : 'games'} left` : 'Come back tomorrow'}</span></button>`;
@@ -926,10 +798,10 @@ export function openGames(onClose) {
   const g = G.state.games;
   const m = openModal(`<h2>Games corner</h2><p class="hint">Every game gives hearts and coins. You get ${REWARDED_PLAYS} daily games of each (Cake Match gets ${capFor('match')}, and higher levels pay more).</p>
     <div class="game-list">
+      ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
       ${row('gift', 'Gift Wrap', 'Solve a riddle, then pack and wrap the perfect gift.', boxSVG(5, null, PAPERS[0], BOWS[0]), (g.wrap && g.wrap.level) || 1, 'Level')}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
       ${row('coffee', 'Coffee Rush', 'Run a little café, day by day.', cupSVG(['espresso', 'milk'], 'heart'), (g.cafe && g.cafe.day) || 1, 'Day')}
-      ${row('sort', 'Shelf Sort', 'Sort a big delivery onto the right shelves.', sortBookSVG({ color: '#b9a3ec', mark: 'star' }, -6), g.sortBest)}
     </div><div class="btns"><button class="pill" data-x>Close</button></div>`, { onClose });
   const root = m;
   root.querySelector('[data-x]').onclick = () => closeModal();
@@ -937,9 +809,9 @@ export function openGames(onClose) {
     b.onclick = () => {
       closeModal();
       const k = b.dataset.game;
-      if (k === 'gift') openGiftWrap(onClose);
+      if (k === 'stack') openBookStack(onClose);
+      else if (k === 'gift') openGiftWrap(onClose);
       else if (k === 'match') openCakeMatch(onClose);
-      else if (k === 'sort') openShelfSort(onClose);
       else openCoffeeRush(onClose);
     };
   });

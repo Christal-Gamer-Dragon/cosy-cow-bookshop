@@ -1,13 +1,13 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612051804';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612051804';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612051804';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612051804';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612051804';
-import { CAL_ART } from './calendar.js?v=202612051804';
-import { FAIR_ICON } from './shop.js?v=202612051804';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612051804';
-import { play } from './audio.js?v=202612051804';
+import { G, save, changed, addReview, E } from './game.js?v=202612051805';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612051805';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612051805';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612051805';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612051805';
+import { CAL_ART } from './calendar.js?v=202612051805';
+import { FAIR_ICON } from './shop.js?v=202612051805';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612051805';
+import { play } from './audio.js?v=202612051805';
 
 const OUT = '#6b4a3f';
 // Put any svg inside the sticker at a given box.
@@ -41,7 +41,7 @@ export const STICKERS = [
   { id: 'match30', name: 'Master baker', goal: 'Beat all 30 Cake Match levels', bg: '#fff1c4', art: () => big(cakeSVG(CAKES[6])), test: (s) => ((g(s).matchStars || {})[30] || 0) > 0, prog: (s) => [Object.values(g(s).matchStars || {}).filter((v) => v > 0).length, 30], hearts: 50 },
   { id: 'cafe10', name: 'Barista', goal: 'Reach day 10 in Coffee Rush', bg: '#f3e6d6', art: () => emb(cupSVG(['espresso', 'milk'], 'heart'), 12, 9, 36, 40), prog: (s) => [(g(s).cafe && g(s).cafe.day) || 1, 10], hearts: 15 },
   { id: 'regulars', name: 'Café family', goal: 'Earn every café regular card', bg: '#dff3e6', art: () => emb(cupSVG(['matcha', 'milk'], 'spots'), 12, 9, 36, 40), prog: (s) => [regularsDone(s), REGULARS.length], hearts: 30 },
-  { id: 'sort60', name: 'Tidy hooves', goal: 'Score 60 in Shelf Sort', bg: '#dceaff', art: () => big(ICONS.books), prog: (s) => [g(s).sortBest || 0, 60], hearts: 15 },
+  { id: 'stack', name: 'Steady hooves', goal: 'Stack 15 books in Book Stack', bg: '#e6e0ff', art: () => big(ICONS.books), prog: (s) => [g(s).stackBest || 0, 15], hearts: 15 },
   { id: 'gift7', name: 'Welcome back', goal: 'Claim 7 daily gifts', bg: '#ffe9d6', art: () => emb(CAL_ART['cal-cloudchair'](), 10, 12, 40, 34), prog: (s) => [(s.calendar && s.calendar.claimed) || 0, 7], hearts: 10 },
   { id: 'gift28', name: 'Every day cosy', goal: 'Claim all 28 daily gifts', bg: '#e6e0ff', art: () => emb(CAL_ART['cal-plushcow'](), 10, 10, 40, 40), prog: (s) => [(s.calendar && s.calendar.claimed) || 0, 28], hearts: 30 },
   { id: 'rich', name: 'Cream of the crop', goal: 'Earn $100,000 in total', bg: '#fff1c4', art: () => big(ICONS.coin), prog: (s) => [Math.floor(s.totals.earned), 100000], hearts: 30 },
