@@ -6,6 +6,8 @@ import { ICONS, setCowStyle } from './art.js';
 import { sound } from './audio.js';
 import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js';
 import { renderRoom, renderAptPanel, bindApartment } from './apartment.js';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js';
+import { openBookStack, playsLeft } from './bookstack.js';
 import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js';
 
 let view = 'shop';
@@ -22,11 +24,21 @@ function renderTop() {
   $('#stars').innerHTML = starsHTML(E.starInfo(s.reviewPoints).stars);
 }
 
+function renderBadges() {
+  const left = playsLeft();
+  $('#stackBadge').textContent = left ? String(left) : '';
+  const blooms = readyBlooms();
+  $('#patioBtn').classList.toggle('ready', blooms > 0);
+}
+
 function showView(v) {
   view = v;
   $('#shopView').classList.toggle('hidden', v !== 'shop');
   $('#aptView').classList.toggle('hidden', v !== 'apt');
+  $('#patioView').classList.toggle('hidden', v !== 'patio');
+  window.scrollTo(0, 0);
   if (v === 'apt') { renderRoom(); renderAptPanel(); }
+  else if (v === 'patio') { renderPatio(); renderPatioPanel(); }
   else { renderBookcase(); renderPanel(); }
 }
 
@@ -37,6 +49,8 @@ onChange((what) => {
   if (what === 'shelves') renderBookcase();
   if (view === 'shop' && (what === 'shelves' || what === 'upgrades' || what === 'stars')) renderPanel();
   if (what === 'apartment' && view === 'apt') { renderRoom(); renderAptPanel(); }
+  if (view === 'patio' && (what === 'patio' || what === 'money')) { renderPatioPanel(); }
+  if (what === 'all') { renderPatio(); renderPatioPanel(); }
   if (what === 'money' || what === 'hearts') {
     renderChurn();
     if (view === 'apt') renderAptPanel();
@@ -61,6 +75,11 @@ function frame(now) {
     renderChurn();
     // keep buy buttons' enabled state fresh as money comes in
     if (view === 'shop') refreshAffordability();
+    if (view === 'patio') {
+      tickPatio();
+      document.querySelectorAll('#patioPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
+    }
+    renderBadges();
   }
   if (now - lastSave > 5000) { lastSave = now; save(); }
   if (Date.now() - lastCloud > 3 * 60 * 1000) { lastCloud = Date.now(); syncCloud(); }
@@ -94,6 +113,10 @@ async function boot() {
   $('#settingsBtn').addEventListener('click', openSettings);
   document.querySelector('.chip.rate').addEventListener('click', openStats);
   $('#upBtn').addEventListener('click', () => showView('apt'));
+  $('#patioBtn').addEventListener('click', () => showView('patio'));
+  $('#patioBack').addEventListener('click', () => showView('shop'));
+  $('#stackBtn').addEventListener('click', () => openBookStack(renderBadges));
+  bindPatio();
   $('#downBtn').addEventListener('click', () => showView('shop'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) onHide(); else last = performance.now(); });
   window.addEventListener('pagehide', onHide);

@@ -25,6 +25,13 @@ export const FURNITURE2 = [
   { id: 'lemon-clock', name: 'Lemon wall clock', set: null, kind: 'wall', hearts: 15, w: 10 },
   { id: 'cherry-lights', name: 'Cherry string lights', set: null, kind: 'wall', hearts: 20, w: 34 },
   { id: 'pineapple-plant', name: 'Pineapple plant', set: null, kind: 'floor', hearts: 18, w: 9 },
+  { id: 'katrina-loveseat', name: 'Bat-wing velvet loveseat', set: 'katrina', kind: 'floor', hearts: 80, w: 32 },
+  { id: 'katrina-coffin', name: 'Coffin bookshelf', set: 'katrina', kind: 'floor', hearts: 60, w: 13 },
+  { id: 'katrina-candelabra', name: 'Candelabra', set: 'katrina', kind: 'floor', hearts: 35, w: 10 },
+  { id: 'katrina-catbed', name: 'Black cat in a velvet bed', set: 'katrina', kind: 'floor', hearts: 45, w: 15 },
+  { id: 'katrina-rug', name: 'Spiderweb lace rug', set: 'katrina', kind: 'rug', hearts: 30, w: 30 },
+  { id: 'katrina-mirror', name: 'Crescent moon mirror', set: 'katrina', kind: 'wall', hearts: 40, w: 13 },
+  { id: 'window-gothic', name: 'Gothic arch window', set: 'katrina', kind: 'wall', hearts: 40, w: 22, y0: 36, y1: 60 },
   { id: 'window-arch', name: 'Arched window', set: null, group: 'windows', kind: 'wall', hearts: 0, w: 26, starter: true, y0: 34, y1: 60 },
   { id: 'window-round', name: 'Round porthole window', set: null, group: 'windows', kind: 'wall', hearts: 20, w: 22, y0: 30, y1: 60 },
   { id: 'window-curtain', name: 'Gingham curtain window', set: null, group: 'windows', kind: 'wall', hearts: 25, w: 30, y0: 34, y1: 60 },
@@ -49,9 +56,61 @@ export const SETS2 = [
   { id: 'peach', name: 'Peach set' },
   { id: 'strawberry', name: 'Strawberry set' },
   { id: 'blueberry', name: 'Blueberry set' },
+  { id: 'katrina', name: 'The Katrina Collection' },
 ];
 
 export const F2 = {
+  'katrina-loveseat': () => `<svg viewBox="0 0 160 90"><defs><linearGradient id="kv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f8f"/><stop offset="1" stop-color="#4a2a66"/></linearGradient></defs>
+    <path d="M30 40 C14 18 0 22 4 8 C12 16 20 12 26 22 C28 12 36 10 40 20 C46 14 50 22 46 34Z" fill="#2e2236" ${st(2.4)}/>
+    <path d="M130 40 C146 18 160 22 156 8 C148 16 140 12 134 22 C132 12 124 10 120 20 C114 14 110 22 114 34Z" fill="#2e2236" ${st(2.4)}/>
+    <path d="M34 50 C34 20 126 20 126 50Z" fill="url(#kv)" ${st(2.8)}/>
+    ${[56, 80, 104].map((x) => `<circle cx="${x}" cy="36" r="2.2" fill="#e8d3ff"/>`).join('')}
+    <rect x="22" y="48" width="116" height="22" rx="10" fill="#5b3580" ${st(2.6)}/>
+    <rect x="16" y="42" width="20" height="30" rx="9" fill="#6b3f8f" ${st(2.4)}/><rect x="124" y="42" width="20" height="30" rx="9" fill="#6b3f8f" ${st(2.4)}/>
+    <path d="M24 70 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0" fill="#f3eaff" ${st(1.6)}/>
+    <ellipse cx="80" cy="54" rx="12" ry="6" fill="#2e2236" ${st(1.8)}/>${heart(80, 54, 7, '#ff8fb1')}
+    <path d="M30 76 L28 86 M130 76 L132 86" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/></svg>`,
+  'katrina-coffin': () => `<svg viewBox="0 0 60 120">
+    <path d="M18 4 H42 L56 30 L46 116 H14 L4 30Z" fill="#2e2236" ${st(2.8)}/>
+    <path d="M20 10 H40 L50 31 L41 110 H19 L10 31Z" fill="#4a2a66"/>
+    <path d="M10 44 H50 M12 70 H48 M14 94 H46" stroke="${OUT}" stroke-width="2.2"/>
+    ${[[14, 30, '#b79ad6'], [20, 32, '#ff8fb1'], [26, 28, '#e8d3ff'], [32, 33, '#9fd8c4']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="5" height="${44 - y}" rx="1" fill="${c}" ${st(1.2)}/>`).join('')}
+    <path d="M40 40 C36 36 40 32 43 35 C46 32 50 36 46 40 L43 43Z" fill="#ff8fb1" ${st(1.2)}/>
+    <circle cx="24" cy="62" r="5" fill="#fff6c2" ${st(1.4)}/><circle cx="26" cy="61" r="4" fill="#4a2a66"/>
+    ${[[16, 76, '#ff8fb1'], [22, 78, '#b79ad6'], [28, 75, '#e8d3ff'], [36, 77, '#9fb8e8']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="5" height="${94 - y}" rx="1" fill="${c}" ${st(1.2)}/>`).join('')}
+    <path d="M30 14 V24 M25 18 H35" stroke="#e8d3ff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  'katrina-candelabra': () => `<svg viewBox="0 0 50 110">
+    <circle cx="25" cy="20" r="22" fill="#fff3b0" opacity=".25"/>
+    <path d="M25 100 V52 M25 60 Q10 60 10 44 M25 60 Q40 60 40 44" stroke="#2e2236" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M25 100 V52 M25 60 Q10 60 10 44 M25 60 Q40 60 40 44" stroke="#8a7a9f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    ${[[10, 44], [25, 36], [40, 44]].map(([x, y]) => `<rect x="${x - 4}" y="${y - 16}" width="8" height="16" rx="2" fill="#f3eaff" ${st(1.6)}/><path d="M${x} ${y - 26} C${x - 5} ${y - 20} ${x - 2} ${y - 16} ${x} ${y - 16} C${x + 2} ${y - 16} ${x + 5} ${y - 20} ${x} ${y - 26}Z" fill="#ffd86b" ${st(1.3)}/><ellipse cx="${x}" cy="${y + 1}" rx="6" ry="2.4" fill="#2e2236"/>`).join('')}
+    <ellipse cx="25" cy="102" rx="13" ry="5" fill="#2e2236" ${st(2)}/></svg>`,
+  'katrina-catbed': () => `<svg viewBox="0 0 80 60">
+    <ellipse cx="40" cy="44" rx="36" ry="14" fill="#6b3f8f" ${st(2.5)}/><ellipse cx="40" cy="40" rx="27" ry="8" fill="#4a2a66"/>
+    <path d="M18 40 C18 24 30 20 40 22 C52 20 62 26 60 40Z" fill="#2e2236" ${st(2.3)}/>
+    <path d="M22 26 L20 14 L30 22Z M38 22 L44 12 L46 24Z" fill="#2e2236" ${st(2)} />
+    <path d="M23 24 L22 18 L27 22Z" fill="#ff8fb1"/>
+    <path d="M24 30 Q27 32 30 30 M36 30 Q39 32 42 30" stroke="#ffd86b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M32 35 l-1.5 1.5 l1.5 1 l1.5 -1Z" fill="#ff8fb1"/>
+    <path d="M60 38 C70 36 70 26 64 24" stroke="#2e2236" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <text x="64" y="16" font-size="9" font-weight="800" fill="#b79ad6" font-family="Cherry Bomb One, sans-serif">z</text></svg>`,
+  'katrina-rug': () => `<svg viewBox="0 0 150 56">
+    <ellipse cx="75" cy="28" rx="72" ry="25" fill="#3a2540" ${st(2.5)}/>
+    ${[0, 30, 60, 90, 120, 150].map((a) => { const r = a * Math.PI / 180; return `<path d="M75 28 L${75 + 68 * Math.cos(r)} ${28 + 23 * Math.sin(r)} M75 28 L${75 - 68 * Math.cos(r)} ${28 - 23 * Math.sin(r)}" stroke="#e8d3ff" stroke-width="1.4" opacity=".8"/>`; }).join('')}
+    ${[0.3, 0.55, 0.8].map((k) => `<ellipse cx="75" cy="28" rx="${68 * k}" ry="${23 * k}" fill="none" stroke="#e8d3ff" stroke-width="1.4" stroke-dasharray="6 3" opacity=".8"/>`).join('')}
+    ${Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return `<circle cx="${75 + 72 * Math.cos(a)}" cy="${28 + 25 * Math.sin(a)}" r="3" fill="#f3eaff" ${st(1)}/>`; }).join('')}</svg>`,
+  'katrina-mirror': () => `<svg viewBox="0 0 60 70">
+    <path d="M34 4 A30 30 0 1 0 34 64 A24 24 0 1 1 34 4Z" fill="#c9a24a" ${st(2.4)}/>
+    <ellipse cx="34" cy="34" rx="14" ry="20" fill="#d9e6f7" ${st(2)}/><path d="M28 24 Q30 20 34 20" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M30 48 L32 52 L36 52 L33 55 L34 59 L30 57 L26 59 L27 55 L24 52 L28 52Z" fill="#fff3b0" ${st(1)}/></svg>`,
+  'window-gothic': () => { const sh = '<path d="M6 96 V44 Q6 20 40 4 Q74 20 74 44 V96Z"/>'; return `<svg viewBox="0 0 80 100"><defs><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2450"/><stop offset="1" stop-color="#6b4f9a"/></linearGradient></defs>
+    <path d="M6 96 V44 Q6 20 40 4 Q74 20 74 44 V96Z" fill="url(#gn)"/>
+    <path d="M52 22 A10 10 0 1 0 58 38 A8 8 0 1 1 52 22Z" fill="#fff3b0"/>
+    ${[[18, 30], [26, 52], [60, 56], [16, 70], [48, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}
+    <path d="M22 62 q4 -4 8 0 q4 -4 8 0 q-4 1 -8 4 q-4 -3 -8 -4Z" fill="#1d1626"/>
+    <path d="M6 96 V44 Q6 20 40 4 Q74 20 74 44 V96Z" fill="none" stroke="#2e2236" stroke-width="5"/><path d="M6 96 V44 Q6 20 40 4 Q74 20 74 44 V96Z" fill="none" ${st(2)}/>
+    <path d="M40 6 V96 M6 54 H74" stroke="#2e2236" stroke-width="3"/>
+    <rect x="0" y="90" width="80" height="9" rx="3" fill="#4a2a66" ${st(2.2)}/></svg>`; },
   'window-arch': () => { const sh = '<path d="M4 96 V40 A36 36 0 0 1 76 40 V96Z"/>'; return `<svg viewBox="0 0 80 100">${view(sh, 80, 100)}
     <path d="M4 96 V40 A36 36 0 0 1 76 40 V96Z" fill="none" ${st(3)}/><path d="M40 4 V96" stroke="${OUT}" stroke-width="3"/>
     <rect x="0" y="90" width="80" height="9" rx="3" fill="#fff" ${st(2.4)}/></svg>`; },

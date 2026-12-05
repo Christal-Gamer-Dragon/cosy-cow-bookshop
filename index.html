@@ -51,6 +51,10 @@
           <button class="pill churn-pill" id="churnBtn"><span class="ico" data-icon="churn"></span><span id="churnText">Churn</span></button>
           <button class="pill upstairs" id="upBtn"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
         </div>
+        <div class="actionbar second">
+          <button class="pill patio-pill" id="patioBtn"><span class="ico" data-icon="flower"></span><span>Patio</span></button>
+          <button class="pill stack-pill" id="stackBtn"><span class="ico" data-icon="books"></span><span>Book Stack</span><span class="badge" id="stackBadge"></span></button>
+        </div>
 
         <nav class="tabs" role="tablist">
           <button class="tab active" data-tab="shelves" role="tab">Shelves</button>
@@ -59,6 +63,17 @@
           <button class="tab" data-tab="decor" role="tab">Decor</button>
         </nav>
         <div class="panel" id="panel"></div>
+      </section>
+
+      <section id="patioView" class="view hidden">
+        <div class="apt-tools">
+          <button class="pill" id="patioBack"><span class="ico" data-icon="door"></span><span>Back to shop</span></button>
+        </div>
+        <div id="patio" class="patio">
+          <div class="patio-sky"></div><div class="patio-fence"></div><div class="patio-grass"></div>
+          <div class="patio-slots" id="patioSlots"></div>
+        </div>
+        <div class="panel apt-panel" id="patioPanel"></div>
       </section>
 
       <section id="aptView" class="view hidden">

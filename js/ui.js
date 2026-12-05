@@ -32,7 +32,7 @@ export function ago(t) {
 }
 
 export function duration(secs) {
-  if (secs < 3600) return `${Math.max(1, Math.round(secs / 60))} minutes`;
+  if (secs < 3600) { const m = Math.max(1, Math.round(secs / 60)); return `${m} minute${m === 1 ? "" : "s"}`; }
   if (secs < 86400 * 1.5) { const h = Math.round(secs / 3600); return `${h} hour${h === 1 ? '' : 's'}`; }
   const d = Math.round(secs / 86400); return `${d} day${d === 1 ? '' : 's'}`;
 }

@@ -60,8 +60,12 @@ export function completedSets(s) {
   return SETS.filter((set) => FURNITURE.filter((f) => f.set === set.id).every((f) => placedIds.has(f.id)));
 }
 
+export function bloomedFlowers(s) {
+  return ((s.patio && s.patio.slots) || []).filter((x) => x && x.rewarded).length;
+}
+
 export function decorMult(s) {
-  return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length;
+  return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s);
 }
 
 // Average money from one cow's visit, including tips, second books and decor.

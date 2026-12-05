@@ -2,6 +2,7 @@
 import * as E from './economy.js';
 import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js';
 import { saveNow, safetyBackup } from './save.js';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js';
 import { toast, confetti, money } from './ui.js';
 import { play } from './audio.js';
 
@@ -236,3 +237,76 @@ export function replaceState(next, label) {
 }
 
 export { E, SHELVES, UPGRADES, SETS, money };
+
+// ---------- patio garden ----------
+function spend(amount) {
+  const s = G.state;
+  if (s.money < amount) return false;
+  s.money -= amount;
+  return true;
+}
+
+export function unlockSlot(i) {
+  const p = G.state.patio;
+  if (i !== p.unlocked || !spend(SLOT_COSTS[i])) return false;
+  p.unlocked += 1;
+  play('yay');
+  save(); changed('patio');
+  return true;
+}
+
+export function buyPot(i, potId) {
+  const p = G.state.patio;
+  const pot = POTS.find((x) => x.id === potId);
+  if (!pot || i >= p.unlocked || (p.slots[i] && p.slots[i].pot) || !spend(pot.price)) return false;
+  p.slots[i] = { pot: potId, seed: null, planted: 0, watered: false, rewarded: false };
+  play('coin');
+  addReview(E.REVIEW.decor);
+  save(); changed('patio');
+  return true;
+}
+
+export function plantSeed(i, seedId) {
+  const slot = G.state.patio.slots[i];
+  const seed = SEEDS.find((x) => x.id === seedId);
+  if (!seed || !slot || slot.seed || !spend(seed.price)) return false;
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false });
+  play('pat');
+  save(); changed('patio');
+  return true;
+}
+
+export function waterPlant(i) {
+  const slot = G.state.patio.slots[i];
+  if (!slot || !slot.seed || slot.watered || growth(slot) >= 1) return false;
+  // Keep the progress fraction the same, then shorten what is left by a quarter.
+  const g = growth(slot);
+  const seed = SEEDS.find((x) => x.id === slot.seed);
+  const full = seed.hours * 3600 * 1000;
+  const doneMs = g * full;
+  slot.watered = true;
+  slot.planted = Date.now() - doneMs * 0.75;
+  play('tap');
+  save(); changed('patio');
+  return true;
+}
+
+export function collectBloom(i) {
+  const s = G.state;
+  const slot = s.patio.slots[i];
+  if (!slot || !slot.seed || slot.rewarded || growth(slot) < 1) return false;
+  slot.rewarded = true;
+  s.hearts += BLOOM_REWARD.hearts;
+  addReview(BLOOM_REWARD.points);
+  play('yay'); confetti(30);
+  save(); changed('patio');
+  return true;
+}
+
+export function digUp(i) {
+  const slot = G.state.patio.slots[i];
+  if (!slot || !slot.seed) return false;
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false });
+  save(); changed('patio');
+  return true;
+}

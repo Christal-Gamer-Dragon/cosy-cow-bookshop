@@ -1,5 +1,5 @@
 // The shape of a saved shop, and how old saves are upgraded to the current shape.
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function newState(now = Date.now()) {
   return {
@@ -19,6 +19,8 @@ export function newState(now = Date.now()) {
     cowsMet: {},
     totals: { sales: 0, cows: 0, pats: 0, perfect: 0, recs: 0, earned: 0, byShelf: {} },
     daily: {},
+    patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
+    games: { stackBest: 0, stackDay: '', stackPlays: 0 },
     shopLook: { wall: 'mint-gingham', floor: 'honey' },
     apartment: {
       owned: { mattress: 1, crate: 1, 'window-arch': 1 },
@@ -35,7 +37,7 @@ export function newState(now = Date.now()) {
       reviewed: {},
     },
     settings: {
-      cowStyle: 'mochiplush',
+      cowStyle: 'sweet',
       sound: false,
       tourDone: false,
       homeTipShown: false,
@@ -59,6 +61,11 @@ const MIGRATIONS = {
       a.nextUid = a.nextUid || a.placed.length + 1;
       a.placed.push({ uid: a.nextUid++, id: 'window-arch', x: 51, y: 46, flip: false });
     }
+    return s;
+  },
+  // 2 -> 3: Sweetheart became the default cow look.
+  2: (s) => {
+    if (s.settings && (!s.settings.cowStyle || s.settings.cowStyle === 'mochiplush')) s.settings.cowStyle = 'sweet';
     return s;
   },
 };

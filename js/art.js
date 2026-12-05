@@ -60,8 +60,8 @@ export function accessoryAt(kind, o) {
 
 // A round little cow seen from the front. mood: 'normal' | 'happy' | 'sleepy'
 // Which cow look to draw: 'classic' or a key of COW_STYLES. Set from the player's settings.
-let cowStyle = 'mochiplush';
-export function setCowStyle(style) { cowStyle = style === 'classic' || COW_STYLES[style] ? style : 'mochiplush'; }
+let cowStyle = 'sweet';
+export function setCowStyle(style) { cowStyle = style === 'classic' || COW_STYLES[style] ? style : 'sweet'; }
 export const COW_STYLE_CHOICES = [['sweet', 'Sweetheart'], ['mochiplush', 'Mochi plush'], ['mochi', 'Mochi'], ['plush', 'Plushie'], ['classic', 'Classic']];
 
 export function cowSVG(cow, mood = 'normal') {
@@ -212,6 +212,8 @@ export function furnitureSVG(id, cows) {
 }
 
 export const ICONS = {
+  flower: `<svg viewBox="0 0 24 24"><path d="M12 13 V22" stroke="#6cbf5c" stroke-width="2.4" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="12" cy="9" rx="3" ry="4.6" transform="rotate(${a} 12 9) translate(0 -4)" fill="#ff8fb1" stroke="#6b4a3f" stroke-width="1.3"/>`).join('')}<circle cx="12" cy="9" r="2.6" fill="#ffd86b" stroke="#6b4a3f" stroke-width="1.2"/></svg>`,
+  books: `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="#6b4a3f" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="#6b4a3f" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="#6b4a3f" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`,
   stats: `<svg viewBox="0 0 24 24"><rect x="3" y="12" width="5" height="9" rx="1.5" fill="#ff8fb1" stroke="#6b4a3f" stroke-width="1.8"/><rect x="9.5" y="7" width="5" height="14" rx="1.5" fill="#ffd86b" stroke="#6b4a3f" stroke-width="1.8"/><rect x="16" y="3" width="5" height="18" rx="1.5" fill="#9fd8c4" stroke="#6b4a3f" stroke-width="1.8"/></svg>`,
   coin: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd36e" stroke="${OUT}" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#e8b04a" stroke-width="1.6"/><path d="M12 8 v8 M10 9.5 h3.2 a1.5 1.5 0 0 1 0 3 h-2.4 a1.5 1.5 0 0 0 0 3 H14" stroke="${OUT}" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
   heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C4 15 1 10 4 6 C6.5 3 10 4 12 7 C14 4 17.5 3 20 6 C23 10 20 15 12 21Z" fill="#ff8fab" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="8" cy="8" rx="2" ry="1.3" fill="#fff" opacity=".7"/></svg>`,

@@ -158,6 +158,8 @@ export const WALLPAPERS = [
   { id: 'lemon-stripes', name: 'Lemon stripes', hearts: 20 },
   { id: 'watermelon', name: 'Watermelon pink', hearts: 20 },
   { id: 'polka', name: 'Polka dots', hearts: 15 },
+  { id: 'katrina-damask', name: 'Katrina bats and moons', hearts: 30 },
+  { id: 'katrina-stars', name: 'Katrina midnight stars', hearts: 25 },
 ];
 
 export const FLOORS = [
@@ -170,6 +172,8 @@ export const FLOORS = [
   { id: 'cherry', name: 'Cherry wood planks', hearts: 20 },
   { id: 'pink-checker', name: 'Pink checker', hearts: 20 },
   { id: 'picnic', name: 'Picnic gingham', hearts: 20 },
+  { id: 'katrina-checker', name: 'Katrina lilac checker', hearts: 25 },
+  { id: 'katrina-ebony', name: 'Katrina ebony planks', hearts: 20 },
 ];
 
 // Words for cloud codes. Four of these plus four digits make a code that is hard to guess.

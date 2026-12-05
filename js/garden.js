@@ -1,0 +1,121 @@
+// Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
+// the game is closed, and stay on the patio as decor once they bloom.
+import { heart } from './cowstyles.js';
+
+const OUT = '#6b4a3f';
+
+export const POTS = [
+  { id: 'terracotta', name: 'Terracotta pot', price: 60 },
+  { id: 'gingham', name: 'Pink gingham pot', price: 150 },
+  { id: 'teacup', name: 'Teacup planter', price: 300 },
+  { id: 'milk', name: 'Milk bottle planter', price: 450 },
+  { id: 'cowprint', name: 'Cow-print pot', price: 800 },
+];
+
+export const SEEDS = [
+  { id: 'daisy', name: 'Daisies', price: 20, hours: 1 },
+  { id: 'tulip', name: 'Tulips', price: 40, hours: 2 },
+  { id: 'lavender', name: 'Lavender', price: 60, hours: 3 },
+  { id: 'sunflower', name: 'Sunflower', price: 80, hours: 4 },
+  { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5 },
+  { id: 'rose', name: 'Pink roses', price: 150, hours: 6 },
+  { id: 'peony', name: 'Peonies', price: 250, hours: 8 },
+];
+
+// Eight pot spots. The first four are free; the rest open for money.
+export const SLOT_COSTS = [0, 0, 0, 0, 1000, 2500, 5000, 10000];
+export const BLOOM_REWARD = { hearts: 2, points: 5 };
+
+export function growth(slot, now = Date.now()) {
+  if (!slot || !slot.seed) return 0;
+  const seed = SEEDS.find((x) => x.id === slot.seed);
+  const total = seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1);
+  return Math.min(1, Math.max(0, (now - slot.planted) / total));
+}
+
+export function stageOf(g) {
+  return g >= 1 ? 3 : g >= 0.66 ? 2 : g >= 0.33 ? 1 : 0;
+}
+
+export function timeLeft(slot, now = Date.now()) {
+  const seed = SEEDS.find((x) => x.id === slot.seed);
+  const total = seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1);
+  return Math.max(0, slot.planted + total - now) / 1000;
+}
+
+// ---------- art ----------
+function potSVG(id) {
+  switch (id) {
+    case 'gingham':
+      return `<defs><pattern id="pg" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#ff8fb1" opacity=".55"/><rect width="6" height="3" fill="#ff8fb1" opacity=".55"/></pattern></defs>
+        <path d="M14 70 H46 L42 96 H18Z" fill="url(#pg)" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/><rect x="11" y="65" width="38" height="8" rx="3" fill="#ff8fb1" stroke="${OUT}" stroke-width="2.2"/>`;
+    case 'teacup':
+      return `<path d="M10 68 H50 Q50 92 30 92 Q10 92 10 68Z" fill="#fff" stroke="${OUT}" stroke-width="2.4"/>
+        <path d="M50 72 Q58 72 57 79 Q56 85 48 84" stroke="${OUT}" stroke-width="2.4" fill="none"/>
+        <ellipse cx="30" cy="95" rx="22" ry="3.5" fill="#ffc9d9" stroke="${OUT}" stroke-width="2"/>${heart(30, 79, 10, '#ff8fb1')}
+        <path d="M12 68 H48" stroke="#a9c8f5" stroke-width="3"/>`;
+    case 'milk':
+      return `<path d="M22 62 H38 V66 Q46 70 46 78 V94 Q46 97 43 97 H17 Q14 97 14 94 V78 Q14 70 22 66Z" fill="#fdfcff" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="20" y="60" width="20" height="5" rx="2" fill="#9fd8c4" stroke="${OUT}" stroke-width="2"/>
+        <rect x="18" y="80" width="24" height="9" rx="2" fill="#9fd8c4"/><path d="M22 84.5 H38" stroke="#fff" stroke-width="1.6"/>`;
+    case 'cowprint':
+      return `<path d="M12 70 H48 L44 96 H16Z" fill="#fff" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse cx="22" cy="80" rx="5" ry="4" fill="${OUT}"/><ellipse cx="38" cy="88" rx="4" ry="3" fill="${OUT}"/><circle cx="36" cy="76" r="2.4" fill="${OUT}"/>
+        <rect x="9" y="65" width="42" height="8" rx="3" fill="#ffc9d9" stroke="${OUT}" stroke-width="2.2"/>`;
+    default:
+      return `<path d="M14 70 H46 L42 96 H18Z" fill="#e08a5a" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="11" y="65" width="38" height="8" rx="3" fill="#f0a070" stroke="${OUT}" stroke-width="2.2"/>`;
+  }
+}
+
+const stem = (h, x = 30) => `<path d="M${x} 66 V${66 - h}" stroke="#6cbf5c" stroke-width="3" stroke-linecap="round"/>`;
+const leafPair = (y) => `<path d="M30 ${y} C22 ${y - 6} 16 ${y - 2} 16 ${y - 8} C24 ${y - 10} 28 ${y - 6} 30 ${y}Z M30 ${y} C38 ${y - 6} 44 ${y - 2} 44 ${y - 8} C36 ${y - 10} 32 ${y - 6} 30 ${y}Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.6"/>`;
+const petals = (x, y, n, rx, ry, d, c, center) => `<g transform="translate(${x} ${y})">${Array.from({ length: n }, (_, i) => `<ellipse rx="${rx}" ry="${ry}" transform="rotate(${(360 / n) * i}) translate(0 -${d})" fill="${c}" stroke="${OUT}" stroke-width="1.4"/>`).join('')}<circle r="${d * 0.7}" fill="${center}" stroke="${OUT}" stroke-width="1.3"/></g>`;
+
+function bloomSVG(seed) {
+  switch (seed) {
+    case 'daisy':
+      return stem(22, 22) + stem(30, 38) + leafPair(56) + petals(22, 42, 8, 2.6, 5, 5, '#fff', '#ffd86b') + petals(38, 34, 8, 2.6, 5, 5, '#fff', '#ffd86b');
+    case 'tulip':
+      return stem(26, 20) + stem(32, 40) + leafPair(58) + [[20, 40, '#ff8fb1'], [40, 34, '#ffd86b']].map(([x, y, c]) => `<path d="M${x - 7} ${y} Q${x - 7} ${y - 12} ${x - 3} ${y - 10} L${x} ${y - 14} L${x + 3} ${y - 10} Q${x + 7} ${y - 12} ${x + 7} ${y} Q${x} ${y + 6} ${x - 7} ${y}Z" fill="${c}" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>`).join('');
+    case 'lavender':
+      return [18, 30, 42].map((x, i) => `<path d="M${x} 66 V${30 + i * 2}" stroke="#6cbf5c" stroke-width="2.4"/>${Array.from({ length: 5 }, (_, k) => `<ellipse cx="${x}" cy="${32 + i * 2 + k * 5}" rx="3.4" ry="3" fill="#b9a3ec" stroke="${OUT}" stroke-width="1.1"/>`).join('')}`).join('');
+    case 'sunflower':
+      return stem(44) + leafPair(52) + petals(30, 20, 12, 3, 6.5, 9, '#ffd36e', '#8a5a3a');
+    case 'strawberry':
+      return stem(18, 22) + stem(22, 38) + `<ellipse cx="18" cy="46" rx="9" ry="5" fill="#8fd16f" stroke="${OUT}" stroke-width="1.6"/><ellipse cx="42" cy="42" rx="9" ry="5" fill="#8fd16f" stroke="${OUT}" stroke-width="1.6"/>` +
+        [[24, 52], [36, 56], [30, 44]].map(([x, y]) => `<path d="M${x} ${y - 5} C${x - 6} ${y - 5} ${x - 6} ${y + 3} ${x} ${y + 7} C${x + 6} ${y + 3} ${x + 6} ${y - 5} ${x} ${y - 5}Z" fill="#ff5c7a" stroke="${OUT}" stroke-width="1.5"/><path d="M${x - 3} ${y - 5} L${x} ${y - 8} L${x + 3} ${y - 5}Z" fill="#6cc46c"/>`).join('') + petals(14, 36, 5, 2.4, 3.6, 3.6, '#fff', '#ffd86b');
+    case 'rose':
+      return stem(28, 22) + stem(36, 38) + leafPair(58) + [[22, 36], [38, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.8"/><path d="M${x - 4} ${y} Q${x} ${y - 6} ${x + 4} ${y - 1} Q${x} ${y + 4} ${x - 2} ${y - 1}" stroke="${OUT}" stroke-width="1.4" fill="none"/>`).join('');
+    case 'peony':
+      return stem(30) + leafPair(56) + `<g transform="translate(30 28)">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="8" ry="10" transform="rotate(${a}) translate(0 -6)" fill="#ffc9d9" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
+        ${[30, 150, 270].map((a) => `<ellipse rx="5" ry="6.5" transform="rotate(${a}) translate(0 -3)" fill="#ff9fbd" stroke="${OUT}" stroke-width="1.3"/>`).join('')}<circle r="3" fill="#ffd86b" stroke="${OUT}" stroke-width="1.2"/></g>`;
+    default:
+      return '';
+  }
+}
+
+function growingSVG(stage) {
+  if (stage === 0) return `<path d="M30 66 V58" stroke="#6cbf5c" stroke-width="3" stroke-linecap="round"/><path d="M30 60 C26 56 22 58 22 54 C26 52 29 55 30 60Z M30 60 C34 56 38 58 38 54 C34 52 31 55 30 60Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.4"/>`;
+  if (stage === 1) return stem(22) + leafPair(60) + leafPair(50);
+  return stem(32) + leafPair(60) + leafPair(48) + `<ellipse cx="30" cy="32" rx="5" ry="7" fill="#9bd48a" stroke="${OUT}" stroke-width="1.6"/><path d="M27 30 Q30 24 33 30" fill="#ffc9d9" stroke="${OUT}" stroke-width="1.2"/>`;
+}
+
+export function slotSVG(slot, g) {
+  if (!slot || !slot.pot) {
+    return `<svg viewBox="0 0 60 100"><ellipse cx="30" cy="92" rx="20" ry="6" fill="rgba(107,74,63,.18)" stroke="${OUT}" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="30" y="80" text-anchor="middle" font-size="20" font-weight="800" fill="${OUT}" opacity=".45" font-family="Cherry Bomb One, sans-serif">+</text></svg>`;
+  }
+  const stage = stageOf(g);
+  const plant = !slot.seed ? '' : stage === 3 ? bloomSVG(slot.seed) : growingSVG(stage);
+  const soil = slot.seed ? `<ellipse cx="30" cy="68" rx="16" ry="3" fill="#8a5a3a"/>` : '';
+  return `<svg viewBox="0 0 60 100"><ellipse cx="30" cy="97" rx="18" ry="3" fill="rgba(107,74,63,.2)"/>${plant}${potSVG(slot.pot)}${soil}</svg>`;
+}
+
+export function potPreviewSVG(id) {
+  return `<svg viewBox="0 0 60 100">${potSVG(id)}</svg>`;
+}
+
+export function seedPreviewSVG(id) {
+  return `<svg viewBox="0 0 60 100">${bloomSVG(id)}${potSVG('terracotta')}</svg>`;
+}

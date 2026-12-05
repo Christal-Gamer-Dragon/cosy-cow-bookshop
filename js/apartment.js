@@ -30,7 +30,7 @@ export function renderRoom() {
     el.style.left = p.x + '%';
     el.style.top = p.y + '%';
     el.style.width = f.w + '%';
-    el.style.zIndex = f.kind === 'rug' ? 5 : f.group === 'windows' ? 6 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
+    el.style.zIndex = f.kind === 'rug' ? 5 : f.id.startsWith('window-') ? 6 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
     el.dataset.uid = p.uid;
     el.innerHTML = furnitureSVG(p.id, COWS);
     el.addEventListener('pointerdown', (e) => startDrag(e, p, el));
