@@ -1049,3 +1049,36 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .scratch-wrap > svg { width: 100%; display: block; }
 .scratch-wrap .scratch-marks { position: absolute; left: 35%; top: 14%; width: 30%; height: 62%; }
 .scratch-wrap .scratch-marks svg { width: 100%; height: 100%; display: block; }
+
+/* rare cow visits */
+.cow.rare .rfx { position: absolute; inset: 0; pointer-events: none; }
+.cow.rare .rfx svg { width: 100%; height: 100%; display: block; }
+.cow.rare .body { filter: drop-shadow(0 0 6px rgba(255, 236, 160, .9)); }
+.cow.rare-golden .body { filter: drop-shadow(0 0 8px #ffd34d) drop-shadow(0 0 3px #fff3a6); }
+.rfx-orbit { position: absolute; left: 50%; top: 42%; width: 0; height: 0; animation: rfxSpin 3.2s linear infinite; }
+.rfx-orbit i { position: absolute; width: 18px; height: 18px; margin: -9px; transform: rotate(calc(var(--i) * 120deg)) translateX(clamp(30px, 9vw, 46px)) rotate(calc(var(--i) * -120deg)); }
+.rfx-orbit.bees { animation-duration: 2.4s; }
+.rfx-orbit.bees i { width: 20px; height: 17px; transform: rotate(calc(var(--i) * 180deg)) translate(clamp(32px, 9vw, 46px), -14px); animation: rfxBuzz .25s ease-in-out infinite alternate; }
+.rfx-orbit.sparks { animation-duration: 4s; }
+.rfx-orbit.sparks i { width: 12px; height: 12px; transform: rotate(calc(var(--i) * 90deg)) translateX(clamp(30px, 9vw, 44px)); animation: rfxTwinkle 1s ease-in-out infinite alternate; animation-delay: calc(var(--i) * .25s); }
+@keyframes rfxSpin { to { transform: rotate(360deg); } }
+@keyframes rfxBuzz { to { margin-top: -12px; } }
+@keyframes rfxTwinkle { from { opacity: .3; scale: .6; } to { opacity: 1; scale: 1.1; } }
+.rfx-rainbow { position: absolute; left: 0; right: 0; top: -22%; height: 34%; opacity: .9; animation: rfxFloat 2.4s ease-in-out infinite alternate; }
+@keyframes rfxFloat { to { transform: translateY(-5px); } }
+.rfx-trail { position: absolute; left: 10%; right: 10%; bottom: -4%; height: 26%; }
+.rfx-trail i { position: absolute; bottom: 0; width: 42%; height: 100%; left: calc(var(--i) * 30%); animation: rfxPuff 1.8s ease-out infinite; animation-delay: calc(var(--i) * .6s); opacity: 0; }
+@keyframes rfxPuff { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: .95; } 100% { opacity: 0; transform: translateY(-12px) scale(1.1); } }
+.rfx-fall { position: absolute; left: -10%; right: -10%; top: -30%; bottom: 0; overflow: visible; }
+.rfx-fall i { position: absolute; top: 0; width: 9px; height: 13px; left: calc(8% + var(--i) * 20%); opacity: 0; animation: rfxPetal 2.6s linear infinite; animation-delay: calc(var(--i) * .5s); }
+@keyframes rfxPetal { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, 120px) rotate(300deg); } }
+.rfx-glow { position: absolute; left: 50%; top: 55%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; animation: rfxPulse 1.8s ease-in-out infinite alternate; z-index: -1; }
+.rfx-glow.marigold { background: radial-gradient(rgba(255, 179, 71, .45), transparent 65%); }
+.rfx-glow.golden { background: radial-gradient(rgba(255, 220, 90, .6), transparent 65%); }
+@keyframes rfxPulse { from { opacity: .55; scale: .9; } to { opacity: 1; scale: 1.08; } }
+.rfx-beam { position: absolute; left: 20%; right: 20%; bottom: 0; height: 260%; background: linear-gradient(to top, rgba(255, 230, 120, .55), rgba(255, 243, 166, 0)); clip-path: polygon(20% 100%, 80% 100%, 100% 0, 0 0); animation: rfxPulse 1.4s ease-in-out infinite alternate; z-index: -1; }
+.rfx-burst { position: absolute; width: 0; height: 0; z-index: 400; pointer-events: none; }
+.rfx-burst i { position: absolute; width: 16px; height: 16px; margin: -8px; animation: rfxBurst 1.3s ease-out forwards; animation-delay: var(--d); transform: rotate(var(--a)); opacity: 0; }
+@keyframes rfxBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(60px) scale(1.1); } }
+.rfx-burst i svg { width: 100%; height: 100%; display: block; }
+.floater.rare-tip { color: #c98a00; font-weight: 800; text-shadow: 0 1px 0 #fff, 0 0 6px #fff3a6; white-space: nowrap; }
