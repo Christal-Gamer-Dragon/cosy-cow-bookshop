@@ -1,19 +1,19 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052156';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052156';
-import { furnitureSVG } from './art.js?v=202612052156';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052156';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052156';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052228';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052228';
+import { furnitureSVG } from './art.js?v=202612052228';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052228';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052228';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052156';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052156';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052156';
-import { COUNTERS } from './counters.js?v=202612052156';
-import { CHURNS } from './churns.js?v=202612052156';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052156';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052156';
-import { play } from './audio.js?v=202612052156';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052228';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052228';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052228';
+import { COUNTERS } from './counters.js?v=202612052228';
+import { CHURNS } from './churns.js?v=202612052228';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052228';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052228';
+import { play } from './audio.js?v=202612052228';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -391,14 +391,14 @@ export function renderPanel() {
 function renderShelves() {
   const s = G.state;
   const next = E.nextLockedShelf(s);
-  let html = `<p class="hint">Each cow buys a book from one shelf. New shelves bring new books and new cow friends. Restocking with nicer editions adds 20 cents per book.</p>`;
+  let html = `<p class="hint">Each cow buys a book from one shelf. New shelves bring new books and new cow friends. Upgrade a shelf with nicer editions to add 20 cents to every book it sells.</p>`;
   for (const sh of SHELVES) {
     if (E.isUnlocked(s, sh.id)) {
       const c = E.restockCost(s, sh.id);
       const lvl = s.shelves[sh.id];
       html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}</div>
-        <div class="sub">Books sell for ${moneyExact(E.shelfPrice(s, sh.id))}</div><div class="lvl">Restocked ${lvl} of 10</div></div>
-        ${c == null ? '<span class="lvl">Fully stocked</span>' : `<button class="buy" data-restock="${sh.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>Restock ${money(c)}</button>`}</div>`;
+        <div class="sub">Books sell for ${moneyExact(E.shelfPrice(s, sh.id))}</div><div class="lvl">Shelf level ${lvl} of 10 &middot; +20¢ per book each level</div></div>
+        ${c == null ? '<span class="lvl">Max level!</span>' : `<button class="buy" data-restock="${sh.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>Upgrade ${money(c)}</button>`}</div>`;
     } else if (next && next.id === sh.id) {
       html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}</div><div class="sub">New bookcase and stock. Books sell for $${sh.price}.</div></div>
         <button class="buy pink" data-unlock="${sh.id}" data-cost="${sh.cost}" ${s.money < sh.cost ? 'disabled' : ''}>Unlock ${money(sh.cost)}</button></div>`;
@@ -478,7 +478,7 @@ function confirmFair() {
   const bonus = Math.round(E.FAIR_BONUS * 100);
   openModal(`<div class="fair-big">${FAIR_ICON}</div><h2>Host Book Fair ${(s.fairs || 0) + 1}?</h2>
     <p>Every cow in town comes to buy your books! Afterwards you start a fresh little shop that sells <b>${bonus}% more</b>, forever.</p>
-    <div class="fair-lists"><div><b>Starts fresh</b><br>Coins, shelves, restocks, upgrades</div>
+    <div class="fair-lists"><div><b>Starts fresh</b><br>Coins, shelves, shelf levels, upgrades</div>
     <div><b>You keep</b><br>Stars, hearts, home, patio, decor, cows met, stickers and games</div></div>
     <p class="small">You also get hearts and 300 review points. A backup is saved first, just in case.</p>
     <div class="btns"><button class="pill" id="fairNo">Not yet</button><button class="pill go" id="fairYes">Host the fair!</button></div>`);
