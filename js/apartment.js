@@ -1,4 +1,5 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
+<<<<<<< Updated upstream
 import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052029';
 import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052029';
 import { furnitureSVG } from './art.js?v=202612052029';
@@ -8,6 +9,17 @@ import { play } from './audio.js?v=202612052029';
 import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052029';
 import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES } from './spirits.js?v=202612052029';
 import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052029';
+=======
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052029';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052029';
+import { furnitureSVG } from './art.js?v=202612052029';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052029';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612052029';
+import { play } from './audio.js?v=202612052029';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052029';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052029';
+import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052029';
+>>>>>>> Stashed changes
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -131,22 +143,32 @@ const spiritState = () => {
   return sp;
 };
 
+let spiritPick = null;
 function spiritsHTML() {
   const s = G.state;
   const sp = spiritState();
-  const shown = SPIRITS.find((x) => x.id === sp.shown);
   const hasPed = (s.apartment.owned['spirit-pedestal'] || 0) > 0;
+  const pick = SPIRITS.find((x) => x.id === spiritPick) || SPIRITS.find((x) => x.id === sp.shown) || SPIRITS[0];
+  const [rar, mood, story] = LORE[pick.id] || ['common', '', ''];
+  const R = RARITY[rar];
+  const own = sp.owned.includes(pick.id);
+  const action = !own ? `<button class="pill go sp-act" data-spiritbuy="${pick.id}" ${s.hearts < pick.hearts ? 'disabled' : ''}>Adopt for ${ico('heart')} ${pick.hearts}</button>`
+    : sp.shown === pick.id ? `<button class="pill sp-act on" data-spiritshow="">On display ✓</button>`
+      : `<button class="pill go sp-act" data-spiritshow="${pick.id}">Put on display</button>`;
   let html = `<button class="pill small back-btn" data-view="grid">‹ All collections</button>`;
-  html += `<div class="set-banner"><div class="set-thumb">${furnitureSVG('spirit-pedestal', COWS)}</div><div><h3>Spirit plushies</h3><div class="sub">Collect fuzzy spirits and show one at a time on your display pedestal. ${shown ? `<b>${esc(shown.name)}</b> is on display.` : hasPed ? 'Tap Display on a spirit you own.' : 'Get the pedestal first, then collect spirits.'}</div></div></div>`;
-  html += groupItems({ id: 'spirits', group: true }).map(itemRow).join('');
-  html += `<div class="section-title">Spirits <span class="coin-note">(${sp.owned.length} of ${SPIRITS.length} collected)</span></div>`;
+  html += `<div class="sp-hero" style="--a:${pick.glow || pick.c2};--b:${pick.c1}">
+    <div class="sp-hero-art">${hasPed && own ? furnitureSVG('spirit-pedestal', COWS).replace(/<svg[^>]*>/, '<svg viewBox="0 0 80 130">') : spiritSVG(pick)}</div>
+    <div class="sp-hero-info"><span class="sp-rar" style="background:${R.c}">${R.label}</span><h3>${esc(pick.name)}</h3><div class="sp-mood">${esc(pick.theme)} spirit · ${esc(mood)}</div><p>${esc(story)}</p>${action}</div></div>`;
+  html += `<div class="section-title">Your collection <span class="coin-note">(${sp.owned.length} of ${SPIRITS.length} found)</span></div><div class="sp-grid">`;
   html += SPIRITS.map((x) => {
-    const own = sp.owned.includes(x.id);
-    const btn = !own ? `<button class="buy pink" data-spiritbuy="${x.id}" ${s.hearts < x.hearts ? 'disabled' : ''}>${ico('heart')} ${x.hearts}</button>`
-      : sp.shown === x.id ? `<button class="buy on" data-spiritshow="" title="Take off display">On display</button>`
-        : `<button class="buy" data-spiritshow="${x.id}">Display</button>`;
-    return `<div class="row cat-item"><div class="thumb">${spiritSVG(x)}</div><div class="grow"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.theme)} spirit${own ? ' · Yours!' : ''}</div></div>${btn}</div>`;
+    const o = sp.owned.includes(x.id);
+    const r = RARITY[(LORE[x.id] || ['common'])[0]];
+    return `<button class="sp-card ${o ? 'own' : ''} ${x.id === pick.id ? 'sel' : ''} ${sp.shown === x.id ? 'shown' : ''}" data-spiritpick="${x.id}" style="--a:${x.glow || x.c2};--b:${x.c1}">
+      <span class="sp-rar small" style="background:${r.c}">${r.label}</span>
+      <div class="sp-card-art">${spiritSVG(x, { still: x.id !== pick.id })}</div><b>${esc(x.name)}</b><span class="sp-price">${sp.shown === x.id ? '<span class="sp-flag">On display ✓</span>' : o ? 'Yours ♥' : `${ico('heart')} ${x.hearts}`}</span></button>`;
   }).join('');
+  html += `</div><div class="section-title">Display pedestal</div><p class="hint">Your spirit sits on this pedestal in your room. You can show one spirit at a time.</p>`;
+  html += groupItems({ id: 'spirits', group: true }).map(itemRow).join('');
   return html;
 }
 
@@ -231,6 +253,7 @@ export function openFurnitureShop(view) {
     if (b.id === 'shopDone') { closeModal(); mode = 'storage'; renderAptPanel(); return; }
     if (b.dataset.rename) { renamePet(b.dataset.rename, () => openFurnitureShop('pets')); return; }
     if (b.dataset.adopt) { openAdopt(() => { shopView = 'pets'; }); return; }
+    if (b.dataset.spiritpick) { spiritPick = b.dataset.spiritpick; redraw(true); return; }
     if (b.dataset.spiritbuy) {
       const x = SPIRITS.find((q) => q.id === b.dataset.spiritbuy);
       const sp = spiritState();

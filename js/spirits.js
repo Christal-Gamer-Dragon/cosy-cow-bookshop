@@ -110,7 +110,7 @@ export function pedestalSVG(inner = '') {
     <path d="M22 84 H58 L54 120 H26Z" fill="#fff6ea" ${st(2.2)}/><path d="M28 90 V114 M40 90 V116 M52 90 V114" stroke="#f1dfc2" stroke-width="3"/>
     <rect x="14" y="118" width="52" height="8" rx="3" fill="#f4c752" ${st(2)}/>
     <ellipse cx="40" cy="84" rx="24" ry="6" fill="#f4c752" ${st(2)}/><ellipse cx="40" cy="82" rx="20" ry="4.4" fill="#fff6ea" ${st(1.4)}/>
-    ${inner ? `<g transform="translate(10 20) scale(.75)">${inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>` : `<text x="40" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#b9a090" font-family="sans-serif">empty</text>`}</svg>`;
+    ${inner ? `<g transform="translate(10 20) scale(.75)">${inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>` : `<text x="40" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#b9a090" font-family="sans-serif" opacity="0"> </text><ellipse cx="40" cy="62" rx="16" ry="18" fill="none" stroke="#e7c9d6" stroke-width="2" stroke-dasharray="4 4"/>${twinkle(40, 62, 5, '#f6d8e6')}`}</svg>`;
 }
 
 
@@ -120,4 +120,20 @@ export const SPIRIT_VIEW = { get: () => null };
 export const PEDESTAL = { id: 'spirit-pedestal', name: 'Spirit display pedestal', set: null, group: 'spirits', kind: 'floor', hearts: 30, w: 14 };
 export const PEDESTAL_ART = {
   'spirit-pedestal': () => { const sp = SPIRITS.find((x) => x.id === SPIRIT_VIEW.get()); return pedestalSVG(sp ? spiritSVG(sp) : ''); },
+};
+
+// ---------- collector info: rarity, personality and a little story ----------
+export const RARITY = { common: { label: 'Sweet', c: '#7cc4a0' }, rare: { label: 'Rare', c: '#6fb8e8' }, legend: { label: 'Legendary', c: '#e0a03a' } };
+export const LORE = {
+  berrybell: ['common', 'Cheerful', 'Born in the first strawberry of summer. Rings a tiny bell whenever someone smiles.'],
+  mintsprout: ['common', 'Gentle', 'Grows a new leaf every time you water a flower. Loves rainy afternoons.'],
+  honeydrop: ['rare', 'Sweet-tempered', 'Lives in a honeycomb with a bee best friend. Drips a little honey when happy.'],
+  moochi: ['rare', 'Snuggly', 'A cosy cow spirit who naps on warm laundry and dreams of milkshakes.'],
+  snowpuff: ['rare', 'Bubbly', 'Appears with the first snowflake and keeps everyone\'s scarves toasty.'],
+  bubblepop: ['rare', 'Playful', 'Blows bubble gum bubbles all day. Nobody has ever seen one pop on its nose.'],
+  grumbo: ['rare', 'Grumpy-cute', 'Says he is scary. Actually loves picture books and wears a bandage for fun.'],
+  moonmilk: ['legend', 'Dreamy', 'Sipped a glass of milk from the moon. Now a whole galaxy swirls inside.'],
+  duskwing: ['legend', 'Mysterious', 'Flutters out at twilight from Katrina\'s window. Collects lost hair bows.'],
+  puffscale: ['legend', 'Brave', 'A pocket-sized dragon who guards your bookshop and only breathes sparkles.'],
+  hexie: ['legend', 'Mischievous', 'A tiny demon with a heart-tipped tail. Its pranks always end with a hug.'],
 };
