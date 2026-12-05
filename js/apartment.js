@@ -1,13 +1,13 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052312';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052312';
-import { furnitureSVG } from './art.js?v=202612052312';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052312';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612052312';
-import { play } from './audio.js?v=202612052312';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052312';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052312';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612052312';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052315';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052315';
+import { furnitureSVG } from './art.js?v=202612052315';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052315';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612052315';
+import { play } from './audio.js?v=202612052315';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052315';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052315';
+import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612052315';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -136,7 +136,7 @@ function onUp() {
 }
 
 const NEW = ['pets', 'stargazer', 'katrina'];
-const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', cafe: 'cafe-golden', extras: 'sleigh-bed', windows: 'window-arch' };
+const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', cafe: 'cafe-golden', extras: 'sleigh-bed', windows: 'window-arch' };
 let shopView = 'grid';
 
 function shopGroups() {

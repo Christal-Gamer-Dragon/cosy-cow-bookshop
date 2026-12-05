@@ -1,20 +1,20 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052312';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052312';
-import { furnitureSVG } from './art.js?v=202612052312';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052312';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052312';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612052312';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052315';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052315';
+import { furnitureSVG } from './art.js?v=202612052315';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052315';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052315';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612052315';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052312';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052312';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052312';
-import { COUNTERS } from './counters.js?v=202612052312';
-import { CHURNS } from './churns.js?v=202612052312';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052312';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052312';
-import { play } from './audio.js?v=202612052312';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052315';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052315';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052315';
+import { COUNTERS } from './counters.js?v=202612052315';
+import { CHURNS } from './churns.js?v=202612052315';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052315';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052315';
+import { play } from './audio.js?v=202612052315';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -164,6 +164,24 @@ function unlockRainbow() {
   }, 900);
 }
 
+// Secret: each pat of the Golden Cow has a 20% chance to unlock the Golden Midas set, plus 10 hearts.
+function tryUnlockGolden() {
+  const s = G.state;
+  if (!s.secrets) s.secrets = {};
+  if (s.secrets.golden || Math.random() >= 0.2) return;
+  s.secrets.golden = Date.now();
+  for (const f of FURNITURE.filter((x) => x.set === 'golden')) s.apartment.owned[f.id] = Math.max(1, s.apartment.owned[f.id] || 0);
+  s.hearts += 10;
+  save(); changed('hearts');
+  setTimeout(() => {
+    confetti(90); play('yay');
+    openModal(`<div class="rb-unlock">${furnitureSVG('gd-bed')}</div><h2>Golden touch!</h2>
+      <p style="text-align:center">Everything the Golden Cow touches turns to gold, and she just booped you! The whole <b>Secret Golden Midas set</b> is waiting in your Storage upstairs, and here are <b>10 hearts</b> too.</p>
+      <div class="btns"><button class="pill go" id="gdOk">Yay!</button></div>`);
+    $('#gdOk').onclick = closeModal;
+  }, 900);
+}
+
 function onCowTap(cow) {
   if (cow.curious) {
     if (cow.state === 'waiting') openRecommendation(cow);
@@ -174,6 +192,7 @@ function onCowTap(cow) {
   const gotHeart = pat();
   play('pat');
   if (cow.kind.id === 'cloud') unlockRainbow();
+  if (cow.kind.id === 'golden') tryUnlockGolden();
   setFace(cow, 'happy');
   floater(cow.x, cow.y - 22, gotHeart ? `+1 ${ico('heart')}` : 'Moo!', 'heart');
   setTimeout(() => { if (cow.el.isConnected) setFace(cow, 'normal'); }, 1400);
