@@ -50,21 +50,53 @@ export const SPIRITS = [
 let uid = 0;
 // Fuzzy stitched plush with button eyes and a felt heart patch.
 const FUZZ = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; const r = i % 2 ? 1 : 1.06; return `${i ? 'L' : 'M'}${(40 + 25 * r * Math.cos(a)).toFixed(1)} ${(54 + 28 * r * Math.sin(a)).toFixed(1)}`; }).join(' ') + 'Z';
-export function spiritSVG(sp) {
+const blink = (x, y, r, c, dur, delay) => `<g opacity="0">${twinkle(x, y, r, c)}<animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/></g>`;
+export function spiritSVG(sp, { still = false } = {}) {
   const id = 'sf' + (++uid);
-  return `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></radialGradient><clipPath id="${id}c"><path d="${FUZZ}"/></clipPath></defs>
+  const glow = sp.glow || sp.c2;
+  const anim = (a) => (still ? '' : a);
+  return `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></radialGradient><clipPath id="${id}c"><path d="${FUZZ}"/></clipPath>
+    <radialGradient id="${id}g"><stop offset="0" stop-color="${glow}" stop-opacity=".5"/><stop offset=".6" stop-color="${glow}" stop-opacity=".18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="40" cy="52" r="38" fill="url(#${id}g)">${anim('<animate attributeName="r" values="34;40;34" dur="3.2s" repeatCount="indefinite"/>')}</circle>
     <ellipse cx="40" cy="85" rx="22" ry="3.4" fill="rgba(107,74,63,.16)"/>
-    ${sp.side ? sp.side() : ''}
+    <g>${anim('<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="2.6s" repeatCount="indefinite"/>')}
+    ${sp.side ? sp.side(id) : ''}
     <ellipse cx="29" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/><ellipse cx="51" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/>
-    <path d="${FUZZ}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${sp.deco ? sp.deco() : ''}</g><path d="${FUZZ}" fill="none" ${st(2)}/>
+    <path d="${FUZZ}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${sp.deco ? sp.deco(id) : ''}<path d="M22 40 Q26 30 36 28" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".55"/></g><path d="${FUZZ}" fill="none" ${st(2)}/>
     <path d="M40 30 V40 M28 74 Q40 79 52 74" stroke="${OUT}" stroke-width="1.2" stroke-dasharray="2 2.4" fill="none" opacity=".6"/>
-    <ellipse cx="40" cy="70" rx="9" ry="6" fill="${sp.patch || '#fff'}" opacity="${sp.patch ? 1 : 0.75}" ${st(1)}/><path d="M37 69 a1.6 1.6 0 0 1 3 -1 a1.6 1.6 0 0 1 3 1 q0 2 -3 3.4 q-3 -1.4 -3 -3.4Z" fill="#ff8fb1"/>
+    ${sp.belly ? sp.belly(id) : `<ellipse cx="40" cy="70" rx="9" ry="6" fill="${sp.patch || '#fff'}" opacity="${sp.patch ? 1 : 0.75}" ${st(1)}/><path d="M37 69 a1.6 1.6 0 0 1 3 -1 a1.6 1.6 0 0 1 3 1 q0 2 -3 3.4 q-3 -1.4 -3 -3.4Z" fill="#ff8fb1"/>`}
     <ellipse cx="17" cy="58" rx="5" ry="7" fill="${sp.c2}" ${st(1.6)} transform="rotate(20 17 58)"/><ellipse cx="63" cy="58" rx="5" ry="7" fill="${sp.c2}" ${st(1.6)} transform="rotate(-20 63 58)"/>
     <circle cx="31" cy="50" r="6" fill="#2a1f1c"/><circle cx="49" cy="50" r="6" fill="#2a1f1c"/><circle cx="33" cy="47.6" r="2.2" fill="#fff"/><circle cx="51" cy="47.6" r="2.2" fill="#fff"/><circle cx="29" cy="52.6" r="1" fill="#fff"/><circle cx="47" cy="52.6" r="1" fill="#fff"/>
+    ${sp.eyes ? sp.eyes(id) : ''}
     <path d="M37 58 Q40 61 43 58" stroke="${OUT}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
     <ellipse cx="22" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/><ellipse cx="58" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/>
-    ${sp.face ? sp.face() : ''}${sp.top()}</svg>`;
+    ${sp.face ? sp.face(id, still) : ''}${sp.top(id, still)}</g>
+    ${sp.fx ? sp.fx(id, still) : `${blink(12, 30, 3, '#fff', 2.4, 0)}${blink(68, 40, 2.4, '#fff', 2.4, 1.2)}${blink(64, 16, 2, '#ffe08f', 3, 0.6)}`}</svg>`;
 }
+
+// ---------- special redesigns (draft) ----------
+const hexes = (c, w) => { let d = ''; for (let r = 0; r < 9; r++) for (let q = 0; q < 8; q++) { const x = 10 + q * 9 + (r % 2) * 4.5; const y = 24 + r * 7.8; d += `M${x} ${y - 5} l4.3 2.5 v5 l-4.3 2.5 l-4.3 -2.5 v-5Z`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+export const SPECIAL = {
+  honeydrop: { id: 'honeydrop', name: 'Honeydrop', theme: 'Honeycomb', hearts: 70, c1: '#ffeaa0', c2: '#f0a420', eye: '#a8743a', glow: '#ffc93c', patch: '#fff6d6',
+    deco: () => `${hexes('#ffd76a', 2.2)}${hexes('#e0901a', 0.7)}`,
+    top: (id, still) => `<path d="M17 38 Q17 25 40 25 Q63 25 63 38 Q62 45 59 41 Q58 37 55 38 Q53 39 52 36 Q49 34 46 37 Q44 39 43 42 Q41 46 39 42 Q37 37 34 36 Q31 35 29 38 Q26 41 24 39 Q22 37 21 42 Q19 46 17 38Z" fill="#ffb81f" ${st(1.6)}/><path d="M25 31 Q33 27 44 27.5" stroke="#fff3b8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g>${still ? '' : '<animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 4.4;0 0" keyTimes="0;.7;.8;1" dur="2.6s" repeatCount="indefinite"/>'}<path d="M41 43 q2 3 0 4.4 q-2 -1.4 0 -4.4Z" fill="#ffb81f" ${st(0.9)}/></g>
+      <path d="M40 9 Q46 17 46 21 A6 6 0 0 1 34 21 Q34 17 40 9Z" fill="#ffc83a" ${st(1.6)}/><ellipse cx="37.8" cy="19.6" rx="1.4" ry="2.2" fill="#fff" opacity=".8"/>`,
+    fx: (id, still) => `<g>${still ? '' : '<animateMotion dur="5s" repeatCount="indefinite" path="M0 0 C16 -10 34 -6 30 10 C26 26 -6 22 -10 8 C-12 -2 -6 4 0 0Z"/>'}<g transform="translate(14 22)"><ellipse cx="-1.4" cy="-3" rx="2.6" ry="1.8" fill="#fff" opacity=".85" ${st(0.8)}/><ellipse cx="1.8" cy="-3" rx="2.6" ry="1.8" fill="#fff" opacity=".85" ${st(0.8)}/><ellipse cx="0" cy="0" rx="4" ry="3" fill="#ffd23c" ${st(1)}/><path d="M-1 -2.6 V2.6 M1.4 -2.6 V2.6" stroke="${OUT}" stroke-width="1.2"/><circle cx="-2.6" cy="-.6" r=".6" fill="${OUT}"/></g></g>${blink(66, 30, 2.6, '#fff', 2.2, 0.4)}${blink(12, 60, 2, '#ffe08f', 2.8, 1.4)}` },
+  bubblepop: { id: 'bubblepop', name: 'Bubblepop', theme: 'Bubble gum', hearts: 80, c1: '#ffe6f3', c2: '#ff84c4', eye: '#d0407e', glow: '#ff9fd6', patch: '#fff0f8',
+    deco: () => [[24, 34, '#8fd3ff'], [56, 32, '#ffe08f'], [20, 50, '#9fe0a8'], [60, 54, '#b9a3ff'], [26, 72, '#ffe08f'], [56, 72, '#8fd3ff'], [46, 36, '#fff']].map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${c}" transform="rotate(${i % 2 ? 35 : -35} ${x} ${y})"/>`).join(''),
+    top: () => `<path d="M40 25 Q30 14 26 20 Q26 28 40 26 Q54 28 54 20 Q50 14 40 25Z" fill="#ff5fa8" ${st(1.6)}/><circle cx="40" cy="25" r="3.4" fill="#ff84c4" ${st(1.4)}/><circle cx="56" cy="12" r="4" fill="#ffe6f3" opacity=".8" stroke="#ff84c4" stroke-width="1"/><circle cx="62" cy="20" r="2.2" fill="#ffe6f3" opacity=".8" stroke="#ff84c4" stroke-width=".8"/>`,
+    face: (id, still) => `<defs><radialGradient id="${id}b" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffc2e2"/><stop offset="1" stop-color="#ff7fbf"/></radialGradient></defs>
+      <circle cx="40" cy="61" r="7" fill="url(#${id}b)" ${st(1.4)}>${still ? '' : '<animate attributeName="r" values="3;8.5;9;3;3" keyTimes="0;.55;.62;.66;1" dur="3.6s" repeatCount="indefinite"/>'}</circle><ellipse cx="37.6" cy="58.6" rx="1.6" ry="1.1" fill="#fff" opacity=".9">${still ? '' : '<animate attributeName="opacity" values=".3;.9;.9;0;.3" keyTimes="0;.55;.62;.66;1" dur="3.6s" repeatCount="indefinite"/>'}</ellipse>`,
+    fx: () => `${blink(12, 28, 3, '#fff', 2.2, 0)}${blink(68, 44, 2.4, '#ffe08f', 2.6, 1)}${blink(16, 70, 2, '#fff', 3, 1.6)}` },
+  moonmilk: { id: 'moonmilk', name: 'Moonmilk', theme: 'Galaxy', hearts: 90, c1: '#d9ccff', c2: '#4b3a9e', eye: '#5f4fa6', glow: '#a48cff', patch: '#fffaf2',
+    deco: (id) => `<path d="M8 66 Q30 46 72 40 L72 50 Q34 56 8 76Z" fill="#fff" opacity=".22"/><path d="M8 70 Q32 52 72 45" stroke="#fff" stroke-width="1.2" fill="none" opacity=".5" stroke-dasharray="1 3"/>
+      ${[[22, 36, 1], [30, 64, .8], [52, 34, 1.1], [58, 62, .9], [46, 76, .8], [20, 56, .7], [62, 48, .7]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${2 + i * 0.4}s" repeatCount="indefinite"/></circle>`).join('')}
+      <path d="M50 30 L55 35 L60 33" stroke="#fff" stroke-width=".7" opacity=".7" fill="none"/><circle cx="50" cy="30" r=".9" fill="#fff"/><circle cx="55" cy="35" r=".9" fill="#fff"/><circle cx="60" cy="33" r=".9" fill="#fff"/>`,
+    belly: () => `<ellipse cx="40" cy="70" rx="9" ry="6" fill="#fffaf2" ${st(1)}/>${starP(40, 70, 3.6)}`,
+    top: (id, still) => `<g>${still ? '' : '<animateTransform attributeName="transform" type="rotate" values="-6 46 16;6 46 16;-6 46 16" dur="4s" repeatCount="indefinite"/>'}<path d="M44 2 A13 13 0 0 0 44 28 A7.5 13 0 0 1 44 2Z" fill="#ffe08f" ${st(1.6)}/><path d="M38 21 q-1 4 1 6 q2 -2 1 -6" fill="#fffaf2" ${st(1)}/><circle cx="40" cy="12" r="1" fill="#e0b83a"/><circle cx="41" cy="17" r=".8" fill="#e0b83a"/></g>`,
+    fx: (id, still) => `<g>${still ? '' : '<animateMotion dur="6s" repeatCount="indefinite" path="M0 0 C20 -6 40 6 30 18 C20 30 -10 20 -6 8 C-4 2 -2 2 0 0Z"/>'}${starP(16, 20, 4)}</g>${blink(66, 26, 2.8, '#fff', 2, 0)}${blink(12, 54, 2.2, '#fff', 2.6, 0.8)}${blink(70, 62, 2, '#ffe08f', 3, 1.5)}` },
+};
 
 export function pedestalSVG(inner = '') {
   return `<svg viewBox="0 0 80 130" aria-hidden="true"><ellipse cx="40" cy="126" rx="28" ry="3.6" fill="rgba(107,74,63,.16)"/>

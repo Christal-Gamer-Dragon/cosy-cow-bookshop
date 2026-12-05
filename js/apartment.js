@@ -1,12 +1,12 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051943';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051943';
-import { furnitureSVG } from './art.js?v=202612051943';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051943';
-import { play } from './audio.js?v=202612051943';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051943';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW } from './spirits.js?v=202612051943';
-import { renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051943';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051947';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051947';
+import { furnitureSVG } from './art.js?v=202612051947';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051947';
+import { play } from './audio.js?v=202612051947';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051947';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW } from './spirits.js?v=202612051947';
+import { renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051947';
 
 let mode = 'storage';
 let selected = null;

@@ -1,14 +1,14 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051943';
-import { COWS, SHELVES } from './data.js?v=202612051943';
-import { cowSVG } from './art.js?v=202612051943';
-import { heart } from './cowstyles.js?v=202612051943';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051943';
-import { play } from './audio.js?v=202612051943';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051943';
-import { addHelp } from './gamehelp.js?v=202612051943';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051943';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051947';
+import { COWS, SHELVES } from './data.js?v=202612051947';
+import { cowSVG } from './art.js?v=202612051947';
+import { heart } from './cowstyles.js?v=202612051947';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051947';
+import { play } from './audio.js?v=202612051947';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051947';
+import { addHelp } from './gamehelp.js?v=202612051947';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051947';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
