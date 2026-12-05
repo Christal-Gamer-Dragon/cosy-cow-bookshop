@@ -1,6 +1,6 @@
-import { F2 } from './furniture2.js?v=202612051805';
-import { F3 } from './furniture3.js?v=202612051805';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612051805';
+import { F2 } from './furniture2.js?v=202612051824';
+import { F3 } from './furniture3.js?v=202612051824';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051824';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
