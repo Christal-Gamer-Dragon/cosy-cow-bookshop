@@ -1,14 +1,15 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612050801';
-import { loadBest, askPersist } from './save.js?v=202612050801';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612050801';
-import { ICONS, setCowStyle } from './art.js?v=202612050801';
-import { sound } from './audio.js?v=202612050801';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612050801';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612050801';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612050801';
-import { openBookStack, playsLeft } from './bookstack.js?v=202612050801';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612050801';
+import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612050807';
+import { loadBest, askPersist } from './save.js?v=202612050807';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612050807';
+import { ICONS, setCowStyle } from './art.js?v=202612050807';
+import { sound } from './audio.js?v=202612050807';
+import { music } from './music.js?v=202612050807';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612050807';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612050807';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612050807';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612050807';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612050807';
 
 let view = 'shop';
 let last = performance.now();
@@ -25,7 +26,7 @@ function renderTop() {
 }
 
 function renderBadges() {
-  const left = playsLeft();
+  const left = totalPlaysLeft();
   $('#stackBadge').textContent = left ? String(left) : '';
   const blooms = readyBlooms();
   $('#toPatio').classList.toggle('ready', blooms > 0);
@@ -99,6 +100,7 @@ async function boot() {
   G.state = state;
   if (location.search.includes('debug')) window.G = G;
   sound.on = !!state.settings.sound;
+  music.init({ on: !!state.settings.music, vol: state.settings.musicVol ?? 0.5, track: state.settings.musicTrack || 0 });
   setCowStyle(state.settings.cowStyle);
 
   // Time away: fill the churn (capped at one day) and maybe have a Curious Cow waiting.
@@ -117,10 +119,12 @@ async function boot() {
   $('#toPatio').addEventListener('click', () => showView('patio'));
   $('#patioBack').addEventListener('click', () => showView('shop'));
   $('#patioUp').addEventListener('click', () => showView('apt'));
-  $('#stackBtn').addEventListener('click', () => openBookStack(renderBadges));
+  $('#stackBtn').addEventListener('click', () => openGames(renderBadges));
+  // The espresso corner on the shelves opens Coffee Rush.
+  $('#bookcase').addEventListener('click', (e) => { if (e.target.closest('.cell.plant')) openCoffeeRush(renderBadges); });
   bindPatio();
   $('#downBtn').addEventListener('click', () => showView('shop'));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) onHide(); else last = performance.now(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { onHide(); music.pause(); } else { last = performance.now(); music.resume(); } });
   window.addEventListener('pagehide', onHide);
 
   renderTop();

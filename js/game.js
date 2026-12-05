@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612050801';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612050801';
-import { saveNow, safetyBackup } from './save.js?v=202612050801';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612050801';
-import { toast, confetti, money } from './ui.js?v=202612050801';
-import { play } from './audio.js?v=202612050801';
+import * as E from './economy.js?v=202612050807';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612050807';
+import { saveNow, safetyBackup } from './save.js?v=202612050807';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612050807';
+import { toast, confetti, money } from './ui.js?v=202612050807';
+import { play } from './audio.js?v=202612050807';
 
 export const G = {
   state: null,
@@ -216,11 +216,14 @@ export function buyShopStyle(kind, id, list) {
   if (!item) return false;
   const owned = s.shopLook[key] || (s.shopLook[key] = []);
   if (!owned.includes(id)) {
-    if (s.hearts < (item.hearts || 0)) return false;
-    s.hearts -= item.hearts || 0;
+    // Counters cost coins, churns cost hearts.
+    const coins = kind === 'counter';
+    const cost = coins ? item.price || 0 : item.hearts || 0;
+    if ((coins ? s.money : s.hearts) < cost) return false;
+    if (coins) s.money -= cost; else s.hearts -= cost;
     owned.push(id);
     play('coin');
-    changed('hearts');
+    changed(coins ? 'money' : 'hearts');
   }
   s.shopLook[kind] = id;
   save();

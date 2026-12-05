@@ -1,6 +1,6 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612050801';
+import { heart } from './cowstyles.js?v=202612050807';
 
 const OUT = '#6b4a3f';
 
@@ -10,6 +10,9 @@ export const POTS = [
   { id: 'teacup', name: 'Teacup planter', price: 300 },
   { id: 'milk', name: 'Milk bottle planter', price: 450 },
   { id: 'cowprint', name: 'Cow-print pot', price: 800 },
+  { id: 'k-bat', name: 'Bat-wing pot', price: 900, set: 'katrina' },
+  { id: 'k-cauldron', name: 'Little cauldron', price: 1200, set: 'katrina' },
+  { id: 'k-moon', name: 'Moonlit urn', price: 1500, set: 'katrina' },
 ];
 
 export const SEEDS = [
@@ -20,6 +23,7 @@ export const SEEDS = [
   { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5 },
   { id: 'rose', name: 'Pink roses', price: 150, hours: 6 },
   { id: 'peony', name: 'Peonies', price: 250, hours: 8 },
+  { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina' },
 ];
 
 // Eight pot spots. The first four are free; the rest open for money.
@@ -62,6 +66,23 @@ function potSVG(id) {
       return `<path d="M12 70 H48 L44 96 H16Z" fill="#fff" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
         <ellipse cx="22" cy="80" rx="5" ry="4" fill="${OUT}"/><ellipse cx="38" cy="88" rx="4" ry="3" fill="${OUT}"/><circle cx="36" cy="76" r="2.4" fill="${OUT}"/>
         <rect x="9" y="65" width="42" height="8" rx="3" fill="#ffc9d9" stroke="${OUT}" stroke-width="2.2"/>`;
+    case 'k-bat':
+      return `<path d="M14 70 C6 64 2 68 3 74 C6 72 8 74 9 77 C11 74 13 74 14 76Z M46 70 C54 64 58 68 57 74 C54 72 52 74 51 77 C49 74 47 74 46 76Z" fill="#2e2236" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M14 70 H46 L42 96 H18Z" fill="#4a2a66" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="11" y="65" width="38" height="8" rx="3" fill="#2e2236" stroke="${OUT}" stroke-width="2.2"/>
+        <circle cx="25" cy="82" r="1.8" fill="#f3eaff"/><circle cx="35" cy="82" r="1.8" fill="#f3eaff"/><path d="M27 87 Q30 89.5 33 87" stroke="#f3eaff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="21" cy="86" rx="2.2" ry="1.3" fill="#d58ad6" opacity=".7"/><ellipse cx="39" cy="86" rx="2.2" ry="1.3" fill="#d58ad6" opacity=".7"/>`;
+    case 'k-cauldron':
+      return `<path d="M8 70 H52 Q54 96 30 96 Q6 96 8 70Z" fill="#2e2236" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="6" y="65" width="48" height="7" rx="3.5" fill="#3d2b4d" stroke="${OUT}" stroke-width="2.2"/>
+        <path d="M16 96 L13 100 M44 96 L47 100" stroke="${OUT}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M10 74 Q14 79 18 74 Q22 79 26 74" stroke="#a6e3a1" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>
+        ${heart(32, 85, 9, '#b79ad6')}<circle cx="44" cy="80" r="1.5" fill="#e8d3ff"/><circle cx="17" cy="88" r="1.2" fill="#e8d3ff"/>`;
+    case 'k-moon':
+      return `<path d="M20 66 H40 Q50 74 46 86 Q44 94 38 96 H22 Q16 94 14 86 Q10 74 20 66Z" fill="#5b3580" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="17" y="62" width="26" height="6" rx="3" fill="#2e2236" stroke="${OUT}" stroke-width="2"/>
+        <path d="M27 76 A7 7 0 1 0 33 88 A5.5 5.5 0 1 1 27 76Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.3"/>
+        <path d="M18 92 H42" stroke="#b79ad6" stroke-width="2"/>${[[19, 74], [41, 79], [38, 72]].map(([x, y]) => `<path d="M${x} ${y - 2.5} L${x + 0.8} ${y - 0.8} L${x + 2.5} ${y} L${x + 0.8} ${y + 0.8} L${x} ${y + 2.5} L${x - 0.8} ${y + 0.8} L${x - 2.5} ${y} L${x - 0.8} ${y - 0.8}Z" fill="#e8d3ff"/>`).join('')}`;
     default:
       return `<path d="M14 70 H46 L42 96 H18Z" fill="#e08a5a" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
         <rect x="11" y="65" width="38" height="8" rx="3" fill="#f0a070" stroke="${OUT}" stroke-width="2.2"/>`;
@@ -90,6 +111,15 @@ function bloomSVG(seed) {
     case 'peony':
       return stem(30) + leafPair(56) + `<g transform="translate(30 28)">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="8" ry="10" transform="rotate(${a}) translate(0 -6)" fill="#ffc9d9" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
         ${[30, 150, 270].map((a) => `<ellipse rx="5" ry="6.5" transform="rotate(${a}) translate(0 -3)" fill="#ff9fbd" stroke="${OUT}" stroke-width="1.3"/>`).join('')}<circle r="3" fill="#ffd86b" stroke="${OUT}" stroke-width="1.2"/></g>`;
+    case 'blackrose': {
+      const rose = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1f33" stroke="${OUT}" stroke-width="1.8"/>
+        <path d="M${x - r * 0.55} ${y + 1} Q${x} ${y - r * 0.8} ${x + r * 0.55} ${y - 0.5} Q${x} ${y + r * 0.5} ${x - r * 0.2} ${y - 1}" stroke="#7a5a96" stroke-width="1.5" fill="none"/>
+        <path d="M${x - r * 0.85} ${y + 2} Q${x} ${y + r * 1.1} ${x + r * 0.85} ${y + 2}" stroke="#4a3a5a" stroke-width="1.3" fill="none"/>`;
+      return `<path d="M22 66 V40 M38 66 V30 M30 66 V46" stroke="#3f6b45" stroke-width="3" stroke-linecap="round"/>
+        <path d="M30 56 C22 50 16 54 16 48 C24 46 28 50 30 56Z M30 56 C38 50 44 54 44 48 C36 46 32 50 30 56Z" fill="#4f7d55" stroke="${OUT}" stroke-width="1.6"/>
+        ${rose(22, 38, 7)}${rose(38, 28, 8)}${rose(30, 46, 5.5)}
+        <path d="M46 36 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M12 30 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#d8b8ff"/>`;
+    }
     default:
       return '';
   }
@@ -117,5 +147,5 @@ export function potPreviewSVG(id) {
 }
 
 export function seedPreviewSVG(id) {
-  return `<svg viewBox="0 0 60 100">${bloomSVG(id)}${potSVG('terracotta')}</svg>`;
+  return `<svg viewBox="0 0 60 100">${bloomSVG(id)}${potSVG(SEEDS.find((x) => x.id === id)?.set === 'katrina' ? 'k-moon' : 'terracotta')}</svg>`;
 }

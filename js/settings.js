@@ -1,12 +1,13 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612050801';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612050801';
-import { newState } from './state.js?v=202612050801';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612050801';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES } from './art.js?v=202612050801';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612050801';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612050801';
-import { sound, play } from './audio.js?v=202612050801';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612050807';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612050807';
+import { newState } from './state.js?v=202612050807';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612050807';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES } from './art.js?v=202612050807';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612050807';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612050807';
+import { sound, play } from './audio.js?v=202612050807';
+import { music, TRACKS } from './music.js?v=202612050807';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -107,7 +108,13 @@ export function openSettings() {
     <div class="btns" style="margin-top:0"><button class="pill" id="statsFromSettings">See shop stats</button></div>
     <h3>Cow style</h3>
     <div class="style-pick">${COW_STYLE_CHOICES.map(([k, n]) => { setCowStyle(k); const svg = cowSVG(COWS[0], 'happy'); return `<button class="style-opt ${st.cowStyle === k ? 'on' : ''}" data-cowstyle="${k}">${svg}<span>${n}</span></button>`; }).join('')}</div>
-    <div class="toggle-row"><span>Sound</span><button class="switch ${st.sound ? 'on' : ''}" id="swSound" aria-label="Sound"></button></div>
+    <div class="toggle-row"><span>Sound effects</span><button class="switch ${st.sound ? 'on' : ''}" id="swSound" aria-label="Sound"></button></div>
+    <div class="toggle-row"><span>Music</span><button class="switch ${st.music ? 'on' : ''}" id="swMusic" aria-label="Music"></button></div>
+    <div class="music-box">
+      <div class="music-track"><button class="pill small" id="trkPrev" aria-label="Previous song">&lsaquo;</button><b id="trkName">${esc(TRACKS[st.musicTrack % TRACKS.length].name)}</b><button class="pill small" id="trkNext" aria-label="Next song">&rsaquo;</button></div>
+      <label class="music-vol"><span>Volume</span><input type="range" id="musicVol" min="0" max="100" value="${Math.round(st.musicVol * 100)}"></label>
+      <p class="small">Original dreamy electronic loops made for the shop, played live in your browser.</p>
+    </div>
 
     <h3>Cloud save</h3>
     ${st.cloudCode ? `
@@ -144,6 +151,12 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
+  $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
+  $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
+  $('#musicVol').onchange = () => save();
+  const trk = (d) => { st.musicTrack = (st.musicTrack + d + TRACKS.length) % TRACKS.length; music.setTrack(st.musicTrack); $('#trkName').textContent = TRACKS[st.musicTrack].name; save(); };
+  $('#trkPrev').onclick = () => trk(-1);
+  $('#trkNext').onclick = () => trk(1);
   $('#swRemind').onclick = (e) => { st.backupReminder = !st.backupReminder; e.currentTarget.classList.toggle('on', st.backupReminder); save(); };
   if ($('#cloudOn')) $('#cloudOn').onclick = turnOnCloud;
   if ($('#copyCloud')) $('#copyCloud').onclick = async () => toast((await copyText(st.cloudCode)) ? 'Cloud code copied.' : 'Could not copy. Take a screenshot instead.');

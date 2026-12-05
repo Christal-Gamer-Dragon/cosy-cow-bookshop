@@ -1,5 +1,5 @@
 // The shape of a saved shop, and how old saves are upgraded to the current shape.
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export function newState(now = Date.now()) {
   return {
@@ -20,8 +20,8 @@ export function newState(now = Date.now()) {
     totals: { sales: 0, cows: 0, pats: 0, perfect: 0, recs: 0, earned: 0, byShelf: {} },
     daily: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
-    games: { stackBest: 0, stackDay: '', stackPlays: 0 },
-    shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy'], ownedChurns: ['happy'] },
+    games: { stackBest: 0, stackDay: '', stackPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, coffeeBest: 0, coffeeDay: '', coffeePlays: 0 },
+    shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy', 'basic'], ownedChurns: ['happy'] },
     apartment: {
       owned: { mattress: 1, crate: 1, 'window-arch': 1 },
       placed: [
@@ -39,6 +39,9 @@ export function newState(now = Date.now()) {
     settings: {
       cowStyle: 'sweet',
       sound: false,
+      music: false,
+      musicVol: 0.5,
+      musicTrack: 0,
       tourDone: false,
       homeTipShown: false,
       backupReminder: true,
@@ -75,6 +78,12 @@ const MIGRATIONS = {
       l.ownedCounters = [...new Set(['cozy', l.counter || 'cozy'])];
       l.ownedChurns = [...new Set(['happy', l.churn || 'happy'])];
     }
+    return s;
+  },
+  // 4 -> 5: the classic wooden counter came back free next to the cosy one; counters are now bought with coins.
+  4: (s) => {
+    const l = s.shopLook;
+    if (l) l.ownedCounters = [...new Set(['cozy', 'basic', ...(l.ownedCounters || []), l.counter || 'basic'])];
     return s;
   },
 };

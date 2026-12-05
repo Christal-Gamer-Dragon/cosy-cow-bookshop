@@ -1,7 +1,7 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it once, and watch it bloom.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp } from './game.js?v=202612050801';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612050801';
-import { $, esc, money, ico, duration, toast } from './ui.js?v=202612050801';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp } from './game.js?v=202612050807';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612050807';
+import { $, esc, money, ico, duration, toast } from './ui.js?v=202612050807';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
@@ -45,9 +45,9 @@ export function renderPatioPanel() {
          <button class="buy pink" data-unlockslot="${sel}" data-cost="${SLOT_COSTS[sel]}" ${s.money < SLOT_COSTS[sel] ? 'disabled' : ''}>Open ${money(SLOT_COSTS[sel])}</button></div>`
       : `<p class="hint"><b>Spot ${n}</b> opens after the spots before it.</p>`;
   } else if (!slot || !slot.pot) {
-    html += `<div class="swatch-head">Pick a pot for spot ${n}</div><div class="cat-grid">${POTS.map((pt) => `<button class="cat" data-pot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
+    html += `<div class="swatch-head">Pick a pot for spot ${n}</div><div class="cat-grid">${POTS.map((pt) => `<button class="cat" data-pot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
   } else if (!slot.seed) {
-    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.map((sd) => `<button class="cat" data-seed="${sd.id}" data-cost="${sd.price}" ${s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${esc(sd.name)}<br><b>${money(sd.price)}</b> &middot; ${sd.hours}h</button>`).join('')}</div>`;
+    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.map((sd) => `<button class="cat" data-seed="${sd.id}" data-cost="${sd.price}" ${s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br><b>${money(sd.price)}</b> &middot; ${sd.hours}h</button>`).join('')}</div>`;
   } else {
     const seed = SEEDS.find((x) => x.id === slot.seed);
     const g = growth(slot);
