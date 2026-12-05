@@ -1,0 +1,108 @@
+// Start-up, the main loop, and keeping the top bar in sync.
+import { G, onChange, save, catchUp, changed, E } from './game.js';
+import { loadBest, askPersist } from './save.js';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js';
+import { ICONS } from './art.js';
+import { sound } from './audio.js';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud } from './settings.js';
+
+let view = 'shop';
+let last = performance.now();
+let lastSave = 0;
+let lastCloud = Date.now();
+let lastPanelRefresh = 0;
+
+function renderTop() {
+  const s = G.state;
+  $('#money').textContent = money(s.money);
+  $('#hearts').textContent = Math.floor(s.hearts).toLocaleString();
+  $('#rate').textContent = `${money(E.activeMoneyPerMinute(s))}/min`;
+  $('#stars').innerHTML = starsHTML(E.starInfo(s.reviewPoints).stars);
+}
+
+function showView(v) {
+  view = v;
+  $('#shopView').classList.toggle('hidden', v !== 'shop');
+  $('#aptView').classList.toggle('hidden', v !== 'apt');
+  if (v === 'apt') { renderRoom(); renderAptPanel(); }
+  else { renderBookcase(); renderPanel(); }
+}
+
+onChange((what) => {
+  renderTop();
+  if (what === 'all') { clearCows(); renderBookcase(); renderPanel(); renderChurn(); renderRoom(); renderAptPanel(); return; }
+  if (what === 'shelves') renderBookcase();
+  if (view === 'shop' && (what === 'shelves' || what === 'upgrades' || what === 'stars')) renderPanel();
+  if (what === 'apartment' && view === 'apt') { renderRoom(); renderAptPanel(); }
+  if (what === 'money' || what === 'hearts') {
+    renderChurn();
+    if (view === 'apt') renderAptPanel();
+  }
+});
+
+function frame(now) {
+  const dtRaw = (now - last) / 1000;
+  last = now;
+  if (dtRaw > 5) {
+    // The tab was asleep: let the churn catch up rather than fast-forwarding cows.
+    catchUp(dtRaw);
+  } else {
+    const dt = Math.min(dtRaw, 0.25);
+    catchUp(dt);
+    if (view === 'shop') tickShop(dt);
+    tickReminders(dt);
+  }
+  if (now - lastPanelRefresh > 1000) {
+    lastPanelRefresh = now;
+    renderTop();
+    renderChurn();
+    // keep buy buttons' enabled state fresh as money comes in
+    if (view === 'shop') refreshAffordability();
+  }
+  if (now - lastSave > 5000) { lastSave = now; save(); }
+  if (Date.now() - lastCloud > 3 * 60 * 1000) { lastCloud = Date.now(); syncCloud(); }
+  requestAnimationFrame(frame);
+}
+
+function onHide() {
+  save();
+  syncCloud();
+}
+
+async function boot() {
+  fillIcons();
+  $('#settingsBtn').innerHTML = ICONS.gear;
+  const { state, fresh } = await loadBest();
+  G.state = state;
+  if (location.search.includes('debug')) window.G = G;
+  sound.on = !!state.settings.sound;
+
+  // Time away: fill the churn (capped at one day) and maybe have a Curious Cow waiting.
+  const awaySecs = Math.max(0, (Date.now() - (state.lastSeen || Date.now())) / 1000);
+  if (!fresh) catchUp(awaySecs);
+  if (awaySecs > 30 * 60) state.curious.waiting = true;
+  state.lastSeen = Date.now();
+  save();
+  askPersist();
+
+  bindShop();
+  bindApartment();
+  $('#settingsBtn').addEventListener('click', openSettings);
+  $('#upBtn').addEventListener('click', () => showView('apt'));
+  $('#downBtn').addEventListener('click', () => showView('shop'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) onHide(); else last = performance.now(); });
+  window.addEventListener('pagehide', onHide);
+
+  renderTop();
+  showView('shop');
+  renderChurn();
+  requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
+
+  if (!state.settings.tourDone) startTour(() => setTimeout(cloudPrompt, 400));
+  else if (awaySecs > 10 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs);
+  else if (!state.settings.cloudCode && !state.settings.cloudPrompted && state.totals.cows > 20) cloudPrompt();
+}
+
+boot();

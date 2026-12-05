@@ -1,0 +1,161 @@
+// The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js';
+import { furnitureSVG } from './art.js';
+import { $, $$, esc, ico, toast } from './ui.js';
+
+let mode = 'shop';
+let selected = null;
+let drag = null;
+
+const LIMITS = {
+  wall: { y0: 14, y1: 56 },
+  floor: { y0: 68, y1: 99 },
+  rug: { y0: 70, y1: 93 },
+};
+const snap = (v) => Math.round(v / 1.5) * 1.5;
+const def = (id) => FURNITURE.find((f) => f.id === id);
+
+export function renderRoom() {
+  const a = G.state.apartment;
+  $('#roomWall').className = 'room-wall wp-' + a.wallpaper;
+  $('#roomFloor').className = 'room-floor fl-' + a.floor;
+  const box = $('#roomItems');
+  box.innerHTML = '';
+  for (const p of a.placed) {
+    const f = def(p.id);
+    if (!f) continue;
+    const el = document.createElement('div');
+    el.className = 'ritem' + (f.kind === 'rug' ? ' rug' : '') + (p.flip ? ' flip' : '') + (selected === p.uid ? ' selected' : '');
+    el.style.left = p.x + '%';
+    el.style.top = p.y + '%';
+    el.style.width = f.w + '%';
+    el.style.zIndex = f.kind === 'rug' ? 5 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
+    el.dataset.uid = p.uid;
+    el.innerHTML = furnitureSVG(p.id, COWS);
+    el.addEventListener('pointerdown', (e) => startDrag(e, p, el));
+    box.appendChild(el);
+  }
+  $('#itemTools').classList.toggle('hidden', !selected || !a.placed.some((p) => p.uid === selected));
+}
+
+function startDrag(e, p, el) {
+  e.preventDefault();
+  e.stopPropagation();
+  selected = p.uid;
+  $$('.ritem').forEach((x) => x.classList.toggle('selected', x === el));
+  $('#itemTools').classList.remove('hidden');
+  const rect = $('#room').getBoundingClientRect();
+  drag = { p, el, rect, sx: e.clientX, sy: e.clientY, ox: p.x, oy: p.y, moved: false };
+  el.setPointerCapture?.(e.pointerId);
+  el.classList.add('dragging');
+}
+
+function onMove(e) {
+  if (!drag) return;
+  const { p, el, rect } = drag;
+  const f = def(p.id);
+  const dx = ((e.clientX - drag.sx) / rect.width) * 100;
+  const dy = ((e.clientY - drag.sy) / rect.height) * 100;
+  if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
+  const lim = LIMITS[f.kind];
+  p.x = snap(Math.min(100 - f.w / 2, Math.max(f.w / 2, drag.ox + dx)));
+  p.y = snap(Math.min(lim.y1, Math.max(lim.y0, drag.oy + dy)));
+  el.style.left = p.x + '%';
+  el.style.top = p.y + '%';
+  if (f.kind === 'floor') el.style.zIndex = String(20 + Math.round(p.y * 2));
+}
+
+function onUp() {
+  if (!drag) return;
+  drag.el.classList.remove('dragging');
+  if (drag.moved) save();
+  drag = null;
+}
+
+export function renderAptPanel() {
+  const s = G.state;
+  const a = s.apartment;
+  $$('[data-apt]').forEach((b) => b.classList.toggle('active', b.dataset.apt === mode));
+  let html = '';
+  if (mode === 'shop') {
+    html += `<p class="hint">Furniture costs hearts. Bought items go to your Storage, then you drag them into the room. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p>`;
+    const groups = [...SETS.map((st) => ({ id: st.id, name: st.name })), { id: null, name: 'Little extras' }];
+    for (const g of groups) {
+      const items = FURNITURE.filter((f) => f.set === g.id && !f.starter);
+      const done = g.id && E.completedSets(s).some((x) => x.id === g.id);
+      html += `<div class="section-title">${esc(g.name)}${done ? ' (complete!)' : ''}</div>`;
+      for (const f of items) {
+        const owned = a.owned[f.id] || 0;
+        html += `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
+          <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
+          <button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button></div>`;
+      }
+    }
+  } else if (mode === 'storage') {
+    const inStore = FURNITURE.filter((f) => storageCount(f.id) > 0);
+    html += `<p class="hint">Tap an item to put it in the room, then drag it where you like. Tap a placed item to flip it or put it away.</p>`;
+    if (!inStore.length) html += `<p class="hint"><b>Storage is empty.</b> Buy something cute in the Shop tab.</p>`;
+    for (const f of inStore) {
+      html += `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
+        <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${storageCount(f.id)} in storage</div></div>
+        <button class="buy" data-place="${f.id}">Place</button></div>`;
+    }
+  } else {
+    const isWall = mode === 'wallpaper';
+    const list = isWall ? WALLPAPERS : FLOORS;
+    const owned = isWall ? a.ownedWalls : a.ownedFloors;
+    const cur = isWall ? a.wallpaper : a.floor;
+    html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
+    for (const it of list) {
+      const has = owned.includes(it.id);
+      html += `<button class="swatch ${cur === it.id ? 'on' : ''}" data-surface="${it.id}">
+        <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : `${ico('heart')} ${it.hearts}`}</div></button>`;
+    }
+    html += '</div>';
+  }
+  $('#aptPanel').innerHTML = html;
+}
+
+export function bindApartment() {
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  $('#room').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.ritem') || e.target.closest('.item-tools')) return;
+    selected = null;
+    renderRoom();
+  });
+  $$('[data-apt]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.apt; renderAptPanel(); }));
+  $('#aptPanel').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.buy) {
+      const f = def(b.dataset.buy);
+      if (buyFurniture(f.id)) toast(`${esc(f.name)} is in your Storage. Tap Storage to place it.`);
+    } else if (b.dataset.place) {
+      const f = def(b.dataset.place);
+      const y = f.kind === 'wall' ? 36 : f.kind === 'rug' ? 84 : 90;
+      // Pick the spot along the row that is furthest from things already placed.
+      const others = G.state.apartment.placed.filter((q) => (def(q.id) || {}).kind === f.kind);
+      let x = 50, best = -1;
+      for (const cx of [50, 28, 72, 15, 85, 39, 61]) {
+        const gap = Math.min(100, ...others.map((q) => Math.abs(q.x - cx)));
+        if (gap > best + 4) { best = gap; x = cx; }
+      }
+      const item = placeItem(f.id, x, y);
+      if (item) { selected = item.uid; renderRoom(); }
+    } else if (b.dataset.surface) {
+      const kind = mode === 'wallpaper' ? 'wall' : 'floor';
+      if (!buySurface(kind, b.dataset.surface)) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
+    }
+  });
+  $('#flipBtn').addEventListener('click', () => {
+    const p = G.state.apartment.placed.find((x) => x.uid === selected);
+    if (p) { p.flip = !p.flip; save(); renderRoom(); }
+  });
+  $('#storeBtn').addEventListener('click', () => {
+    if (selected) { storeItem(selected); selected = null; }
+  });
+}

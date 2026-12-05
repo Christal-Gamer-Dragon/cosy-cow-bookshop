@@ -1,0 +1,14 @@
+# The Dairy Tale 🐮📚
+
+A cosy idle bookshop game with pastel cow customers. Made for iPhone (works in any modern browser).
+
+Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
+
+- Stock 11 shelves of cow books, ring the bell, pat your customers, and help Curious Cows find the perfect book.
+- Collect the Milk Churn once a day to bring in what the shop earned while you were away.
+- Spend hearts on fruity furniture for your upstairs studio apartment.
+- Progress saves on your device every few seconds, with backups, a backup code, and optional cloud save.
+
+Tip for iPhone: tap Share, then "Add to Home Screen", so Safari never clears your save.
+
+No build step: plain HTML, CSS and JavaScript. Fonts: Sniglet and Fredoka (SIL Open Font License).

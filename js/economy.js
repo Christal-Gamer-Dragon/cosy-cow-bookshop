@@ -1,0 +1,114 @@
+// Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js';
+
+export const TUNING = {
+  arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
+  awayPerHour: 1.9,        // books sold per hour while you are away, at 1 star
+  churnCapSeconds: 86400,  // the Milk Churn holds one day
+  saleHeartChance: 0.10,
+  restockStep: 0.2,
+  baseCapacity: 4,
+};
+
+export function starInfo(points) {
+  let cur = STAR_STEPS[0];
+  let next = null;
+  for (let i = 0; i < STAR_STEPS.length; i++) {
+    if (points >= STAR_STEPS[i].points) { cur = STAR_STEPS[i]; next = STAR_STEPS[i + 1] || null; }
+  }
+  return { stars: cur.stars, mult: cur.mult, next, cur };
+}
+
+export const isUnlocked = (s, id) => s.shelves[id] !== undefined;
+export const unlockedShelves = (s) => SHELVES.filter((sh) => isUnlocked(s, sh.id));
+export const nextLockedShelf = (s) => SHELVES.find((sh) => !isUnlocked(s, sh.id)) || null;
+
+export function shelfPrice(s, id) {
+  const sh = SHELVES.find((x) => x.id === id);
+  return sh.price + TUNING.restockStep * (s.shelves[id] || 0);
+}
+
+export function restockCost(s, id) {
+  const lvl = s.shelves[id] || 0;
+  if (lvl >= RESTOCK_MAX) return null;
+  return Math.round(40 * Math.pow(1.35, lvl));
+}
+
+export function upgradeLevel(s, id) { return s.upgrades[id] || 0; }
+
+export function upgradeCost(s, id) {
+  const u = UPGRADES.find((x) => x.id === id);
+  const lvl = upgradeLevel(s, id);
+  if (lvl >= u.max) return null;
+  return Math.round(u.cost * Math.pow(UPGRADE_GROWTH, lvl));
+}
+
+export function tipMult(s) { return 1 + 0.02 * upgradeLevel(s, 'tip'); }
+export function secondBookChance(s) { return 0.02 * upgradeLevel(s, 'nook'); }
+export function saleHeartChance(s) { return TUNING.saleHeartChance + 0.03 * upgradeLevel(s, 'cocoa'); }
+export function capacity(s) { return TUNING.baseCapacity + upgradeLevel(s, 'cushions'); }
+
+export function placedDecor(s) {
+  return (s.apartment.placed || []).filter((p) => {
+    const f = FURNITURE.find((x) => x.id === p.id);
+    return f && !f.starter;
+  });
+}
+
+export function completedSets(s) {
+  const placedIds = new Set(placedDecor(s).map((p) => p.id));
+  return SETS.filter((set) => FURNITURE.filter((f) => f.set === set.id).every((f) => placedIds.has(f.id)));
+}
+
+export function decorMult(s) {
+  return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length;
+}
+
+// Average money from one cow's visit, including tips, second books and decor.
+export function avgSale(s) {
+  const shelves = unlockedShelves(s);
+  const mean = shelves.reduce((a, sh) => a + shelfPrice(s, sh.id), 0) / shelves.length;
+  return mean * tipMult(s) * (1 + secondBookChance(s)) * decorMult(s);
+}
+
+export function arrivalSeconds(s) {
+  const star = starInfo(s.reviewPoints);
+  return TUNING.arrivalSeconds / (star.mult * (1 + 0.03 * upgradeLevel(s, 'bell')));
+}
+
+export function awayBooksPerHour(s) {
+  const star = starInfo(s.reviewPoints);
+  return TUNING.awayPerHour * star.mult * (1 + 0.05 * upgradeLevel(s, 'churn'));
+}
+
+export function churnMoneyPerSecond(s) { return (awayBooksPerHour(s) / 3600) * avgSale(s); }
+
+export function activeMoneyPerMinute(s) { return (60 / arrivalSeconds(s)) * avgSale(s); }
+
+// Advance the Milk Churn by dt seconds. It fills in real time, up to one day since the last collect.
+export function fillChurn(s, dt) {
+  const room = Math.max(0, TUNING.churnCapSeconds - s.churn.secs);
+  const t = Math.min(room, Math.max(0, dt));
+  if (t <= 0) return 0;
+  const before = s.churn.secs;
+  s.churn.secs += t;
+  s.churn.money += churnMoneyPerSecond(s) * t;
+  s.churn.books += (awayBooksPerHour(s) / 3600) * t;
+  // 1 heart per full hour of filling
+  s.churn.hearts += Math.floor(s.churn.secs / 3600) - Math.floor(before / 3600);
+  return t;
+}
+
+export function curiousInterval(s) {
+  const base = 300 + Math.random() * 300; // 5 to 10 minutes
+  return base * (1 - 0.1 * upgradeLevel(s, 'glasses'));
+}
+
+export function recommendationReward(s, quality) {
+  const fiveMin = activeMoneyPerMinute(s) * 3 * (1 + 0.2 * upgradeLevel(s, 'glasses'));
+  if (quality === 'perfect') return { money: fiveMin, hearts: 5, points: 10 };
+  if (quality === 'close') return { money: fiveMin / 2, hearts: 2, points: 4 };
+  return { money: fiveMin / 10, hearts: 1, points: 1 };
+}
+
+export const REVIEW = { pat: 1, shelf: 25, upgrade: 5, restock: 3, decor: 5, collect: 10 };

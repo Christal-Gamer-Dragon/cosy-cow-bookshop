@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>The Dairy Tale</title>
+  <meta name="description" content="A cosy idle bookshop where every customer is a cow.">
+  <meta name="theme-color" content="#fde8ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dairy Tale">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/sniglet-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fredoka-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="title-row">
+        <div class="shop-name" id="shopName">The Dairy Tale</div>
+        <div class="stars" id="stars" aria-label="Shop rating"></div>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings"></button>
+      </div>
+      <div class="stat-row">
+        <div class="chip money"><span class="ico" data-icon="coin"></span><span id="money">$0</span></div>
+        <div class="chip hearts"><span class="ico" data-icon="heart"></span><span id="hearts">0</span></div>
+        <div class="chip rate"><span id="rate">$0/min</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section id="shopView" class="view">
+        <div id="scene" class="scene">
+          <div class="wall"></div>
+          <div class="floor"></div>
+          <div class="bunting" aria-hidden="true"></div>
+          <div class="bookcase" id="bookcase"></div>
+          <div class="door" aria-hidden="true"><div class="door-window"></div><div class="door-knob"></div><div class="door-sign">OPEN</div></div>
+          <div class="counter" aria-hidden="true"><div class="register"></div><div class="counter-top"></div></div>
+          <button class="churn" id="churnScene" aria-label="Milk Churn"><span class="churn-fill" id="churnFill"></span><span class="churn-art" data-icon="churn"></span></button>
+          <div class="cows" id="cows"></div>
+          <div class="floaters" id="floaters"></div>
+        </div>
+
+        <div class="actionbar">
+          <button class="pill bell" id="bellBtn"><span class="ico" data-icon="bell"></span><span>Ring bell</span><span class="cooldown" id="bellCd"></span></button>
+          <button class="pill churn-pill" id="churnBtn"><span class="ico" data-icon="churn"></span><span id="churnText">Churn</span></button>
+          <button class="pill upstairs" id="upBtn"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
+        </div>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="shelves" role="tab">Shelves</button>
+          <button class="tab" data-tab="upgrades" role="tab">Upgrades</button>
+          <button class="tab" data-tab="cows" role="tab">Cowlection</button>
+        </nav>
+        <div class="panel" id="panel"></div>
+      </section>
+
+      <section id="aptView" class="view hidden">
+        <div class="apt-tools">
+          <button class="pill" id="downBtn"><span class="ico" data-icon="stairs"></span><span>Back to shop</span></button>
+          <button class="pill small" data-apt="shop">Shop</button>
+          <button class="pill small" data-apt="storage">Storage</button>
+          <button class="pill small" data-apt="wallpaper">Wallpaper</button>
+          <button class="pill small" data-apt="floor">Floor</button>
+        </div>
+        <div id="room" class="room">
+          <div class="room-wall" id="roomWall"></div>
+          <div class="room-floor" id="roomFloor"></div>
+          <div class="room-window" aria-hidden="true"><div class="sky"></div><div class="tree t1"></div><div class="tree t2"></div><div class="sill"></div></div>
+          <div class="room-items" id="roomItems"></div>
+          <div class="item-tools hidden" id="itemTools">
+            <button class="pill small" id="flipBtn">Flip</button>
+            <button class="pill small" id="storeBtn">Put away</button>
+          </div>
+        </div>
+        <div class="panel apt-panel" id="aptPanel"></div>
+      </section>
+    </main>
+
+    <div class="modal-wrap hidden" id="modalWrap"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+    <div class="toast hidden" id="toast"></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

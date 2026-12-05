@@ -1,0 +1,397 @@
+// The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, E } from './game.js';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS } from './data.js';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js';
+import { play } from './audio.js';
+
+const scene = () => $('#scene');
+const cows = [];
+let nextArrival = 4;
+let bellReadyAt = 0;
+const BELL_COOLDOWN = 12000;
+let panelTab = 'shelves';
+let cowSeq = 0;
+
+// Where things are in the scene, in percent of its width and height.
+const DOOR = { x: 86, y: 64 };
+const COUNTER = { x: 40, y: 92 };
+// Bookcase: left 3%, top 8%, width 70%, height 50%, 4 columns x 3 rows.
+function cellCenterX(i) { const col = i % 4; return 3 + 70 * ((col + 0.5) / 4); }
+
+// ---------- bookcase ----------
+export function renderBookcase() {
+  const s = G.state;
+  const next = E.nextLockedShelf(s);
+  let html = '';
+  SHELVES.forEach((sh, i) => {
+    if (E.isUnlocked(s, sh.id)) {
+      html += `<div class="cell" data-shelf="${sh.id}">${shelfBooksSVG(sh.colors, i + 3)}<span class="tag">${esc(sh.name)}</span></div>`;
+    } else if (next && next.id === sh.id) {
+      html += `<button class="cell locked next" data-unlock="${sh.id}" aria-label="Unlock ${esc(sh.name)}"><span class="lock">${money(sh.cost)}</span></button>`;
+    } else {
+      html += `<div class="cell locked"><span class="lock">?</span></div>`;
+    }
+  });
+  html += `<div class="cell plant">${plantSVG()}</div>`;
+  $('#bookcase').innerHTML = html;
+}
+
+function plantSVG() {
+  return `<svg viewBox="0 0 100 60"><path d="M40 40 H60 L57 56 H43Z" fill="#e08a5a" stroke="#6b4a3f" stroke-width="2.5"/>
+  <path d="M50 40 C40 26 30 30 28 20 M50 40 C58 24 70 28 72 16 M50 40 V18" stroke="#6cbf5c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="28" cy="19" r="6" fill="#8fd16f" stroke="#6b4a3f" stroke-width="2"/><circle cx="72" cy="15" r="6" fill="#8fd16f" stroke="#6b4a3f" stroke-width="2"/><circle cx="50" cy="15" r="6" fill="#ffb3c7" stroke="#6b4a3f" stroke-width="2"/></svg>`;
+}
+
+// ---------- cows ----------
+function availableCows() {
+  return COWS.filter((c) => E.isUnlocked(G.state, c.shelf));
+}
+
+function spawnCow({ curious = false } = {}) {
+  const s = G.state;
+  const kinds = availableCows();
+  const kind = curious ? CURIOUS : kinds[Math.floor(Math.random() * kinds.length)];
+  const shelves = E.unlockedShelves(s);
+  let shelf = shelves[Math.floor(Math.random() * shelves.length)];
+  if (!curious && kind.fav && E.isUnlocked(s, kind.fav) && Math.random() < 0.4) shelf = SHELVES.find((x) => x.id === kind.fav);
+  const idx = SHELVES.findIndex((x) => x.id === shelf.id);
+  const el = document.createElement('button');
+  el.className = 'cow walking' + (curious ? ' curious' : '');
+  el.setAttribute('aria-label', curious ? 'Curious Cow, tap to help' : kind.name + ', tap to pat');
+  el.innerHTML = `<div class="body">${cowSVG(kind)}</div>`;
+  const cow = {
+    id: ++cowSeq, kind, curious, el, shelf: shelf.id,
+    x: DOOR.x, y: DOOR.y,
+    tx: curious ? 50 : cellCenterX(idx) + (Math.random() * 8 - 4),
+    ty: curious ? 80 : 68 + Math.random() * 6,
+    state: 'toShelf', wait: 0, patted: false, speed: 16 + Math.random() * 5,
+  };
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); onCowTap(cow); });
+  $('#cows').appendChild(el);
+  cows.push(cow);
+  if (!curious && meetCow(kind.id)) toast(`New friend! <b>${esc(kind.name)}</b> visited for the first time.`);
+  place(cow);
+  return cow;
+}
+
+function place(cow) {
+  cow.el.style.left = cow.x + '%';
+  cow.el.style.top = cow.y + '%';
+  cow.el.style.zIndex = String(Math.round(cow.y * 2));
+}
+
+function setFace(cow, mood) {
+  cow.el.querySelector('.body').innerHTML = cowSVG(cow.kind, mood);
+}
+
+function bubble(cow, cls, text = '') {
+  let b = cow.el.querySelector('.bubble');
+  if (!cls) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); cow.el.appendChild(b); }
+  b.className = 'bubble ' + cls;
+  b.textContent = text;
+}
+
+function onCowTap(cow) {
+  if (cow.curious) {
+    if (cow.state === 'waiting') openRecommendation(cow);
+    return;
+  }
+  if (cow.patted || cow.state === 'leaving') return;
+  cow.patted = true;
+  pat();
+  play('pat');
+  setFace(cow, 'happy');
+  floater(cow.x, cow.y - 22, `+1 ${ico('heart')}`, 'heart');
+  setTimeout(() => { if (cow.el.isConnected) setFace(cow, 'normal'); }, 1400);
+}
+
+function moveToward(cow, dt) {
+  const dx = cow.tx - cow.x;
+  const dy = (cow.ty - cow.y) * 1.6;
+  const d = Math.hypot(dx, dy);
+  const step = cow.speed * dt;
+  if (d <= step) { cow.x = cow.tx; cow.y = cow.ty; return true; }
+  cow.x += (dx / d) * step;
+  cow.y += (dy / 1.6 / d) * step;
+  cow.el.classList.toggle('flip', dx > 0.5);
+  return false;
+}
+
+function counterQueueSpot(cow) {
+  const ahead = cows.filter((c) => c !== cow && (c.state === 'toCounter' || c.state === 'paying') && c.id < cow.id).length;
+  return { x: COUNTER.x + ahead * 9, y: COUNTER.y - ahead * 2 };
+}
+
+function updateCow(cow, dt) {
+  switch (cow.state) {
+    case 'toShelf':
+      if (moveToward(cow, dt)) {
+        if (cow.curious) { cow.state = 'waiting'; cow.el.classList.remove('walking'); cow.el.classList.add('browsing'); bubble(cow, 'ask', '?'); play('moo'); }
+        else { cow.state = 'browse'; cow.wait = 2 + Math.random() * 1.5; cow.el.classList.remove('walking'); cow.el.classList.add('browsing'); bubble(cow, 'book'); }
+      }
+      break;
+    case 'browse':
+      cow.wait -= dt;
+      if (cow.wait <= 0) {
+        bubble(cow, null);
+        cow.state = 'toCounter';
+        cow.el.classList.remove('browsing'); cow.el.classList.add('walking');
+      }
+      break;
+    case 'toCounter': {
+      const spot = counterQueueSpot(cow);
+      cow.tx = spot.x; cow.ty = spot.y;
+      if (moveToward(cow, dt) && spot.x === COUNTER.x) {
+        cow.state = 'paying'; cow.wait = 0.7; cow.el.classList.remove('walking');
+      }
+      break;
+    }
+    case 'paying':
+      cow.wait -= dt;
+      if (cow.wait <= 0) {
+        const r = sale(cow.shelf);
+        play('coin');
+        floater(cow.x, cow.y - 24, `+${moneyExact(Math.round(r.amount * 100) / 100)}`);
+        if (r.heart) setTimeout(() => floater(cow.x + 6, cow.y - 30, `+1 ${ico('heart')}`, 'heart'), 250);
+        if (r.books === 2) setTimeout(() => floater(cow.x - 6, cow.y - 34, 'Two books!'), 400);
+        leave(cow);
+      }
+      break;
+    case 'leaving':
+      if (moveToward(cow, dt)) removeCow(cow);
+      break;
+    default: break;
+  }
+  place(cow);
+}
+
+function leave(cow) {
+  bubble(cow, null);
+  cow.state = 'leaving';
+  cow.tx = DOOR.x + 2; cow.ty = DOOR.y;
+  cow.el.classList.remove('browsing'); cow.el.classList.add('walking');
+  setTimeout(() => cow.el.classList.add('leaving'), 1600);
+}
+
+function removeCow(cow) {
+  cow.el.remove();
+  const i = cows.indexOf(cow);
+  if (i >= 0) cows.splice(i, 1);
+}
+
+export function floater(x, y, html, cls = '') {
+  const f = document.createElement('div');
+  f.className = 'floater ' + cls;
+  f.style.left = x + '%';
+  f.style.top = y + '%';
+  f.innerHTML = html;
+  $('#floaters').appendChild(f);
+  setTimeout(() => f.remove(), 1400);
+}
+
+function shoppers() { return cows.filter((c) => !c.curious && c.state !== 'leaving').length; }
+
+// Called every frame while the shop is visible.
+export function tickShop(dt) {
+  const s = G.state;
+  nextArrival -= dt;
+  if (nextArrival <= 0) {
+    if (shoppers() < E.capacity(s)) spawnCow();
+    nextArrival = E.arrivalSeconds(s) * (0.7 + Math.random() * 0.6);
+  }
+  // Storytime Hour: a little group arrives every 10 minutes.
+  if ((s.upgrades.storytime || 0) > 0) {
+    s.storyNext -= dt;
+    if (s.storyNext <= 0) {
+      s.storyNext = 600;
+      const n = 2 + s.upgrades.storytime;
+      for (let i = 0; i < n; i++) setTimeout(() => spawnCow(), i * 700);
+      toast('Storytime Hour! A little group of cows arrives.');
+    }
+  }
+  // Curious Cow
+  const cur = cows.find((c) => c.curious);
+  if (!cur) {
+    if (s.curious.waiting) spawnCow({ curious: true });
+    else {
+      s.curious.nextIn -= dt;
+      if (s.curious.nextIn <= 0) { s.curious.waiting = true; spawnCow({ curious: true }); }
+    }
+  }
+  for (const c of [...cows]) updateCow(c, dt);
+  // Bell cooldown bar
+  const left = Math.max(0, bellReadyAt - Date.now());
+  $('#bellCd').style.width = (left / BELL_COOLDOWN) * 100 + '%';
+  $('#bellBtn').disabled = left > 0;
+}
+
+export function ringBell() {
+  if (Date.now() < bellReadyAt) return;
+  bellReadyAt = Date.now() + BELL_COOLDOWN;
+  play('bell');
+  if (shoppers() < E.capacity(G.state)) spawnCow();
+  else toast('The shop is full! Comfy Cushions make room for more cows.');
+  nextArrival = E.arrivalSeconds(G.state);
+}
+
+export function clearCows() {
+  for (const c of [...cows]) removeCow(c);
+}
+
+// ---------- Curious Cow recommendation ----------
+function openRecommendation(cow) {
+  const s = G.state;
+  if (!cow.request) cow.request = REQUESTS[Math.floor(Math.random() * REQUESTS.length)];
+  const req = cow.request;
+  const list = BOOKS.map((b) => `
+    <button class="book-btn" data-book="${b.id}">${bookCoverSVG(b)}
+      <div><div class="t">${esc(b.title)}</div><div class="g">${esc(b.genre)}</div><div class="b">${esc(b.blurb)}</div></div>
+    </button>`).join('');
+  const m = openModal(`
+    <div class="hero">${cowSVG(CURIOUS)}</div>
+    <div class="request">"${esc(req.text)}"</div>
+    <p class="small" style="text-align:center">Pick a book from the house list for this Curious Cow.</p>
+    <div class="book-list">${list}</div>
+    <div class="btns"><button class="pill" id="recLater">Maybe later</button></div>`);
+  $$('[data-book]', m).forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.book;
+    const quality = id === req.perfect ? 'perfect' : req.close.includes(id) ? 'close' : 'other';
+    const r = recommend(quality);
+    s.curious.waiting = false;
+    s.curious.nextIn = E.curiousInterval(s);
+    const book = BOOKS.find((x) => x.id === id);
+    const line = quality === 'perfect' ? 'Moo! That is exactly what I wanted!'
+      : quality === 'close' ? 'Ooh, that sounds lovely. Close enough!'
+        : 'Hmm, not quite what I meant, but I will give it a try!';
+    play(quality === 'perfect' ? 'yay' : 'coin');
+    openModal(`
+      <div class="hero">${cowSVG(CURIOUS, quality === 'other' ? 'normal' : 'happy')}</div>
+      <h2>${quality === 'perfect' ? 'Perfect pick!' : quality === 'close' ? 'Nice pick!' : 'Thank you!'}</h2>
+      <p style="text-align:center">"${line}"</p>
+      <p class="small" style="text-align:center">You recommended <b>${esc(book.title)}</b>.</p>
+      <div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts}</span></div>
+      <div class="btns"><button class="pill go" id="recDone">Yay!</button></div>`);
+    $('#recDone').onclick = () => closeModal();
+    cow.curious = false; // stops it being tappable again
+    bubble(cow, null);
+    setFace(cow, 'happy');
+    leave(cow);
+    changed('money');
+  }));
+  $('#recLater', m).onclick = () => closeModal();
+}
+
+// ---------- churn ----------
+export function renderChurn() {
+  const c = G.state.churn;
+  const frac = Math.min(1, c.secs / E.TUNING.churnCapSeconds);
+  $('#churnFill').style.height = (frac * 62) + '%';
+  const full = frac >= 0.999;
+  $('#churnScene').classList.toggle('full', full);
+  $('#churnBtn').classList.toggle('full', full || c.money >= 1);
+  $('#churnText').textContent = c.money >= 1 ? `Collect ${money(c.money)}` : `Churn ${Math.floor(frac * 100)}%`;
+}
+
+export function doCollect() {
+  const got = collectChurn();
+  if (!got) { toast('The Milk Churn is still filling. Sales made while you are away collect in here, up to one day.'); return; }
+  floater(32, 70, `+${money(got.money)}`);
+  if (got.hearts) setTimeout(() => floater(36, 62, `+${got.hearts} ${ico('heart')}`, 'heart'), 300);
+  toast(`Collected ${money(got.money)}${got.hearts ? ` and ${got.hearts} hearts` : ''} from the Milk Churn.`);
+}
+
+// ---------- panel ----------
+export function refreshAffordability() {
+  const m = G.state.money;
+  $$('#panel [data-cost]').forEach((b) => { b.disabled = m < +b.dataset.cost; });
+}
+
+export function setTab(tab) {
+  panelTab = tab;
+  $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+  renderPanel();
+}
+
+export function renderPanel() {
+  if (panelTab === 'shelves') renderShelves();
+  else if (panelTab === 'upgrades') renderUpgrades();
+  else renderCowlection();
+}
+
+function renderShelves() {
+  const s = G.state;
+  const next = E.nextLockedShelf(s);
+  let html = `<p class="hint">Each cow buys a book from one shelf. New shelves bring new books and new cow friends. Restocking with nicer editions adds 20 cents per book.</p>`;
+  for (const sh of SHELVES) {
+    if (E.isUnlocked(s, sh.id)) {
+      const c = E.restockCost(s, sh.id);
+      const lvl = s.shelves[sh.id];
+      html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}</div>
+        <div class="sub">Books sell for ${moneyExact(E.shelfPrice(s, sh.id))}</div><div class="lvl">Restocked ${lvl} of 10</div></div>
+        ${c == null ? '<span class="lvl">Fully stocked</span>' : `<button class="buy" data-restock="${sh.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>Restock ${money(c)}</button>`}</div>`;
+    } else if (next && next.id === sh.id) {
+      html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}</div><div class="sub">New bookcase and stock. Books sell for $${sh.price}.</div></div>
+        <button class="buy pink" data-unlock="${sh.id}" data-cost="${sh.cost}" ${s.money < sh.cost ? 'disabled' : ''}>Unlock ${money(sh.cost)}</button></div>`;
+    } else {
+      html += `<div class="row dim"><div class="grow"><div class="name">${esc(sh.name)}</div><div class="sub">Unlocks after the shelf above. ${money(sh.cost)}</div></div></div>`;
+    }
+  }
+  $('#panel').innerHTML = html;
+}
+
+function renderUpgrades() {
+  const s = G.state;
+  let html = `<p class="hint">Upgrades make the shop cosier. Every purchase also earns review points toward your star rating.</p>`;
+  for (const u of UPGRADES) {
+    const lvl = s.upgrades[u.id] || 0;
+    const c = E.upgradeCost(s, u.id);
+    html += `<div class="row"><div class="grow"><div class="name">${esc(u.name)}</div><div class="sub">${esc(u.what)}. ${esc(u.effect)}.</div>
+      <div class="lvl">Level ${lvl} of ${u.max}</div></div>
+      ${c == null ? '<span class="lvl">Maxed</span>' : `<button class="buy" data-upgrade="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`;
+  }
+  $('#panel').innerHTML = html;
+}
+
+function renderCowlection() {
+  const s = G.state;
+  const star = E.starInfo(s.reviewPoints);
+  const nextTxt = star.next ? `${Math.ceil(star.next.points - s.reviewPoints)} review points to ${star.next.stars} stars` : 'Top rating!';
+  let html = `<p class="hint">Every cow kind you have met, and how often they visit. ${esc(nextTxt)}.</p><div class="cow-grid">`;
+  for (const c of COWS) {
+    const n = s.cowsMet[c.id] || 0;
+    const sh = SHELVES.find((x) => x.id === c.shelf);
+    html += `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div>
+      <div class="sub">${n ? `${n} visits. ${esc(c.blurb)}` : `Comes when ${esc(sh.name)} opens`}</div></div>`;
+  }
+  html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
+  html += `</div><div class="stats">
+    <div>Books sold: <b>${s.totals.sales.toLocaleString()}</b></div><div>Cows served: <b>${s.totals.cows.toLocaleString()}</b></div>
+    <div>Pats given: <b>${s.totals.pats.toLocaleString()}</b></div><div>Perfect picks: <b>${s.totals.perfect}</b></div>
+    <div>Review points: <b>${Math.floor(s.reviewPoints)}</b></div><div>Total earned: <b>${money(s.totals.earned)}</b></div></div>`;
+  $('#panel').innerHTML = html;
+}
+
+export function bindShop() {
+  $('#panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.restock) restock(b.dataset.restock);
+    else if (b.dataset.unlock) unlockShelf(b.dataset.unlock);
+    else if (b.dataset.upgrade) buyUpgrade(b.dataset.upgrade);
+  });
+  $('#bookcase').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-unlock]');
+    if (!b) return;
+    const sh = SHELVES.find((x) => x.id === b.dataset.unlock);
+    if (G.state.money >= sh.cost) unlockShelf(sh.id);
+    else toast(`${esc(sh.name)} unlocks for ${money(sh.cost)}.`);
+  });
+  $$('.tab').forEach((t) => t.addEventListener('click', () => setTab(t.dataset.tab)));
+  $('#bellBtn').addEventListener('click', ringBell);
+  $('#churnBtn').addEventListener('click', doCollect);
+  $('#churnScene').addEventListener('click', doCollect);
+}
+
+export { modalOpen };

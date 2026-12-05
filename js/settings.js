@@ -1,0 +1,308 @@
+// Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
+import { G, save, replaceState, collectChurn, changed, E } from './game.js';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js';
+import { newState } from './state.js';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js';
+import { cowSVG } from './art.js';
+import { COWS, CURIOUS, FURNITURE } from './data.js';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js';
+import { sound, play } from './audio.js';
+
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+// ---------- cloud ----------
+let cloudBusy = false;
+export async function syncCloud(force = false) {
+  const s = G.state;
+  if (!s.settings.cloudCode || cloudBusy) return false;
+  if (!force && G.dirty === 0) return false;
+  cloudBusy = true;
+  try {
+    const d = G.dirty;
+    await cloudSave(s);
+    s.settings.lastCloudSave = Date.now();
+    G.dirty = Math.max(0, G.dirty - d);
+    save();
+    return true;
+  } catch (e) {
+    console.warn('Cloud save failed', e);
+    return false;
+  } finally { cloudBusy = false; }
+}
+
+async function turnOnCloud() {
+  const s = G.state;
+  if (!s.settings.cloudCode) s.settings.cloudCode = newCloudCode();
+  save();
+  toast('Saving your shop to the cloud...');
+  const ok = await syncCloud(true);
+  if (ok) { toast('Cloud save is on!'); showCloudCode(); }
+  else toast('Could not reach the cloud right now. Your shop is still saved on this device, and the game will try again.', 4500);
+}
+
+function showCloudCode() {
+  const code = G.state.settings.cloudCode;
+  openModal(`
+    <h2>Your cloud code</h2>
+    <p>Your shop now backs itself up to the cloud. If you ever get a new phone or your browser is cleared, choose <b>Restore from cloud</b> in Settings and type this code.</p>
+    <div class="code-box">${esc(code)}</div>
+    <p class="small">Keep it somewhere safe, like a note or a screenshot. Anyone with this code can open your shop, so only share it with yourself.</p>
+    <div class="btns"><button class="pill go" id="copyCloud">Copy code</button><button class="pill" id="closeIt">Done</button></div>`);
+  $('#copyCloud').onclick = async () => { toast((await copyText(code)) ? 'Cloud code copied.' : 'Could not copy. Take a screenshot instead.'); };
+  $('#closeIt').onclick = closeModal;
+}
+
+function restoreFromCloud() {
+  openModal(`
+    <h2>Restore from cloud</h2>
+    <p>Type the cloud code for the shop you want to bring back.</p>
+    <input type="text" id="cloudIn" placeholder="MOO-PEACH-LANTERN-CLOVER-TEAPOT-4821" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <p class="small">Your current shop is backed up first, so you can switch back from the restore list.</p>
+    <div class="btns"><button class="pill" id="cancel">Cancel</button><button class="pill go" id="go">Find my shop</button></div>`);
+  $('#cancel').onclick = openSettings;
+  $('#go').onclick = async () => {
+    const btn = $('#go');
+    btn.disabled = true; btn.textContent = 'Looking...';
+    try {
+      const { state, updatedAt } = await cloudLoad($('#cloudIn').value);
+      confirmRestore(state, `Cloud save from ${ago(updatedAt)}`);
+    } catch (e) {
+      toast(esc(e.message || 'Could not reach the cloud. Check your connection and try again.'), 4500);
+      btn.disabled = false; btn.textContent = 'Find my shop';
+    }
+  };
+}
+
+function confirmRestore(state, label) {
+  const st = E.starInfo(state.reviewPoints);
+  openModal(`
+    <h2>Load this shop?</h2>
+    <p style="text-align:center">${esc(label)}</p>
+    <div class="big-reward"><span>${ico('coin')} ${money(state.money)}</span><span>${ico('heart')} ${Math.floor(state.hearts)}</span></div>
+    <div class="stars" style="justify-content:center">${starsHTML(st.stars)}</div>
+    <p class="small" style="text-align:center">Your current shop is backed up first.</p>
+    <div class="btns"><button class="pill" id="no">Cancel</button><button class="pill go" id="yes">Load it</button></div>`);
+  $('#no').onclick = closeModal;
+  $('#yes').onclick = () => {
+    replaceState(state, 'Before loading another save');
+    closeModal();
+    toast('Shop loaded. Welcome back!');
+    confetti(40);
+  };
+}
+
+// ---------- settings ----------
+export function openSettings() {
+  const s = G.state;
+  const st = s.settings;
+  const backups = listBackups();
+  const backupRows = backups.length ? backups.map((b, i) => `
+    <div class="backup-row"><div class="grow"><b>${new Date(b.t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b>
+      ${b.label ? `<br><span class="small">${esc(b.label)}</span>` : ''}<br><span class="small">${money(b.info?.money || 0)} and ${b.info?.hearts || 0} hearts</span></div>
+      <button class="buy" data-restore="${i}">Restore</button></div>`).join('') : '<p class="small">Backups appear here after a few minutes of play.</p>';
+
+  const m = openModal(`
+    <h2>Settings</h2>
+    <div class="toggle-row"><span>Sound</span><button class="switch ${st.sound ? 'on' : ''}" id="swSound" aria-label="Sound"></button></div>
+
+    <h3>Cloud save</h3>
+    ${st.cloudCode ? `
+      <p>Your shop backs itself up to the cloud. Last cloud save: <b>${st.lastCloudSave ? ago(st.lastCloudSave) : 'not yet'}</b>.</p>
+      <div class="code-box">${esc(st.cloudCode)}</div>
+      <div class="btns"><button class="pill" id="copyCloud">Copy code</button><button class="pill go" id="cloudNow">Save now</button></div>`
+    : `<p>Keep your shop safe even if you lose your phone. No account or password: you get a cute cloud code instead.</p>
+      <div class="btns"><button class="pill go" id="cloudOn">Turn on cloud save</button></div>`}
+    <div class="btns"><button class="pill" id="cloudRestore">Restore from cloud</button></div>
+
+    <h3>Backup code</h3>
+    <p>Your whole shop as a block of text. Paste it into a note to keep it safe, or use it to move your shop to another device.</p>
+    <div class="btns"><button class="pill" id="copyCode">Copy save code</button><button class="pill" id="pasteCode">Paste save code</button></div>
+    <div class="toggle-row"><span>Weekly reminder to copy it</span><button class="switch ${st.backupReminder ? 'on' : ''}" id="swRemind" aria-label="Weekly backup reminder"></button></div>
+
+    <h3>Restore a backup</h3>
+    <p class="small">The game keeps your last few saves and one from each of the last 7 days.</p>
+    ${backupRows}
+
+    <h3>Add to Home Screen</h3>
+    <p>${isStandalone() ? 'You are playing from the Home Screen. Lovely!' : 'On iPhone, tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The game then opens like an app and keeps its save safe.'}</p>
+
+    <h3>Start over</h3>
+    <p class="small">Your current shop is backed up first, so even this can be undone from the restore list.</p>
+    <div class="btns"><button class="pill warn" id="reset">Reset shop</button></div>
+
+    <p class="small" style="text-align:center;margin-top:16px">The Dairy Tale, version 1. Made with love for cows and books.</p>
+    <div class="btns"><button class="pill go" id="closeIt">Close</button></div>`);
+
+  $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
+  $('#swRemind').onclick = (e) => { st.backupReminder = !st.backupReminder; e.currentTarget.classList.toggle('on', st.backupReminder); save(); };
+  if ($('#cloudOn')) $('#cloudOn').onclick = turnOnCloud;
+  if ($('#copyCloud')) $('#copyCloud').onclick = async () => toast((await copyText(st.cloudCode)) ? 'Cloud code copied.' : 'Could not copy. Take a screenshot instead.');
+  if ($('#cloudNow')) $('#cloudNow').onclick = async () => { toast('Saving to the cloud...'); toast((await syncCloud(true)) ? 'Saved to the cloud.' : 'Could not reach the cloud right now. Your shop is still saved on this device.', 3500); };
+  $('#cloudRestore').onclick = restoreFromCloud;
+  $('#copyCode').onclick = copySaveCode;
+  $('#pasteCode').onclick = pasteSaveCode;
+  m.querySelectorAll('[data-restore]').forEach((b) => b.addEventListener('click', () => {
+    const bk = backups[+b.dataset.restore];
+    const state = unwrap(bk);
+    if (!state) { toast('That backup is damaged, so it cannot be used.'); return; }
+    confirmRestore(state, `Backup from ${ago(bk.t)}`);
+  }));
+  $('#reset').onclick = confirmReset;
+  $('#closeIt').onclick = closeModal;
+}
+
+async function copySaveCode() {
+  const code = exportCode(G.state);
+  const ok = await copyText(code);
+  G.state.settings.lastBackupReminder = Date.now();
+  save();
+  openModal(`
+    <h2>Your save code</h2>
+    <p>${ok ? 'Copied! Paste it into a note or message to yourself.' : 'Select all of this text and copy it into a note.'}</p>
+    <textarea readonly id="codeOut">${esc(code)}</textarea>
+    <div class="btns"><button class="pill go" id="closeIt">Done</button></div>`);
+  $('#codeOut').onclick = (e) => e.target.select();
+  $('#closeIt').onclick = openSettings;
+}
+
+function pasteSaveCode() {
+  openModal(`
+    <h2>Paste save code</h2>
+    <p>Paste a Dairy Tale save code to load that shop.</p>
+    <textarea id="codeIn" placeholder="DAIRYTALE1:..."></textarea>
+    <div class="btns"><button class="pill" id="cancel">Cancel</button><button class="pill go" id="go">Load</button></div>`);
+  $('#cancel').onclick = openSettings;
+  $('#go').onclick = () => {
+    try { confirmRestore(importCode($('#codeIn').value), 'From a save code'); } catch (e) { toast(esc(e.message), 4000); }
+  };
+}
+
+function confirmReset() {
+  openModal(`
+    <h2>Reset your shop?</h2>
+    <p>This starts a brand new Dairy Tale. Your current shop is backed up first, and you can bring it back from the restore list in Settings.</p>
+    <div class="btns"><button class="pill go" id="no">Keep my shop</button><button class="pill warn" id="yes">Reset</button></div>`);
+  $('#no').onclick = closeModal;
+  $('#yes').onclick = () => {
+    openModal(`<h2>Are you really sure?</h2><p>One more tap starts over from the very beginning.</p>
+      <div class="btns"><button class="pill go" id="no2">No, keep it</button><button class="pill warn" id="yes2">Yes, start over</button></div>`);
+    $('#no2').onclick = closeModal;
+    $('#yes2').onclick = () => {
+      const fresh = newState();
+      fresh.settings.tourDone = true;
+      fresh.settings.sound = G.state.settings.sound;
+      fresh.settings.homeTipShown = G.state.settings.homeTipShown;
+      replaceState(fresh, 'Before reset');
+      closeModal();
+      toast('A brand new Dairy Tale! Your old shop is in the restore list.');
+    };
+  };
+}
+
+// ---------- tour ----------
+export function startTour(after) {
+  const steps = [
+    { cow: COWS[0], title: 'Welcome to The Dairy Tale!', text: 'Cows wander in, browse the shelves and buy books. <b>Tap a cow</b> to give it a pat. Happy cows give you hearts.' },
+    { cow: COWS[1], title: 'Grow your shop', text: '<b>Ring the bell</b> to call the next cow in. Spend money on new shelves and upgrades below. Making cows happy raises your <b>star rating</b>, and more stars bring more cows.' },
+    { cow: CURIOUS, title: 'Come back once a day', text: 'While you are away, sales collect in the <b>Milk Churn</b> by the counter, up to one day. Pop in daily to collect. Curious Cows in glasses want book recommendations, and <b>Upstairs</b> is your own apartment to decorate.' },
+  ];
+  let i = 0;
+  const show = () => {
+    const st = steps[i];
+    openModal(`
+      <div class="hero">${cowSVG(st.cow, 'happy')}</div>
+      <h2>${st.title}</h2><p style="text-align:center">${st.text}</p>
+      <div class="btns">${i < steps.length - 1 ? '<button class="pill" id="skip">Skip</button>' : ''}<button class="pill go" id="next">${i < steps.length - 1 ? 'Next' : "Let's go!"}</button></div>`,
+    { dismissable: false });
+    $('#next').onclick = () => { i++; if (i < steps.length) show(); else finish(); };
+    if ($('#skip')) $('#skip').onclick = finish;
+  };
+  const finish = () => {
+    G.state.settings.tourDone = true;
+    save();
+    closeModal();
+    if (after) after();
+  };
+  show();
+}
+
+export function cloudPrompt() {
+  const st = G.state.settings;
+  if (st.cloudCode || st.cloudPrompted) return;
+  st.cloudPrompted = true;
+  save();
+  openModal(`
+    <div class="hero">${cowSVG(COWS[2], 'happy')}</div>
+    <h2>Keep your shop safe</h2>
+    <p style="text-align:center">Your shop saves on this phone automatically. Turn on cloud save too, and you can bring it back on any device with a cute cloud code. No account needed.</p>
+    <div class="btns"><button class="pill" id="later">Maybe later</button><button class="pill go" id="on">Turn on cloud save</button></div>`);
+  $('#later').onclick = () => { closeModal(); toast('You can turn on cloud save any time in Settings.'); };
+  $('#on').onclick = () => { closeModal(); turnOnCloud(); };
+}
+
+// ---------- welcome back ----------
+export function welcomeBack(awaySecs) {
+  const s = G.state;
+  const c = s.churn;
+  const books = Math.floor(c.books);
+  const gift = awaySecs >= 7 * 86400 ? giveGift() : null;
+  openModal(`
+    <div class="hero">${cowSVG(COWS[Math.floor(Math.random() * Math.min(COWS.length, 2))], 'happy')}</div>
+    <h2>Welcome back!</h2>
+    <p style="text-align:center">While you were away for ${duration(awaySecs)}, <b>${books.toLocaleString()} ${books === 1 ? 'cow' : 'cows'}</b> bought books at The Dairy Tale.</p>
+    <div class="big-reward"><span>${ico('coin')} ${money(c.money)}</span><span>${ico('heart')} ${c.hearts}</span></div>
+    ${c.secs >= E.TUNING.churnCapSeconds - 1 ? '<p class="small" style="text-align:center">The Milk Churn was full, so it stopped filling. Collect once a day to keep the money flowing.</p>' : ''}
+    ${gift ? `<p style="text-align:center">You were missed! A gift box is waiting: <b>${esc(gift.name)}</b> is in your apartment Storage.</p>` : ''}
+    ${s.curious.waiting ? '<p class="small" style="text-align:center">A Curious Cow is waiting by the door for a book recommendation.</p>' : ''}
+    <div class="btns"><button class="pill go" id="collect">Collect</button></div>`, { dismissable: false });
+  $('#collect').onclick = () => {
+    collectChurn();
+    closeModal();
+    confetti(30);
+  };
+}
+
+function giveGift() {
+  const a = G.state.apartment;
+  const options = FURNITURE.filter((f) => !f.starter && !(a.owned[f.id] > 0));
+  const list = options.length ? options : FURNITURE.filter((f) => !f.starter);
+  const pick = list[Math.floor(Math.random() * list.length)];
+  if (!pick) return null;
+  a.owned[pick.id] = (a.owned[pick.id] || 0) + 1;
+  save();
+  return pick;
+}
+
+// ---------- gentle reminders ----------
+let playSeconds = 0;
+export function tickReminders(dt) {
+  if (document.querySelector('#modalWrap:not(.hidden)')) return;
+  playSeconds += dt;
+  const st = G.state.settings;
+  if (!st.homeTipShown && playSeconds > 150 && isIOS() && !isStandalone()) {
+    st.homeTipShown = true;
+    save();
+    openModal(`
+      <div class="hero">${cowSVG(COWS[0], 'happy')}</div>
+      <h2>Add me to your Home Screen</h2>
+      <p style="text-align:center">Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Dairy Tale will open like an app, and your iPhone will keep your shop's save safe even if you take a long break.</p>
+      <div class="btns"><button class="pill go" id="ok">Got it</button></div>`);
+    $('#ok').onclick = closeModal;
+    return;
+  }
+  if (st.backupReminder && !st.cloudCode && playSeconds > 60 && Date.now() - (st.lastBackupReminder || 0) > 7 * 86400 * 1000) {
+    st.lastBackupReminder = Date.now();
+    save();
+    openModal(`
+      <h2>Weekly backup</h2>
+      <p style="text-align:center">Copy your save code into a note so your shop is safe no matter what. Or turn on cloud save and it happens automatically.</p>
+      <div class="btns"><button class="pill" id="later">Not now</button><button class="pill go" id="copy">Copy save code</button></div>
+      <div class="btns"><button class="pill" id="cloud">Turn on cloud save</button></div>`);
+    $('#later').onclick = closeModal;
+    $('#copy').onclick = copySaveCode;
+    $('#cloud').onclick = () => { closeModal(); turnOnCloud(); };
+  }
+}
+
+export { safetyBackup };

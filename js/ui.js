@@ -1,0 +1,109 @@
+// Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
+import { ICONS } from './art.js';
+
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+export function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export function money(n) {
+  n = Math.floor(n + 1e-9);
+  return '$' + n.toLocaleString('en-US');
+}
+
+export function moneyExact(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+}
+
+export function ico(name) { return `<span class="ico">${ICONS[name] || ''}</span>`; }
+
+export function fillIcons(root = document) {
+  $$('[data-icon]', root).forEach((el) => { el.innerHTML = ICONS[el.dataset.icon] || ''; });
+}
+
+export function ago(t) {
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} minutes ago`;
+  if (s < 86400 * 1.5) return `${Math.round(s / 3600)} hours ago`;
+  return `${Math.round(s / 86400)} days ago`;
+}
+
+export function duration(secs) {
+  if (secs < 3600) return `${Math.max(1, Math.round(secs / 60))} minutes`;
+  if (secs < 86400 * 1.5) { const h = Math.round(secs / 3600); return `${h} hour${h === 1 ? '' : 's'}`; }
+  const d = Math.round(secs / 86400); return `${d} day${d === 1 ? '' : 's'}`;
+}
+
+// ---------- modal ----------
+let modalClose = null;
+export function openModal(html, { onClose, dismissable = true } = {}) {
+  const wrap = $('#modalWrap');
+  const m = $('#modal');
+  m.innerHTML = html;
+  fillIcons(m);
+  wrap.classList.remove('hidden');
+  modalClose = onClose || null;
+  wrap.onclick = (e) => { if (dismissable && e.target === wrap) closeModal(); };
+  m.scrollTop = 0;
+  return m;
+}
+export function closeModal() {
+  $('#modalWrap').classList.add('hidden');
+  $('#modal').innerHTML = '';
+  const cb = modalClose; modalClose = null;
+  if (cb) cb();
+}
+export function modalOpen() { return !$('#modalWrap').classList.contains('hidden'); }
+
+// ---------- toast ----------
+let toastTimer = null;
+export function toast(text, ms = 2600) {
+  const t = $('#toast');
+  t.innerHTML = text;
+  fillIcons(t);
+  t.classList.remove('hidden');
+  t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+}
+
+// ---------- confetti ----------
+export function confetti(n = 60) {
+  const box = $('#confetti');
+  const colors = ['#f7a8c4', '#ffd36e', '#a8e6cf', '#b9a3ec', '#ff9e7a', '#a9c8f5'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = Math.random() * 0.6 + 's';
+    p.style.animationDuration = 1.8 + Math.random() * 1.4 + 's';
+    if (i % 3 === 0) p.style.borderRadius = '50%';
+    box.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+export function starsHTML(stars) {
+  let h = '';
+  for (let i = 1; i <= 5; i++) {
+    if (stars >= i) h += ico('star');
+    else if (stars >= i - 0.5) h += ico('starHalf');
+    else h += ico('starEmpty');
+  }
+  return h;
+}
+
+export async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}

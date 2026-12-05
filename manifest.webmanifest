@@ -1,0 +1,16 @@
+{
+  "name": "The Dairy Tale",
+  "short_name": "Dairy Tale",
+  "description": "A cosy idle bookshop where every customer is a cow.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fde8ef",
+  "theme_color": "#fde8ef",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,80 @@
+// The shape of a saved shop, and how old saves are upgraded to the current shape.
+export const SAVE_VERSION = 1;
+
+export function newState(now = Date.now()) {
+  return {
+    version: SAVE_VERSION,
+    createdAt: now,
+    lastSeen: now,
+    money: 0,
+    hearts: 0,
+    reviewPoints: 0,
+    shopName: 'The Dairy Tale',
+    shelves: { picture: 0 },
+    upgrades: {},
+    churn: { secs: 0, money: 0, books: 0, hearts: 0, lastCollect: now, lastRewardedCollect: 0 },
+    curious: { nextIn: 120, waiting: false },
+    storyNext: 600,
+    patsToday: { day: '', count: 0 },
+    cowsMet: {},
+    totals: { sales: 0, cows: 0, pats: 0, perfect: 0, recs: 0, earned: 0 },
+    apartment: {
+      owned: { mattress: 1, crate: 1 },
+      placed: [
+        { uid: 1, id: 'mattress', x: 22, y: 82, flip: false },
+        { uid: 2, id: 'crate', x: 70, y: 84, flip: false },
+      ],
+      nextUid: 3,
+      wallpaper: 'cream',
+      floor: 'honey',
+      ownedWalls: ['cream', 'blush', 'mint', 'butter', 'lavender', 'sky'],
+      ownedFloors: ['honey', 'oak', 'walnut', 'white-tiles', 'grey-carpet'],
+      reviewed: {},
+    },
+    settings: {
+      sound: false,
+      tourDone: false,
+      homeTipShown: false,
+      backupReminder: true,
+      lastBackupReminder: now,
+      cloudCode: null,
+      lastCloudSave: 0,
+      cloudPrompted: false,
+    },
+  };
+}
+
+// Each step upgrades a save from version N to N+1. Never remove a step.
+const MIGRATIONS = {
+  // 1: (s) => { s.newThing = ...; return s; },
+};
+
+// Fill in anything missing from an older or partial save, without touching what is there.
+function fillDefaults(target, defaults) {
+  for (const k of Object.keys(defaults)) {
+    if (target[k] === undefined || target[k] === null && defaults[k] !== null) {
+      target[k] = structuredCloneSafe(defaults[k]);
+    } else if (isPlainObject(defaults[k]) && isPlainObject(target[k])) {
+      fillDefaults(target[k], defaults[k]);
+    }
+  }
+  return target;
+}
+
+function isPlainObject(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+function structuredCloneSafe(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
+
+export function migrate(s) {
+  if (!s || typeof s !== 'object') throw new Error('Save is not an object');
+  let v = s.version || 1;
+  if (v > SAVE_VERSION) throw new Error('Save is from a newer version of the game');
+  while (v < SAVE_VERSION) {
+    const step = MIGRATIONS[v];
+    if (step) s = step(s);
+    v += 1;
+    s.version = v;
+  }
+  fillDefaults(s, newState(s.createdAt || Date.now()));
+  if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
+  return s;
+}
