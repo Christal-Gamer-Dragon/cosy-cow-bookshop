@@ -1,18 +1,20 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051838';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051838';
-import { newState } from './state.js?v=202612051838';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051838';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051838';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051838';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051838';
-import { sound, play } from './audio.js?v=202612051838';
-import { music, TRACKS } from './music.js?v=202612051838';
-import { CHURNS } from './churns.js?v=202612051838';
-import { COUNTERS } from './counters.js?v=202612051838';
-import { slotSVG } from './garden.js?v=202612051838';
-import { F2 } from './furniture2.js?v=202612051838';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051838';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051849';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051849';
+import { newState } from './state.js?v=202612051849';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051849';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051849';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051849';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051849';
+import { sound, play } from './audio.js?v=202612051849';
+import { music, TRACKS } from './music.js?v=202612051849';
+import { CHURNS } from './churns.js?v=202612051849';
+import { COUNTERS } from './counters.js?v=202612051849';
+import { slotSVG } from './garden.js?v=202612051849';
+import { F2 } from './furniture2.js?v=202612051849';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051849';
+import { petSVG, PETS } from './pets.js?v=202612051849';
+import { furnitureSVG } from './art.js?v=202612051849';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -156,8 +158,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051838').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051838').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051849').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051849').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -234,35 +236,44 @@ function confirmReset() {
 // A friendly guide shown on first start (and once to existing players after big updates).
 // It can be opened again from Settings > How to play.
 export function startTour(after) {
-  const big = (svg) => `<div class="guide-art">${svg}</div>`;
-  const cow = (c, mood = 'happy') => big(cowSVG(c, mood));
-  const icon = (k) => big(ICONS[k]);
+  const tip = (icon, bold, text) => `<div class="tour-tip"><span class="tour-ico">${icon}</span><div><b>${bold}</b><br>${text}</div></div>`;
+  const I = (k) => ICONS[k];
+  const pet = (id) => petSVG(PETS.find((p) => p.id === id));
   const steps = [
-    { art: cow(COWS[0]), title: 'Welcome to The Dairy Tale!', text: 'You run a cosy little bookshop for cows. Cows wander in, browse the shelves and buy books, even while the game is closed.' },
-    { art: cow(COWS[1]), title: 'Pat the cows', text: '<b>Tap a cow</b> to give it a pat. Happy cows leave <b>hearts</b>, which you spend on decorating.' },
-    { art: icon('megaphone'), title: 'Advertise', text: 'Tap <b>Advertise</b> to hand out flyers and bring a new customer in <b>right now</b>. It recharges after a few seconds, so tap it whenever you are playing.' },
-    { art: icon('books'), title: 'Shelves and upgrades', text: 'Spend coins on <b>new shelves</b> (new books bring new cow friends) and on <b>upgrades</b>. Happy cows raise your <b>star rating</b>, and more stars bring more cows.' },
-    { art: big(CHURNS.happy.svg(0.7, true)), title: 'The Milk Churn', text: 'Every book sale pours into the <b>Milk Churn</b>. <b>Tap it to collect</b> your coins. It keeps filling while you are away too, for up to 12 hours, so pop in twice a day.' },
-    { art: cow(CURIOUS), title: 'Curious Cows and the Cowlection', text: 'Cows in glasses want a <b>book recommendation</b>. Pick a good one for bonus hearts. Every cow you meet joins your <b>Cowlection</b>, and some rare cows only visit now and then!' },
-    { art: big(COUNTERS.cozy.svg()), title: 'Decor', text: 'In the <b>Decor</b> tab, change the shop’s wallpaper, floor, Milk Churn and checkout counter.' },
-    { art: big(cakeSVG(CAKES[0])), title: 'Games corner', text: 'Tap <b>Games</b> in the shop for <b>Book Stack</b>, <b>Gift Wrap</b>, <b>Cake Match</b> and <b>Coffee Rush</b> (or tap the espresso machine). Each game has a few daily games that give hearts and coins, then it’s back tomorrow.' },
-    { art: big(F2['peach-armchair']()), title: 'Your apartment', text: 'Go <b>Upstairs</b> to decorate your own home. Open the <b>Shop</b> tab to buy furniture with hearts, then place it from <b>Storage</b>. Drag things around, flip them or put them away.' },
-    { art: big(slotSVG({ pot: 'gingham', seed: 'peony', planted: 0 }, 1)), title: 'The back patio', text: 'From upstairs, step out to the <b>Patio</b>. Buy pots and seeds, and flowers grow in real time. Every bloom adds 1% to your sales.' },
-    { art: icon('gear'), title: 'Settings and saving', text: 'Your shop <b>saves by itself</b>. In <b>Settings</b> you can turn on <b>cloud save</b>, copy a backup code, switch on <b>music</b>, pick a cow style, see your stats, and open this guide again.' },
+    { bg: 'pink', art: `<div class="tour-duo">${cowSVG(COWS[0], 'happy')}${cowSVG(COWS[1], 'happy')}</div>`, title: 'Welcome to The Dairy Tale!',
+      tips: [tip(I('books'), 'Run a cosy bookshop', 'Cows wander in, browse the shelves and buy books.'), tip(I('coin'), 'Open all day and night', 'Cows keep shopping even while the game is closed.')] },
+    { bg: 'mint', art: CHURNS.happy.svg(0.7, true), title: 'Earn coins and hearts',
+      tips: [tip(I('heart'), 'Tap a cow', 'Happy cows give hearts for decorating.'), tip(I('megaphone'), 'Advertise', 'Bring a new customer in right now.'), tip(I('churn'), 'Collect the Milk Churn', 'Sales pour in for up to 12 hours. Tap it to collect!')] },
+    { bg: 'butter', art: cowSVG(CURIOUS, 'happy'), title: 'Grow your shop',
+      tips: [tip(I('books'), 'New shelves', 'New books bring new cow friends.'), tip(I('star'), 'Upgrades and stars', 'More stars bring more cows.'), tip(I('heart'), 'Curious Cows', 'Recommend a book for bonus hearts and fill your Cowlection.')] },
+    { bg: 'lav', art: cakeSVG(CAKES[0]), title: 'Play in the Games corner',
+      tips: [tip(I('console'), 'Four cute games', 'Book Stack, Gift Wrap, Cake Match and Coffee Rush.'), tip(I('bell'), 'Daily games', 'The pink bell means you have games left today.'), tip(I('gift'), 'Daily gifts', 'Log in each day to open the gift calendar.')] },
+    { bg: 'peach', art: `<div class="tour-duo">${furnitureSVG('star-bed')}${pet('shiba-red')}</div>`, title: 'Make it home',
+      tips: [tip(I('stairs'), 'Your apartment', 'Go Upstairs and buy furniture sets with hearts.'), tip(pet('cat-calico'), 'Adopt a pet', 'It wanders around, naps and eats treats 3 times a day.'), tip(I('flower'), 'The patio', 'Grow flowers that boost your sales.')] },
+    { bg: 'sky', art: ICONS.gear, title: 'Your shop is safe',
+      tips: [tip(I('gear'), 'Saves by itself', 'In Settings, turn on cloud save and music, or open this guide again.'), tip(I('heart'), 'Moving phones?', 'Turn on cloud save first, so your shop comes with you.')] },
   ];
   let i = 0;
   const show = () => {
     const st = steps[i];
     const last = i === steps.length - 1;
-    openModal(`
-      ${st.art}
-      <h2>${st.title}</h2><p style="text-align:center">${st.text}</p>
+    const m = openModal(`
+      <div class="tour-scene tour-${st.bg}"><div class="tour-art">${st.art}</div><span class="tour-step">${i + 1} of ${steps.length}</span></div>
+      <h2>${st.title}</h2><div class="tour-tips">${st.tips.join('')}</div>
       <div class="guide-dots">${steps.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
       <div class="btns">${i > 0 ? '<button class="pill" id="back">Back</button>' : '<button class="pill" id="skip">Skip</button>'}<button class="pill go" id="next">${last ? "Let's go!" : 'Next'}</button></div>`,
     { dismissable: false });
+    m.classList.add('tour');
     $('#next').onclick = () => { i++; if (i < steps.length) show(); else finish(); };
     if ($('#skip')) $('#skip').onclick = finish;
     if ($('#back')) $('#back').onclick = () => { i--; show(); };
+    let sx = null;
+    m.ontouchstart = (e) => { sx = e.touches[0].clientX; };
+    m.ontouchend = (e) => {
+      if (sx == null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (dx < -50 && i < steps.length - 1) { i++; show(); } else if (dx > 50 && i > 0) { i--; show(); }
+    };
   };
   const finish = () => {
     G.state.settings.tourDone = true;

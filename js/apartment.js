@@ -1,8 +1,10 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051838';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051838';
-import { furnitureSVG } from './art.js?v=202612051838';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons } from './ui.js?v=202612051838';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051849';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051849';
+import { furnitureSVG } from './art.js?v=202612051849';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051849';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051849';
+import { renderPet, myPet, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051849';
 
 let mode = 'storage';
 let selected = null;
@@ -36,6 +38,7 @@ export function renderRoom() {
     el.addEventListener('pointerdown', (e) => startDrag(e, p, el));
     box.appendChild(el);
   }
+  renderPet(box, openFurnitureShop);
   $('#itemTools').classList.toggle('hidden', !selected || !a.placed.some((p) => p.uid === selected));
 }
 
@@ -73,44 +76,107 @@ function onUp() {
   drag = null;
 }
 
-function catalogHTML() {
+const NEW = ['pets', 'stargazer', 'katrina'];
+const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', extras: 'sleigh-bed', windows: 'window-arch' };
+let shopView = 'grid';
+
+function shopGroups() {
+  const sets = [...SETS].sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
+  return [...sets.map((st) => ({ id: st.id, name: st.name })), { id: null, key: 'extras', name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
+}
+const groupItems = (g) => FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
+
+function itemRow(f) {
+  const s = G.state;
+  const owned = s.apartment.owned[f.id] || 0;
+  return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
+    <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
+    <button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button></div>`;
+}
+
+function gridHTML() {
   const s = G.state;
   const a = s.apartment;
-    let html = `<p class="hint">Furniture costs hearts. Bought items go to your Storage, then you drag them into the room. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p>`;
-    const NEW = ['stargazer', 'katrina'];
-    const sets = [...SETS].sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
-    const groups = [...sets.map((st) => ({ id: st.id, name: st.name + (NEW.includes(st.id) ? ' (new!)' : '') })), { id: null, name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
-    html += `<div class="chips">${groups.map((g, i) => `<button class="chip-btn" data-jump="cg${i}">${esc(g.name.replace(' (new!)', ''))}</button>`).join('')}</div>`;
-    groups.forEach((g, gi) => {
-      const items = FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
-      const done = g.id && E.completedSets(s).some((x) => x.id === g.id);
-      html += `<div class="section-title" id="cg${gi}">${esc(g.name)}${done ? ' (complete!)' : ''}</div>`;
-      for (const f of items) {
-        const owned = a.owned[f.id] || 0;
-        html += `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
-          <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-          <button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button></div>`;
-      }
-    });
+  const done = new Set(E.completedSets(s).map((x) => x.id));
+  const pet = myPet();
+  let html = `<p class="hint">Pick a collection to shop. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p><div class="set-grid">`;
+  html += `<button class="set-card pets" data-view="pets"><span class="badge-new">New!</span><div class="set-thumb">${petSVG(pet || PETS.find((p) => p.id === 'cat-calico'))}</div><b>Pets</b><span class="set-prog">${pet ? `${esc(s.pet.name)} · ${fedToday()}/${FEEDS_PER_DAY} treats today` : 'Adopt a friend'}</span></button>`;
+  for (const g of shopGroups()) {
+    const items = groupItems(g);
+    if (!items.length) continue;
+    const key = g.key || g.id;
+    const have = items.filter((f) => a.owned[f.id]).length;
+    const thumbId = THUMB[key] && items.some((f) => f.id === THUMB[key]) ? THUMB[key] : items[0].id;
+    html += `<button class="set-card ${done.has(g.id) ? 'done' : ''}" data-view="${key}">${NEW.includes(g.id) ? '<span class="badge-new">New!</span>' : ''}${done.has(g.id) ? '<span class="badge-done">Complete</span>' : ''}
+      <div class="set-thumb">${furnitureSVG(thumbId, COWS)}</div><b>${esc(g.name)}</b>
+      <span class="set-prog"><span class="bar"><i style="width:${Math.round((have / items.length) * 100)}%"></i></span>${have}/${items.length}</span></button>`;
+  }
+  return html + '</div>';
+}
+
+function setHTML(key) {
+  const s = G.state;
+  const g = shopGroups().find((x) => (x.key || x.id) === key);
+  if (!g) { shopView = 'grid'; return gridHTML(); }
+  const items = groupItems(g);
+  const done = g.id && E.completedSets(s).some((x) => x.id === g.id);
+  const have = items.filter((f) => s.apartment.owned[f.id]).length;
+  return `<button class="pill small back-btn" data-view="grid">‹ All collections</button>
+    <div class="set-banner"><div class="set-thumb">${furnitureSVG(THUMB[key] && items.some((f) => f.id === THUMB[key]) ? THUMB[key] : items[0].id, COWS)}</div>
+    <div><h3>${esc(g.name)}</h3><div class="sub">${g.id && !g.group ? (done ? 'Set complete! +5% shop earnings.' : `${have} of ${items.length} owned. Place them all for +5% earnings.`) : `${have} of ${items.length} owned.`}</div></div></div>
+    ${items.map(itemRow).join('')}`;
+}
+
+function petsHTML() {
+  const s = G.state;
+  const pet = myPet();
+  let html = `<button class="pill small back-btn" data-view="grid">‹ All collections</button>`;
+  if (!pet) {
+    html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(PETS.find((p) => p.id === 'shiba-red'))}</div><div><h3>Adopt a pet</h3><div class="sub">Choose one dog or cat to live in your apartment. It's free!</div></div></div>
+      <button class="pill go wide-btn" data-adopt="1">Choose my pet</button>`;
+  } else {
+    const left = feedsLeft();
+    html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(pet)}</div><div><h3>${esc(s.pet.name)} the ${esc(pet.name.toLowerCase())} <button class="pill small rename-btn" data-rename="1">Rename</button></h3><div class="sub">${left ? `Can have ${left} more treat${left > 1 ? 's' : ''} today.` : 'Full tummy today. More treats tomorrow!'} Tap ${esc(s.pet.name)} in the room to feed.</div></div></div>`;
+  }
+  html += `<div class="section-title">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div>`;
+  html += TREATS.map((t) => `<div class="row cat-item"><div class="thumb">${treatSVG(t.id)}</div>
+    <div class="grow"><div class="name">${esc(t.name)}</div><div class="sub">Gives +${t.hearts} hearts · You have ${s.pet.treats[t.id] || 0}</div></div>
+    <button class="buy" data-treat="${t.id}" ${s.money < t.coins ? 'disabled' : ''}>${ico('coin')} ${t.coins}</button></div>`).join('');
+  html += `<div class="section-title">Pet beds</div><p class="hint">Place a pet bed and your pet will curl up for naps.</p>`;
+  html += groupItems({ id: 'petbeds', group: true }).map(itemRow).join('');
   return html;
 }
 
-export function openFurnitureShop() {
-  const draw = () => `<div class="shop-head"><h2>Furniture shop</h2><div class="shop-hearts">${ico('heart')} <b>${G.state.hearts}</b></div></div>${catalogHTML()}
+function catalogHTML() {
+  if (shopView === 'pets') return petsHTML();
+  if (shopView !== 'grid') return setHTML(shopView);
+  return gridHTML();
+}
+
+export function openFurnitureShop(view) {
+  if (typeof view === 'string') shopView = view;
+  const draw = () => `<div class="shop-head"><h2>Furniture shop</h2><div class="shop-hearts">${shopView === 'pets' ? `${ico('coin')} <b>${money(G.state.money)}</b></div><div class="shop-hearts">` : ''}${ico('heart')} <b>${G.state.hearts}</b></div></div>${catalogHTML()}
     <div class="btns sticky-btns"><button class="pill go" id="shopDone">Done: go to Storage</button></div>`;
   const m = openModal(draw(), { onClose: () => { mode = 'storage'; renderAptPanel(); } });
   m.classList.add('wide');
+  const redraw = (keep) => { const top = m.scrollTop; m.innerHTML = draw(); fillIcons(m); m.scrollTop = keep ? top : 0; };
   m.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
-    if (b.dataset.jump) { m.querySelector('#' + b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (b.dataset.view) { shopView = b.dataset.view; redraw(false); return; }
     if (b.id === 'shopDone') { closeModal(); mode = 'storage'; renderAptPanel(); return; }
+    if (b.dataset.rename) { renamePet(() => openFurnitureShop('pets')); return; }
+    if (b.dataset.adopt) { openAdopt(() => { shopView = 'pets'; }); return; }
+    if (b.dataset.treat) {
+      const t = TREATS.find((x) => x.id === b.dataset.treat);
+      if (buyTreat(t.id)) { toast(`Bought a ${esc(t.name.toLowerCase())}.`); redraw(true); }
+      return;
+    }
     if (b.dataset.buy) {
       const f = def(b.dataset.buy);
       if (buyFurniture(f.id)) {
         toast(`${esc(f.name)} is in your Storage.`);
-        const top = m.scrollTop;
-        m.innerHTML = draw(); fillIcons(m); m.scrollTop = top;
+        redraw(true);
       }
     }
   };
@@ -125,6 +191,7 @@ export function renderAptPanel() {
     const inStore = FURNITURE.filter((f) => storageCount(f.id) > 0);
     html += `<p class="hint">Tap an item to put it in the room, then drag it where you like. Tap a placed item to flip it or put it away.</p>`;
     if (!inStore.length) html += `<p class="hint"><b>Storage is empty.</b> Tap Shop to buy something cute.</p>`;
+    if (!myPet()) html += `<button class="pill go adopt-cta" data-adoptcta="1">${petSVG(PETS.find((p) => p.id === 'cat-calico'))}<span>Adopt a pet!</span></button>`;
     html += '<div class="cat-grid tray">';
     for (const f of inStore) {
       const n = storageCount(f.id);
@@ -158,12 +225,13 @@ export function bindApartment() {
     renderRoom();
   });
   $$('[data-apt]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.apt === 'shop') { openFurnitureShop(); return; }
+    if (b.dataset.apt === 'shop') { openFurnitureShop('grid'); return; }
     mode = b.dataset.apt; renderAptPanel();
   }));
   $('#aptPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.adoptcta) { openAdopt(); return; }
     if (b.dataset.buy) {
       const f = def(b.dataset.buy);
       if (buyFurniture(f.id)) toast(`${esc(f.name)} is in your Storage. Tap Storage to place it.`);

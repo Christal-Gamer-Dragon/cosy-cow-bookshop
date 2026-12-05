@@ -756,3 +756,74 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stack-prop .badge.bell { top: -7px; right: -1px; width: 20px; height: 20px; }
 .wp-galaxy { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M10 8 l1.6 3.4 3.6 .5 -2.6 2.5 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.5 3.6 -.5Z' fill='%23fff3b0'/><circle cx='44' cy='20' r='5' fill='%23ffb3d9'/><ellipse cx='44' cy='20' rx='9' ry='2.2' fill='none' stroke='%23fff3b0' stroke-width='1.2'/><circle cx='30' cy='44' r='1.2' fill='%23fff'/><circle cx='52' cy='50' r='1' fill='%23fff'/><circle cx='8' cy='40' r='1' fill='%23fff'/></svg>") 0 0 / 60px 60px, radial-gradient(circle at 30% 30%, #7a5fb8, #3b4672 70%); }
 .fl-stardust { background: radial-gradient(#fff6 1px, transparent 1.6px) 0 0 / 14px 14px, radial-gradient(#ffd36e88 1px, transparent 1.6px) 7px 7px / 14px 14px, linear-gradient(#5b5092, #463d7a); }
+
+/* ---------- furniture shop collections ---------- */
+.set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 8px; }
+.set-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 8px 9px; border: 2.5px solid var(--line); border-radius: 18px; background: #fff; color: var(--ink); font: inherit; box-shadow: 0 3px 0 rgba(107,74,63,.14); }
+.set-card:active { transform: translateY(2px); box-shadow: none; }
+.set-card b { font-family: var(--head); font-weight: 800; font-size: 14.5px; color: var(--pink-d); text-align: center; line-height: 1.15; }
+.set-card.done { background: #f1fbf3; }
+.set-card.pets { background: linear-gradient(#fff4f8, #fff); }
+.set-thumb { width: 100%; height: 74px; display: grid; place-items: center; }
+.set-thumb svg { max-width: 92%; max-height: 74px; width: auto; height: 100%; }
+.set-prog { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #8a6a5a; }
+.set-prog .bar { width: 54px; height: 7px; border-radius: 9px; background: #f3e3dc; overflow: hidden; }
+.set-prog .bar i { display: block; height: 100%; background: #ff8fb1; border-radius: 9px; }
+.badge-new, .badge-done { position: absolute; top: -8px; right: 8px; font: 800 11px var(--head); padding: 2px 8px; border-radius: 99px; border: 2px solid var(--line); background: #ffe08f; }
+.badge-done { background: #bfeccb; left: 8px; right: auto; }
+.back-btn { margin: 2px 0 8px; }
+.set-banner { display: flex; align-items: center; gap: 12px; background: #fff6ef; border: 2.5px solid var(--line); border-radius: 18px; padding: 8px 12px; margin-bottom: 10px; }
+.set-banner .set-thumb { width: 96px; height: 64px; flex: none; }
+.set-banner h3 { margin: 0 0 2px !important; color: var(--pink-d); }
+.set-banner .sub { font-size: 13px; line-height: 1.3; }
+.coin-note { font-weight: 600; font-size: 12px; color: #8a6a5a; }
+.wide-btn { width: 100%; margin-bottom: 10px; }
+
+/* ---------- pets ---------- */
+.pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.pet-card { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 6px; border: 2.5px solid var(--line); border-radius: 16px; background: #fff; font: 700 12px var(--body); color: var(--ink); }
+.pet-card svg { width: 72px; height: 78px; }
+.pet-card.on { background: #ffe6ef; box-shadow: 0 0 0 3px #ff8fb1; }
+.modal .pet-hero svg { width: 120px; height: 130px; }
+.pet-meals { display: flex; justify-content: center; gap: 6px; }
+.pet-meals .ico { width: 24px; height: 24px; opacity: .25; filter: grayscale(1); }
+.pet-meals .full .ico { opacity: 1; filter: none; }
+.treat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
+.treat-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 2.5px solid var(--line); border-radius: 16px; background: #fff; font: 600 12px var(--body); color: var(--ink); }
+.treat-btn b { font-family: var(--head); font-size: 13px; color: var(--pink-d); text-align: center; }
+.treat-btn .ico { width: 13px; height: 13px; vertical-align: -2px; }
+.treat-art svg { width: 46px; height: 38px; }
+.adopt-cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; }
+.adopt-cta svg { width: 38px; height: 40px; }
+.pet-walker { position: absolute; width: 14%; transform: translate(-50%, -100%); transition: left 2.3s ease-in-out, top 2.3s ease-in-out; cursor: pointer; }
+.pet-walker .pet-bob svg { width: 100%; height: auto; display: block; }
+.pet-walker.face-left .pet-bob { transform: scaleX(-1); }
+.pet-walker.walking .pet-bob svg { animation: petHop .38s ease-in-out infinite alternate; }
+.pet-walker.happy .pet-bob svg { animation: petJoy .3s ease-in-out 4 alternate; }
+.pet-walker.napping::after { content: 'z z'; position: absolute; top: -6px; right: -4px; font: 800 13px var(--head); color: #8f7bd6; animation: petZ 2s ease-in-out infinite; }
+.pet-heart { position: absolute; bottom: 70%; width: 18px; height: 18px; animation: petHeart 1.4s ease-out forwards; pointer-events: none; }
+.pet-heart .ico { width: 18px; height: 18px; }
+@keyframes petHop { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-9%) rotate(3deg); } }
+@keyframes petJoy { from { transform: translateY(0) scale(1); } to { transform: translateY(-22%) scale(1.06, .96); } }
+@keyframes petHeart { from { transform: translateY(0) scale(.6); opacity: 1; } to { transform: translateY(-60px) scale(1.1); opacity: 0; } }
+@keyframes petZ { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-5px); } }
+
+/* ---------- how to play tour ---------- */
+.modal.tour { padding-top: 12px; }
+.tour-scene { position: relative; height: 150px; border-radius: 20px; border: 2.5px solid var(--line); display: grid; place-items: center; overflow: hidden; margin-bottom: 6px;
+  background-image: radial-gradient(circle at 18% 28%, rgba(255,255,255,.9) 0 3px, transparent 4px), radial-gradient(circle at 82% 22%, rgba(255,255,255,.9) 0 2.5px, transparent 3.5px), radial-gradient(circle at 70% 78%, rgba(255,255,255,.8) 0 2px, transparent 3px), radial-gradient(circle at 26% 80%, rgba(255,255,255,.8) 0 2px, transparent 3px); }
+.tour-pink { background-color: #ffe1ea; } .tour-mint { background-color: #dcf3e3; } .tour-butter { background-color: #fff1c7; }
+.tour-lav { background-color: #e9e1fb; } .tour-peach { background-color: #ffe3d3; } .tour-sky { background-color: #dcecfb; }
+.tour-art { height: 128px; display: grid; place-items: center; animation: tourIn .45s ease-out; }
+.tour-art > svg { height: 124px; width: auto; max-width: 220px; }
+.tour-duo { display: flex; align-items: flex-end; gap: 6px; }
+.tour-duo svg { height: 112px; width: auto; max-width: 140px; }
+.tour-step { position: absolute; top: 8px; right: 10px; font: 800 11px var(--head); background: #fff; border: 2px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.tour-tips { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 4px; }
+.tour-tip { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #f0dcd4; border-radius: 14px; padding: 7px 10px; font-size: 13.5px; line-height: 1.3; }
+.tour-tip b { font-family: var(--head); font-weight: 800; font-size: 14.5px; color: var(--pink-d); }
+.tour-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff4f8; border: 2px solid #f3d6dc; display: grid; place-items: center; }
+.tour-ico svg { width: 24px; height: 24px; }
+@keyframes tourIn { from { transform: translateY(10px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.pet-name { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font: 800 10.5px var(--head); background: rgba(255,255,255,.92); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px; white-space: nowrap; color: var(--pink-d); pointer-events: none; }
+.rename-btn { font-size: 11px !important; padding: 2px 8px !important; vertical-align: middle; min-height: 0; }

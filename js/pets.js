@@ -17,13 +17,14 @@ export const PETS = [
   { id: 'cat-siamese', name: 'Siamese', kind: 'cat', base: '#f1e4d2', light: '#fbf4ea', earC: '#6a5246', marks: ['point'], dark: '#6a5246', eye: '#6fb2e6' },
   { id: 'cat-cow', name: 'Cow cat', kind: 'cat', base: '#ffffff', light: '#ffffff', earC: '#3a3436', marks: ['cow'], eye: '#7fc58a' },
   { id: 'cat-tortie', name: 'Tortoiseshell', kind: 'cat', base: '#4a3631', light: '#6a4a3a', marks: ['tortie'], eye: '#d9a43a' },
+  { id: 'cat-tuxedo', name: 'Tuxedo cat', kind: 'cat', base: '#2f2a2c', light: '#ffffff', marks: ['tuxedo'], eye: '#cfd25a' },
   { id: 'cat-black', name: 'Black cat', kind: 'cat', base: '#3a3436', light: '#4a4446', marks: [], eye: '#f2c24a' },
   { id: 'cat-white', name: 'White cat', kind: 'cat', base: '#ffffff', light: '#ffffff', earC: '#ffffff', marks: [], eye: '#6fb2e6' },
   { id: 'cat-blue', name: 'Blue cat', kind: 'cat', base: '#9aa3b5', light: '#eef0f5', marks: ['mitts'], eye: '#e2b13c' },
 ];
 
 let uid = 0;
-const DARKS = new Set(['#3a3436', '#4a3631', '#4a3b3a', '#3f3a3c']);
+const DARKS = new Set(['#2f2a2c', '#3a3436', '#4a3631', '#4a3b3a', '#3f3a3c']);
 export function petSVG(p, { mood = 'happy' } = {}) {
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
@@ -45,9 +46,10 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   if (m.has('calico')) bodyMarks += `<ellipse cx="26" cy="60" rx="8" ry="7" fill="#f0a14a"/><ellipse cx="55" cy="68" rx="7" ry="8" fill="#3a3436"/>`;
   if (m.has('cow')) bodyMarks += `<ellipse cx="54" cy="58" rx="8" ry="6" fill="#3a3436"/><ellipse cx="27" cy="72" rx="6" ry="5" fill="#3a3436"/>`;
   if (m.has('panda')) bodyMarks += `<path d="M18 54 Q40 66 62 54 V40 H18Z" fill="#3a3436"/>`;
+  if (m.has('tuxedo')) bodyMarks += `<path d="M27 48 Q40 58 53 48 L46 66 Q42 76 40 80 Q38 76 34 66Z" fill="#fff"/>`;
   if (m.has('tortie')) bodyMarks += `<ellipse cx="28" cy="58" rx="6" ry="4" fill="#c9783c"/><ellipse cx="52" cy="70" rx="5" ry="4" fill="#d98a48"/><ellipse cx="44" cy="54" rx="4" ry="3" fill="#b8693a"/>`;
   const belly = darkFace ? '' : `<ellipse cx="40" cy="72" rx="7" ry="7.5" fill="${p.light}"/>`;
-  const pawC = m.has('point') ? p.dark : m.has('panda') ? '#3a3436' : m.has('saddle') || m.has('whitebody') || m.has('mitts') || m.has('urajiro') ? p.light : p.base;
+  const pawC = m.has('point') ? p.dark : m.has('panda') ? '#3a3436' : m.has('saddle') || m.has('whitebody') || m.has('tuxedo') || m.has('mitts') || m.has('urajiro') ? p.light : p.base;
   const body = `<defs><clipPath id="${id}b"><ellipse cx="40" cy="68" rx="14" ry="12.5"/></clipPath><clipPath id="${id}h"><ellipse cx="40" cy="36" rx="30" ry="25"/></clipPath></defs>
     <ellipse cx="40" cy="68" rx="14" ry="12.5" fill="${p.base}"/><g clip-path="url(#${id}b)"><g transform="${BODY}">${bodyMarks}</g>${belly}</g><ellipse cx="40" cy="68" rx="14" ry="12.5" fill="none" ${st(2)}/>
     <ellipse cx="33.5" cy="79.5" rx="5" ry="3.6" fill="${pawC}" ${st(1.7)}/><ellipse cx="46.5" cy="79.5" rx="5" ry="3.6" fill="${pawC}" ${st(1.7)}/>
@@ -70,6 +72,7 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   if (m.has('cow')) headMarks += `<path d="M12 12 Q34 6 39 21 Q35 27 30 27 Q18 26 12 22Z" fill="#3a3436"/><ellipse cx="59" cy="44" rx="4.5" ry="3.6" fill="#3a3436"/>`;
   if (m.has('panda')) headMarks += `<ellipse cx="30" cy="35" rx="7" ry="8" fill="#3a3436" transform="rotate(25 30 35)"/><ellipse cx="50" cy="35" rx="7" ry="8" fill="#3a3436" transform="rotate(-25 50 35)"/>`;
   if (m.has('point')) headMarks += `<ellipse cx="40" cy="39" rx="13" ry="11.5" fill="${p.dark}" opacity=".8"/>`;
+  if (m.has('tuxedo')) headMarks += `<path d="M24 56 Q40 46 56 56 Z" fill="#fff"/><ellipse cx="41.5" cy="45.6" rx="2.6" ry="2" fill="#fff"/>`;
   if (m.has('tortie')) headMarks += `<path d="M14 24 Q24 16 32 25 Q26 33 14 31Z" fill="#c9783c"/><ellipse cx="55" cy="45" rx="6" ry="4" fill="#d98a48"/><ellipse cx="49" cy="16" rx="4" ry="3" fill="#b8693a"/>`;
   const muzzle = dog
     ? `<ellipse cx="40" cy="48.5" rx="9" ry="6.6" fill="${p.light}"/>`
@@ -91,8 +94,49 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   return `<svg viewBox="0 0 80 86"><ellipse cx="40" cy="82.5" rx="18" ry="3" fill="rgba(90,61,51,.16)"/>${tail}${body}${flop ? '' : ears}${head}${flop ? ears : ''}${eyes}${nose}${mouth}${whisk}${blush}</svg>`;
 }
 
-export const SNACKS = [
-  { id: 'biscuit', name: 'Bone biscuit', coins: 40, for: 'dog' },
-  { id: 'fishy', name: 'Fishy treat', coins: 40, for: 'cat' },
-  { id: 'milk', name: 'Strawberry milk', coins: 60, for: 'any' },
+// ---------- treats (bought with coins, up to 3 feeds a day) ----------
+export const TREATS = [
+  { id: 'bone-biscuit', name: 'Bone biscuit', coins: 40, hearts: 2 },
+  { id: 'fish-cracker', name: 'Fishy cracker', coins: 40, hearts: 2 },
+  { id: 'berry-milk', name: 'Strawberry milk', coins: 60, hearts: 3 },
+  { id: 'honey-cookie', name: 'Honey paw cookie', coins: 90, hearts: 4 },
+  { id: 'pupcake', name: 'Party pupcake', coins: 150, hearts: 6 },
 ];
+const T = '#6b4a3f';
+const ts = (w = 2) => `stroke="${T}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const TREAT_ART = {
+  'bone-biscuit': () => `<svg viewBox="0 0 48 40"><path d="M10 14 a6 6 0 1 1 8 -4 H30 a6 6 0 1 1 8 4 a6 6 0 1 1 -8 8 H18 a6 6 0 1 1 -8 -8Z" transform="translate(0 6)" fill="#f2c27e" ${ts()}/><circle cx="20" cy="22" r="1.4" fill="#c98b56"/><circle cx="28" cy="20" r="1.4" fill="#c98b56"/><path d="M22 26 Q24 28 26 26" stroke="${T}" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`,
+  'fish-cracker': () => `<svg viewBox="0 0 48 40"><path d="M6 20 Q18 6 32 14 L42 8 L40 20 L42 32 L32 26 Q18 34 6 20Z" fill="#ffb35c" ${ts()}/><circle cx="14" cy="18" r="2" fill="${T}"/><path d="M20 14 Q23 20 20 26 M25 15 Q28 20 25 25" stroke="#e08a3a" stroke-width="1.6" fill="none"/><ellipse cx="11" cy="23" rx="2.4" ry="1.4" fill="#ff8fab" opacity=".6"/></svg>`,
+  'berry-milk': () => `<svg viewBox="0 0 48 40"><path d="M16 8 H32 V12 L35 18 V36 H13 V18 L16 12Z" fill="#ffd6e2" ${ts()}/><path d="M13 22 H35" stroke="#fff" stroke-width="2.4"/><path d="M22 28 a3 3 0 0 1 4 -3 a3 3 0 0 1 2 5 l-3 3 l-3 -3Z" fill="#ff6b8b"/><path d="M28 8 L32 1" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/><rect x="16" y="6" width="16" height="4" rx="1.5" fill="#ff8fb1" ${ts(1.6)}/></svg>`,
+  'honey-cookie': () => `<svg viewBox="0 0 48 40"><circle cx="24" cy="22" r="15" fill="#e8b86a" ${ts()}/><circle cx="24" cy="22" r="11" fill="#f2c983"/><ellipse cx="24" cy="26" rx="5" ry="4" fill="#a8743a"/><circle cx="17.5" cy="19" r="2.4" fill="#a8743a"/><circle cx="21.5" cy="15.5" r="2.4" fill="#a8743a"/><circle cx="26.5" cy="15.5" r="2.4" fill="#a8743a"/><circle cx="30.5" cy="19" r="2.4" fill="#a8743a"/><path d="M34 9 Q38 6 40 10 Q42 14 38 15" fill="#ffd34e" ${ts(1.4)}/></svg>`,
+  pupcake: () => `<svg viewBox="0 0 48 40"><path d="M12 22 H36 L33 37 H15Z" fill="#8fd3ff" ${ts()}/><path d="M18 22 L19 37 M24 22 V37 M30 22 L29 37" stroke="#5fb4e6" stroke-width="1.4"/><path d="M10 23 Q8 14 16 12 Q18 4 26 6 Q34 6 34 13 Q41 15 38 23Z" fill="#fff0f5" ${ts()}/><circle cx="24" cy="5" r="3.4" fill="#ff6b8b" ${ts(1.4)}/><path d="M15 17 l2 -1 M22 12 l1 2 M30 16 l2 1 M27 19 l-1 2 M19 20 l2 0" stroke="#ff8fb1" stroke-width="1.8" stroke-linecap="round"/><path d="M20 30 a2 2 0 0 1 4 0 a2 2 0 0 1 4 0 q0 3 -4 5 q-4 -2 -4 -5Z" fill="#fff" opacity=".8"/></svg>`,
+};
+export const treatSVG = (id) => (TREAT_ART[id] || TREAT_ART['bone-biscuit'])();
+
+// ---------- pet beds (furniture, bought with hearts) ----------
+export const PET_BEDS = [
+  { id: 'petbed-donut', name: 'Donut cushion pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 25, w: 15 },
+  { id: 'petbed-strawberry', name: 'Strawberry pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 30, w: 15 },
+  { id: 'petbed-box', name: 'Cosy box pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 15, w: 15 },
+  { id: 'petbed-cloud', name: 'Cloud pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 35, w: 16 },
+  { id: 'petbed-teacup', name: 'Teacup pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 40, w: 15 },
+];
+const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3" fill="rgba(107,74,63,.16)"/>`;
+export const PET_BED_ART = {
+  'petbed-donut': () => `<svg viewBox="0 0 80 48">${sh(40, 44, 34)}<ellipse cx="40" cy="30" rx="36" ry="14" fill="#e8b86a" ${ts(2.4)}/>
+    <path d="M6 28 Q8 16 40 15 Q72 16 74 28 Q70 22 62 26 Q56 20 48 25 Q40 19 32 25 Q24 20 18 26 Q10 22 6 28Z" fill="#ff9fc0" ${ts(2)}/>
+    <ellipse cx="40" cy="27" rx="20" ry="6.4" fill="#f6dcc0" ${ts(1.8)}/>${[[14, 21, '#fff'], [22, 18, '#8fd3ff'], [58, 18, '#ffe08f'], [66, 21, '#9cd3a8'], [30, 17, '#ffe08f'], [50, 17, '#fff']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${c}" transform="rotate(${x % 3 ? 30 : -30} ${x} ${y})"/>`).join('')}</svg>`,
+  'petbed-strawberry': () => `<svg viewBox="0 0 80 54">${sh(40, 50, 32)}<path d="M8 22 Q6 46 40 48 Q74 46 72 22 Q56 30 40 30 Q24 30 8 22Z" fill="#ff6b6b" ${ts(2.4)}/>
+    <ellipse cx="40" cy="22" rx="32" ry="9" fill="#fff4ec" ${ts(2)}/><ellipse cx="40" cy="23" rx="24" ry="5.6" fill="#ffd6e2"/>
+    ${[[18, 36], [30, 41], [44, 42], [58, 37], [24, 31], [52, 32], [64, 30]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.2" ry="1.8" fill="#ffe08f"/>`).join('')}
+    <path d="M30 14 Q34 4 40 10 Q46 4 50 14 Q44 12 40 16 Q36 12 30 14Z" fill="#7cc36a" ${ts(1.6)}/></svg>`,
+  'petbed-box': () => `<svg viewBox="0 0 80 54">${sh(40, 50, 32)}<path d="M10 20 L2 10 L24 12Z M70 20 L78 10 L56 12Z" fill="#d9a46a" ${ts(2)}/><rect x="10" y="18" width="60" height="30" rx="3" fill="#e8b97e" ${ts(2.4)}/>
+    <path d="M14 22 Q24 14 40 18 Q56 14 66 22 Q56 26 40 24 Q24 26 14 22Z" fill="url(#pbx)" ${ts(1.6)}/><defs><pattern id="pbx" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="8" fill="#9cd3a8" opacity=".6"/><rect width="8" height="4" fill="#9cd3a8" opacity=".6"/></pattern></defs>
+    <path d="M28 34 a3 3 0 0 1 5 -2 a3 3 0 0 1 5 2 q0 4 -5 6 q-5 -2 -5 -6Z" fill="#ff8fb1"/><path d="M46 32 H58 M46 37 H54" stroke="#c98b56" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  'petbed-cloud': () => `<svg viewBox="0 0 84 52">${sh(42, 48, 34)}<path d="M10 40 C0 40 2 26 12 26 C12 14 28 12 32 20 C36 8 54 8 56 20 C62 12 78 16 74 28 C84 30 82 44 72 44 H14 C10 44 8 42 10 40Z" fill="#fff" ${ts(2.4)}/>
+    <ellipse cx="42" cy="33" rx="22" ry="6" fill="#e6eefc" ${ts(1.6)}/><path d="M66 10 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z" fill="#ffe08f" ${ts(1)}/><circle cx="20" cy="34" r="2.6" fill="#ffd6e2"/><circle cx="64" cy="36" r="2.6" fill="#ffd6e2"/></svg>`,
+  'petbed-teacup': () => `<svg viewBox="0 0 84 56">${sh(40, 52, 34)}<ellipse cx="40" cy="48" rx="34" ry="6" fill="#fff" ${ts(2)}/>
+    <path d="M70 22 Q84 22 82 32 Q80 40 66 38" fill="none" stroke="${T}" stroke-width="7" stroke-linecap="round"/><path d="M70 22 Q84 22 82 32 Q80 40 66 38" fill="none" stroke="#bfe3ff" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M8 20 Q8 46 40 47 Q72 46 72 20Z" fill="#bfe3ff" ${ts(2.4)}/><ellipse cx="40" cy="20" rx="32" ry="8" fill="#fff8ee" ${ts(2)}/><ellipse cx="40" cy="21" rx="24" ry="4.6" fill="#ffd6e2"/>
+    ${[[20, 34], [40, 38], [58, 33]].map(([x, y]) => `<path d="M${x} ${y} a2 2 0 0 1 3 -1 a2 2 0 0 1 3 1 q0 3 -3 4 q-3 -1 -3 -4Z" fill="#ff8fb1"/>`).join('')}</svg>`,
+};
