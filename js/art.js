@@ -1,3 +1,5 @@
+import { F2 } from './furniture2.js';
+import { COW_STYLES } from './cowstyles.js';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -28,6 +30,8 @@ function accessory(kind) {
       return `<g transform="translate(74 10) rotate(30)"><path d="M0 0 C12 -2 16 10 6 20 C-4 14 -6 4 0 0Z" fill="#8fd16f" stroke="${OUT}" stroke-width="2"/>
         <path d="M1 2 C4 8 5 13 6 19" stroke="${OUT}" stroke-width="1.2" fill="none"/></g>`;
     case 'glasses':
+      return glassesAt(38, 62, 46) + bookAt(80, 86);
+    case 'glasses-old':
       return `<g><circle cx="38" cy="46" r="8" fill="rgba(255,255,255,.35)" stroke="${OUT}" stroke-width="2.4"/>
         <circle cx="62" cy="46" r="8" fill="rgba(255,255,255,.35)" stroke="${OUT}" stroke-width="2.4"/>
         <path d="M46 45 Q50 42 54 45" stroke="${OUT}" stroke-width="2.2" fill="none"/></g>
@@ -38,8 +42,34 @@ function accessory(kind) {
   }
 }
 
+function glassesAt(l, r, y) {
+  return `<g><circle cx="${l}" cy="${y}" r="8" fill="rgba(255,255,255,.35)" stroke="${OUT}" stroke-width="2.4"/>
+    <circle cx="${r}" cy="${y}" r="8" fill="rgba(255,255,255,.35)" stroke="${OUT}" stroke-width="2.4"/>
+    <path d="M${l + 8} ${y - 1} Q50 ${y - 4} ${r - 8} ${y - 1}" stroke="${OUT}" stroke-width="2.2" fill="none"/></g>`;
+}
+function bookAt(x, y) {
+  return `<g transform="translate(${x} ${y})"><rect x="-8" y="-10" width="16" height="20" rx="2" fill="#f7a8c4" stroke="${OUT}" stroke-width="2"/>
+    <path d="M-4 -5 H4 M-4 0 H4" stroke="#fff" stroke-width="1.6"/></g>`;
+}
+
+// Accessory placed for a differently shaped cow: hats shift by dx/dy, glasses sit on the given eyes.
+export function accessoryAt(kind, o) {
+  if (kind === 'glasses') return glassesAt(o.eyeL, o.eyeR, o.eyeY) + (o.noBook ? '' : bookAt(o.bookX, o.bookY));
+  return `<g transform="translate(${o.dx} ${o.dy})">${accessory(kind)}</g>`;
+}
+
 // A round little cow seen from the front. mood: 'normal' | 'happy' | 'sleepy'
+// Which cow look to draw: 'classic' or a key of COW_STYLES. Set from the player's settings.
+let cowStyle = 'mochiplush';
+export function setCowStyle(style) { cowStyle = style === 'classic' || COW_STYLES[style] ? style : 'mochiplush'; }
+export const COW_STYLE_CHOICES = [['mochiplush', 'Mochi plush'], ['mochi', 'Mochi'], ['plush', 'Plushie'], ['classic', 'Classic']];
+
 export function cowSVG(cow, mood = 'normal') {
+  if (cowStyle !== 'classic') return COW_STYLES[cowStyle].draw(cow, mood);
+  return classicCow(cow, mood);
+}
+
+function classicCow(cow, mood = 'normal') {
   const id = 'c' + (uid++);
   const eyes = mood === 'happy'
     ? `<path d="M33 46 Q38 40 43 46" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -177,10 +207,11 @@ export function furnitureSVG(id, cows) {
     return `<svg viewBox="0 0 70 80"><rect x="3" y="3" width="64" height="74" rx="6" fill="#d9a066" stroke="${OUT}" stroke-width="3"/><rect x="11" y="11" width="48" height="58" rx="4" fill="#c9e8ff"/>
       <g transform="translate(12 14) scale(.46)">${cowSVG(cows[0], 'happy').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`;
   }
-  return (F[id] || F.crate)();
+  return (F[id] || F2[id] || F.crate)();
 }
 
 export const ICONS = {
+  stats: `<svg viewBox="0 0 24 24"><rect x="3" y="12" width="5" height="9" rx="1.5" fill="#ff8fb1" stroke="#6b4a3f" stroke-width="1.8"/><rect x="9.5" y="7" width="5" height="14" rx="1.5" fill="#ffd86b" stroke="#6b4a3f" stroke-width="1.8"/><rect x="16" y="3" width="5" height="18" rx="1.5" fill="#9fd8c4" stroke="#6b4a3f" stroke-width="1.8"/></svg>`,
   coin: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd36e" stroke="${OUT}" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#e8b04a" stroke-width="1.6"/><path d="M12 8 v8 M10 9.5 h3.2 a1.5 1.5 0 0 1 0 3 h-2.4 a1.5 1.5 0 0 0 0 3 H14" stroke="${OUT}" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
   heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C4 15 1 10 4 6 C6.5 3 10 4 12 7 C14 4 17.5 3 20 6 C23 10 20 15 12 21Z" fill="#ff8fab" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="8" cy="8" rx="2" ry="1.3" fill="#fff" opacity=".7"/></svg>`,
   star: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 l2.8 6 6.5 .7 -4.9 4.4 1.4 6.4 L12 16.8 6.2 20 7.6 13.6 2.7 9.2 9.2 8.5Z" fill="#ffd36e" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/></svg>`,

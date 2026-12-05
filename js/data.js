@@ -1,3 +1,4 @@
+import { FURNITURE2, SETS2 } from './furniture2.js';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -129,15 +130,18 @@ export const FURNITURE = [
   { id: 'heart-garland', name: 'Heart garland', set: null, kind: 'wall', hearts: 12, w: 30 },
   { id: 'wall-clock', name: 'Wall clock', set: null, kind: 'wall', hearts: 15, w: 11 },
   { id: 'cow-portrait', name: 'Framed cow portrait', set: null, kind: 'wall', hearts: 50, w: 16 },
+  ...FURNITURE2,
 ];
 
 export const SETS = [
   { id: 'banana', name: 'Banana set' },
   { id: 'orchard', name: 'Apple and pear orchard set' },
+  ...SETS2,
 ];
 
 export const WALLPAPERS = [
   { id: 'cream', name: 'Cream', hearts: 0 },
+  { id: 'mint-gingham', name: 'Mint gingham', hearts: 0 },
   { id: 'blush', name: 'Blush pink', hearts: 0 },
   { id: 'mint', name: 'Mint', hearts: 0 },
   { id: 'butter', name: 'Butter yellow', hearts: 0 },

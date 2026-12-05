@@ -1,7 +1,8 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, E } from './game.js';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS } from './data.js';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, E } from './game.js';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS } from './data.js';
 import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js';
+import { SHELF_DECOR } from './shelfdecor.js';
 import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js';
 import { play } from './audio.js';
 
@@ -35,12 +36,34 @@ export function renderBookcase() {
   });
   html += `<div class="cell plant">${plantSVG()}</div>`;
   $('#bookcase').innerHTML = html;
+  applyShopLook();
+}
+
+export function applyShopLook() {
+  const look = G.state.shopLook;
+  $('#scene .wall').className = 'wall wp-' + look.wall;
+  $('#scene .floor').className = 'floor fl-' + look.floor;
+}
+
+function renderDecor() {
+  const s = G.state;
+  const a = s.apartment;
+  let html = `<p class="hint">Change the shop's wallpaper and floor. Patterns you buy here or upstairs work in both places.</p>`;
+  for (const [kind, list, owned, cur, label] of [['wall', WALLPAPERS, a.ownedWalls, s.shopLook.wall, 'Wallpaper'], ['floor', FLOORS, a.ownedFloors, s.shopLook.floor, 'Floor']]) {
+    html += `<div class="swatch-head">${label}</div><div class="swatches">`;
+    for (const it of list) {
+      const has = owned.includes(it.id);
+      html += `<button class="swatch ${cur === it.id ? 'on' : ''}" data-shopsurface="${kind}:${it.id}">
+        <div class="sw ${kind === 'wall' ? 'wp-' : 'fl-'}${it.id}"></div>
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : `${ico('heart')} ${it.hearts}`}</div></button>`;
+    }
+    html += '</div>';
+  }
+  $('#panel').innerHTML = html;
 }
 
 function plantSVG() {
-  return `<svg viewBox="0 0 100 60"><path d="M40 40 H60 L57 56 H43Z" fill="#e08a5a" stroke="#6b4a3f" stroke-width="2.5"/>
-  <path d="M50 40 C40 26 30 30 28 20 M50 40 C58 24 70 28 72 16 M50 40 V18" stroke="#6cbf5c" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <circle cx="28" cy="19" r="6" fill="#8fd16f" stroke="#6b4a3f" stroke-width="2"/><circle cx="72" cy="15" r="6" fill="#8fd16f" stroke="#6b4a3f" stroke-width="2"/><circle cx="50" cy="15" r="6" fill="#ffb3c7" stroke="#6b4a3f" stroke-width="2"/></svg>`;
+  return SHELF_DECOR.espressoPink.svg();
 }
 
 // ---------- cows ----------
@@ -317,6 +340,7 @@ export function setTab(tab) {
 export function renderPanel() {
   if (panelTab === 'shelves') renderShelves();
   else if (panelTab === 'upgrades') renderUpgrades();
+  else if (panelTab === 'decor') renderDecor();
   else renderCowlection();
 }
 
@@ -380,6 +404,12 @@ export function bindShop() {
     if (b.dataset.restock) restock(b.dataset.restock);
     else if (b.dataset.unlock) unlockShelf(b.dataset.unlock);
     else if (b.dataset.upgrade) buyUpgrade(b.dataset.upgrade);
+    else if (b.dataset.shopsurface) {
+      const [kind, id] = b.dataset.shopsurface.split(':');
+      if (!buySurface(kind, id, 'shop')) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
+      applyShopLook();
+      renderPanel();
+    }
   });
   $('#bookcase').addEventListener('click', (e) => {
     const b = e.target.closest('[data-unlock]');

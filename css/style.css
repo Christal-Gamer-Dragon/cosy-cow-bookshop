@@ -1,8 +1,9 @@
-@font-face { font-family: 'Sniglet'; font-weight: 400; font-display: swap; src: url('../fonts/sniglet-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Sniglet'; font-weight: 800; font-display: swap; src: url('../fonts/sniglet-latin-800-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fredoka'; font-weight: 400; font-display: swap; src: url('../fonts/fredoka-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fredoka'; font-weight: 500; font-display: swap; src: url('../fonts/fredoka-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fredoka'; font-weight: 600; font-display: swap; src: url('../fonts/fredoka-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cherry Bomb One'; font-weight: 100 900; font-display: swap; src: url('../fonts/cherry-bomb-one-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sour Gummy'; font-weight: 400; font-display: swap; src: url('../fonts/sour-gummy-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sour Gummy'; font-weight: 500; font-display: swap; src: url('../fonts/sour-gummy-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sour Gummy'; font-weight: 600; font-display: swap; src: url('../fonts/sour-gummy-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sour Gummy'; font-weight: 700; font-display: swap; src: url('../fonts/sour-gummy-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sour Gummy'; font-weight: 800; font-display: swap; src: url('../fonts/sour-gummy-latin-800-normal.woff2') format('woff2'); }
 
 :root {
   --ink: #5a3e36;
@@ -19,8 +20,8 @@
   --wood-d: #c48b55;
   --card: #fffdf9;
   --shadow: 0 3px 0 rgba(107, 74, 63, .18);
-  --head: 'Sniglet', 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
-  --body: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --head: 'Cherry Bomb One', 'Sour Gummy', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --body: 'Sour Gummy', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -194,7 +195,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tabs { display: flex; gap: 6px; padding: 6px 10px 0; }
 .tab {
   flex: 1; border: 2.5px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; background: #f6e3ea;
-  padding: 7px 4px 6px; font-family: var(--head); font-weight: 800; font-size: 14px;
+  padding: 7px 2px 6px; font-family: var(--head); font-weight: 800; font-size: 13px; white-space: nowrap;
 }
 .tab.active { background: var(--card); }
 .panel {
@@ -267,6 +268,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* wallpapers (apartment) */
 .wp-cream { background: #fff6e8; }
+.wp-mint-gingham { background-color: #eef8ee; background-image: linear-gradient(90deg, rgba(143, 207, 152, .28) 50%, transparent 50%), linear-gradient(rgba(143, 207, 152, .28) 50%, transparent 50%); background-size: 22px 22px; }
 .wp-blush { background: #fde3ea; }
 .wp-mint { background: #e1f5e6; }
 .wp-butter { background: #fff2bf; }
@@ -364,3 +366,28 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 @media (min-height: 820px) { .scene { height: min(46vh, 420px); } }
 @media (prefers-reduced-motion: reduce) { .cow.walking .body, .cow.browsing .body { animation: none; } }
+
+.swatch-head { font-family: var(--head); font-weight: 800; font-size: 16px; margin: 12px 2px 4px; }
+
+.chip.rate { cursor: pointer; }
+.away-total { text-align: center; background: #e6f7ec; border: 2.5px solid var(--line); border-radius: 18px; padding: 10px; margin: 8px 0; }
+.away-total .lbl { font-weight: 600; font-size: 14px; }
+.away-total .amt { font-family: var(--head); font-weight: 800; font-size: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.away-total .amt .ico { width: 30px; height: 30px; }
+.away-total .sub { font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.stat-today, .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.stat { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; }
+.stat .v { font-family: var(--head); font-weight: 800; font-size: 18px; }
+.stat .l { font-size: 12.5px; }
+.stat-today .stat { background: #fff3c4; }
+.stat-today .v { font-size: 22px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 140px; align-items: end; margin: 10px 0 4px; }
+.week .bar { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; }
+.week .fill { background: #ff8fb1; border: 2px solid var(--line); border-radius: 8px 8px 3px 3px; min-height: 4px; }
+.week .amt { font-size: 9.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.week .day { font-size: 11px; margin-top: 3px; }
+
+.style-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.style-opt { background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 4px 2px 6px; font: 600 12px var(--body); color: var(--ink); }
+.style-opt svg { width: 100%; height: auto; display: block; }
+.style-opt.on { background: #ffe3ec; box-shadow: 0 0 0 3px #ff8fb1; }

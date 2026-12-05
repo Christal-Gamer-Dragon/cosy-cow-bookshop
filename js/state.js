@@ -1,5 +1,5 @@
 // The shape of a saved shop, and how old saves are upgraded to the current shape.
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export function newState(now = Date.now()) {
   return {
@@ -17,14 +17,17 @@ export function newState(now = Date.now()) {
     storyNext: 600,
     patsToday: { day: '', count: 0 },
     cowsMet: {},
-    totals: { sales: 0, cows: 0, pats: 0, perfect: 0, recs: 0, earned: 0 },
+    totals: { sales: 0, cows: 0, pats: 0, perfect: 0, recs: 0, earned: 0, byShelf: {} },
+    daily: {},
+    shopLook: { wall: 'mint-gingham', floor: 'honey' },
     apartment: {
-      owned: { mattress: 1, crate: 1 },
+      owned: { mattress: 1, crate: 1, 'window-arch': 1 },
       placed: [
         { uid: 1, id: 'mattress', x: 22, y: 82, flip: false },
         { uid: 2, id: 'crate', x: 70, y: 84, flip: false },
+        { uid: 3, id: 'window-arch', x: 51, y: 46, flip: false },
       ],
-      nextUid: 3,
+      nextUid: 4,
       wallpaper: 'cream',
       floor: 'honey',
       ownedWalls: ['cream', 'blush', 'mint', 'butter', 'lavender', 'sky'],
@@ -32,6 +35,7 @@ export function newState(now = Date.now()) {
       reviewed: {},
     },
     settings: {
+      cowStyle: 'mochiplush',
       sound: false,
       tourDone: false,
       homeTipShown: false,
@@ -46,7 +50,17 @@ export function newState(now = Date.now()) {
 
 // Each step upgrades a save from version N to N+1. Never remove a step.
 const MIGRATIONS = {
-  // 1: (s) => { s.newThing = ...; return s; },
+  // 1 -> 2: the apartment window became a movable item you can swap for other styles.
+  1: (s) => {
+    const a = s.apartment;
+    if (a && Array.isArray(a.placed) && !a.placed.some((p) => String(p.id).startsWith('window-'))) {
+      a.owned = a.owned || {};
+      a.owned['window-arch'] = Math.max(1, a.owned['window-arch'] || 0);
+      a.nextUid = a.nextUid || a.placed.length + 1;
+      a.placed.push({ uid: a.nextUid++, id: 'window-arch', x: 51, y: 46, flip: false });
+    }
+    return s;
+  },
 };
 
 // Fill in anything missing from an older or partial save, without touching what is there.

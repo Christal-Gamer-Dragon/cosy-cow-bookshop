@@ -1,10 +1,10 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, E } from './game.js';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js';
 import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js';
 import { newState } from './state.js';
 import { cloudSave, cloudLoad, newCloudCode } from './cloud.js';
-import { cowSVG } from './art.js';
-import { COWS, CURIOUS, FURNITURE } from './data.js';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES } from './art.js';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js';
 import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js';
 import { sound, play } from './audio.js';
 
@@ -104,6 +104,9 @@ export function openSettings() {
 
   const m = openModal(`
     <h2>Settings</h2>
+    <div class="btns" style="margin-top:0"><button class="pill" id="statsFromSettings">See shop stats</button></div>
+    <h3>Cow style</h3>
+    <div class="style-pick">${COW_STYLE_CHOICES.map(([k, n]) => { setCowStyle(k); const svg = cowSVG(COWS[0], 'happy'); return `<button class="style-opt ${st.cowStyle === k ? 'on' : ''}" data-cowstyle="${k}">${svg}<span>${n}</span></button>`; }).join('')}</div>
     <div class="toggle-row"><span>Sound</span><button class="switch ${st.sound ? 'on' : ''}" id="swSound" aria-label="Sound"></button></div>
 
     <h3>Cloud save</h3>
@@ -134,6 +137,12 @@ export function openSettings() {
     <p class="small" style="text-align:center;margin-top:16px">The Dairy Tale, version 1. Made with love for cows and books.</p>
     <div class="btns"><button class="pill go" id="closeIt">Close</button></div>`);
 
+  setCowStyle(st.cowStyle);
+  document.querySelectorAll('[data-cowstyle]').forEach((b) => { b.onclick = () => {
+    st.cowStyle = b.dataset.cowstyle; setCowStyle(st.cowStyle); save(); changed('cowstyle');
+    document.querySelectorAll('[data-cowstyle]').forEach((x) => x.classList.toggle('on', x === b));
+  }; });
+  $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swRemind').onclick = (e) => { st.backupReminder = !st.backupReminder; e.currentTarget.classList.toggle('on', st.backupReminder); save(); };
   if ($('#cloudOn')) $('#cloudOn').onclick = turnOnCloud;
@@ -251,7 +260,9 @@ export function welcomeBack(awaySecs) {
     <div class="hero">${cowSVG(COWS[Math.floor(Math.random() * Math.min(COWS.length, 2))], 'happy')}</div>
     <h2>Welcome back!</h2>
     <p style="text-align:center">While you were away for ${duration(awaySecs)}, <b>${books.toLocaleString()} ${books === 1 ? 'cow' : 'cows'}</b> bought books at The Dairy Tale.</p>
-    <div class="big-reward"><span>${ico('coin')} ${money(c.money)}</span><span>${ico('heart')} ${c.hearts}</span></div>
+    <div class="away-total"><div class="lbl">Total sales while you were away</div><div class="amt">${ico('coin')} ${money(c.money)}</div>
+      <div class="sub">${books.toLocaleString()} books sold &middot; ${ico('heart')} ${c.hearts} hearts</div></div>
+    <p class="small" style="text-align:center">All-time sales: <b>${money(s.totals.earned + c.money)}</b></p>
     ${c.secs >= E.TUNING.churnCapSeconds - 1 ? '<p class="small" style="text-align:center">The Milk Churn was full, so it stopped filling. Collect once a day to keep the money flowing.</p>' : ''}
     ${gift ? `<p style="text-align:center">You were missed! A gift box is waiting: <b>${esc(gift.name)}</b> is in your apartment Storage.</p>` : ''}
     ${s.curious.waiting ? '<p class="small" style="text-align:center">A Curious Cow is waiting by the door for a book recommendation.</p>' : ''}
@@ -306,3 +317,39 @@ export function tickReminders(dt) {
 }
 
 export { safetyBackup };
+
+// A simple stats page: today, the last 7 days, best day and all-time numbers.
+export function openStats() {
+  const s = G.state;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const t = Date.now() - i * 86400000;
+    const d = new Date(t);
+    days.push({ key: dayKey(t), label: i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' }), v: s.daily[dayKey(t)] || 0 });
+  }
+  const max = Math.max(1, ...days.map((d) => d.v));
+  const vals = Object.entries(s.daily);
+  const best = vals.reduce((b, e) => (e[1] > b[1] ? e : b), ['', 0]);
+  const daysOpen = Math.max(1, Math.ceil((Date.now() - s.createdAt) / 86400000));
+  const shelfRows = Object.entries(s.totals.byShelf || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const shelfName = (id) => (SHELVES.find((x) => x.id === id) || {}).name || id;
+  const stat = (label, val) => `<div class="stat"><div class="v">${val}</div><div class="l">${label}</div></div>`;
+  openModal(`
+    <h2>Shop stats</h2>
+    <div class="stat-today">${stat('Sales today', money(days[6].v))}${stat('Right now', money(E.activeMoneyPerMinute(s)) + '/min')}</div>
+    ${days.every((d) => !d.v) ? '<p class="small" style="text-align:center">Your sales for the last 7 days will show here as cows buy books.</p>' : ''}
+    <div class="week">${days.map((d) => `<div class="bar"><div class="amt">${d.v ? money(d.v) : ''}</div><div class="fill" style="height:${Math.round((d.v / max) * 100)}%"></div><div class="day">${esc(d.label)}</div></div>`).join('')}</div>
+    <div class="stat-grid">
+      ${stat('All-time sales', money(s.totals.earned))}
+      ${stat('Best day', best[1] ? money(best[1]) : '-')}
+      ${stat('Books sold', s.totals.sales.toLocaleString())}
+      ${stat('Cows served', s.totals.cows.toLocaleString())}
+      ${stat('Recommendations', `${s.totals.recs} (${s.totals.perfect} perfect)`)}
+      ${stat('Pats given', s.totals.pats.toLocaleString())}
+      ${stat('Days open', daysOpen)}
+      ${stat('Star rating', E.starInfo(s.reviewPoints).stars + ' of 5')}
+    </div>
+    ${shelfRows.length ? `<h3 class="swatch-head">Best-selling shelves</h3>${shelfRows.map(([id, n]) => `<div class="row"><div class="grow">${esc(shelfName(id))}</div><b>${n.toLocaleString()} books</b></div>`).join('')}` : ''}
+    <div class="btns"><button class="pill go" id="closeStats">Close</button></div>`);
+  $('#closeStats').onclick = closeModal;
+}

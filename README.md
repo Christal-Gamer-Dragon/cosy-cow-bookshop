@@ -11,4 +11,4 @@ Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 
 Tip for iPhone: tap Share, then "Add to Home Screen", so Safari never clears your save.
 
-No build step: plain HTML, CSS and JavaScript. Fonts: Sniglet and Fredoka (SIL Open Font License).
+No build step: plain HTML, CSS and JavaScript. Fonts: Cherry Bomb One and Sour Gummy (SIL Open Font License).

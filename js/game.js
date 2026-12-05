@@ -38,9 +38,19 @@ export function addReview(points, why) {
   changed('stars');
 }
 
+export function dayKey(t = Date.now()) {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function earn(amount) {
-  G.state.money += amount;
-  G.state.totals.earned += amount;
+  const s = G.state;
+  s.money += amount;
+  s.totals.earned += amount;
+  const k = dayKey();
+  s.daily[k] = (s.daily[k] || 0) + amount;
+  const keys = Object.keys(s.daily).sort();
+  while (keys.length > 60) delete s.daily[keys.shift()];
 }
 
 // A cow pays for its book(s). Returns { amount, heart }.
@@ -52,6 +62,7 @@ export function sale(shelfId) {
   earn(amount);
   s.totals.sales += books;
   s.totals.cows += 1;
+  s.totals.byShelf[shelfId] = (s.totals.byShelf[shelfId] || 0) + books;
   const heart = Math.random() < E.saleHeartChance(s);
   if (heart) s.hearts += 1;
   changed('money');
@@ -197,7 +208,7 @@ export function storeItem(uid) {
   changed('apartment');
 }
 
-export function buySurface(kind, id) {
+export function buySurface(kind, id, where = 'room') {
   const s = G.state;
   const list = kind === 'wall' ? WALLPAPERS : FLOORS;
   const ownedKey = kind === 'wall' ? 'ownedWalls' : 'ownedFloors';
@@ -209,7 +220,8 @@ export function buySurface(kind, id) {
     s.apartment[ownedKey].push(id);
     play('coin');
   }
-  s.apartment[kind === 'wall' ? 'wallpaper' : 'floor'] = id;
+  if (where === 'shop') s.shopLook[kind === 'wall' ? 'wall' : 'floor'] = id;
+  else s.apartment[kind === 'wall' ? 'wallpaper' : 'floor'] = id;
   save();
   changed('apartment');
   return true;

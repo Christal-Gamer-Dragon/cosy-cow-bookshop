@@ -2,11 +2,11 @@
 import { G, onChange, save, catchUp, changed, E } from './game.js';
 import { loadBest, askPersist } from './save.js';
 import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js';
-import { ICONS } from './art.js';
+import { ICONS, setCowStyle } from './art.js';
 import { sound } from './audio.js';
 import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js';
 import { renderRoom, renderAptPanel, bindApartment } from './apartment.js';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud } from './settings.js';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js';
 
 let view = 'shop';
 let last = performance.now();
@@ -32,7 +32,8 @@ function showView(v) {
 
 onChange((what) => {
   renderTop();
-  if (what === 'all') { clearCows(); renderBookcase(); renderPanel(); renderChurn(); renderRoom(); renderAptPanel(); return; }
+  if (what === 'cowstyle') { clearCows(); renderPanel(); return; }
+  if (what === 'all') { setCowStyle(G.state.settings.cowStyle); clearCows(); renderBookcase(); renderPanel(); renderChurn(); renderRoom(); renderAptPanel(); return; }
   if (what === 'shelves') renderBookcase();
   if (view === 'shop' && (what === 'shelves' || what === 'upgrades' || what === 'stars')) renderPanel();
   if (what === 'apartment' && view === 'apt') { renderRoom(); renderAptPanel(); }
@@ -78,6 +79,7 @@ async function boot() {
   G.state = state;
   if (location.search.includes('debug')) window.G = G;
   sound.on = !!state.settings.sound;
+  setCowStyle(state.settings.cowStyle);
 
   // Time away: fill the churn (capped at one day) and maybe have a Curious Cow waiting.
   const awaySecs = Math.max(0, (Date.now() - (state.lastSeen || Date.now())) / 1000);
@@ -90,6 +92,7 @@ async function boot() {
   bindShop();
   bindApartment();
   $('#settingsBtn').addEventListener('click', openSettings);
+  document.querySelector('.chip.rate').addEventListener('click', openStats);
   $('#upBtn').addEventListener('click', () => showView('apt'));
   $('#downBtn').addEventListener('click', () => showView('shop'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) onHide(); else last = performance.now(); });
@@ -101,7 +104,7 @@ async function boot() {
   requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
 
   if (!state.settings.tourDone) startTour(() => setTimeout(cloudPrompt, 400));
-  else if (awaySecs > 10 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs);
+  else if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs);
   else if (!state.settings.cloudCode && !state.settings.cloudPrompted && state.totals.cows > 20) cloudPrompt();
 }
 

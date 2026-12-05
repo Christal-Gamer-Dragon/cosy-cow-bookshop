@@ -30,7 +30,7 @@ export function renderRoom() {
     el.style.left = p.x + '%';
     el.style.top = p.y + '%';
     el.style.width = f.w + '%';
-    el.style.zIndex = f.kind === 'rug' ? 5 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
+    el.style.zIndex = f.kind === 'rug' ? 5 : f.group === 'windows' ? 6 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
     el.dataset.uid = p.uid;
     el.innerHTML = furnitureSVG(p.id, COWS);
     el.addEventListener('pointerdown', (e) => startDrag(e, p, el));
@@ -58,7 +58,7 @@ function onMove(e) {
   const dx = ((e.clientX - drag.sx) / rect.width) * 100;
   const dy = ((e.clientY - drag.sy) / rect.height) * 100;
   if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
-  const lim = LIMITS[f.kind];
+  const lim = { y0: f.y0 ?? LIMITS[f.kind].y0, y1: f.y1 ?? LIMITS[f.kind].y1 };
   p.x = snap(Math.min(100 - f.w / 2, Math.max(f.w / 2, drag.ox + dx)));
   p.y = snap(Math.min(lim.y1, Math.max(lim.y0, drag.oy + dy)));
   el.style.left = p.x + '%';
@@ -80,9 +80,9 @@ export function renderAptPanel() {
   let html = '';
   if (mode === 'shop') {
     html += `<p class="hint">Furniture costs hearts. Bought items go to your Storage, then you drag them into the room. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p>`;
-    const groups = [...SETS.map((st) => ({ id: st.id, name: st.name })), { id: null, name: 'Little extras' }];
+    const groups = [...SETS.map((st) => ({ id: st.id, name: st.name })), { id: null, name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
     for (const g of groups) {
-      const items = FURNITURE.filter((f) => f.set === g.id && !f.starter);
+      const items = FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
       const done = g.id && E.completedSets(s).some((x) => x.id === g.id);
       html += `<div class="section-title">${esc(g.name)}${done ? ' (complete!)' : ''}</div>`;
       for (const f of items) {
@@ -136,7 +136,7 @@ export function bindApartment() {
       if (buyFurniture(f.id)) toast(`${esc(f.name)} is in your Storage. Tap Storage to place it.`);
     } else if (b.dataset.place) {
       const f = def(b.dataset.place);
-      const y = f.kind === 'wall' ? 36 : f.kind === 'rug' ? 84 : 90;
+      const y = f.y0 ? 46 : f.kind === 'wall' ? 36 : f.kind === 'rug' ? 84 : 90;
       // Pick the spot along the row that is furthest from things already placed.
       const others = G.state.apartment.placed.filter((q) => (def(q.id) || {}).kind === f.kind);
       let x = 50, best = -1;

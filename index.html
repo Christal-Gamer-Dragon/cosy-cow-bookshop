@@ -13,8 +13,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="preload" href="fonts/sniglet-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/fredoka-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cherry-bomb-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/sour-gummy-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -28,7 +28,7 @@
       <div class="stat-row">
         <div class="chip money"><span class="ico" data-icon="coin"></span><span id="money">$0</span></div>
         <div class="chip hearts"><span class="ico" data-icon="heart"></span><span id="hearts">0</span></div>
-        <div class="chip rate"><span id="rate">$0/min</span></div>
+        <button class="chip rate" aria-label="Shop stats"><span class="ico" data-icon="stats"></span><span id="rate">$0/min</span></button>
       </div>
     </header>
 
@@ -56,6 +56,7 @@
           <button class="tab active" data-tab="shelves" role="tab">Shelves</button>
           <button class="tab" data-tab="upgrades" role="tab">Upgrades</button>
           <button class="tab" data-tab="cows" role="tab">Cowlection</button>
+          <button class="tab" data-tab="decor" role="tab">Decor</button>
         </nav>
         <div class="panel" id="panel"></div>
       </section>
@@ -71,7 +72,6 @@
         <div id="room" class="room">
           <div class="room-wall" id="roomWall"></div>
           <div class="room-floor" id="roomFloor"></div>
-          <div class="room-window" aria-hidden="true"><div class="sky"></div><div class="tree t1"></div><div class="tree t2"></div><div class="sill"></div></div>
           <div class="room-items" id="roomItems"></div>
           <div class="item-tools hidden" id="itemTools">
             <button class="pill small" id="flipBtn">Flip</button>
