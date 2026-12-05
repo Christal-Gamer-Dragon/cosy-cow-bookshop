@@ -1,18 +1,18 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051630';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051630';
-import { newState } from './state.js?v=202612051630';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051630';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051630';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051630';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051630';
-import { sound, play } from './audio.js?v=202612051630';
-import { music, TRACKS } from './music.js?v=202612051630';
-import { CHURNS } from './churns.js?v=202612051630';
-import { COUNTERS } from './counters.js?v=202612051630';
-import { slotSVG } from './garden.js?v=202612051630';
-import { F2 } from './furniture2.js?v=202612051630';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051630';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051702';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051702';
+import { newState } from './state.js?v=202612051702';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051702';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051702';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051702';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051702';
+import { sound, play } from './audio.js?v=202612051702';
+import { music, TRACKS } from './music.js?v=202612051702';
+import { CHURNS } from './churns.js?v=202612051702';
+import { COUNTERS } from './counters.js?v=202612051702';
+import { slotSVG } from './garden.js?v=202612051702';
+import { F2 } from './furniture2.js?v=202612051702';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051702';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -156,8 +156,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051630').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051630').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051702').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051702').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -298,17 +298,18 @@ export function welcomeBack(awaySecs) {
     <div class="hero">${cowSVG(COWS[Math.floor(Math.random() * Math.min(COWS.length, 2))], 'happy')}</div>
     <h2>Welcome back!</h2>
     <p style="text-align:center">While you were away for ${duration(awaySecs)}, <b>${books.toLocaleString()} ${books === 1 ? 'cow' : 'cows'}</b> bought books at The Dairy Tale.</p>
-    <div class="away-total"><div class="lbl">Total sales while you were away</div><div class="amt">${ico('coin')} ${money(c.money)}</div>
+    <div class="away-total"><div class="lbl">Waiting in your Milk Churn</div><div class="amt">${ico('coin')} ${money(c.money)}</div>
       <div class="sub">${books.toLocaleString()} books sold &middot; ${ico('heart')} ${c.hearts} hearts</div></div>
-    <p class="small" style="text-align:center">All-time sales: <b>${money(s.totals.earned + c.money)}</b></p>
+    <p class="small" style="text-align:center">Tap the <b>Milk Churn</b> in the shop to collect it.</p>
     ${c.secs >= E.TUNING.churnCapSeconds - 1 ? '<p class="small" style="text-align:center">The Milk Churn was full, so it stopped filling. Collect every 12 hours to keep the money flowing.</p>' : ''}
     ${gift ? `<p style="text-align:center">You were missed! A gift box is waiting: <b>${esc(gift.name)}</b> is in your apartment Storage.</p>` : ''}
     ${s.curious.waiting ? '<p class="small" style="text-align:center">A Curious Cow is waiting by the door for a book recommendation.</p>' : ''}
-    <div class="btns"><button class="pill go" id="collect">Collect</button></div>`, { dismissable: false });
+    <div class="btns"><button class="pill go" id="collect">Back to the shop</button></div>`, { dismissable: false });
+  // Collecting is done by tapping the churn itself, so this just closes and points at it.
   $('#collect').onclick = () => {
-    collectChurn();
     closeModal();
-    confetti(30);
+    const cs = $('#churnScene');
+    if (cs) { cs.classList.remove('gulp'); void cs.offsetWidth; cs.classList.add('gulp'); }
   };
 }
 
