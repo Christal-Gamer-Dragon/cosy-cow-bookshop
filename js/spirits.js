@@ -1,4 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
+import { MOVES } from './spiritmoves.js?v=202612052149';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -55,12 +56,13 @@ export function spiritSVG(sp, { still = false } = {}) {
   const id = 'sf' + (++uid);
   const glow = sp.glow || sp.c2;
   const anim = (a) => (still ? '' : a);
+  const mv = still ? null : MOVES[sp.id];
   return `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></radialGradient><clipPath id="${id}c"><path d="${FUZZ}"/></clipPath>
     <radialGradient id="${id}g"><stop offset="0" stop-color="${glow}" stop-opacity=".5"/><stop offset=".6" stop-color="${glow}" stop-opacity=".18"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
     <circle cx="40" cy="52" r="38" fill="url(#${id}g)">${anim('<animate attributeName="r" values="34;40;34" dur="3.2s" repeatCount="indefinite"/>')}</circle>
     <ellipse cx="40" cy="85" rx="22" ry="3.4" fill="rgba(107,74,63,.16)"/>
-    <g>${anim('<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="2.6s" repeatCount="indefinite"/>')}
-    ${sp.side ? sp.side(id) : ''}
+    <g>${mv ? mv.body(mv.D) : ''}<g>${anim('<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="2.6s" repeatCount="indefinite"/>')}
+    ${sp.side ? (mv && mv.side ? mv.side(mv.D, sp.side(id)) : sp.side(id)) : ''}
     <ellipse cx="29" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/><ellipse cx="51" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/>
     <path d="${FUZZ}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${sp.deco ? sp.deco(id) : ''}<path d="M22 40 Q26 30 36 28" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".55"/></g><path d="${FUZZ}" fill="none" ${st(2)}/>
     <path d="M40 30 V40 M28 74 Q40 79 52 74" stroke="${OUT}" stroke-width="1.2" stroke-dasharray="2 2.4" fill="none" opacity=".6"/>
@@ -70,7 +72,7 @@ export function spiritSVG(sp, { still = false } = {}) {
     ${sp.eyes ? sp.eyes(id) : ''}
     <path d="M37 58 Q40 61 43 58" stroke="${OUT}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
     <ellipse cx="22" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/><ellipse cx="58" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/>
-    ${sp.face ? sp.face(id, still) : ''}${sp.top(id, still)}</g>
+    ${sp.face ? sp.face(id, still) : ''}${sp.top(id, still)}</g></g>${mv ? mv.fx(mv.D) : ''}
     ${sp.fx ? sp.fx(id, still) : `${blink(12, 30, 3, '#fff', 2.4, 0)}${blink(68, 40, 2.4, '#fff', 2.4, 1.2)}${blink(64, 16, 2, '#ffe08f', 3, 0.6)}`}</svg>`;
 }
 
