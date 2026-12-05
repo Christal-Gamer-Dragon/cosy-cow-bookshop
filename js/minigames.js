@@ -1,20 +1,21 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
-// Each game has a few daily games (3, or 25 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051859';
-import { COWS, SHELVES } from './data.js?v=202612051859';
-import { cowSVG } from './art.js?v=202612051859';
-import { heart } from './cowstyles.js?v=202612051859';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051859';
-import { play } from './audio.js?v=202612051859';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051859';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051859';
+// Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051924';
+import { COWS, SHELVES } from './data.js?v=202612051924';
+import { cowSVG } from './art.js?v=202612051924';
+import { heart } from './cowstyles.js?v=202612051924';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051924';
+import { play } from './audio.js?v=202612051924';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051924';
+import { addHelp } from './gamehelp.js?v=202612051924';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612051924';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
 
 // ---------- daily plays ----------
 // Reward games per day. Cake Match has lots of levels, so it allows more (each pays less).
-const CAPS = { match: 25 };
+const CAPS = { match: 15 };
 export const capFor = (key) => CAPS[key] || REWARDED_PLAYS;
 export function playsLeftFor(key) {
   const g = G.state.games;
@@ -80,6 +81,7 @@ export function shell(title, unit, bestKey, onClose) {
     close: () => { api.timers.forEach(clearInterval); api.timers.forEach(clearTimeout); wrap.remove(); onClose && onClose(); },
   };
   wrap.querySelector('[data-close]').onclick = api.close;
+  addHelp(wrap, bestKey.replace('Best', ''));
   return api;
 }
 
@@ -122,31 +124,130 @@ export function cakeSVG(c) {
 const COLS = 7;
 const ROWS = 8;
 
-// 30 original levels. Some just need points; the rest ask you to collect certain cakes.
-export const LEVELS = Array.from({ length: 30 }, (_, k) => {
+// 120 levels. The first 30 teach the basics; later chapters add new treats (31+), frosting
+// blockers (31+), ribbon-tied cakes (41+), double frosting (61+) and a boss cake every 10 levels.
+export const BOSSES = [
+  { name: 'Big Strawberry Shortcake', a: '#ffc9d9', b: '#ff5c7a' },
+  { name: 'Blueberry Tower', a: '#d6deff', b: '#5e72c4' },
+  { name: 'Lemon Drizzle Duchess', a: '#fff1a8', b: '#ffd23c' },
+  { name: 'Kiwi Castle Cake', a: '#d8f2c4', b: '#7cc35a' },
+  { name: 'Peach Melba Queen', a: '#ffe0cc', b: '#ff9f6b' },
+  { name: 'Grape Galaxy Gateau', a: '#e7d9fb', b: '#9a6fd6' },
+  { name: 'Cherry Pie Giant', a: '#ffd6de', b: '#d9324f' },
+  { name: 'Watermelon Wobble', a: '#ffd1da', b: '#5fbf6a' },
+  { name: 'Marmalade Mountain', a: '#ffe3b8', b: '#ff9f2e' },
+  { name: 'Berry Blizzard Bombe', a: '#eef3ff', b: '#7f6fd6' },
+  { name: 'Rainbow Royale', a: '#fff0f6', b: '#ff8fb1' },
+  { name: 'The Grand Dairy Cake', a: '#fff6e6', b: '#e8b27a' },
+];
+const NEW_TREATS = 31;
+function palette(i) {
+  if (i < 4) return [0, 1, 2, 3];
+  if (i < 11) return [0, 1, 2, 3, 4];
+  if (i < NEW_TREATS) return [0, 1, 2, 3, 4, 5];
+  if (i < 61) return [0, 1, 2, 3, 6, 7];
+  // Later levels rotate through all eight treats, six at a time.
+  const all = [0, 1, 2, 3, 4, 5, 6, 7];
+  const skip = [(i * 3) % 8, (i * 5 + 1) % 8 === (i * 3) % 8 ? (i * 3 + 4) % 8 : (i * 5 + 1) % 8];
+  return all.filter((t) => !skip.includes(t));
+}
+export const LEVEL_COUNT = 120;
+export const LEVELS = Array.from({ length: LEVEL_COUNT }, (_, k) => {
   const i = k + 1;
-  const types = i < 4 ? 4 : i < 11 ? 5 : 6;
-  if (i % 3 === 1) {
-    const score = 700 + i * 140;
-    return { n: i, types, moves: Math.max(14, 20 - Math.floor(i / 6)), score, collect: [], stars: [score, Math.round(score * 1.45), Math.round(score * 2)] };
+  const pal = palette(i);
+  const types = pal.length;
+  const L = { n: i, types, pal, score: 0, collect: [], frost: [], locks: [], frostGoal: false, lockGoal: false, boss: null };
+  const grow = Math.min(1, (i - 1) / 119); // 0 → 1 across all levels
+  if (i % 10 === 0) {
+    const bi = i / 10 - 1;
+    L.boss = { ...BOSSES[bi], hp: Math.round(45 + bi * 10), throws: i >= 30 };
+    L.moves = 22 + Math.min(4, bi >> 1);
+    if (i >= 50) L.frost = frostLayout(i, 4 + (bi >> 1), i >= 70);
+    L.stars = [0, L.moves * 70, L.moves * 115];
+    return L;
   }
-  const goals = i < 8 ? 1 : i < 18 ? 2 : 3;
-  const collect = Array.from({ length: goals }, (_, g) => ({ t: (i * 2 + g * 3) % types, n: 10 + Math.floor(i * 0.9) + g * 2 }));
-  const base = collect.reduce((a, c) => a + c.n, 0) * 22;
-  return { n: i, types, moves: Math.max(15, 16 + goals * 4 - Math.floor(i / 6)), score: 0, collect, stars: [0, Math.round(base * 1.3), Math.round(base * 1.9)] };
+  if (i <= 30) {
+    if (i % 3 === 1) {
+      const score = 700 + i * 140;
+      return { ...L, moves: Math.max(14, 20 - Math.floor(i / 6)), score, stars: [score, Math.round(score * 1.45), Math.round(score * 2)] };
+    }
+    const goals = i < 8 ? 1 : i < 18 ? 2 : 3;
+    const collect = Array.from({ length: goals }, (_, g) => ({ t: pal[(i * 2 + g * 3) % types], n: 10 + Math.floor(i * 0.9) + g * 2 }));
+    const base = collect.reduce((a, c) => a + c.n, 0) * 22;
+    return { ...L, moves: Math.max(15, 16 + goals * 4 - Math.floor(i / 6)), collect, stars: [0, Math.round(base * 1.3), Math.round(base * 1.9)] };
+  }
+  // 31+: a rotating mix of goals.
+  const kind = i % 5; // 0 boss (handled), 1 frost, 2 collect, 3 locks (41+) / score, 4 mix
+  const doubles = i >= 61;
+  if (kind === 1 || (kind === 3 && i < 41)) {
+    L.frost = frostLayout(i, 8 + Math.round(grow * 10), doubles);
+    L.frostGoal = true;
+    L.moves = 20 + Math.round(grow * 4);
+  } else if (kind === 2) {
+    const goals = i < 60 ? 2 : 3;
+    L.collect = Array.from({ length: goals }, (_, g) => ({ t: pal[(i * 2 + g * 3) % types], n: 16 + Math.round(grow * 14) + g * 2 }));
+    if (i >= 45) L.frost = frostLayout(i, 4 + Math.round(grow * 4), doubles);
+    L.moves = 20 + goals * 2;
+  } else if (kind === 3) {
+    L.locks = lockLayout(i, 6 + Math.round(grow * 8));
+    L.lockGoal = true;
+    L.moves = 22 + Math.round(grow * 4);
+  } else {
+    L.collect = [{ t: pal[i % types], n: 18 + Math.round(grow * 12) }];
+    L.frost = frostLayout(i, 6 + Math.round(grow * 6), doubles);
+    L.frostGoal = true;
+    if (i >= 41) L.locks = lockLayout(i + 7, 4 + Math.round(grow * 4));
+    L.moves = 24 + Math.round(grow * 3);
+  }
+  L.stars = [0, L.moves * 70, L.moves * 115];
+  return L;
 });
-
+// Seeded, symmetric layouts so each level always looks the same.
+function seeded(seed) { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+function frostLayout(i, n, doubles) {
+  const r = seeded(i * 7 + 3);
+  const cells = new Map();
+  let guard = 0;
+  while (cells.size < n && guard++ < 200) {
+    const row = 3 + Math.floor(r() * 5); const c = Math.floor(r() * 4);
+    for (const cc of [c, 6 - c]) if (cells.size < n) cells.set(`${row},${cc}`, doubles && r() < 0.45 ? 2 : 1);
+  }
+  return [...cells].map(([k, hp]) => { const [row, c] = k.split(',').map(Number); return { r: row, c, hp }; });
+}
+function lockLayout(i, n) {
+  const r = seeded(i * 13 + 5);
+  const cells = new Set();
+  let guard = 0;
+  while (cells.size < n && guard++ < 200) {
+    const row = 1 + Math.floor(r() * 6); const c = 1 + Math.floor(r() * 3);
+    for (const cc of [c, 6 - c]) if (cells.size < n) cells.add(`${row},${cc}`);
+  }
+  return [...cells].map((k) => { const [row, c] = k.split(',').map(Number); return { r: row, c }; });
+}
 
 // Match pieces: each fruit treat has its own colour AND its own shape, so they are easy to tell apart.
 const S = `stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"`;
+const seeds = (pts) => pts.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1" ry="1.4" fill="#ffe8a8"/>`).join('');
+const kawaii = (x, y, s = 1, dark = '#2a1f1c') => `<circle cx="${x - 5 * s}" cy="${y}" r="${2.3 * s}" fill="${dark}"/><circle cx="${x + 5 * s}" cy="${y}" r="${2.3 * s}" fill="${dark}"/><circle cx="${x - 4.2 * s}" cy="${y - .9 * s}" r="${.8 * s}" fill="#fff"/><circle cx="${x + 5.8 * s}" cy="${y - .9 * s}" r="${.8 * s}" fill="#fff"/>
+  <ellipse cx="${x - 9 * s}" cy="${y + 3 * s}" rx="${2.6 * s}" ry="${1.5 * s}" fill="#ff8fb1" opacity=".6"/><ellipse cx="${x + 9 * s}" cy="${y + 3 * s}" rx="${2.6 * s}" ry="${1.5 * s}" fill="#ff8fb1" opacity=".6"/>
+  <path d="M${x - 2 * s} ${y + 2.5 * s} Q${x} ${y + 4.5 * s} ${x + 2 * s} ${y + 2.5 * s}" stroke="${dark}" stroke-width="${1.3 * s}" fill="none" stroke-linecap="round"/>`;
 export const TREATS = [
-  { name: 'strawberry slice', svg: `<path d="M8 44 L30 10 L52 44 Q30 52 8 44Z" fill="#ffc9d9" ${S}/><path d="M12 38 Q30 44 48 38" stroke="#fff" stroke-width="4" fill="none"/><path d="M30 6 C24 6 23 13 30 18 C37 13 36 6 30 6Z" fill="#ff4d6d" ${S}/><path d="M27 6 L30 3 L33 6Z" fill="#6cc46c"/>` },
+  { name: 'strawberry shortcake', svg: `<rect x="9" y="24" width="42" height="28" rx="4" fill="#fff1dc" ${S}/>
+    <rect x="11" y="38" width="38" height="5" fill="#ff9fc0"/><rect x="11" y="31" width="38" height="3" fill="#fff"/>
+    <path d="M17 40.5 a3.4 3.4 0 0 1 6.8 0Z M27 40.5 a3.4 3.4 0 0 1 6.8 0Z M37 40.5 a3.4 3.4 0 0 1 6.8 0Z" fill="#ff4d6d"/>
+    <rect x="9" y="24" width="42" height="28" rx="4" fill="none" ${S}/>
+    <path d="M7 26 Q7 19 14 19 H46 Q53 19 53 26 Q49 31 45 27 Q41 32 37 27 Q33 32 30 27 Q27 32 23 27 Q19 32 15 27 Q11 31 7 26Z" fill="#fff" ${S}/>
+    <path d="M30 4 C21 4 20 14 30 20 C40 14 39 4 30 4Z" fill="#ff4d6d" ${S}/><path d="M26 5 L30 1.5 L34 5 L30 7Z" fill="#6cc46c" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>${seeds([[27, 10], [33, 10], [30, 14]])}<circle cx="27" cy="8" r="1.5" fill="#fff" opacity=".6"/>` },
   { name: 'blueberry cupcake', svg: `<path d="M14 32 H46 L41 52 H19Z" fill="#fff3d6" ${S}/><path d="M20 34 V50 M27 34 V51 M34 34 V51 M41 34 V50" stroke="#e8c98f" stroke-width="2"/><path d="M10 34 Q8 22 20 20 Q22 8 32 10 Q44 10 44 20 Q54 24 50 34Z" fill="#7d93e8" ${S}/><circle cx="24" cy="22" r="3.2" fill="#3b4aa0"/><circle cx="36" cy="18" r="3.2" fill="#3b4aa0"/><circle cx="40" cy="28" r="3" fill="#3b4aa0"/>` },
   { name: 'lemon tart', svg: `<ellipse cx="30" cy="38" rx="24" ry="13" fill="#e8b27a" ${S}/><ellipse cx="30" cy="34" rx="19" ry="9" fill="#ffe24a" ${S}/><path d="M18 33 A12 6 0 0 1 42 33" stroke="#fff6a8" stroke-width="3" fill="none"/><circle cx="30" cy="24" r="6" fill="#fff" ${S}/><path d="M30 18 V30 M24 24 H36" stroke="#ffe24a" stroke-width="1.5"/>` },
   { name: 'kiwi macaron', svg: `<path d="M8 26 Q8 12 30 12 Q52 12 52 26Z" fill="#8fd16f" ${S}/><rect x="9" y="26" width="42" height="8" rx="4" fill="#fff6e6" ${S}/><path d="M8 34 Q8 48 30 48 Q52 48 52 34Z" fill="#8fd16f" ${S}/><circle cx="22" cy="30" r="1.3" fill="${OUT}"/><circle cx="30" cy="30" r="1.3" fill="${OUT}"/><circle cx="38" cy="30" r="1.3" fill="${OUT}"/>` },
   { name: 'peach pudding', svg: `<ellipse cx="30" cy="50" rx="22" ry="4" fill="#fff" ${S}/><path d="M12 48 Q10 20 30 18 Q50 20 48 48Z" fill="#ffa86b" ${S}/><path d="M16 30 Q30 36 44 30" stroke="#ffd0a8" stroke-width="3" fill="none"/><circle cx="30" cy="14" r="7" fill="#ffb38f" ${S}/><path d="M30 7 C34 2 40 4 38 6Z" fill="#6cc46c" ${S}/>` },
-  { name: 'grape roll', svg: `<circle cx="30" cy="31" r="21" fill="#b48ae6" ${S}/><path d="M30 31 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>` },
+  { name: 'grape roll', svg: `<circle cx="30" cy="31" r="21" fill="#b48ae6" ${S}/><path d="M30 31 a3 3 0 1 1 3 3 a7 7 0 1 1 -7 -7 a11 11 0 1 1 11 11 a15 15 0 1 1 -15 -15" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>` },
+  { name: 'cherry pie', svg: `<path d="M6 34 L30 50 L54 34 L30 20Z" fill="#e8b27a" ${S}/><path d="M11 33 L30 45 L49 33 L30 24Z" fill="#d9324f" ${S}/><path d="M18 29 L37 42 M24 25 L43 38 M42 29 L23 42 M36 25 L17 38" stroke="#f6cf96" stroke-width="2.6" stroke-linecap="round"/><circle cx="30" cy="14" r="5" fill="#e0325a" ${S}/><path d="M30 9 Q32 3 37 3" stroke="#6cc46c" stroke-width="2" fill="none"/>` },
+  { name: 'watermelon jelly', svg: `<path d="M12 46 L16 18 Q30 12 44 18 L48 46 Q30 52 12 46Z" fill="#ff7f99" ${S}/><path d="M12 46 Q30 52 48 46 L47 40 Q30 46 13 40Z" fill="#5fbf6a" ${S}/><path d="M20 22 Q30 18 40 22" stroke="#ffc2cf" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="30" rx="1.6" ry="2.4" fill="${OUT}"/><ellipse cx="36" cy="30" rx="1.6" ry="2.4" fill="${OUT}"/><ellipse cx="30" cy="36" rx="1.6" ry="2.4" fill="${OUT}"/>` },
 ];
+// Kawaii bakery: every treat gets a little smiling face.
+[[30, 44, 0.8], [30, 43, 0.8], [30, 37, 0.6], [30, 20, 0.7], [30, 38, 0.8], [30, 31, 0.7], [30, 14, 0.4], null].forEach((f, i) => { if (f) TREATS[i].svg += kawaii(...f); });
 const treatSVG = (t) => `<svg viewBox="0 0 60 60" aria-hidden="true">${TREATS[t].svg}</svg>`;
 
 function donutSVG() {
@@ -157,10 +258,56 @@ function donutSVG() {
     ${sprinkles.map(([x, y, c, r]) => `<rect x="${x - 3}" y="${y - 1.2}" width="6" height="2.4" rx="1.2" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('')}</svg>`;
 }
 
+export function frostSVG(hp) {
+  const top = hp > 1 ? '#fff' : '#ffd6e5';
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" rx="10" fill="${hp > 1 ? '#ffc0d6' : '#fff1f6'}" stroke="${OUT}" stroke-width="2.2"/>
+    <path d="M5 22 Q5 6 20 6 H40 Q55 6 55 22 Q50 30 46 22 Q42 34 36 24 Q30 32 26 23 Q20 34 15 24 Q10 30 5 22Z" fill="${top}" stroke="${OUT}" stroke-width="2"/>
+    ${hp > 1 ? [[16, 38, '#ff5c7a', 20], [30, 44, '#7fd3ff', -30], [42, 36, '#ffd86b', 60], [24, 30, '#9fd88a', -10]].map(([x, y, c, r]) => `<rect x="${x - 3}" y="${y - 1.2}" width="6" height="2.4" rx="1.2" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('') : '<circle cx="18" cy="38" r="2" fill="#ffc0d6"/><circle cx="38" cy="42" r="2" fill="#ffc0d6"/>'}</svg>`;
+}
+const LOCK = `<svg class="m3-lock" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 26 H58 V34 H2Z M26 2 H34 V58 H26Z" fill="#b48ae6" stroke="${OUT}" stroke-width="1.6"/><path d="M30 28 C22 16 12 20 15 28 C12 36 22 36 30 30Z M30 28 C38 16 48 20 45 28 C48 36 38 36 30 30Z" fill="#d6b8ff" stroke="${OUT}" stroke-width="1.6"/><circle cx="30" cy="29" r="4" fill="#b48ae6" stroke="${OUT}" stroke-width="1.6"/></svg>`;
+export function bossSVG(b, hurt = false) {
+  return `<svg viewBox="0 0 100 90" aria-hidden="true"><ellipse cx="50" cy="84" rx="44" ry="5" fill="#fff" stroke="${OUT}" stroke-width="2"/>
+    <path d="M10 56 H90 V80 Q50 88 10 80Z" fill="${b.a}" stroke="${OUT}" stroke-width="2.4"/><path d="M10 66 Q50 72 90 66" stroke="${b.b}" stroke-width="4" fill="none"/>
+    <path d="M20 34 H80 V58 Q50 64 20 58Z" fill="${b.a}" stroke="${OUT}" stroke-width="2.4"/>
+    <path d="M18 36 Q18 26 50 26 Q82 26 82 36 Q77 42 72 37 Q67 44 61 37 Q55 44 50 37 Q45 44 39 37 Q33 44 28 37 Q23 42 18 36Z" fill="${b.b}" stroke="${OUT}" stroke-width="2"/>
+    <path d="M38 10 L42 20 L50 8 L58 20 L62 10 L64 26 H36Z" fill="#ffd86b" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.4" fill="#ff5c7a"/>
+    ${hurt ? '<path d="M37 45 l6 4 M43 45 l-6 4 M57 45 l6 4 M63 45 l-6 4" stroke="#5a3d33" stroke-width="2.4" stroke-linecap="round"/>' : '<circle cx="40" cy="47" r="3.6" fill="#2a1f1c"/><circle cx="60" cy="47" r="3.6" fill="#2a1f1c"/><circle cx="41.3" cy="45.6" r="1.3" fill="#fff"/><circle cx="61.3" cy="45.6" r="1.3" fill="#fff"/>'}
+    <path d="M44 54 Q50 ${hurt ? 51 : 58} 56 54" stroke="#2a1f1c" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="53" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/><ellipse cx="68" cy="53" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/></svg>`;
+}
+
 function pieceHTML(p) {
+  if (p.block) return frostSVG(p.hp);
   if (p.sp === 'rainbow') return donutSVG();
+  if (p.lock) return treatSVG(p.t) + LOCK;
   const extra = p.sp === 'row' ? `<span class="m3-stripe row"></span>` : p.sp === 'col' ? `<span class="m3-stripe col"></span>` : p.sp === 'bomb' ? `<span class="m3-bomb"></span>` : '';
   return treatSVG(p.t) + extra;
+}
+
+// Power-ups for Cake Match, bought with coins (a few a day) and used from the tray under the board.
+export const POWERUPS = [
+  { id: 'bomb', name: 'Cherry bomb', coins: 120, tip: 'Tap a spot to blast the cakes around it.', target: true,
+    svg: `<svg viewBox="0 0 40 40"><circle cx="18" cy="24" r="12" fill="#e0325a" stroke="${OUT}" stroke-width="2"/><circle cx="14" cy="20" r="3" fill="#fff" opacity=".6"/><path d="M24 14 Q28 6 34 8" stroke="${OUT}" stroke-width="2" fill="none"/><path d="M34 4 L35 8 L39 9 L35 10 L34 14 L33 10 L29 9 L33 8Z" fill="#ffd86b" stroke="${OUT}" stroke-width="1"/></svg>` },
+  { id: 'pin', name: 'Rolling pin', coins: 100, tip: 'Tap a row to flatten every cake in it.', target: true,
+    svg: `<svg viewBox="0 0 40 40"><rect x="9" y="15" width="22" height="11" rx="5" fill="#f2c27e" stroke="${OUT}" stroke-width="2"/><rect x="2" y="18" width="8" height="5" rx="2.5" fill="#e09a5a" stroke="${OUT}" stroke-width="1.8"/><rect x="30" y="18" width="8" height="5" rx="2.5" fill="#e09a5a" stroke="${OUT}" stroke-width="1.8"/><path d="M13 18 Q20 16 27 18" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/></svg>` },
+  { id: 'whisk', name: 'Whisk', coins: 50, tip: 'Mixes up the whole board.', target: false,
+    svg: `<svg viewBox="0 0 40 40"><path d="M20 4 V16" stroke="#b48ae6" stroke-width="4" stroke-linecap="round"/><path d="M20 16 C10 22 12 36 20 36 C28 36 30 22 20 16Z M20 16 C15 24 16 34 20 36 C24 34 25 24 20 16Z" fill="none" stroke="${OUT}" stroke-width="1.8"/><path d="M8 10 l3 2 M32 10 l-3 2 M6 22 h4 M34 22 h-4" stroke="#ff8fb1" stroke-width="2" stroke-linecap="round"/></svg>` },
+  { id: 'moves', name: '+5 moves', coins: 150, tip: 'Five more moves for this level.', target: false,
+    svg: `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="28" rx="16" ry="6" fill="#fff" stroke="${OUT}" stroke-width="2"/><circle cx="20" cy="17" r="11" fill="#9fd88a" stroke="${OUT}" stroke-width="2"/><text x="20" y="21.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="sans-serif">+5</text></svg>` },
+];
+export const PU_DAILY = 5;
+function puState() {
+  const g = G.state.games;
+  if (!g.matchPU) g.matchPU = { bomb: 1, pin: 1, whisk: 0, moves: 0 }; // a little welcome gift
+  if (g.matchPUDay !== dayKey()) { g.matchPUDay = dayKey(); g.matchPUBought = 0; }
+  return g.matchPU;
+}
+const puBuysLeft = () => { puState(); return Math.max(0, PU_DAILY - (G.state.games.matchPUBought || 0)); };
+function buyPU(id) {
+  const pu = POWERUPS.find((x) => x.id === id); const s = G.state; const own = puState();
+  if (!pu || puBuysLeft() <= 0 || s.money < pu.coins) return false;
+  s.money -= pu.coins; own[id] = (own[id] || 0) + 1; s.games.matchPUBought += 1;
+  play('coin'); save(); changed('money');
+  return true;
 }
 
 export function openCakeMatch(onClose) {
@@ -168,26 +315,54 @@ export function openCakeMatch(onClose) {
   const g = G.state.games;
   if (!g.matchLevel) g.matchLevel = 1;
   if (!g.matchStars) g.matchStars = {};
+  // Players who had already beaten the old final level move straight on to the new chapters.
+  while (g.matchStars[g.matchLevel] && g.matchLevel < LEVELS.length) g.matchLevel += 1;
   api.wrap.querySelector('.stack-best').innerHTML = `Level<br><b data-best>${g.matchLevel}</b>`;
 
   const map = () => {
     const top = Math.min(g.matchLevel, LEVELS.length);
     card(api, `<h2>Cake Match</h2><div class="mg-cakes">${[0, 1, 2, 3].map(treatSVG).join('')}${donutSVG()}</div>
       <p>Swap two cakes next to each other to make a line of three or more. Make four in a line, an L shape or five in a line for special cakes!</p>
+      <p class="small">${LEVEL_COUNT} levels, with a boss cake every 10.${g.matchLevel > 30 ? ' Watch out for frosting and ribbon-tied cakes!' : ''}</p>
       <div class="m3-map">${LEVELS.map((L) => {
         const st = g.matchStars[L.n] || 0;
         const open = L.n <= top;
-        return `<button class="m3-lvl ${open ? '' : 'locked'} ${L.n === top ? 'next' : ''}" data-lvl="${L.n}" ${open ? '' : 'disabled'}><b>${L.n}</b><span>${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</span></button>`;
+        return `<button class="m3-lvl ${open ? '' : 'locked'} ${L.n === top ? 'next' : ''} ${L.boss ? 'boss' : ''}" data-lvl="${L.n}" ${open ? '' : 'disabled'}><b>${L.boss ? '♛' : ''}${L.n}</b><span>${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</span></button>`;
       }).join('')}</div>
       <p class="small">${playsLine('match')}</p>`, () => play_(top), `Play level ${top}`);
     api.msg.querySelectorAll('[data-lvl]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); api.msg.innerHTML = ''; play_(+b.dataset.lvl); }; });
     const nx = api.msg.querySelector('.m3-lvl.next');
     if (nx) nx.scrollIntoView({ block: 'center' });
+    const pb = document.createElement('button'); pb.className = 'pill'; pb.textContent = 'Power-ups';
+    pb.onclick = (e) => { e.stopPropagation(); puShop(); };
+    api.msg.querySelector('.btns').prepend(pb);
+  };
+  const puShop = () => {
+    const own = puState();
+    card(api, `<h2>Power-ups</h2><p class="small">Buy with coins, then tap them in the tray under the board. You can buy <b>${puBuysLeft()} more</b> today. You have ${ico('coin')} <b>${money(G.state.money)}</b>.</p>
+      <div class="pu-shop">${POWERUPS.map((p) => `<div class="pu-row"><div class="pu-ico">${p.svg}<i>${own[p.id] || 0}</i></div><div class="grow"><b>${p.name}</b><br><span>${p.tip}</span></div><button class="buy" data-pu="${p.id}" ${puBuysLeft() <= 0 || G.state.money < p.coins ? 'disabled' : ''}>${ico('coin')} ${p.coins}</button></div>`).join('')}</div>`, map, 'Back to levels');
+    api.msg.querySelectorAll('[data-pu]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (buyPU(b.dataset.pu)) puShop(); }; });
   };
 
+  const TIPS = {
+    boss: { at: (L) => !!L.boss, h: 'Boss cake!', t: (L) => `<div class="m3-tipart">${bossSVG(L.boss)}</div><p>The <b>${L.boss.name}</b> wants a battle! Every cake you clear takes a bite out of it. Empty its health bar before you run out of moves.${L.boss.throws ? ' Careful: it flings frosting onto the board!' : ''}</p>` },
+    treats: { at: (L) => L.n >= NEW_TREATS, h: 'New treats!', t: () => `<div class="mg-cakes">${treatSVG(6)}${treatSVG(7)}</div><p>Cherry pies and watermelon jellies have joined the bakery.</p>` },
+    frost: { at: (L) => L.frost.length > 0, h: 'Frosting blocks', t: () => `<div class="mg-cakes">${frostSVG(1)}${frostSVG(2)}</div><p>Frosting can't be moved. Make matches <b>next to it</b> to scrape it away. Sprinkled frosting needs two hits.</p>` },
+    locks: { at: (L) => L.locks.length > 0, h: 'Ribbon-tied cakes', t: () => `<div class="mg-cakes"><div class="m3-tipcake">${treatSVG(0)}${LOCK}</div></div><p>These cakes are tied up with ribbon and can't be swapped. Match them in a line to untie the ribbon.</p>` },
+  };
+  if (!g.matchTips) g.matchTips = {};
   const play_ = (n) => {
+    const L0 = LEVELS[n - 1];
+    const tipKey = Object.keys(TIPS).find((k) => !g.matchTips[k] && TIPS[k].at(L0));
+    if (tipKey) {
+      g.matchTips[tipKey] = true; save();
+      card(api, `<h2>${TIPS[tipKey].h}</h2>${TIPS[tipKey].t(L0)}`, () => play_(n), "Let's go!");
+      return;
+    }
     if (!usePlay(api, 'match')) return;
     const L = LEVELS[n - 1];
+    const boss = L.boss ? { ...L.boss, left: L.boss.hp } : null;
+    let throwIn = 4;
     let score = 0;
     let moves = L.moves;
     let busy = false;
@@ -196,20 +371,27 @@ export function openCakeMatch(onClose) {
     const need = L.collect.map((c) => ({ ...c, got: 0 }));
     api.setScore(0);
     api.field.innerHTML = `<div class="m3-goals"><div class="m3-moves"><b data-moves>${moves}</b><small>moves</small></div>
-        <div class="m3-need" data-need></div><div class="m3-lv">Level ${n}</div></div>
+        <div class="m3-need" data-need></div><div class="m3-lv">${boss ? 'Boss' : 'Level'} ${n}</div></div>
       <div class="m3-starbar"><div data-sb></div>${[1, 2].map((k) => `<i style="left:${(L.stars[k] / L.stars[2]) * 100}%"></i>`).join('')}</div>
-      <div class="m3-board" data-board></div>`;
+      <div class="m3-board" data-board></div>
+      <div class="m3-tray" data-tray></div>
+      <div class="m3-legend"><span><i class="m3-lg stripe"></i>4 in a row: clears a line</span><span><i class="m3-lg bomb"></i>L or T: cherry bomb</span><span><i class="m3-lg donut"></i>5 in a row: sprinkle donut</span></div>`;
     const boardEl = api.field.querySelector('[data-board]');
-    const size = Math.floor(Math.min(api.field.clientWidth - 30, (api.field.clientHeight - 120) * (COLS / ROWS)) / COLS);
+    const size = Math.floor(Math.min(api.field.clientWidth - 30, (api.field.clientHeight - 210) * (COLS / ROWS)) / COLS);
     boardEl.style.width = size * COLS + 'px';
     boardEl.style.height = size * ROWS + 'px';
     boardEl.style.setProperty('--s', size + 'px');
     const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
 
+    const frostLeft = () => grid.flat().filter((p) => p && p.block).length;
+    const locksLeft = () => grid.flat().filter((p) => p && p.lock).length;
     const drawNeed = () => {
-      api.field.querySelector('[data-need]').innerHTML = need.length
-        ? need.map((c) => `<span class="${c.got >= c.n ? 'done' : ''}">${treatSVG(c.t)}<b>${c.got >= c.n ? '✓' : c.n - c.got}</b></span>`).join('')
-        : `<span class="pts">Get <b>${L.score.toLocaleString()}</b> points</span>`;
+      const bits = need.map((c) => `<span class="${c.got >= c.n ? 'done' : ''}">${treatSVG(c.t)}<b>${c.got >= c.n ? '✓' : c.n - c.got}</b></span>`);
+      if (L.frostGoal) { const f = frostLeft(); bits.push(`<span class="${f ? '' : 'done'}">${frostSVG(1)}<b>${f || '✓'}</b></span>`); }
+      if (L.lockGoal) { const k = locksLeft(); bits.push(`<span class="${k ? '' : 'done'}"><i class="m3-tipcake">${treatSVG(L.pal[0])}${LOCK}</i><b>${k || '✓'}</b></span>`); }
+      api.field.querySelector('[data-need]').innerHTML = boss
+        ? `<span class="m3-boss" data-boss>${bossSVG(boss)}<span class="m3-hp"><i style="width:${(boss.left / boss.hp) * 100}%"></i></span><b>${boss.left}</b></span>`
+        : bits.length ? bits.join('') : `<span class="pts">Get <b>${L.score.toLocaleString()}</b> points</span>`;
       api.field.querySelector('[data-moves]').textContent = moves;
       api.field.querySelector('[data-sb]').style.width = Math.min(100, (score / L.stars[2]) * 100) + '%';
       api.setScore(score.toLocaleString());
@@ -220,23 +402,82 @@ export function openCakeMatch(onClose) {
       const el = document.createElement('div');
       el.className = 'm3-piece';
       const p = { id: ++uid, t, sp, el, r, c };
+      if (t < 0) { p.block = 'frost'; p.hp = 1; }
       el.innerHTML = pieceHTML(p);
       el.style.transform = `translate(${c * size}px, ${fromRow * size}px)`;
       boardEl.appendChild(el);
       grid[r][c] = p;
       return p;
     };
-    const rnd = () => Math.floor(Math.random() * L.types);
+    const rnd = () => L.pal[Math.floor(Math.random() * L.pal.length)];
+    const frostAt = new Map(L.frost.map((f) => [`${f.r},${f.c}`, f.hp]));
+    const lockAt = new Set(L.locks.map((f) => `${f.r},${f.c}`));
+    const fixed = (p) => p && (p.block || p.lock);
     // Fill without any ready-made lines.
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (frostAt.has(`${r},${c}`)) { const p = make(r, c, -1); p.block = 'frost'; p.hp = frostAt.get(`${r},${c}`); p.el.innerHTML = pieceHTML(p); continue; }
       let t;
       do { t = rnd(); } while ((c >= 2 && grid[r][c - 1].t === t && grid[r][c - 2].t === t) || (r >= 2 && grid[r - 1][c].t === t && grid[r - 2][c].t === t));
-      make(r, c, t);
+      const p = make(r, c, t);
+      if (lockAt.has(`${r},${c}`)) { p.lock = true; p.el.innerHTML = pieceHTML(p); }
     }
     requestAnimationFrame(() => grid.flat().forEach((p) => place(p, p.r, p.c)));
+    let armed = null;
+    const trayEl = api.field.querySelector('[data-tray]');
+    const drawTray = () => {
+      const own = puState();
+      trayEl.innerHTML = POWERUPS.map((p) => `<button class="pu-btn ${armed === p.id ? 'on' : ''}" data-use="${p.id}">${p.svg}<i>${own[p.id] ? own[p.id] : `${ico('coin')}${p.coins}`}</i></button>`).join('')
+        + `<div class="pu-tip">${armed ? POWERUPS.find((p) => p.id === armed).tip : 'Power-ups'}</div>`;
+      trayEl.querySelectorAll('[data-use]').forEach((b) => { b.onclick = async (e) => {
+        e.stopPropagation();
+        if (busy || over) return;
+        const id = b.dataset.use; const pu = POWERUPS.find((x) => x.id === id); const own = puState();
+        if (!own[id]) {
+          if (puBuysLeft() <= 0) { floatText('No more today!'); return; }
+          if (!buyPU(id)) { floatText('Need more coins'); return; }
+          floatText('Bought!'); drawTray(); return;
+        }
+        if (pu.target) { armed = armed === id ? null : id; drawTray(); return; }
+        own[id] -= 1; save();
+        busy = true;
+        if (id === 'moves') { moves += 5; floatText('+5 moves!'); play('yay'); }
+        if (id === 'whisk') { await shuffle(); }
+        drawNeed(); drawTray(); busy = false;
+      }; });
+    };
+    const firePU = async (id, at) => {
+      const own = puState(); own[id] -= 1; save();
+      armed = null; busy = true; hideHint();
+      const set = new Set();
+      if (id === 'bomb') for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const q = grid[at.r + dr] && grid[at.r + dr][at.c + dc]; if (q) set.add(q); }
+      if (id === 'pin') for (let c = 0; c < COLS; c++) set.add(grid[at.r][c]);
+      play('yay'); floatText(id === 'bomb' ? 'Boom!' : 'Flattened!');
+      await blast(set, 2); await gravity(); await resolve();
+      drawNeed(); drawTray(); busy = false;
+      if (won()) finish(true);
+    };
+    // First move hint: a little hand shows a swap on level 1.
+    let hintEl = null;
+    const hideHint = () => { if (hintEl) { hintEl.remove(); hintEl = null; } };
+    const showHint = () => {
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS - 1; c++) {
+        const a = grid[r][c]; const b = grid[r][c + 1];
+        if (fixed(a) || fixed(b)) continue;
+        swapCells(a, b, false); const ok = findRuns().length > 0; swapCells(a, b, false);
+        if (ok) {
+          hintEl = document.createElement('div'); hintEl.className = 'm3-hand';
+          hintEl.style.setProperty('--x0', `${(c + 0.5) * size}px`); hintEl.style.setProperty('--x1', `${(c + 1.5) * size}px`); hintEl.style.top = `${(r + 0.55) * size}px`;
+          hintEl.innerHTML = '<span>👆</span><b>Swipe to swap!</b>';
+          boardEl.appendChild(hintEl);
+          return;
+        }
+      }
+    };
     drawNeed();
+    drawTray();
+    if (n <= 2 && !g.matchHinted) setTimeout(() => { if (!over) showHint(); }, 700);
 
-    const same = (a, b) => a && b && a.sp !== 'rainbow' && b.sp !== 'rainbow' && a.t === b.t;
+    const same = (a, b) => a && b && !a.block && !b.block && a.sp !== 'rainbow' && b.sp !== 'rainbow' && a.t === b.t;
     const findRuns = () => {
       const runs = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS;) {
@@ -253,10 +494,11 @@ export function openCakeMatch(onClose) {
     };
     const hasMove = () => {
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (fixed(grid[r][c])) continue;
         if (grid[r][c].sp) return true;
         for (const [dr, dc] of [[0, 1], [1, 0]]) {
           const r2 = r + dr; const c2 = c + dc;
-          if (r2 >= ROWS || c2 >= COLS) continue;
+          if (r2 >= ROWS || c2 >= COLS || fixed(grid[r2][c2])) continue;
           swapCells(grid[r][c], grid[r2][c2], false);
           const ok = findRuns().length > 0;
           swapCells(grid[r][c], grid[r2][c2], false);
@@ -284,24 +526,55 @@ export function openCakeMatch(onClose) {
         if (p.sp === 'bomb') for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) addCell(p.r + dr, p.c + dc);
         if (p.sp === 'rainbow') { const t = rnd(); grid.flat().forEach((q) => { if (q && q.t === t) addCell(q.r, q.c); }); }
       }
+      // Matches scrape any frosting right next to them (once per blast).
+      const hit = new Set();
+      for (const p of all) if (!p.block) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const q = grid[p.r + dr] && grid[p.r + dr][p.c + dc];
+        if (q && q.block && !all.has(q)) hit.add(q);
+      }
+      hit.forEach((q) => all.add(q));
+      let bites = 0;
       for (const p of all) {
         if (p.keep) { p.keep = false; continue; }
+        if (p.block) {
+          p.hp -= 1;
+          if (p.hp > 0) { p.el.innerHTML = pieceHTML(p); p.el.classList.remove('born'); void p.el.offsetWidth; p.el.classList.add('born'); continue; }
+          grid[p.r][p.c] = null; p.el.classList.add('pop'); setTimeout(() => p.el.remove(), 260); bites += 1;
+          continue;
+        }
+        if (p.lock) { p.lock = false; p.el.innerHTML = pieceHTML(p); p.el.classList.add('born'); bites += 1; continue; }
+        bites += 1;
         grid[p.r][p.c] = null;
         p.el.classList.add('pop');
         setTimeout(() => p.el.remove(), 260);
         if (p.sp !== 'rainbow') need.forEach((c) => { if (c.t === p.t && c.got < c.n) c.got++; });
       }
       score += all.size * 10 * mult;
+      if (boss && bites) {
+        boss.left = Math.max(0, boss.left - bites);
+        const bEl = api.field.querySelector('[data-boss]');
+        drawNeed();
+        const nb = api.field.querySelector('[data-boss]');
+        if (nb) { nb.innerHTML = nb.innerHTML.replace(bossSVG(boss), bossSVG(boss, true)); nb.classList.add('hit'); setTimeout(() => { if (nb.isConnected) { nb.classList.remove('hit'); drawNeed(); } }, 350); }
+        if (!bEl) drawNeed();
+      }
       drawNeed();
       if (all.size >= 6) play('yay'); else play('pat');
       await wait(260);
     };
 
+    // Frosting and ribbon-tied cakes stay put; everything else falls past them.
     const gravity = async () => {
       for (let c = 0; c < COLS; c++) {
-        let w = ROWS - 1;
-        for (let r = ROWS - 1; r >= 0; r--) if (grid[r][c]) { const p = grid[r][c]; grid[r][c] = null; grid[w][c] = p; place(p, w, c); w--; }
-        for (let r = w, k = 1; r >= 0; r--, k++) { const p = make(r, c, rnd(), null, -k); requestAnimationFrame(() => requestAnimationFrame(() => place(p, r, c))); }
+        const free = []; const movers = [];
+        for (let r = ROWS - 1; r >= 0; r--) {
+          const p = grid[r][c];
+          if (fixed(p)) continue;
+          free.push(r);
+          if (p) { movers.push(p); grid[r][c] = null; }
+        }
+        movers.forEach((p, k) => { grid[free[k]][c] = p; place(p, free[k], c); });
+        for (let k = movers.length, j = 1; k < free.length; k++, j++) { const r = free[k]; const p = make(r, c, rnd(), null, -j); requestAnimationFrame(() => requestAnimationFrame(() => place(p, r, c))); }
       }
       await wait(300);
     };
@@ -344,7 +617,7 @@ export function openCakeMatch(onClose) {
     const shuffle = async () => {
       floatText('Shuffle!');
       do {
-        const ps = grid.flat();
+        const ps = grid.flat().filter((p) => !fixed(p) && !p.sp);
         const ts = ps.map((p) => p.t).sort(() => Math.random() - 0.5);
         ps.forEach((p, i) => { p.t = ts[i]; p.el.innerHTML = pieceHTML(p); });
       } while (findRuns().length || !hasMove());
@@ -353,7 +626,24 @@ export function openCakeMatch(onClose) {
 
     const floatText = (t) => { const f = document.createElement('div'); f.className = 'stack-flash'; f.textContent = t; api.field.appendChild(f); setTimeout(() => f.remove(), 800); };
 
-    const won = () => need.length ? need.every((c) => c.got >= c.n) : score >= L.score;
+    const won = () => {
+      if (boss) return boss.left <= 0;
+      const goals = need.length || L.frostGoal || L.lockGoal;
+      return goals ? need.every((c) => c.got >= c.n) && (!L.frostGoal || !frostLeft()) && (!L.lockGoal || !locksLeft()) : score >= L.score;
+    };
+    // Boss cakes from level 30 flick a blob of frosting onto the board every few moves.
+    const bossThrow = async () => {
+      if (!boss || !boss.throws || --throwIn > 0) return;
+      throwIn = 4;
+      const spots = grid.flat().filter((p) => p && !fixed(p) && !p.sp && p.r >= 2);
+      if (!spots.length) return;
+      const p = spots[Math.floor(Math.random() * spots.length)];
+      p.block = 'frost'; p.hp = 1; p.t = -1; p.el.innerHTML = pieceHTML(p); p.el.classList.add('born');
+      floatText('Splat!');
+      play('pat');
+      await wait(250);
+      if (!hasMove()) await shuffle();
+    };
 
     const finish = async (win) => {
       over = true;
@@ -364,15 +654,16 @@ export function openCakeMatch(onClose) {
         if (n === g.matchLevel && n < LEVELS.length) g.matchLevel = n + 1;
         api.wrap.querySelector('[data-best]').textContent = g.matchLevel;
       }
-      const left = need.reduce((a, c) => a + Math.min(c.got, c.n), 0) / Math.max(1, need.reduce((a, c) => a + c.n, 0));
-      const pts = win ? 6 + stars * 4 : Math.floor((need.length ? left : score / L.score) * 6);
-      // Cake Match pays less per game than the others (it has 25 reward games a day),
+      const left = boss ? 1 - boss.left / boss.hp : need.length ? need.reduce((a, c) => a + Math.min(c.got, c.n), 0) / Math.max(1, need.reduce((a, c) => a + c.n, 0)) : L.score ? score / L.score : 0.5;
+      const pts = win ? 6 + stars * 4 + (boss ? 6 : 0) : Math.floor(Math.min(1, left) * 6);
+      // Cake Match pays less per game than the others (it has 15 reward games a day),
       // but higher levels pay more, so progress feels rewarding over time.
-      const r = reward('match', pts, 0.15 + 0.02 * n);
+      const r = reward('match', pts, 0.15 + 0.02 * Math.min(n, 40) + 0.005 * Math.max(0, n - 40));
+      if (win && boss) confetti(30);
       if (win) play('yay');
       setTimeout(() => {
         card(api, win
-          ? `<h2>Level ${n} done!</h2><div class="m3-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? 'on' : ''}">★</span>`).join('')}</div><p>${score.toLocaleString()} points</p>${r.html}<p class="small">${playsLine('match')}</p>`
+          ? `<h2>${boss ? `You beat the ${boss.name}!` : `Level ${n} done!`}</h2><div class="m3-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? 'on' : ''}">★</span>`).join('')}</div><p>${score.toLocaleString()} points</p>${r.html}<p class="small">${playsLine('match')}</p>`
           : `<h2>Out of moves!</h2><p>So close. Have another go at level ${n}.</p>${r.html}<p class="small">${playsLine('match')}</p>`,
         () => play_(win && n < LEVELS.length ? n + 1 : n), win && n < LEVELS.length ? `Level ${n + 1}` : 'Try again');
         const btns = api.msg.querySelector('.btns');
@@ -385,6 +676,7 @@ export function openCakeMatch(onClose) {
 
     const trySwap = async (a, b) => {
       if (busy || over || !a || !b || Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
+      if (fixed(a) || fixed(b)) { [a, b].filter(fixed).forEach((p) => { p.el.classList.remove('nope'); void p.el.offsetWidth; p.el.classList.add('nope'); }); sel = null; boardEl.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel')); return; }
       busy = true;
       sel = null; boardEl.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
       swapCells(a, b);
@@ -415,6 +707,7 @@ export function openCakeMatch(onClose) {
         busy = false;
         return;
       }
+      if (!won() && moves > 0) await bossThrow();
       drawNeed();
       busy = false;
       if (won()) finish(true);
@@ -432,6 +725,8 @@ export function openCakeMatch(onClose) {
     boardEl.onpointerdown = (e) => {
       if (busy || over) return;
       e.preventDefault();
+      if (hintEl) { hideHint(); g.matchHinted = true; save(); }
+      if (armed) { const t = cellAt(e); if (t) firePU(armed, t); return; }
       const p = cellAt(e);
       if (!p) return;
       start = { x: e.clientX, y: e.clientY, p };

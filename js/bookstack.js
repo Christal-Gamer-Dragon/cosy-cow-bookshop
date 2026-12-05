@@ -1,10 +1,11 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
 // Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051859';
-import { BOOKS } from './data.js?v=202612051859';
-import { money, ico, esc, confetti } from './ui.js?v=202612051859';
-import { play } from './audio.js?v=202612051859';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051924';
+import { BOOKS } from './data.js?v=202612051924';
+import { money, ico, esc, confetti } from './ui.js?v=202612051924';
+import { play } from './audio.js?v=202612051924';
+import { addHelp } from './gamehelp.js?v=202612051924';
 
 export const REWARDED_PLAYS = 3;
 const BOOK_H = 28;
@@ -35,6 +36,7 @@ export function openBookStack(onClose) {
   const close = () => { cancelAnimationFrame(game && game.raf); wrap.remove(); game = null; onClose && onClose(); };
   wrap.querySelector('#stackClose').onclick = close;
   showIntro(wrap, close);
+  addHelp(wrap, 'stack');
 }
 
 function showIntro(wrap, close) {
