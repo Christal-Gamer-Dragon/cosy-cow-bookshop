@@ -1,6 +1,6 @@
 // Alternative cow looks. Each style draws into the same 100 x 112 box as the original cow,
 // so any of them can drop straight into the shop.
-import { accessoryAt } from './art.js?v=202612051504';
+import { accessoryAt } from './art.js?v=202612051505';
 
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -254,3 +254,50 @@ export const COW_STYLES = {
   plush: { name: 'Plushie', draw: plushCow },
   dress: { name: 'Dressed up', draw: dressCow },
 };
+
+// ---------- rare cow looks ----------
+// Each rare cow is the Sweetheart cow in its own colours, plus a few extra touches drawn on top.
+const sparkle = (x, y, s, c) => `<path d="M${x} ${y - s} L${x + s * 0.3} ${y - s * 0.3} L${x + s} ${y} L${x + s * 0.3} ${y + s * 0.3} L${x} ${y + s} L${x - s * 0.3} ${y + s * 0.3} L${x - s} ${y} L${x - s * 0.3} ${y - s * 0.3}Z" fill="${c}"/>`;
+export const RARE_LOOKS = {
+  galaxy: {
+    cow: { base: '#33397a', spot: '#8f7fe0', snout: '#d7c9ff', acc: 'comet' },
+    under: '',
+    over: [[30, 88, 2.2], [64, 92, 1.8], [56, 80, 1.4], [24, 44, 1.6], [78, 60, 2], [44, 30, 1.4]].map(([x, y, s]) => sparkle(x, y, s, '#fff3b0')).join('') + sparkle(92, 20, 3.5, '#fff3b0') + sparkle(8, 72, 2.6, '#d7c9ff'),
+  },
+  cloud: {
+    cow: { base: '#ffffff', spot: '#d6ecff', snout: '#ffd6e2', acc: 'rainbow' },
+    under: [[22, 100, 9], [36, 104, 8], [64, 104, 8], [78, 100, 9], [50, 106, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#eef7ff" stroke="${OUT}" stroke-width="1.8"/>`).join(''),
+    over: '',
+  },
+  sakura: {
+    cow: { base: '#fff6f9', spot: '#ffb7cf', snout: '#ffd0de', acc: 'sakura' },
+    under: '',
+    over: [[10, 30, 20], [90, 64, -30], [14, 96, 50], [86, 100, 10]].map(([x, y, r]) => `<path d="M${x} ${y} c-3 -4 -1 -8 2 -6 c2 -3 6 0 3 3 c2 3 -2 6 -5 3Z" fill="#ffc4d8" stroke="${OUT}" stroke-width="1" transform="rotate(${r} ${x} ${y})"/>`).join(''),
+  },
+  bee: {
+    cow: { base: '#ffe27a', spot: '#3a2e2a', snout: '#ffd6c2', acc: 'antennae' },
+    under: `<g fill="#e8f6ff" stroke="${OUT}" stroke-width="1.8" opacity=".95"><ellipse cx="22" cy="78" rx="12" ry="8" transform="rotate(-30 22 78)"/><ellipse cx="78" cy="78" rx="12" ry="8" transform="rotate(30 78 78)"/></g>`,
+    over: '',
+  },
+  golden: {
+    cow: { base: '#fff0bf', spot: '#f2b94a', snout: '#ffd9b0', acc: 'crown' },
+    under: `<ellipse cx="50" cy="60" rx="46" ry="50" fill="#fff3b0" opacity=".45"/>`,
+    over: [[10, 30, 3.2], [90, 40, 2.6], [12, 86, 2.4], [88, 92, 3]].map(([x, y, s]) => sparkle(x, y, s, '#f2b94a')).join(''),
+  },
+  ghost: {
+    cow: { base: '#f4f1ff', spot: '#c9c1ee', snout: '#ffd6e6', acc: 'ghostbow' },
+    under: `<path d="M26 92 Q22 108 30 106 Q34 112 40 106 Q46 112 50 106 Q54 112 60 106 Q66 112 70 106 Q78 108 74 92Z" fill="#f4f1ff" stroke="${OUT}" stroke-width="2" stroke-linejoin="round" opacity=".9"/>`,
+    over: `<text x="86" y="26" font-family="Cherry Bomb One, sans-serif" font-size="9" fill="#9a7cc4" transform="rotate(12 86 26)">boo!</text>`,
+    fade: true,
+  },
+};
+
+export function rareLookCow(key) {
+  const L = RARE_LOOKS[key];
+  return (cow, mood = 'normal') => {
+    let svg = sweetCow({ ...cow, ...L.cow }, mood);
+    svg = svg.replace(/(<svg[^>]*>)/, `$1${L.under}`);
+    if (L.fade) svg = svg.replace(/(<svg[^>]*>)/, '$1<g opacity=".88">').replace(/<\/svg>$/, '</g></svg>');
+    return svg.replace(/<\/svg>$/, `${L.over}</svg>`);
+  };
+}

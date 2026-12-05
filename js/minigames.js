@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus two more mini games, Cake Match and Coffee Rush.
 // Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051504';
-import { COWS } from './data.js?v=202612051504';
-import { cowSVG } from './art.js?v=202612051504';
-import { heart } from './cowstyles.js?v=202612051504';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051504';
-import { play } from './audio.js?v=202612051504';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051504';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051505';
+import { COWS } from './data.js?v=202612051505';
+import { cowSVG } from './art.js?v=202612051505';
+import { heart } from './cowstyles.js?v=202612051505';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051505';
+import { play } from './audio.js?v=202612051505';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051505';
 
 const OUT = '#6b4a3f';
 

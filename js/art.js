@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051504';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612051504';
+import { F2 } from './furniture2.js?v=202612051505';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051505';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -63,6 +63,18 @@ function accessory(kind) {
       return `<g transform="translate(76 18)">${[[-12, 2, '#ffc9e3'], [-4, -3, '#c9b6f2'], [5, -3, '#ffe08a'], [12, 3, '#a8e0d0']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="2.4" ry="3.8" transform="rotate(${a}) translate(0 -3)" fill="${c}" stroke="${OUT}" stroke-width="1.1"/>`).join('')}<circle r="1.8" fill="#ffb347"/></g>`).join('')}<path d="M-14 6 Q0 -2 14 7" stroke="#6cbf5c" stroke-width="1.6" fill="none"/></g>`;
     case 'moonclip':
       return `<g transform="translate(76 15) rotate(-10)"><path d="M3 -9 A9 9 0 1 0 6 7 A7 7 0 1 1 3 -9Z" fill="#c9b6f2" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>${heart(-2, 0, 5, '#ff8fb1')}<circle cx="9" cy="-6" r="1.4" fill="#ffd86b"/><circle cx="11" cy="2" r="1" fill="#ffd86b"/></g>`;
+    case 'comet':
+      return `<g transform="translate(76 14) rotate(-20)"><path d="M-16 6 Q-6 2 0 0 Q-6 -2 -16 -6" fill="#b9a3ec" opacity=".7"/><path d="M0 -7 L2 -2 L7 -2 L3 1.4 L4.6 6.6 L0 3.6 L-4.6 6.6 L-3 1.4 L-7 -2 L-2 -2Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+    case 'rainbow':
+      return `<g transform="translate(76 18)">${[['#ff9fb2', 11], ['#ffd86b', 8.5], ['#9fd8a8', 6], ['#a9c8f5', 3.5]].map(([c, r]) => `<path d="M${-r} 0 A${r} ${r} 0 0 1 ${r} 0" stroke="${c}" stroke-width="2.6" fill="none"/>`).join('')}<circle cx="-11" cy="1" r="3.2" fill="#fff" stroke="${OUT}" stroke-width="1.2"/><circle cx="11" cy="1" r="3.2" fill="#fff" stroke="${OUT}" stroke-width="1.2"/></g>`;
+    case 'sakura':
+      return `<g transform="translate(76 16)">${[0, 72, 144, 216, 288].map((a) => `<path d="M0 0 C-4 -4 -3 -9 0 -8 C3 -9 4 -4 0 0Z" fill="#ffc4d8" stroke="${OUT}" stroke-width="1.3" transform="rotate(${a})"/>`).join('')}<circle r="2.2" fill="#ff8fb1"/></g>`;
+    case 'antennae':
+      return `<g transform="translate(100 6)"><path d="M-6 10 Q-10 0 -14 -2 M6 10 Q10 0 14 -2" stroke="${OUT}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-14" cy="-3" r="3" fill="#3a2e2a"/><circle cx="14" cy="-3" r="3" fill="#3a2e2a"/></g>`;
+    case 'crown':
+      return `<g transform="translate(76 14) rotate(10)"><path d="M-9 6 L-10 -5 L-4 0 L0 -8 L4 0 L10 -5 L9 6Z" fill="#ffd86b" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="0" cy="2" r="1.8" fill="#ff8fb1"/><circle cx="-6" cy="3" r="1.2" fill="#a9c8f5"/><circle cx="6" cy="3" r="1.2" fill="#a9c8f5"/></g>`;
+    case 'ghostbow':
+      return `<g transform="translate(76 16) rotate(14)"><path d="M0 0 C-5 -8 -13 -6 -12 0 C-13 6 -5 8 0 0Z M0 0 C5 -8 13 -6 12 0 C13 6 5 8 0 0Z" fill="#b79ad6" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/><circle r="2.8" fill="#9a7cc4" stroke="${OUT}" stroke-width="1.4"/></g>`;
     case 'glasses':
       return glassesAt(38, 62, 46) + bookAt(80, 86);
     case 'glasses-old':
