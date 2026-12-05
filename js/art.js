@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051454';
-import { COW_STYLES } from './cowstyles.js?v=202612051454';
+import { F2 } from './furniture2.js?v=202612051457';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051457';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -29,6 +29,40 @@ function accessory(kind) {
     case 'leaf':
       return `<g transform="translate(74 10) rotate(30)"><path d="M0 0 C12 -2 16 10 6 20 C-4 14 -6 4 0 0Z" fill="#8fd16f" stroke="${OUT}" stroke-width="2"/>
         <path d="M1 2 C4 8 5 13 6 19" stroke="${OUT}" stroke-width="1.2" fill="none"/></g>`;
+    case 'spider':
+    case 'spider-bow':
+      return `<g transform="translate(76 16)">
+        ${[-1, 1].map((s) => [0, 1, 2, 3].map((k) => `<path d="M${s * 5} ${-2 + k * 2.6} q${s * 5} ${-4 + k * 1.5} ${s * 8} ${1 + k * 2.2}" stroke="${OUT}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join('')).join('')}
+        <ellipse cx="0" cy="3" rx="7.5" ry="7" fill="#1d2540" stroke="${OUT}" stroke-width="1.8"/>
+        <circle cx="0" cy="-4" r="5" fill="#26304f" stroke="${OUT}" stroke-width="1.6"/>
+        <circle cx="-2" cy="-4.4" r="1.6" fill="#fff"/><circle cx="2" cy="-4.4" r="1.6" fill="#fff"/>
+        <circle cx="-1.8" cy="-4" r=".8" fill="#1d2540"/><circle cx="2.2" cy="-4" r=".8" fill="#1d2540"/>
+        <ellipse cx="-3.6" cy="-1.6" rx="1.3" ry=".8" fill="#ff8fb1" opacity=".8"/><ellipse cx="3.6" cy="-1.6" rx="1.3" ry=".8" fill="#ff8fb1" opacity=".8"/>
+        ${heart(0, 4.6, 6, '#7fa6e6')}
+        ${kind === 'spider-bow' ? `<path d="M0 -9 L-5 -12 L-5 -6Z M0 -9 L5 -12 L5 -6Z" fill="#7fa6e6" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/><circle cy="-9" r="1.4" fill="#7fa6e6" stroke="${OUT}" stroke-width="1"/>` : ''}</g>`;
+    case 'spider-dangle':
+      return `<g transform="translate(80 6)"><path d="M0 -6 V14" stroke="#c9d6ee" stroke-width="1.2"/>
+        <g transform="translate(0 20) scale(.85)">
+        ${[-1, 1].map((s) => [0, 1, 2, 3].map((k) => `<path d="M${s * 5} ${-2 + k * 2.6} q${s * 5} ${-4 + k * 1.5} ${s * 8} ${1 + k * 2.2}" stroke="${OUT}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join('')).join('')}
+        <ellipse cx="0" cy="2" rx="7.5" ry="7" fill="#1d2540" stroke="${OUT}" stroke-width="1.8"/>
+        <circle cx="-2.4" cy="0" r="2" fill="#fff"/><circle cx="2.4" cy="0" r="2" fill="#fff"/><circle cx="-2.2" cy=".4" r="1" fill="#1d2540"/><circle cx="2.6" cy=".4" r="1" fill="#1d2540"/>
+        <path d="M-1.6 4.4 Q0 5.8 1.6 4.4" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/></g></g>`;
+    case 'spider-web':
+      return `<g transform="translate(76 16)">
+        <g stroke="#dbe6fb" stroke-width="1.1" fill="none" opacity=".95">${[0, 45, 90, 135].map((a) => `<path d="M0 0 L${(12 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(12 * Math.sin(a * Math.PI / 180)).toFixed(1)} M0 0 L${(-12 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(-12 * Math.sin(a * Math.PI / 180)).toFixed(1)}"/>`).join('')}
+        <circle r="5"/><circle r="9"/></g>
+        <g transform="translate(3 2) scale(.6)">
+        ${[-1, 1].map((s) => [0, 1, 2, 3].map((k) => `<path d="M${s * 5} ${-2 + k * 2.6} q${s * 5} ${-4 + k * 1.5} ${s * 8} ${1 + k * 2.2}" stroke="${OUT}" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')).join('')}
+        <circle r="7" fill="#1d2540" stroke="${OUT}" stroke-width="2"/><circle cx="-2.4" cy="-1" r="2" fill="#fff"/><circle cx="2.4" cy="-1" r="2" fill="#fff"/>
+        <circle cx="-2.2" cy="-.6" r="1" fill="#1d2540"/><circle cx="2.6" cy="-.6" r="1" fill="#1d2540"/></g></g>`;
+    case 'starclip':
+      return `<g transform="translate(76 16) rotate(12)"><path d="M0 -9 L2.6 -3 L9 -2.6 L4 1.6 L5.6 8 L0 4.6 L-5.6 8 L-4 1.6 L-9 -2.6 L-2.6 -3Z" fill="#ffd86b" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="-2" cy="0" r=".9" fill="${OUT}"/><circle cx="2" cy="0" r=".9" fill="${OUT}"/><path d="M-1.4 2.4 Q0 3.6 1.4 2.4" stroke="${OUT}" stroke-width=".9" fill="none"/></g>`;
+    case 'bigbow':
+      return `<g transform="translate(76 16) rotate(14)"><path d="M0 0 C-6 -10 -16 -8 -14 0 C-16 8 -6 10 0 0Z M0 0 C6 -10 16 -8 14 0 C16 8 6 10 0 0Z" fill="#ff9fc4" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-9 -3 Q-6 0 -9 3 M9 -3 Q6 0 9 3" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><circle r="3.4" fill="#ff7fae" stroke="${OUT}" stroke-width="1.6"/>${[[-11, -1], [11, 1]].map(([x, y]) => heart(x, y, 3, '#fff')).join('')}</g>`;
+    case 'flowercrown':
+      return `<g transform="translate(76 18)">${[[-12, 2, '#ffc9e3'], [-4, -3, '#c9b6f2'], [5, -3, '#ffe08a'], [12, 3, '#a8e0d0']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="2.4" ry="3.8" transform="rotate(${a}) translate(0 -3)" fill="${c}" stroke="${OUT}" stroke-width="1.1"/>`).join('')}<circle r="1.8" fill="#ffb347"/></g>`).join('')}<path d="M-14 6 Q0 -2 14 7" stroke="#6cbf5c" stroke-width="1.6" fill="none"/></g>`;
+    case 'moonclip':
+      return `<g transform="translate(76 15) rotate(-10)"><path d="M3 -9 A9 9 0 1 0 6 7 A7 7 0 1 1 3 -9Z" fill="#c9b6f2" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>${heart(-2, 0, 5, '#ff8fb1')}<circle cx="9" cy="-6" r="1.4" fill="#ffd86b"/><circle cx="11" cy="2" r="1" fill="#ffd86b"/></g>`;
     case 'glasses':
       return glassesAt(38, 62, 46) + bookAt(80, 86);
     case 'glasses-old':
