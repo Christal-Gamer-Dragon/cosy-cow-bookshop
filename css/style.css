@@ -159,7 +159,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cow.curious .bubble.ask { width: 52%; }
 .cow.leaving { opacity: 0; }
 
-.floaters { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
+.floaters { position: absolute; inset: 0; pointer-events: none; z-index: 400; }
 .floater {
   position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-weight: 800; font-size: 16px; color: #3f8a4f;
   text-shadow: 1.5px 1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px -1.5px 0 #fff;
@@ -574,3 +574,4 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 .mg-wrap .stack-card { max-height: calc(100% - 24px); overflow-y: auto; }
 .mg-wrap .stack-msg { z-index: 5; }
+.floater.ad { color: #c2577e; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 14px; white-space: nowrap; }

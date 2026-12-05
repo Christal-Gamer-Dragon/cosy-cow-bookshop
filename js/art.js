@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051447';
-import { COW_STYLES } from './cowstyles.js?v=202612051447';
+import { F2 } from './furniture2.js?v=202612051448';
+import { COW_STYLES } from './cowstyles.js?v=202612051448';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -223,6 +223,7 @@ export const ICONS = {
   churn: `<svg viewBox="0 0 60 80" aria-hidden="true"><rect x="18" y="2" width="24" height="8" rx="3" fill="#cfd8e3" stroke="${OUT}" stroke-width="2.5"/>
     <path d="M14 14 Q30 6 46 14 L50 70 Q30 80 10 70Z" fill="#e8eef5" stroke="${OUT}" stroke-width="2.8" stroke-linejoin="round"/>
     <path d="M12 40 Q30 46 48 40" stroke="${OUT}" stroke-width="2" fill="none"/><path d="M8 20 q-6 8 2 14 M52 20 q6 8 -2 14" stroke="${OUT}" stroke-width="2.5" fill="none"/></svg>`,
+  megaphone: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 H7 L16 5 V19 L7 14 H3Z" fill="#ff8fb1" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><path d="M5 14 L6.5 20 H9 L8 14" fill="#ffc9d9" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.5 9 Q20.5 12 18.5 15 M20.5 7 Q23.5 12 20.5 17" stroke="${OUT}" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
   bell: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17 Q6 15 6 11 a6 6 0 0 1 12 0 Q18 15 19 17Z" fill="#ffd36e" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="19" r="2" fill="${OUT}"/><rect x="10.5" y="3" width="3" height="3" rx="1" fill="${OUT}"/></svg>`,
   stairs: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 h5 v-4 h4 v-4 h4 v-4 h5" stroke="${OUT}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   gear: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5 a3.5 3.5 0 1 0 0.01 0Z" fill="none" stroke="${OUT}" stroke-width="2"/><path d="M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M4.9 4.9 l2.1 2.1 M17 17 l2.1 2.1 M4.9 19.1 l2.1 -2.1 M17 7 l2.1 -2.1" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/></svg>`,

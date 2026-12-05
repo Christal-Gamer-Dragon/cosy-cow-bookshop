@@ -1,13 +1,13 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051447';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051447';
-import { newState } from './state.js?v=202612051447';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051447';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES } from './art.js?v=202612051447';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051447';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051447';
-import { sound, play } from './audio.js?v=202612051447';
-import { music, TRACKS } from './music.js?v=202612051447';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051448';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051448';
+import { newState } from './state.js?v=202612051448';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051448';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES } from './art.js?v=202612051448';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051448';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051448';
+import { sound, play } from './audio.js?v=202612051448';
+import { music, TRACKS } from './music.js?v=202612051448';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -226,7 +226,7 @@ function confirmReset() {
 export function startTour(after) {
   const steps = [
     { cow: COWS[0], title: 'Welcome to The Dairy Tale!', text: 'Cows wander in, browse the shelves and buy books. <b>Tap a cow</b> to give it a pat. Happy cows give you hearts.' },
-    { cow: COWS[1], title: 'Grow your shop', text: '<b>Ring the bell</b> to call the next cow in. Spend money on new shelves and upgrades below. Making cows happy raises your <b>star rating</b>, and more stars bring more cows.' },
+    { cow: COWS[1], title: 'Grow your shop', text: 'Tap <b>Advertise</b> to hand out flyers and bring the next cow in right away. Spend money on new shelves and upgrades below. Making cows happy raises your <b>star rating</b>, and more stars bring more cows.' },
     { cow: CURIOUS, title: 'Come back once a day', text: 'While you are away, sales collect in the <b>Milk Churn</b> by the counter, up to one day. Pop in daily to collect. Curious Cows in glasses want book recommendations, and <b>Upstairs</b> is your own apartment to decorate.' },
   ];
   let i = 0;
