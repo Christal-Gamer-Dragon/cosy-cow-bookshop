@@ -13,6 +13,7 @@ export function newState(now = Date.now()) {
     shelves: { picture: 0 },
     upgrades: {},
     upgradesV: 2,
+    secrets: {},
     churn: { secs: 0, money: 0, books: 0, hearts: 0, lastCollect: now, lastRewardedCollect: 0 },
     curious: { nextIn: 120, waiting: false },
     storyNext: 600,

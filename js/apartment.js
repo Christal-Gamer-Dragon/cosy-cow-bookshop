@@ -1,13 +1,13 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052104';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052104';
-import { furnitureSVG } from './art.js?v=202612052104';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052104';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612052104';
-import { play } from './audio.js?v=202612052104';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052104';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052104';
-import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052104';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052106';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052106';
+import { furnitureSVG } from './art.js?v=202612052106';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052106';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612052106';
+import { play } from './audio.js?v=202612052106';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052106';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052106';
+import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052106';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -97,11 +97,11 @@ function onUp() {
 }
 
 const NEW = ['pets', 'stargazer', 'katrina'];
-const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', extras: 'sleigh-bed', windows: 'window-arch' };
+const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', extras: 'sleigh-bed', windows: 'window-arch' };
 let shopView = 'grid';
 
 function shopGroups() {
-  const sets = [...SETS].sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
+  const sets = [...SETS].filter((st) => !st.secret || G.state.secrets?.[st.id]).sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
   return [...sets.map((st) => ({ id: st.id, name: st.name })), { id: null, key: 'extras', name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
 }
 const groupItems = (g) => FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
@@ -111,7 +111,7 @@ function itemRow(f) {
   const owned = s.apartment.owned[f.id] || 0;
   return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-    <button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button></div>`;
+    ${f.secret ? '<span class="secret-tag">Secret ✨</span>' : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
 }
 
 // The pedestal shows whichever spirit the player picked.

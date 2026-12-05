@@ -1,18 +1,19 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052104';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052104';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052104';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052104';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052106';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052106';
+import { furnitureSVG } from './art.js?v=202612052106';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052106';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052106';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052104';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052104';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052104';
-import { COUNTERS } from './counters.js?v=202612052104';
-import { CHURNS } from './churns.js?v=202612052104';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052104';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052104';
-import { play } from './audio.js?v=202612052104';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052106';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052106';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052106';
+import { COUNTERS } from './counters.js?v=202612052106';
+import { CHURNS } from './churns.js?v=202612052106';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052106';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052106';
+import { play } from './audio.js?v=202612052106';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -135,6 +136,23 @@ function bubble(cow, cls, text = '') {
   b.textContent = text;
 }
 
+// Secret: patting the Cloud Cow (who leaves a rainbow behind) unlocks the whole Rainbow furniture set.
+function unlockRainbow() {
+  const s = G.state;
+  if (!s.secrets) s.secrets = {};
+  if (s.secrets.rainbow) return;
+  s.secrets.rainbow = Date.now();
+  for (const f of FURNITURE.filter((x) => x.set === 'rainbow')) s.apartment.owned[f.id] = Math.max(1, s.apartment.owned[f.id] || 0);
+  save();
+  setTimeout(() => {
+    confetti(70); play('yay');
+    openModal(`<div class="rb-unlock">${furnitureSVG('rb-bed')}</div><h2>You found a secret!</h2>
+      <p style="text-align:center">The Cloud Cow loved her pat so much, she left you her rainbow. The whole <b>Secret Rainbow set</b> is waiting in your Storage upstairs!</p>
+      <div class="btns"><button class="pill go" id="rbOk">Yay!</button></div>`);
+    $('#rbOk').onclick = closeModal;
+  }, 900);
+}
+
 function onCowTap(cow) {
   if (cow.curious) {
     if (cow.state === 'waiting') openRecommendation(cow);
@@ -144,6 +162,7 @@ function onCowTap(cow) {
   cow.patted = true;
   pat();
   play('pat');
+  if (cow.kind.id === 'cloud') unlockRainbow();
   setFace(cow, 'happy');
   floater(cow.x, cow.y - 22, `+1 ${ico('heart')}`, 'heart');
   setTimeout(() => { if (cow.el.isConnected) setFace(cow, 'normal'); }, 1400);

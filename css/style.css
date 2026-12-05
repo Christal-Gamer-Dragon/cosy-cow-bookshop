@@ -1002,3 +1002,5 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .scene.arranging .cows { opacity: .35; }
 @keyframes wiggle { 25% { transform: rotate(-1.5deg); } 75% { transform: rotate(1.5deg); } }
 .arrange-bar { position: absolute; left: 6px; top: 6px; z-index: 500; display: flex; align-items: center; gap: 6px; background: #fff; border: 2.5px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font: 800 12px var(--head); white-space: nowrap; box-shadow: 0 3px 0 rgba(107,74,63,.2); }
+.secret-tag { font: 800 11px var(--head); color: #fff; background: linear-gradient(90deg,#ff8fa3,#ffb36b,#ffe07a,#9fdc8a,#7cc8f0,#b49af0); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.rb-unlock { width: 70%; margin: 0 auto; animation: propPop .7s cubic-bezier(.3,1.6,.5,1); } .rb-unlock svg { width: 100%; display: block; }
