@@ -1,6 +1,6 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612050705';
+import { heart } from './cowstyles.js?v=202612050707';
 
 const OUT = '#6b4a3f';
 

@@ -21,7 +21,7 @@ export function newState(now = Date.now()) {
     daily: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     games: { stackBest: 0, stackDay: '', stackPlays: 0 },
-    shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy' },
+    shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy' },
     apartment: {
       owned: { mattress: 1, crate: 1, 'window-arch': 1 },
       placed: [

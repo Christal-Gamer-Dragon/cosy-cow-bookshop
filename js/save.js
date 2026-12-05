@@ -4,7 +4,7 @@
 // 2. The same save is mirrored to IndexedDB.
 // 3. Rolling backups: the last 5 snapshots (one every 2 minutes) and one per day for 7 days.
 // On load, every copy is checked and the newest healthy one wins.
-import { migrate, newState, SAVE_VERSION } from './state.js?v=202612050705';
+import { migrate, newState, SAVE_VERSION } from './state.js?v=202612050707';
 
 const KEY = 'dairytale.save';
 const K_MAIN = KEY + '.main';

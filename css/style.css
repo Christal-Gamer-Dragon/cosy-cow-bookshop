@@ -129,7 +129,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .counter { position: absolute; left: -1%; bottom: -1%; width: 26%; height: 30%; z-index: 146; pointer-events: none; }
 .counter svg { width: 100%; height: 100%; display: block; }
 .churn {
-  position: absolute; left: 24%; bottom: 3%; width: 9%; height: 22%; z-index: 147; padding: 0; border: 0; background: none;
+  position: absolute; left: 24%; bottom: 3%; width: 11%; height: 24%; z-index: 147; padding: 0; border: 0; background: none;
 }
 .churn-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .churn-art svg { width: 100%; height: 100%; }
@@ -437,7 +437,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stack-flash { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font: 800 26px var(--head); color: #ff5c8a; text-shadow: 0 2px 0 #fff; animation: pop .8s ease-out forwards; pointer-events: none; }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 30% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } to { opacity: 0; transform: translate(-50%, -20px) scale(1); } }
 .stack-foot { height: 10px; }
-.pill.patio-pill.ready { animation: glow 1.4s ease-in-out infinite; }
+.pill.patio-pill.ready, #toPatio.ready { animation: glow 1.4s ease-in-out infinite; }
 .wp-katrina-damask { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='%233a2540'/><path d='M14 10 A7 7 0 1 0 19 22 A5.5 5.5 0 1 1 14 10Z' fill='%23e8d3ff'/><path d='M38 44 q4 -5 8 0 q4 -5 8 0 q-4 1 -8 5 q-4 -4 -8 -5Z' fill='%23b79ad6'/><circle cx='48' cy='14' r='1.6' fill='%23f3eaff'/><circle cx='16' cy='48' r='1.2' fill='%23f3eaff'/></svg>") 0 0 / 64px 64px; }
 .wp-katrina-stars { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect width='48' height='48' fill='%232b2440'/><path d='M12 6 l1.8 4 4 .6 -3 2.8 .8 4 -3.6 -2 -3.6 2 .8 -4 -3 -2.8 4 -.6Z' fill='%23fff3b0'/><circle cx='36' cy='30' r='1.6' fill='%23e8d3ff'/><circle cx='28' cy='12' r='1' fill='%23fff'/><circle cx='10' cy='38' r='1.2' fill='%23fff'/></svg>") 0 0 / 48px 48px; }
 .fl-katrina-checker { background: conic-gradient(#2e2236 25%, #c9b6f2 0 50%, #2e2236 0 75%, #c9b6f2 0) 0 0 / 40px 40px; }
@@ -447,3 +447,15 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .counter-opt { background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 4px; font: 600 12px var(--body); color: var(--ink); }
 .counter-opt svg { width: 100%; height: 60px; display: block; }
 .counter-opt.on { background: #ffe3ec; box-shadow: 0 0 0 3px #ff8fb1; }
+
+.nav-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px 8px; }
+.nav-row .pill.nav { padding: 7px 14px; font-size: 14px; }
+.nav-title { flex: 1; text-align: center; font: 800 19px var(--head); color: #e06b99; text-shadow: 0 2px 0 #fff; white-space: nowrap; }
+.apt-tabs { padding-top: 10px; }
+.tab.active, .apt-tabs .tab.active { background: var(--card); }
+.patio-panel { margin-top: 10px; border-radius: 18px 18px 0 0; }
+.stack-prop { position: absolute; right: 2%; bottom: 3%; width: 17%; z-index: 145; background: none; border: 0; padding: 0; text-align: center; }
+.stack-prop .stack-art svg { width: 70%; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 2px 0 rgba(107,74,63,.25)); }
+.stack-prop .stack-label { display: inline-block; font: 800 10.5px var(--head); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 1px 6px; white-space: nowrap; margin-top: -2px; }
+.stack-prop .badge { top: -4px; right: 2px; }
+.pill.upstairs.ready { animation: glow 1.4s ease-in-out infinite; }

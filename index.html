@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/cherry-bomb-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sour-gummy-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=202612050705">
+  <link rel="stylesheet" href="css/style.css?v=202612050707">
 </head>
 <body>
   <div id="app">
@@ -41,7 +41,8 @@
           <div class="bookcase" id="bookcase"></div>
           <div class="door" aria-hidden="true"><div class="door-window"></div><div class="door-knob"></div><div class="door-sign">OPEN</div></div>
           <div class="counter" id="counter" aria-hidden="true"></div>
-          <button class="churn" id="churnScene" aria-label="Milk Churn"><span class="churn-fill" id="churnFill"></span><span class="churn-art" data-icon="churn"></span></button>
+          <button class="stack-prop" id="stackBtn" aria-label="Play Book Stack"><span class="stack-art" data-icon="books"></span><span class="stack-label">Book Stack</span><span class="badge" id="stackBadge"></span></button>
+          <button class="churn" id="churnScene" aria-label="Milk Churn"><span class="churn-art" id="churnArt"></span></button>
           <div class="cows" id="cows"></div>
           <div class="floaters" id="floaters"></div>
         </div>
@@ -50,10 +51,6 @@
           <button class="pill bell" id="bellBtn"><span class="ico" data-icon="bell"></span><span>Ring bell</span><span class="cooldown" id="bellCd"></span></button>
           <button class="pill churn-pill" id="churnBtn"><span class="ico" data-icon="churn"></span><span id="churnText">Churn</span></button>
           <button class="pill upstairs" id="upBtn"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
-        </div>
-        <div class="actionbar second">
-          <button class="pill patio-pill" id="patioBtn"><span class="ico" data-icon="flower"></span><span>Patio</span></button>
-          <button class="pill stack-pill" id="stackBtn"><span class="ico" data-icon="books"></span><span>Book Stack</span><span class="badge" id="stackBadge"></span></button>
         </div>
 
         <nav class="tabs" role="tablist">
@@ -66,23 +63,23 @@
       </section>
 
       <section id="patioView" class="view hidden">
-        <div class="apt-tools">
-          <button class="pill" id="patioBack"><span class="ico" data-icon="door"></span><span>Back to shop</span></button>
+        <div class="nav-row">
+          <button class="pill nav" id="patioUp"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
+          <span class="nav-title">Back patio</span>
+          <button class="pill nav" id="patioBack"><span class="ico" data-icon="door"></span><span>Shop</span></button>
         </div>
         <div id="patio" class="patio">
           <div class="patio-sky"></div><div class="patio-fence"></div><div class="patio-grass"></div>
           <div class="patio-slots" id="patioSlots"></div>
         </div>
-        <div class="panel apt-panel" id="patioPanel"></div>
+        <div class="panel patio-panel" id="patioPanel"></div>
       </section>
 
       <section id="aptView" class="view hidden">
-        <div class="apt-tools">
-          <button class="pill" id="downBtn"><span class="ico" data-icon="stairs"></span><span>Back to shop</span></button>
-          <button class="pill small" data-apt="shop">Shop</button>
-          <button class="pill small" data-apt="storage">Storage</button>
-          <button class="pill small" data-apt="wallpaper">Wallpaper</button>
-          <button class="pill small" data-apt="floor">Floor</button>
+        <div class="nav-row">
+          <button class="pill nav" id="downBtn"><span class="ico" data-icon="stairs"></span><span>Shop</span></button>
+          <span class="nav-title">My apartment</span>
+          <button class="pill nav patio-pill" id="toPatio"><span class="ico" data-icon="flower"></span><span>Patio</span></button>
         </div>
         <div id="room" class="room">
           <div class="room-wall" id="roomWall"></div>
@@ -93,7 +90,13 @@
             <button class="pill small" id="storeBtn">Put away</button>
           </div>
         </div>
-        <div class="panel apt-panel" id="aptPanel"></div>
+        <nav class="tabs apt-tabs" role="tablist">
+          <button class="tab active" data-apt="shop" role="tab">Furniture</button>
+          <button class="tab" data-apt="storage" role="tab">Storage</button>
+          <button class="tab" data-apt="wallpaper" role="tab">Wallpaper</button>
+          <button class="tab" data-apt="floor" role="tab">Floor</button>
+        </nav>
+        <div class="panel" id="aptPanel"></div>
       </section>
     </main>
 
@@ -101,6 +104,6 @@
     <div class="toast hidden" id="toast"></div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </div>
-  <script type="module" src="js/main.js?v=202612050705"></script>
+  <script type="module" src="js/main.js?v=202612050707"></script>
 </body>
 </html>

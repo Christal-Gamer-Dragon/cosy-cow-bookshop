@@ -1,14 +1,14 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612050705';
-import { loadBest, askPersist } from './save.js?v=202612050705';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612050705';
-import { ICONS, setCowStyle } from './art.js?v=202612050705';
-import { sound } from './audio.js?v=202612050705';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612050705';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612050705';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612050705';
-import { openBookStack, playsLeft } from './bookstack.js?v=202612050705';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612050705';
+import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612050707';
+import { loadBest, askPersist } from './save.js?v=202612050707';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612050707';
+import { ICONS, setCowStyle } from './art.js?v=202612050707';
+import { sound } from './audio.js?v=202612050707';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612050707';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612050707';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612050707';
+import { openBookStack, playsLeft } from './bookstack.js?v=202612050707';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612050707';
 
 let view = 'shop';
 let last = performance.now();
@@ -28,7 +28,8 @@ function renderBadges() {
   const left = playsLeft();
   $('#stackBadge').textContent = left ? String(left) : '';
   const blooms = readyBlooms();
-  $('#patioBtn').classList.toggle('ready', blooms > 0);
+  $('#toPatio').classList.toggle('ready', blooms > 0);
+  $('#upBtn').classList.toggle('ready', blooms > 0);
 }
 
 function showView(v) {
@@ -113,8 +114,9 @@ async function boot() {
   $('#settingsBtn').addEventListener('click', openSettings);
   document.querySelector('.chip.rate').addEventListener('click', openStats);
   $('#upBtn').addEventListener('click', () => showView('apt'));
-  $('#patioBtn').addEventListener('click', () => showView('patio'));
+  $('#toPatio').addEventListener('click', () => showView('patio'));
   $('#patioBack').addEventListener('click', () => showView('shop'));
+  $('#patioUp').addEventListener('click', () => showView('apt'));
   $('#stackBtn').addEventListener('click', () => openBookStack(renderBadges));
   bindPatio();
   $('#downBtn').addEventListener('click', () => showView('shop'));

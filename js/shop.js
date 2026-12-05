@@ -1,14 +1,15 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, E } from './game.js?v=202612050705';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612050705';
-import { highlandCow } from './cowstyles.js?v=202612050705';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, E } from './game.js?v=202612050707';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612050707';
+import { highlandCow } from './cowstyles.js?v=202612050707';
 const RARE_ART = { highland: highlandCow };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612050705';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612050705';
-import { COUNTERS } from './counters.js?v=202612050705';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612050705';
-import { play } from './audio.js?v=202612050705';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612050707';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612050707';
+import { COUNTERS } from './counters.js?v=202612050707';
+import { CHURNS } from './churns.js?v=202612050707';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612050707';
+import { play } from './audio.js?v=202612050707';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -55,6 +56,7 @@ function renderDecor() {
   const s = G.state;
   const a = s.apartment;
   let html = `<p class="hint">Change the shop's counter, wallpaper and floor. Patterns you buy here or upstairs work in both places.</p>`;
+  html += `<div class="swatch-head">Milk Churn</div><div class="counter-pick">${Object.entries(CHURNS).map(([k, c]) => `<button class="counter-opt ${(s.shopLook.churn || 'happy') === k ? 'on' : ''}" data-churnstyle="${k}">${c.svg(0.6, false)}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
   html += `<div class="swatch-head">Checkout counter</div><div class="counter-pick">${Object.entries(COUNTERS).map(([k, c]) => `<button class="counter-opt ${s.shopLook.counter === k ? 'on' : ''}" data-counter="${k}">${c.svg()}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
   for (const [kind, list, owned, cur, label] of [['wall', WALLPAPERS, a.ownedWalls, s.shopLook.wall, 'Wallpaper'], ['floor', FLOORS, a.ownedFloors, s.shopLook.floor, 'Floor']]) {
     html += `<div class="swatch-head">${label}</div><div class="swatches">`;
@@ -320,8 +322,12 @@ function openRecommendation(cow) {
 export function renderChurn() {
   const c = G.state.churn;
   const frac = Math.min(1, c.secs / E.TUNING.churnCapSeconds);
-  $('#churnFill').style.height = (frac * 62) + '%';
   const full = frac >= 0.999;
+  const look = CHURNS[G.state.shopLook.churn] ? G.state.shopLook.churn : 'happy';
+  const shown = c.money >= 1 ? Math.max(0.08, frac) : frac;
+  const key = `${look}:${Math.round(shown * 50)}:${full}`;
+  const art = $('#churnArt');
+  if (art.dataset.key !== key) { art.innerHTML = CHURNS[look].svg(shown, full); art.dataset.key = key; }
   $('#churnScene').classList.toggle('full', full);
   $('#churnBtn').classList.toggle('full', full || c.money >= 1);
   $('#churnText').textContent = c.money >= 1 ? `Collect ${money(c.money)}` : `Churn ${Math.floor(frac * 100)}%`;
@@ -419,6 +425,12 @@ export function bindShop() {
     if (b.dataset.restock) restock(b.dataset.restock);
     else if (b.dataset.unlock) unlockShelf(b.dataset.unlock);
     else if (b.dataset.upgrade) buyUpgrade(b.dataset.upgrade);
+    else if (b.dataset.churnstyle) {
+      G.state.shopLook.churn = b.dataset.churnstyle;
+      save();
+      renderChurn();
+      renderPanel();
+    }
     else if (b.dataset.counter) {
       G.state.shopLook.counter = b.dataset.counter;
       save();
