@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612051534';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051534';
-import { saveNow, safetyBackup } from './save.js?v=202612051534';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051534';
-import { toast, confetti, money } from './ui.js?v=202612051534';
-import { play } from './audio.js?v=202612051534';
+import * as E from './economy.js?v=202612051535';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051535';
+import { saveNow, safetyBackup } from './save.js?v=202612051535';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051535';
+import { toast, confetti, money } from './ui.js?v=202612051535';
+import { play } from './audio.js?v=202612051535';
 
 export const G = {
   state: null,
@@ -65,13 +65,15 @@ export function earn(amount) {
   while (keys.length > 400) delete s.daily[keys.shift()];
 }
 
-// A cow pays for its book(s). Returns { amount, heart }.
+// A cow pays for its book(s) into the Milk Churn. Returns { amount, heart, books }.
 export function sale(shelfId) {
   const s = G.state;
   let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.decorMult(s) * E.fairMult(s);
   let books = 1;
   if (Math.random() < E.secondBookChance(s)) { amount *= 2; books = 2; }
-  earn(amount);
+  // Every sale's money goes into the Milk Churn. Tap the churn to collect it as coins.
+  // Shop sales always fit; the 12-hour limit only stops the away-time filling.
+  s.churn.money += amount;
   s.totals.sales += books;
   s.totals.cows += 1;
   bumpDay('books', books);

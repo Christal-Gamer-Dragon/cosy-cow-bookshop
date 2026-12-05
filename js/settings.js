@@ -1,18 +1,18 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051534';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051534';
-import { newState } from './state.js?v=202612051534';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051534';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051534';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051534';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051534';
-import { sound, play } from './audio.js?v=202612051534';
-import { music, TRACKS } from './music.js?v=202612051534';
-import { CHURNS } from './churns.js?v=202612051534';
-import { COUNTERS } from './counters.js?v=202612051534';
-import { slotSVG } from './garden.js?v=202612051534';
-import { F2 } from './furniture2.js?v=202612051534';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051534';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051535';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051535';
+import { newState } from './state.js?v=202612051535';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051535';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051535';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051535';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051535';
+import { sound, play } from './audio.js?v=202612051535';
+import { music, TRACKS } from './music.js?v=202612051535';
+import { CHURNS } from './churns.js?v=202612051535';
+import { COUNTERS } from './counters.js?v=202612051535';
+import { slotSVG } from './garden.js?v=202612051535';
+import { F2 } from './furniture2.js?v=202612051535';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051535';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -156,8 +156,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051534').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051534').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051535').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051535').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -242,7 +242,7 @@ export function startTour(after) {
     { art: cow(COWS[1]), title: 'Pat the cows', text: '<b>Tap a cow</b> to give it a pat. Happy cows leave <b>hearts</b>, which you spend on decorating.' },
     { art: icon('megaphone'), title: 'Advertise', text: 'Tap <b>Advertise</b> to hand out flyers and bring a new customer in <b>right now</b>. It recharges after a few seconds, so tap it whenever you are playing.' },
     { art: icon('books'), title: 'Shelves and upgrades', text: 'Spend coins on <b>new shelves</b> (new books bring new cow friends) and on <b>upgrades</b>. Happy cows raise your <b>star rating</b>, and more stars bring more cows.' },
-    { art: big(CHURNS.happy.svg(0.7, true)), title: 'The Milk Churn', text: 'While you are away, sales pour into the <b>Milk Churn</b>, up to 12 hours’ worth. Pop in twice a day and tap it to collect.' },
+    { art: big(CHURNS.happy.svg(0.7, true)), title: 'The Milk Churn', text: 'Every book sale pours into the <b>Milk Churn</b>. <b>Tap it to collect</b> your coins. It keeps filling while you are away too, for up to 12 hours, so pop in twice a day.' },
     { art: cow(CURIOUS), title: 'Curious Cows and the Cowlection', text: 'Cows in glasses want a <b>book recommendation</b>. Pick a good one for bonus hearts. Every cow you meet joins your <b>Cowlection</b>, and some rare cows only visit now and then!' },
     { art: big(COUNTERS.cozy.svg()), title: 'Decor', text: 'In the <b>Decor</b> tab, change the shop’s wallpaper, floor, Milk Churn and checkout counter.' },
     { art: big(cakeSVG(CAKES[0])), title: 'Games corner', text: 'Tap <b>Games</b> in the shop for <b>Book Stack</b>, <b>Cake Match</b> and <b>Coffee Rush</b> (or tap the espresso machine). The first 3 plays of each game every day give hearts and coins.' },
