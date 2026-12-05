@@ -625,3 +625,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cow-card .reg-art { position: relative; }
 .cow-card .reg-cup { position: absolute; right: 0; bottom: 0; width: 38%; }
 .cow-card .reg-cup svg { width: 100%; height: auto; }
+.period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0; }
+.period-tabs button { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 2px; font: 700 12px var(--body); color: var(--ink); }
+.period-tabs button.on { background: #ffe3ec; box-shadow: 0 0 0 2.5px #ff8fb1; }

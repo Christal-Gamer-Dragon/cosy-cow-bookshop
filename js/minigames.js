@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus two more mini games, Cake Match and Coffee Rush.
 // Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051506';
-import { COWS } from './data.js?v=202612051506';
-import { cowSVG } from './art.js?v=202612051506';
-import { heart } from './cowstyles.js?v=202612051506';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051506';
-import { play } from './audio.js?v=202612051506';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051506';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051515';
+import { COWS } from './data.js?v=202612051515';
+import { cowSVG } from './art.js?v=202612051515';
+import { heart } from './cowstyles.js?v=202612051515';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051515';
+import { play } from './audio.js?v=202612051515';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051515';
 
 const OUT = '#6b4a3f';
 
@@ -21,7 +21,7 @@ export function totalPlaysLeft() {
 }
 
 // score is on the same scale as Book Stack (about 10 to 25 for a good game).
-function reward(key, score) {
+function reward(key, score, mult = 1) {
   const s = G.state;
   const g = s.games;
   const best = score > (g[key + 'Best'] || 0);
@@ -30,7 +30,7 @@ function reward(key, score) {
   if (playsLeftFor(key) > 0 && score > 0) {
     if (g[key + 'Day'] !== dayKey()) { g[key + 'Day'] = dayKey(); g[key + 'Plays'] = 0; }
     g[key + 'Plays'] += 1;
-    const r = { hearts: Math.min(12, Math.floor(score / 2)), money: Math.round(score * E.activeMoneyPerMinute(s) * 0.5) };
+    const r = { hearts: Math.max(1, Math.round(Math.min(12, Math.floor(score / 2)) * mult)), money: Math.round(score * E.activeMoneyPerMinute(s) * 0.5 * mult) };
     earn(r.money);
     s.hearts += r.hearts;
     html = `<div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts}</span></div>`;
@@ -347,7 +347,8 @@ export function openCakeMatch(onClose) {
       }
       const left = need.reduce((a, c) => a + Math.min(c.got, c.n), 0) / Math.max(1, need.reduce((a, c) => a + c.n, 0));
       const pts = win ? 6 + stars * 4 : Math.floor((need.length ? left : score / L.score) * 6);
-      const r = reward('match', pts);
+      // Cake Match has lots of levels, so it pays less per game than the others.
+      const r = reward('match', pts, 0.4);
       if (win) play('yay');
       setTimeout(() => {
         card(api, win

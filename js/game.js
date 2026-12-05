@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612051506';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051506';
-import { saveNow, safetyBackup } from './save.js?v=202612051506';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051506';
-import { toast, confetti, money } from './ui.js?v=202612051506';
-import { play } from './audio.js?v=202612051506';
+import * as E from './economy.js?v=202612051515';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051515';
+import { saveNow, safetyBackup } from './save.js?v=202612051515';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051515';
+import { toast, confetti, money } from './ui.js?v=202612051515';
+import { play } from './audio.js?v=202612051515';
 
 export const G = {
   state: null,
@@ -44,6 +44,17 @@ export function dayKey(t = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Per-day counts (books, cows, hearts) for the stats screen. Kept for about 400 days.
+export function bumpDay(field, n = 1) {
+  const s = G.state;
+  if (!s.dayStats) s.dayStats = {};
+  const k = dayKey();
+  const d = s.dayStats[k] || (s.dayStats[k] = { books: 0, cows: 0, hearts: 0 });
+  d[field] = (d[field] || 0) + n;
+  const keys = Object.keys(s.dayStats);
+  if (keys.length > 400) { keys.sort(); while (keys.length > 400) delete s.dayStats[keys.shift()]; }
+}
+
 export function earn(amount) {
   const s = G.state;
   s.money += amount;
@@ -51,7 +62,7 @@ export function earn(amount) {
   const k = dayKey();
   s.daily[k] = (s.daily[k] || 0) + amount;
   const keys = Object.keys(s.daily).sort();
-  while (keys.length > 60) delete s.daily[keys.shift()];
+  while (keys.length > 400) delete s.daily[keys.shift()];
 }
 
 // A cow pays for its book(s). Returns { amount, heart }.
@@ -63,6 +74,8 @@ export function sale(shelfId) {
   earn(amount);
   s.totals.sales += books;
   s.totals.cows += 1;
+  bumpDay('books', books);
+  bumpDay('cows');
   s.totals.byShelf[shelfId] = (s.totals.byShelf[shelfId] || 0) + books;
   const heart = Math.random() < E.saleHeartChance(s);
   if (heart) s.hearts += 1;

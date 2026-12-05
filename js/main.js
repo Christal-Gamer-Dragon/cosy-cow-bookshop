@@ -1,21 +1,22 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612051506';
-import { loadBest, askPersist } from './save.js?v=202612051506';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051506';
-import { ICONS, setCowStyle } from './art.js?v=202612051506';
-import { sound } from './audio.js?v=202612051506';
-import { music } from './music.js?v=202612051506';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051506';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051506';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051506';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051506';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051506';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051515';
+import { loadBest, askPersist } from './save.js?v=202612051515';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051515';
+import { ICONS, setCowStyle } from './art.js?v=202612051515';
+import { sound } from './audio.js?v=202612051515';
+import { music } from './music.js?v=202612051515';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051515';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051515';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051515';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051515';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051515';
 
 let view = 'shop';
 let last = performance.now();
 let lastSave = 0;
 let lastCloud = Date.now();
 let lastPanelRefresh = 0;
+let lastHearts = null;
 
 function renderTop() {
   const s = G.state;
@@ -82,6 +83,9 @@ function frame(now) {
       document.querySelectorAll('#patioPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
     }
     renderBadges();
+    // Count hearts gained today for the stats screen.
+    if (lastHearts != null && G.state.hearts > lastHearts) bumpDay('hearts', Math.round(G.state.hearts - lastHearts));
+    lastHearts = G.state.hearts;
   }
   if (now - lastSave > 5000) { lastSave = now; save(); }
   if (Date.now() - lastCloud > 3 * 60 * 1000) { lastCloud = Date.now(); syncCloud(); }

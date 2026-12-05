@@ -1,18 +1,18 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051506';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051506';
-import { newState } from './state.js?v=202612051506';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051506';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051506';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051506';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051506';
-import { sound, play } from './audio.js?v=202612051506';
-import { music, TRACKS } from './music.js?v=202612051506';
-import { CHURNS } from './churns.js?v=202612051506';
-import { COUNTERS } from './counters.js?v=202612051506';
-import { slotSVG } from './garden.js?v=202612051506';
-import { F2 } from './furniture2.js?v=202612051506';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051506';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051515';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051515';
+import { newState } from './state.js?v=202612051515';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051515';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051515';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051515';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051515';
+import { sound, play } from './audio.js?v=202612051515';
+import { music, TRACKS } from './music.js?v=202612051515';
+import { CHURNS } from './churns.js?v=202612051515';
+import { COUNTERS } from './counters.js?v=202612051515';
+import { slotSVG } from './garden.js?v=202612051515';
+import { F2 } from './furniture2.js?v=202612051515';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051515';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -372,7 +372,9 @@ export function openStats() {
   const stat = (label, val) => `<div class="stat"><div class="v">${val}</div><div class="l">${label}</div></div>`;
   openModal(`
     <h2>Shop stats</h2>
-    <div class="stat-today">${stat('Sales today', money(days[6].v))}${stat('Right now', money(E.activeMoneyPerMinute(s)) + '/min')}</div>
+    <div class="period-tabs">${['today', 'week', 'month', 'all'].map((k) => `<button data-period="${k}" class="${k === 'today' ? 'on' : ''}">${{ today: 'Today', week: 'This week', month: 'This month', all: 'All time' }[k]}</button>`).join('')}</div>
+    <div class="stat-grid period" id="periodStats"></div>
+    <div class="stat-today">${stat('Right now', money(E.activeMoneyPerMinute(s)) + '/min')}</div>
     ${days.every((d) => !d.v) ? '<p class="small" style="text-align:center">Your sales for the last 7 days will show here as cows buy books.</p>' : ''}
     <div class="week">${days.map((d) => `<div class="bar"><div class="amt">${d.v ? money(d.v) : ''}</div><div class="fill" style="height:${Math.round((d.v / max) * 100)}%"></div><div class="day">${esc(d.label)}</div></div>`).join('')}</div>
     <div class="stat-grid">
@@ -388,4 +390,21 @@ export function openStats() {
     ${shelfRows.length ? `<h3 class="swatch-head">Best-selling shelves</h3>${shelfRows.map(([id, n]) => `<div class="row"><div class="grow">${esc(shelfName(id))}</div><b>${n.toLocaleString()} books</b></div>`).join('')}` : ''}
     <div class="btns"><button class="pill go" id="closeStats">Close</button></div>`);
   $('#closeStats').onclick = closeModal;
+  const period = (k) => {
+    const now = new Date();
+    const inRange = (key) => {
+      if (k === 'all') return true;
+      if (k === 'today') return key === dayKey();
+      if (k === 'week') { const t = new Date(key + 'T12:00:00'); return (now - t) / 86400000 < 7; }
+      return key.slice(0, 7) === dayKey().slice(0, 7);
+    };
+    const sum = { money: 0, books: 0, cows: 0, hearts: 0 };
+    for (const [key, v] of Object.entries(s.daily)) if (inRange(key)) sum.money += v;
+    for (const [key, v] of Object.entries(s.dayStats || {})) if (inRange(key)) { sum.books += v.books || 0; sum.cows += v.cows || 0; sum.hearts += v.hearts || 0; }
+    if (k === 'all') { sum.money = s.totals.earned; sum.books = s.totals.sales; sum.cows = s.totals.cows; }
+    $('#periodStats').innerHTML = stat('Money earned', money(sum.money)) + stat('Books sold', sum.books.toLocaleString()) + stat('Cows served', sum.cows.toLocaleString()) + stat('Hearts earned', k === 'all' && !Object.keys(s.dayStats || {}).length ? '-' : sum.hearts.toLocaleString());
+    document.querySelectorAll('[data-period]').forEach((b) => b.classList.toggle('on', b.dataset.period === k));
+  };
+  document.querySelectorAll('[data-period]').forEach((b) => { b.onclick = () => period(b.dataset.period); });
+  period('today');
 }

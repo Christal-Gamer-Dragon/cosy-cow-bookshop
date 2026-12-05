@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051506';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051515';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -72,32 +72,49 @@ export const BOOKS = [
     blurb: 'It was the best of times, it was the worst of times: twin cows swap fields for a week and learn the grass is not, in fact, greener.' },
   { id: 'terrifying', title: 'Udderly Terrifying', genre: 'Spooky', cover: '#ff9f43',
     blurb: "Every midnight the milk in Old Barn turns to butter, and nobody knows who's churning. Spooky, but never too spooky." },
+  { id: 'hitchhiker', title: "The Hitchhiker's Guide to the Pasture", genre: 'Space', cover: '#3f4a8a',
+    blurb: 'A cow is beamed up by friendly aliens who only want to know one thing: why is grass green? A silly, starry trip across the galaxy.' },
+  { id: 'butter', title: 'Butter Late Than Never', genre: 'Cookbook', cover: '#f2c94c',
+    blurb: "Grandma Moo's secret recipes, from never-fail pancakes to the famous triple-cream birthday cake, with a little family story on every page." },
+  { id: 'hoof', title: 'Hoof It!', genre: 'Sports', cover: '#4fbf8f',
+    blurb: 'The smallest calf in the herd trains all summer for the County Field Day relay, and learns that teamwork beats speed.' },
+  { id: 'poems', title: 'Moo-ving Poems', genre: 'Poetry', cover: '#c9a8f0',
+    blurb: 'Short, gentle poems about sunrises, rainy barns and best friends, perfect for reading one at a time with a cup of tea.' },
 ];
 
 // Each request: what the cow says, the perfect book, and close books.
 export const REQUESTS = [
-  { text: 'Help me pick colours for my barn!', perfect: 'hay', close: ['secret'] },
-  { text: "I'm redecorating and I need ideas.", perfect: 'hay', close: ['secret', 'beefing'] },
-  { text: 'I want a puzzle I can solve before the end.', perfect: 'moostery', close: ['terrifying'] },
-  { text: 'Something with clues and a twist, please!', perfect: 'moostery', close: ['terrifying', 'gone'] },
-  { text: 'Something to make my heart flutter.', perfect: 'gatsbeef', close: ['gone'] },
-  { text: 'A love story with fancy parties, please.', perfect: 'gatsbeef', close: ['udders'] },
-  { text: 'A big, sweeping story about the olden days.', perfect: 'gone', close: ['gatsbeef'] },
-  { text: 'I love history. Make it dramatic!', perfect: 'gone', close: ['udders'] },
-  { text: 'An epic quest with magic!', perfect: 'lord', close: ['mooby'] },
-  { text: 'Something with a brave little hero.', perfect: 'lord', close: ['milk'] },
-  { text: 'Something to read to my calf at bedtime.', perfect: 'milk', close: ['lord'] },
-  { text: 'A soft, sleepy story for a rainy night.', perfect: 'milk', close: ['secret'] },
-  { text: 'I need a laugh today.', perfect: 'beefing', close: ['milk'] },
-  { text: 'Something silly to cheer up my sister.', perfect: 'beefing', close: ['hay'] },
-  { text: 'Tell me something true (ish) about cows.', perfect: 'secret', close: ['beefing'] },
-  { text: 'I love learning about nature!', perfect: 'secret', close: ['mooby'] },
-  { text: 'A swashbuckling adventure on the high seas!', perfect: 'mooby', close: ['lord'] },
-  { text: 'Something with boats. Big boats.', perfect: 'mooby', close: ['secret'] },
-  { text: 'Lots of family drama, please.', perfect: 'udders', close: ['beefing'] },
-  { text: 'Something about twins? I am a twin!', perfect: 'udders', close: ['gone'] },
-  { text: 'Something spooky, but not too spooky.', perfect: 'terrifying', close: ['moostery'] },
-  { text: "A ghost story I can read with the lights on.", perfect: 'terrifying', close: ['moostery'] },
+  // Each request has a few clues. The perfect book matches all of them; close books match some.
+  { text: "My barn is looking tired. I want something that will give me colour ideas, and maybe make me laugh at how picky I am.", perfect: 'hay', close: ['beefing', 'poems'] },
+  { text: "I'm painting my bedroom this weekend and I can't choose between twelve shades of beige. Help! Something creative, please.", perfect: 'hay', close: ['butter', 'secret'] },
+  { text: "I want a mystery with a gang of friends, clues to follow, and a road trip. No ghosts, please, they scare me.", perfect: 'moostery', close: ['terrifying', 'hitchhiker'] },
+  { text: "I love guessing whodunnit before the last page. Something with a missing prize and a big county fair?", perfect: 'moostery', close: ['gone', 'hoof'] },
+  { text: "My best friend just fell in love. She'd adore a romance with glamorous parties and someone mysterious across the water.", perfect: 'gatsbeef', close: ['gone', 'udders'] },
+  { text: "I want to swoon! Something fancy and dreamy, with lots of dancing and a secret admirer.", perfect: 'gatsbeef', close: ['poems', 'udders'] },
+  { text: "Grandpa loves stories from long ago. A big, dramatic one about an old farm and a terrible storm would be perfect.", perfect: 'gone', close: ['gatsbeef', 'butter'] },
+  { text: "I'm studying history at school, but I want a story, not a textbook. Something sweeping and set in the 1800s?", perfect: 'gone', close: ['udders', 'mooby'] },
+  { text: "My calf wants an adventure with magic, a long journey over mountains, and a small hero who's very brave.", perfect: 'lord', close: ['mooby', 'hoof'] },
+  { text: "I want a quest! A magic object, a dangerous trip and friends who never give up.", perfect: 'lord', close: ['hitchhiker', 'mooby'] },
+  { text: "It's bedtime and my little one wants a cosy story that goes round and round and ends with a sleepy yawn.", perfect: 'milk', close: ['poems', 'lord'] },
+  { text: "Something soft and gentle to read aloud on a rainy night, with cookies and blankets in it.", perfect: 'milk', close: ['poems', 'butter'] },
+  { text: "My sister's grumpy today. I need the silliest book you have, maybe two cows arguing over something ridiculous.", perfect: 'beefing', close: ['hitchhiker', 'hay'] },
+  { text: "I want to laugh so hard milk comes out of my nose. Silly feuds, the whole farm taking sides, that kind of thing.", perfect: 'beefing', close: ['hay', 'udders'] },
+  { text: "I'm curious what cows get up to at night. Something about nature that's true-ish, but fun too.", perfect: 'secret', close: ['hitchhiker', 'beefing'] },
+  { text: "I love watching clouds and learning about the outdoors. A nature book with a cheeky sense of humour?", perfect: 'secret', close: ['poems', 'mooby'] },
+  { text: "Ahoy! I want stormy seas, a stubborn captain and a chase that goes on and on.", perfect: 'mooby', close: ['lord', 'hitchhiker'] },
+  { text: "I've never seen the ocean. Take me on a big sailing adventure with something huge hiding under the waves.", perfect: 'mooby', close: ['secret', 'lord'] },
+  { text: "I'm a twin, and I want a story about siblings swapping places and learning something about each other.", perfect: 'udders', close: ['beefing', 'gone'] },
+  { text: "Give me drama! Family secrets, a big swap, and a lesson that the grass isn't always greener.", perfect: 'udders', close: ['gatsbeef', 'gone'] },
+  { text: "It's nearly Halloween. I want something spooky in an old barn at midnight, but not too scary to sleep after.", perfect: 'terrifying', close: ['moostery', 'secret'] },
+  { text: "A ghost story with a mystery in it? Something creepy happening every night and nobody knows who's doing it.", perfect: 'terrifying', close: ['moostery', 'hitchhiker'] },
+  { text: "I stare at the stars every night. I'd love a funny story about space, aliens and big silly questions.", perfect: 'hitchhiker', close: ['secret', 'lord'] },
+  { text: "Something out of this world! A trip across the galaxy, but nothing too serious, please.", perfect: 'hitchhiker', close: ['mooby', 'beefing'] },
+  { text: "It's my mum's birthday and I want to bake her something special. Recipes with family stories would be perfect.", perfect: 'butter', close: ['milk', 'hay'] },
+  { text: "I'm hopeless in the kitchen. I need easy pancakes and a cake that never fails, written by someone kind.", perfect: 'butter', close: ['hay', 'poems'] },
+  { text: "Field Day is next week and I'm the slowest in my class. Do you have a story about an underdog who doesn't give up?", perfect: 'hoof', close: ['lord', 'udders'] },
+  { text: "My team keeps losing. I want something about sport and friendship, where working together wins the day.", perfect: 'hoof', close: ['beefing', 'lord'] },
+  { text: "I only have a few minutes each morning with my tea. Something short and gentle I can read a bit at a time?", perfect: 'poems', close: ['milk', 'butter'] },
+  { text: "I want words that feel like a warm blanket: sunrises, rain on the barn roof, and best friends.", perfect: 'poems', close: ['milk', 'secret'] },
 ];
 
 // Upgrades in the first version (Lucky Clover Doormat and Gardening Gloves come with the second update).
