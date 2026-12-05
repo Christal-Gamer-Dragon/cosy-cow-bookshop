@@ -1,17 +1,17 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051538';
-import { loadBest, askPersist } from './save.js?v=202612051538';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051538';
-import { ICONS, setCowStyle } from './art.js?v=202612051538';
-import { sound } from './audio.js?v=202612051538';
-import { music } from './music.js?v=202612051538';
-import { openCalendar, canClaim } from './calendar.js?v=202612051538';
-import { checkStickers } from './stickers.js?v=202612051538';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051538';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051538';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051538';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051538';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051538';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051558';
+import { loadBest, askPersist } from './save.js?v=202612051558';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051558';
+import { ICONS, setCowStyle } from './art.js?v=202612051558';
+import { sound } from './audio.js?v=202612051558';
+import { music } from './music.js?v=202612051558';
+import { openCalendar, canClaim } from './calendar.js?v=202612051558';
+import { checkStickers } from './stickers.js?v=202612051558';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051558';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051558';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051558';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051558';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051558';
 
 let view = 'shop';
 let last = performance.now();
@@ -107,7 +107,7 @@ async function boot() {
   if (location.search.includes('debug')) window.G = G;
   sound.on = !!state.settings.sound;
   music.init({ on: !!state.settings.music, vol: state.settings.musicVol ?? 0.5, track: state.settings.musicTrack || 0 });
-  setCowStyle(state.settings.cowStyle);
+  state.settings.cowStyle = setCowStyle(state.settings.cowStyle);
 
   // Time away: fill the churn (capped at 12 hours) and maybe have a Curious Cow waiting.
   const awaySecs = Math.max(0, (Date.now() - (state.lastSeen || Date.now())) / 1000);

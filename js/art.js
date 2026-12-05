@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051538';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612051538';
+import { F2 } from './furniture2.js?v=202612051558';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051558';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -107,8 +107,9 @@ export function accessoryAt(kind, o) {
 // A round little cow seen from the front. mood: 'normal' | 'happy' | 'sleepy'
 // Which cow look to draw: 'classic' or a key of COW_STYLES. Set from the player's settings.
 let cowStyle = 'sweet';
-export function setCowStyle(style) { cowStyle = style === 'classic' || COW_STYLES[style] ? style : 'sweet'; }
-export const COW_STYLE_CHOICES = [['sweet', 'Sweetheart'], ['mochiplush', 'Mochi plush'], ['mochi', 'Mochi'], ['plush', 'Plushie'], ['classic', 'Classic']];
+// Only these looks can be picked. Anyone on an older look (Plushie, Classic) goes back to Sweetheart.
+export function setCowStyle(style) { cowStyle = COW_STYLE_CHOICES.some(([k]) => k === style) ? style : 'sweet'; return cowStyle; }
+export const COW_STYLE_CHOICES = [['sweet', 'Sweetheart'], ['mochiplush', 'Mochi plush'], ['mochi', 'Mochi']];
 
 export function cowSVG(cow, mood = 'normal') {
   if (cow.draw) return cow.draw(cow, mood);

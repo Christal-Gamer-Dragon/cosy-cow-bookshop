@@ -1,16 +1,16 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051538';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051538';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051538';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051558';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051558';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051558';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051538';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051538';
-import { COUNTERS } from './counters.js?v=202612051538';
-import { CHURNS } from './churns.js?v=202612051538';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051538';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051538';
-import { play } from './audio.js?v=202612051538';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051558';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051558';
+import { COUNTERS } from './counters.js?v=202612051558';
+import { CHURNS } from './churns.js?v=202612051558';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051558';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051558';
+import { play } from './audio.js?v=202612051558';
 
 const scene = () => $('#scene');
 const cows = [];
