@@ -1,12 +1,12 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612051558';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612051558';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612051558';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612051558';
-import { CAL_ART } from './calendar.js?v=202612051558';
-import { FAIR_ICON } from './shop.js?v=202612051558';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612051558';
-import { play } from './audio.js?v=202612051558';
+import { G, save, changed, addReview, E } from './game.js?v=202612051624';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612051624';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612051624';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612051624';
+import { CAL_ART } from './calendar.js?v=202612051624';
+import { FAIR_ICON } from './shop.js?v=202612051624';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612051624';
+import { play } from './audio.js?v=202612051624';
 
 const OUT = '#6b4a3f';
 // Put any svg inside the sticker at a given box.

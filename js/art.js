@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051558';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612051558';
+import { F2 } from './furniture2.js?v=202612051624';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051624';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -161,16 +161,16 @@ function classicCow(cow, mood = 'normal') {
 }
 
 // A shelf of books: little coloured spines with a few leaning, drawn into a 100 x 60 box.
-export function shelfBooksSVG(colors, seed = 1) {
+export function shelfBooksSVG(colors, seed = 1, maxX = 92) {
   let r = seed * 9301 + 49297;
   const rand = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
   let x = 6;
   let books = '';
-  while (x < 92) {
+  while (x < maxX) {
     const w = 6 + Math.floor(rand() * 5);
     const h = 30 + Math.floor(rand() * 18);
     const c = colors[Math.floor(rand() * colors.length)];
-    const lean = rand() < 0.12 && x < 80;
+    const lean = rand() < 0.12 && x < maxX - 12;
     const y = 54 - h;
     books += lean
       ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}" stroke="${OUT}" stroke-width="1.6" transform="rotate(12 ${x} 54)"/>`
