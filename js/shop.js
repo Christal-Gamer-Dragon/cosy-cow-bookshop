@@ -1,16 +1,17 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051627';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051627';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051627';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051630';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051630';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051630';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051627';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051627';
-import { COUNTERS } from './counters.js?v=202612051627';
-import { CHURNS } from './churns.js?v=202612051627';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051627';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051627';
-import { play } from './audio.js?v=202612051627';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051630';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051630';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612051630';
+import { COUNTERS } from './counters.js?v=202612051630';
+import { CHURNS } from './churns.js?v=202612051630';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051630';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051630';
+import { play } from './audio.js?v=202612051630';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -33,7 +34,7 @@ export function renderBookcase() {
   let html = '';
   SHELVES.forEach((sh, i) => {
     if (E.isUnlocked(s, sh.id)) {
-      html += `<div class="cell" data-shelf="${sh.id}">${shelfBooksSVG(sh.colors, i + 3)}<span class="tag">${esc(sh.name)}</span></div>`;
+      html += `<div class="cell" data-shelf="${sh.id}" style="background:${shelfBg(sh.id)}">${themedShelfSVG(sh, i + 3)}<span class="tag">${esc(sh.name)}</span></div>`;
     } else if (next && next.id === sh.id) {
       html += `<button class="cell locked next" data-unlock="${sh.id}" aria-label="Unlock ${esc(sh.name)}"><span class="lock">${money(sh.cost)}</span></button>`;
     } else {

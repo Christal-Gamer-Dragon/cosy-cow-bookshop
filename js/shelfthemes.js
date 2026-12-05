@@ -1,6 +1,6 @@
 // A different look for each bookshelf: its own back panel and a little prop beside the books.
-import { shelfBooksSVG } from './art.js?v=202612051627';
-import { heart } from './cowstyles.js?v=202612051627';
+import { shelfBooksSVG } from './art.js?v=202612051630';
+import { heart } from './cowstyles.js?v=202612051630';
 
 const OUT = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -66,3 +66,10 @@ export const PROP_OPTIONS = {
     ['Potion bottle', `<g transform="translate(73 22)"><rect x="9" y="2" width="6" height="5" rx="1" fill="#c9a27a" ${st(1.1)}/><path d="M9 7 H15 V12 Q22 15 22 24 Q22 34 12 34 Q2 34 2 24 Q2 15 9 12Z" fill="#e6dcff" ${st()}/><path d="M3.5 22 Q12 19 20.5 22 Q21 33 12 33 Q3 33 3.5 22Z" fill="#a46be0"/><circle cx="9" cy="27" r="1.6" fill="#fff" fill-opacity=".8"/><circle cx="14" cy="24" r="1" fill="#fff" fill-opacity=".8"/><path d="M6 15 Q5 18 6 20" stroke="#fff" stroke-width="1.4" fill="none"/></g>`],
   ],
 };
+
+// Crystal's picks. Sea Adventures keeps the shell until a mermaid is chosen.
+const PICKED = { picture: 'Block stack', romance: 'Love letter', nature: 'Tulips', spooky: 'Little ghost' };
+for (const [id, name] of Object.entries(PICKED)) {
+  const o = PROP_OPTIONS[id].find(([n]) => n === name);
+  if (o && o[1]) SHELF_THEMES[id].prop = o[1];
+}

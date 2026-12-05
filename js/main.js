@@ -1,17 +1,17 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051627';
-import { loadBest, askPersist } from './save.js?v=202612051627';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051627';
-import { ICONS, setCowStyle } from './art.js?v=202612051627';
-import { sound } from './audio.js?v=202612051627';
-import { music } from './music.js?v=202612051627';
-import { openCalendar, canClaim } from './calendar.js?v=202612051627';
-import { checkStickers } from './stickers.js?v=202612051627';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051627';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051627';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051627';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051627';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051627';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051630';
+import { loadBest, askPersist } from './save.js?v=202612051630';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051630';
+import { ICONS, setCowStyle } from './art.js?v=202612051630';
+import { sound } from './audio.js?v=202612051630';
+import { music } from './music.js?v=202612051630';
+import { openCalendar, canClaim } from './calendar.js?v=202612051630';
+import { checkStickers } from './stickers.js?v=202612051630';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051630';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051630';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051630';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051630';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051630';
 
 let view = 'shop';
 let last = performance.now();
