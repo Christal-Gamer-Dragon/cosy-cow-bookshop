@@ -1,6 +1,7 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051832';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612051832';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612051832';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051838';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612051838';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612051838';
+import { BEDS } from './beds.js?v=202612051838';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -174,6 +175,7 @@ export const FURNITURE = [
   ...FURNITURE2,
   ...FURNITURE3,
   ...STARGAZE,
+  ...BEDS,
 ];
 
 export const SETS = [
