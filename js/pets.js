@@ -1,5 +1,6 @@
-// Apartment pets: one dog and one cat can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612052106';
+// Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612052115';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612052115';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -21,12 +22,14 @@ export const PETS = [
   { id: 'cat-black', name: 'Black cat', kind: 'cat', base: '#3a3436', light: '#4a4446', marks: [], eye: '#f2c24a' },
   { id: 'cat-white', name: 'White cat', kind: 'cat', base: '#ffffff', light: '#ffffff', earC: '#ffffff', marks: [], eye: '#6fb2e6' },
   { id: 'cat-blue', name: 'Blue cat', kind: 'cat', base: '#9aa3b5', light: '#eef0f5', marks: ['mitts'], eye: '#e2b13c' },
+  ...AXOLOTLS.map((a) => ({ ...a, kind: 'axolotl' })),
 ];
 
 let uid = 0;
 const DARKS = new Set(['#2f2a2c', '#3a3436', '#4a3631', '#4a3b3a', '#3f3a3c']);
 export function petSVG(p, { mood = 'happy' } = {}) {
   if (p.kind === 'dog') return dogSVG(p, { mood });
+  if (p.kind === 'axolotl') return axolotlSVG(p, { mood });
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;
@@ -121,10 +124,15 @@ export const PET_BEDS = [
   { id: 'petbed-box', name: 'Cosy box pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 15, w: 15 },
   { id: 'petbed-cloud', name: 'Cloud pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 35, w: 16 },
   { id: 'petbed-teacup', name: 'Teacup pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 40, w: 15 },
+  { id: 'petbed-bowl', name: 'Bubble bowl axolotl bed', set: null, group: 'petbeds', kind: 'floor', hearts: 35, w: 15 },
   { id: 'petbed-gothic', name: 'Gothic bat-wing pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 45, w: 17 },
 ];
 const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3" fill="rgba(107,74,63,.16)"/>`;
 export const PET_BED_ART = {
+  'petbed-bowl': () => `<svg viewBox="0 0 80 60">${sh(40, 56, 30)}<path d="M10 30 Q10 54 40 54 Q70 54 70 30 Z" fill="#cdeeff" fill-opacity=".85" ${st(2)}/><path d="M12 36 Q40 42 68 36" stroke="#7cc8f0" stroke-width="2" fill="none"/>
+    <ellipse cx="40" cy="30" rx="30" ry="6" fill="#eaf8ff" ${st(2)}/><path d="M24 50 Q22 44 26 42 M30 52 Q30 46 33 44" stroke="#7cc47a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="50" rx="7" ry="2.4" fill="#f2d9b0" ${st(1)}/>${[[50, 22, 2.4], [56, 14, 1.8], [46, 10, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".7" stroke="#7cc8f0" stroke-width="1"/>`).join('')}
+    <path d="M18 34 Q20 46 28 50" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7" stroke-linecap="round"/></svg>`,
   'petbed-gothic': () => `<svg viewBox="0 0 90 58">${sh(45, 54, 36)}
     <path d="M14 30 Q2 22 2 10 Q8 16 12 13 Q12 20 18 18 Q16 24 22 26Z M76 30 Q88 22 88 10 Q82 16 78 13 Q78 20 72 18 Q74 24 68 26Z" fill="#2e2236" ${ts(1.8)}/>
     <path d="M10 30 Q10 52 45 52 Q80 52 80 30 Q62 38 45 38 Q28 38 10 30Z" fill="#4a2a66" ${ts(2.4)}/>

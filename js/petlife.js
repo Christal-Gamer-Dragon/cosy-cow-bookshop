@@ -1,15 +1,17 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612052106';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612052106';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052106';
-import { play } from './audio.js?v=202612052106';
+import { G, save, changed, dayKey } from './game.js?v=202612052115';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612052115';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052115';
+import { play } from './audio.js?v=202612052115';
 
 export const FEEDS_PER_DAY = 3;
 const NAMES = ['Mochi', 'Biscuit', 'Pudding', 'Bean', 'Muffin', 'Peaches', 'Dumpling', 'Sprinkles', 'Waffles', 'Cocoa'];
 const BED_IDS = new Set(PET_BEDS.map((b) => b.id).concat(['katrina-catbed', 'katrina-catbed-blue']));
 
-// One dog and one cat can live together. Each has its own name, bed naps and 3 treats a day.
-export const KINDS = ['dog', 'cat'];
+// One dog, one cat and one axolotl can live together. Each has its own name, bed naps and 3 treats a day.
+export const KINDS = ['dog', 'cat', 'axolotl'];
+const PLURAL = { dog: 'Dogs', cat: 'Cats', axolotl: 'Axolotls' };
+const an = (k) => (k === 'axolotl' ? 'an axolotl' : `a ${k}`);
 const blank = () => ({ id: null, name: '', fedDay: '', fed: 0, adopted: 0, fedTotal: 0 });
 export function petSlots() {
   const s = G.state;
@@ -79,10 +81,10 @@ export function openAdopt(onDone) {
   let pick = null;
   const sl = petSlots();
   const open = KINDS.filter((k) => !sl[k].id);
-  if (!open.length) { toast('You already have a dog and a cat!'); return; }
-  const section = (k) => `<div class="section-title">${k === 'dog' ? 'Dogs' : 'Cats'}</div><div class="pet-grid">${PETS.filter((p) => p.kind === k).map(card).join('')}</div>`;
-  const draw = () => `<h2>Adopt a ${open.length === 2 ? 'pet' : open[0]}</h2>
-    <p style="text-align:center">${open.length === 2 ? 'You can adopt <b>one dog and one cat</b>. Pick your first friend!' : `You can have one dog and one cat. Pick a ${open[0]} to join ${esc(sl[open[0] === 'dog' ? 'cat' : 'dog'].name)}!`}</p>
+  if (!open.length) { toast('You already have a dog, a cat and an axolotl!'); return; }
+  const section = (k) => `<div class="section-title">${PLURAL[k]}</div><div class="pet-grid">${PETS.filter((p) => p.kind === k).map(card).join('')}</div>`;
+  const draw = () => `<h2>Adopt ${open.length > 1 ? 'a pet' : an(open[0])}</h2>
+    <p style="text-align:center">You can have <b>one dog, one cat and one axolotl</b>. ${open.length === KINDS.length ? 'Pick your first friend!' : `Pick a new friend to join ${myPets().map((x) => esc(x.st.name)).join(' and ')}!`}</p>
     ${open.map(section).join('')}
     <div class="btns sticky-btns"><button class="pill" id="adoptCancel">Not yet</button><button class="pill go" id="adoptNext" ${pick ? '' : 'disabled'}>${pick ? `Adopt the ${esc(PETS.find((p) => p.id === pick).name)}` : 'Tap a pet'}</button></div>`;
   const card = (p) => `<button class="pet-card ${pick === p.id ? 'on' : ''}" data-pet="${p.id}">${petSVG(p)}<span>${esc(p.name)}</span></button>`;
@@ -170,10 +172,10 @@ export function renderPet(box, openShop) {
   myPets().forEach(({ kind, p, st }, i) => {
     const el = document.createElement('div');
     el.className = 'pet-walker';
-    el.id = kind === 'dog' ? 'petWalker' : 'petWalkerCat';
+    el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo' }[kind];
     el.dataset.kind = kind;
     el.innerHTML = `<span class="pet-name">${esc(st.name)}</span><div class="pet-bob">${petSVG(p)}</div>`;
-    if (st._x == null) { st._x = i ? 34 : 60; st._y = i ? 88 : 92; }
+    if (st._x == null) { st._x = [60, 34, 78][i] || 50; st._y = [92, 88, 90][i] || 90; }
     el.style.left = st._x + '%';
     el.style.top = st._y + '%';
     el.style.zIndex = String(20 + Math.round(st._y * 2) + 1);
