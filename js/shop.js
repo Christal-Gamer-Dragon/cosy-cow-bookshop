@@ -1,15 +1,15 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051440';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051440';
-import { highlandCow } from './cowstyles.js?v=202612051440';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051447';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051447';
+import { highlandCow } from './cowstyles.js?v=202612051447';
 const RARE_ART = { highland: highlandCow };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051440';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051440';
-import { COUNTERS } from './counters.js?v=202612051440';
-import { CHURNS } from './churns.js?v=202612051440';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051440';
-import { play } from './audio.js?v=202612051440';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051447';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051447';
+import { COUNTERS } from './counters.js?v=202612051447';
+import { CHURNS } from './churns.js?v=202612051447';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051447';
+import { play } from './audio.js?v=202612051447';
 
 const scene = () => $('#scene');
 const cows = [];

@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051440';
-import { COW_STYLES } from './cowstyles.js?v=202612051440';
+import { F2 } from './furniture2.js?v=202612051447';
+import { COW_STYLES } from './cowstyles.js?v=202612051447';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;

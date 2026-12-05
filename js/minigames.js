@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus two more mini games, Cake Match and Coffee Rush.
 // Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051440';
-import { COWS } from './data.js?v=202612051440';
-import { cowSVG } from './art.js?v=202612051440';
-import { heart } from './cowstyles.js?v=202612051440';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051440';
-import { play } from './audio.js?v=202612051440';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051440';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051447';
+import { COWS } from './data.js?v=202612051447';
+import { cowSVG } from './art.js?v=202612051447';
+import { heart } from './cowstyles.js?v=202612051447';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051447';
+import { play } from './audio.js?v=202612051447';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051447';
 
 const OUT = '#6b4a3f';
 
@@ -98,60 +98,341 @@ export function cakeSVG(c) {
     ${c.fruit(30, 18)}</svg>`;
 }
 
-const MATCH_SECS = 75;
+// Cake Match is a swap-and-match puzzle with levels. Swap two cakes next to each other to line up
+// three or more of the same cake. Four in a line makes a cream-stripe cake, an L or T shape makes a
+// cherry bomb cake, and five in a line makes a sprinkle donut that clears every cake of one kind.
+const COLS = 7;
+const ROWS = 8;
+
+// 30 original levels. Some just need points; the rest ask you to collect certain cakes.
+export const LEVELS = Array.from({ length: 30 }, (_, k) => {
+  const i = k + 1;
+  const types = i < 4 ? 4 : i < 11 ? 5 : 6;
+  if (i % 3 === 1) {
+    const score = 700 + i * 140;
+    return { n: i, types, moves: Math.max(14, 20 - Math.floor(i / 6)), score, collect: [], stars: [score, Math.round(score * 1.45), Math.round(score * 2)] };
+  }
+  const goals = i < 8 ? 1 : i < 18 ? 2 : 3;
+  const collect = Array.from({ length: goals }, (_, g) => ({ t: (i * 2 + g * 3) % types, n: 10 + Math.floor(i * 0.9) + g * 2 }));
+  const base = collect.reduce((a, c) => a + c.n, 0) * 22;
+  return { n: i, types, moves: Math.max(15, 16 + goals * 4 - Math.floor(i / 6)), score: 0, collect, stars: [0, Math.round(base * 1.3), Math.round(base * 1.9)] };
+});
+
+
+// Match pieces: each fruit treat has its own colour AND its own shape, so they are easy to tell apart.
+const S = `stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"`;
+export const TREATS = [
+  { name: 'strawberry slice', svg: `<path d="M8 44 L30 10 L52 44 Q30 52 8 44Z" fill="#ffc9d9" ${S}/><path d="M12 38 Q30 44 48 38" stroke="#fff" stroke-width="4" fill="none"/><path d="M30 6 C24 6 23 13 30 18 C37 13 36 6 30 6Z" fill="#ff4d6d" ${S}/><path d="M27 6 L30 3 L33 6Z" fill="#6cc46c"/>` },
+  { name: 'blueberry cupcake', svg: `<path d="M14 32 H46 L41 52 H19Z" fill="#fff3d6" ${S}/><path d="M20 34 V50 M27 34 V51 M34 34 V51 M41 34 V50" stroke="#e8c98f" stroke-width="2"/><path d="M10 34 Q8 22 20 20 Q22 8 32 10 Q44 10 44 20 Q54 24 50 34Z" fill="#7d93e8" ${S}/><circle cx="24" cy="22" r="3.2" fill="#3b4aa0"/><circle cx="36" cy="18" r="3.2" fill="#3b4aa0"/><circle cx="40" cy="28" r="3" fill="#3b4aa0"/>` },
+  { name: 'lemon tart', svg: `<ellipse cx="30" cy="38" rx="24" ry="13" fill="#e8b27a" ${S}/><ellipse cx="30" cy="34" rx="19" ry="9" fill="#ffe24a" ${S}/><path d="M18 33 A12 6 0 0 1 42 33" stroke="#fff6a8" stroke-width="3" fill="none"/><circle cx="30" cy="24" r="6" fill="#fff" ${S}/><path d="M30 18 V30 M24 24 H36" stroke="#ffe24a" stroke-width="1.5"/>` },
+  { name: 'kiwi macaron', svg: `<path d="M8 26 Q8 12 30 12 Q52 12 52 26Z" fill="#8fd16f" ${S}/><rect x="9" y="26" width="42" height="8" rx="4" fill="#fff6e6" ${S}/><path d="M8 34 Q8 48 30 48 Q52 48 52 34Z" fill="#8fd16f" ${S}/><circle cx="22" cy="30" r="1.3" fill="${OUT}"/><circle cx="30" cy="30" r="1.3" fill="${OUT}"/><circle cx="38" cy="30" r="1.3" fill="${OUT}"/>` },
+  { name: 'peach pudding', svg: `<ellipse cx="30" cy="50" rx="22" ry="4" fill="#fff" ${S}/><path d="M12 48 Q10 20 30 18 Q50 20 48 48Z" fill="#ffa86b" ${S}/><path d="M16 30 Q30 36 44 30" stroke="#ffd0a8" stroke-width="3" fill="none"/><circle cx="30" cy="14" r="7" fill="#ffb38f" ${S}/><path d="M30 7 C34 2 40 4 38 6Z" fill="#6cc46c" ${S}/>` },
+  { name: 'grape roll', svg: `<circle cx="30" cy="31" r="21" fill="#b48ae6" ${S}/><path d="M30 31 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>` },
+];
+const treatSVG = (t) => `<svg viewBox="0 0 60 60" aria-hidden="true">${TREATS[t].svg}</svg>`;
+
+function donutSVG() {
+  const sprinkles = [[18, 20, '#ff5c7a', 20], [40, 18, '#7fd3ff', -30], [46, 34, '#ffd86b', 60], [14, 38, '#9fd88a', -10], [30, 46, '#b79ad6', 40], [24, 12, '#ffd86b', 80], [44, 46, '#ff8fb1', -60]];
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="31" r="24" fill="#e8b27a" stroke="${OUT}" stroke-width="2.2"/>
+    <path d="M30 9 C44 9 52 18 52 29 C52 33 48 32 47 36 C45 41 40 37 37 42 C34 47 28 42 24 45 C19 48 16 42 12 40 C8 38 8 33 8 29 C8 18 16 9 30 9Z" fill="#ff9fc0" stroke="${OUT}" stroke-width="2"/>
+    <circle cx="30" cy="30" r="7" fill="#fff6ee" stroke="${OUT}" stroke-width="2"/>
+    ${sprinkles.map(([x, y, c, r]) => `<rect x="${x - 3}" y="${y - 1.2}" width="6" height="2.4" rx="1.2" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('')}</svg>`;
+}
+
+function pieceHTML(p) {
+  if (p.sp === 'rainbow') return donutSVG();
+  const extra = p.sp === 'row' ? `<span class="m3-stripe row"></span>` : p.sp === 'col' ? `<span class="m3-stripe col"></span>` : p.sp === 'bomb' ? `<span class="m3-bomb"></span>` : '';
+  return treatSVG(p.t) + extra;
+}
 
 export function openCakeMatch(onClose) {
-  const api = shell('Cake Match', 'pairs', 'matchBest', onClose);
-  const intro = () => card(api, `<h2>Cake Match</h2><div class="mg-cakes">${CAKES.slice(0, 4).map(cakeSVG).join('')}</div>
-    <p>Flip two cards at a time to find matching fruit cakes. Clear the whole table before the timer runs out for a bonus!</p>
-    <p class="small">${playsLine('match')}</p>`, () => start());
-  const start = () => {
-    const deck = [...CAKES, ...CAKES].map((c, i) => ({ c, i })).sort(() => Math.random() - 0.5);
-    let open = [];
-    let pairs = 0;
-    let busy = false;
-    let left = MATCH_SECS;
-    api.setScore(0);
-    api.field.innerHTML = `<div class="mg-timer"><div data-bar></div></div><div class="mg-grid">${deck.map((d, k) => `<button class="mg-card" data-k="${k}"><span class="back"><svg viewBox="0 0 24 24">${heart(12, 12, 14, '#fff', OUT)}</svg></span><span class="front">${cakeSVG(d.c)}</span></button>`).join('')}</div>`;
-    const bar = api.field.querySelector('[data-bar]');
-    const done = (cleared) => {
-      api.timers.forEach(clearInterval);
-      const score = pairs * 2 + (cleared ? 4 + Math.floor(left / 10) : 0);
-      const r = reward('match', score);
-      api.setBest(G.state.games.matchBest || 0);
-      if (cleared) play('yay');
-      setTimeout(() => card(api, `<h2>${cleared ? 'Table cleared!' : `${pairs} ${pairs === 1 ? 'pair' : 'pairs'}!`}</h2>
-        ${r.best ? '<p><b>New best!</b></p>' : ''}${r.html}<p class="small">${playsLine('match')}</p>`, () => start(), 'Play again'), 600);
-    };
-    const tick = setInterval(() => {
-      left -= 0.25;
-      bar.style.width = Math.max(0, (left / MATCH_SECS) * 100) + '%';
-      bar.classList.toggle('low', left < 15);
-      if (left <= 0) done(false);
-    }, 250);
-    api.timers.push(tick);
-    api.field.querySelector('.mg-grid').onclick = (e) => {
-      const b = e.target.closest('.mg-card');
-      if (!b || busy || b.classList.contains('up') || left <= 0) return;
-      b.classList.add('up');
-      play('tap');
-      open.push(b);
-      if (open.length < 2) return;
-      const [a, c] = open;
-      open = [];
-      if (deck[+a.dataset.k].c.id === deck[+c.dataset.k].c.id) {
-        pairs += 1;
-        api.setScore(pairs);
-        a.classList.add('matched'); c.classList.add('matched');
-        play('pat');
-        if (pairs === CAKES.length) done(true);
-      } else {
-        busy = true;
-        setTimeout(() => { a.classList.remove('up'); c.classList.remove('up'); busy = false; }, 700);
-      }
-    };
+  const api = shell('Cake Match', 'points', 'matchBest', onClose);
+  const g = G.state.games;
+  if (!g.matchLevel) g.matchLevel = 1;
+  if (!g.matchStars) g.matchStars = {};
+  api.wrap.querySelector('.stack-best').innerHTML = `Level<br><b data-best>${g.matchLevel}</b>`;
+
+  const map = () => {
+    const top = Math.min(g.matchLevel, LEVELS.length);
+    card(api, `<h2>Cake Match</h2><div class="mg-cakes">${[0, 1, 2, 3].map(treatSVG).join('')}${donutSVG()}</div>
+      <p>Swap two cakes next to each other to make a line of three or more. Make four in a line, an L shape or five in a line for special cakes!</p>
+      <div class="m3-map">${LEVELS.map((L) => {
+        const st = g.matchStars[L.n] || 0;
+        const open = L.n <= top;
+        return `<button class="m3-lvl ${open ? '' : 'locked'} ${L.n === top ? 'next' : ''}" data-lvl="${L.n}" ${open ? '' : 'disabled'}><b>${L.n}</b><span>${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}</span></button>`;
+      }).join('')}</div>
+      <p class="small">${playsLine('match')}</p>`, () => play_(top), `Play level ${top}`);
+    api.msg.querySelectorAll('[data-lvl]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); api.msg.innerHTML = ''; play_(+b.dataset.lvl); }; });
+    const nx = api.msg.querySelector('.m3-lvl.next');
+    if (nx) nx.scrollIntoView({ block: 'center' });
   };
-  intro();
+
+  const play_ = (n) => {
+    const L = LEVELS[n - 1];
+    let score = 0;
+    let moves = L.moves;
+    let busy = false;
+    let over = false;
+    let uid = 0;
+    const need = L.collect.map((c) => ({ ...c, got: 0 }));
+    api.setScore(0);
+    api.field.innerHTML = `<div class="m3-goals"><div class="m3-moves"><b data-moves>${moves}</b><small>moves</small></div>
+        <div class="m3-need" data-need></div><div class="m3-lv">Level ${n}</div></div>
+      <div class="m3-starbar"><div data-sb></div>${[1, 2].map((k) => `<i style="left:${(L.stars[k] / L.stars[2]) * 100}%"></i>`).join('')}</div>
+      <div class="m3-board" data-board></div>`;
+    const boardEl = api.field.querySelector('[data-board]');
+    const size = Math.floor(Math.min(api.field.clientWidth - 30, (api.field.clientHeight - 120) * (COLS / ROWS)) / COLS);
+    boardEl.style.width = size * COLS + 'px';
+    boardEl.style.height = size * ROWS + 'px';
+    boardEl.style.setProperty('--s', size + 'px');
+    const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+
+    const drawNeed = () => {
+      api.field.querySelector('[data-need]').innerHTML = need.length
+        ? need.map((c) => `<span class="${c.got >= c.n ? 'done' : ''}">${treatSVG(c.t)}<b>${c.got >= c.n ? '✓' : c.n - c.got}</b></span>`).join('')
+        : `<span class="pts">Get <b>${L.score.toLocaleString()}</b> points</span>`;
+      api.field.querySelector('[data-moves]').textContent = moves;
+      api.field.querySelector('[data-sb]').style.width = Math.min(100, (score / L.stars[2]) * 100) + '%';
+      api.setScore(score.toLocaleString());
+    };
+
+    const place = (p, r, c) => { p.r = r; p.c = c; p.el.style.transform = `translate(${c * size}px, ${r * size}px)`; };
+    const make = (r, c, t, sp = null, fromRow = r) => {
+      const el = document.createElement('div');
+      el.className = 'm3-piece';
+      const p = { id: ++uid, t, sp, el, r, c };
+      el.innerHTML = pieceHTML(p);
+      el.style.transform = `translate(${c * size}px, ${fromRow * size}px)`;
+      boardEl.appendChild(el);
+      grid[r][c] = p;
+      return p;
+    };
+    const rnd = () => Math.floor(Math.random() * L.types);
+    // Fill without any ready-made lines.
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      let t;
+      do { t = rnd(); } while ((c >= 2 && grid[r][c - 1].t === t && grid[r][c - 2].t === t) || (r >= 2 && grid[r - 1][c].t === t && grid[r - 2][c].t === t));
+      make(r, c, t);
+    }
+    requestAnimationFrame(() => grid.flat().forEach((p) => place(p, p.r, p.c)));
+    drawNeed();
+
+    const same = (a, b) => a && b && a.sp !== 'rainbow' && b.sp !== 'rainbow' && a.t === b.t;
+    const findRuns = () => {
+      const runs = [];
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS;) {
+        let e = c + 1; while (e < COLS && same(grid[r][c], grid[r][e])) e++;
+        if (e - c >= 3) runs.push({ dir: 'row', cells: Array.from({ length: e - c }, (_, k) => grid[r][c + k]) });
+        c = e;
+      }
+      for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS;) {
+        let e = r + 1; while (e < ROWS && same(grid[r][c], grid[e][c])) e++;
+        if (e - r >= 3) runs.push({ dir: 'col', cells: Array.from({ length: e - r }, (_, k) => grid[r + k][c]) });
+        r = e;
+      }
+      return runs;
+    };
+    const hasMove = () => {
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (grid[r][c].sp) return true;
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const r2 = r + dr; const c2 = c + dc;
+          if (r2 >= ROWS || c2 >= COLS) continue;
+          swapCells(grid[r][c], grid[r2][c2], false);
+          const ok = findRuns().length > 0;
+          swapCells(grid[r][c], grid[r2][c2], false);
+          if (ok) return true;
+        }
+      }
+      return false;
+    };
+    const swapCells = (a, b, move = true) => {
+      const ar = a.r; const ac = a.c;
+      grid[b.r][b.c] = a; grid[ar][ac] = b;
+      if (move) { place(a, b.r, b.c); place(b, ar, ac); } else { a.r = b.r; a.c = b.c; b.r = ar; b.c = ac; }
+    };
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    // Clear a set of pieces, setting off any special cakes caught in it.
+    const blast = async (set, mult) => {
+      const queue = [...set];
+      const all = new Set(set);
+      const addCell = (r, c) => { if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r][c] && !all.has(grid[r][c])) { all.add(grid[r][c]); queue.push(grid[r][c]); } };
+      while (queue.length) {
+        const p = queue.shift();
+        if (p.sp === 'row') for (let c = 0; c < COLS; c++) addCell(p.r, c);
+        if (p.sp === 'col') for (let r = 0; r < ROWS; r++) addCell(r, p.c);
+        if (p.sp === 'bomb') for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) addCell(p.r + dr, p.c + dc);
+        if (p.sp === 'rainbow') { const t = rnd(); grid.flat().forEach((q) => { if (q && q.t === t) addCell(q.r, q.c); }); }
+      }
+      for (const p of all) {
+        if (p.keep) { p.keep = false; continue; }
+        grid[p.r][p.c] = null;
+        p.el.classList.add('pop');
+        setTimeout(() => p.el.remove(), 260);
+        if (p.sp !== 'rainbow') need.forEach((c) => { if (c.t === p.t && c.got < c.n) c.got++; });
+      }
+      score += all.size * 10 * mult;
+      drawNeed();
+      if (all.size >= 6) play('yay'); else play('pat');
+      await wait(260);
+    };
+
+    const gravity = async () => {
+      for (let c = 0; c < COLS; c++) {
+        let w = ROWS - 1;
+        for (let r = ROWS - 1; r >= 0; r--) if (grid[r][c]) { const p = grid[r][c]; grid[r][c] = null; grid[w][c] = p; place(p, w, c); w--; }
+        for (let r = w, k = 1; r >= 0; r--, k++) { const p = make(r, c, rnd(), null, -k); requestAnimationFrame(() => requestAnimationFrame(() => place(p, r, c))); }
+      }
+      await wait(300);
+    };
+
+    const resolve = async (swapped = []) => {
+      let mult = 1;
+      for (;;) {
+        const runs = findRuns();
+        if (!runs.length) break;
+        const clear = new Set();
+        const count = new Map();
+        runs.forEach((run) => run.cells.forEach((p) => { clear.add(p); count.set(p, (count.get(p) || 0) + 1); }));
+        // Special cakes from big lines.
+        const makes = [];
+        for (const run of runs) {
+          const origin = run.cells.find((p) => swapped.includes(p)) || run.cells[Math.floor(run.cells.length / 2)];
+          const cross = run.cells.find((p) => count.get(p) > 1);
+          if (run.cells.length >= 5) makes.push([origin, 'rainbow']);
+          else if (cross) makes.push([cross, 'bomb']);
+          else if (run.cells.length === 4) makes.push([origin, run.dir]);
+        }
+        const done = new Set();
+        const keepers = [];
+        for (const [p, sp] of makes) {
+          if (done.has(p) || p.sp) continue;
+          done.add(p);
+          keepers.push([p, sp]);
+        }
+        keepers.forEach(([p]) => { p.keep = true; });
+        await blast(clear, mult);
+        keepers.forEach(([p, sp]) => { p.sp = sp; p.el.innerHTML = pieceHTML(p); p.el.classList.add('born'); grid[p.r][p.c] = p; });
+        await gravity();
+        mult += 1;
+        swapped = [];
+        if (mult > 2) floatText(mult > 4 ? 'Delicious!' : 'Sweet!');
+      }
+      if (!hasMove()) await shuffle();
+    };
+
+    const shuffle = async () => {
+      floatText('Shuffle!');
+      do {
+        const ps = grid.flat();
+        const ts = ps.map((p) => p.t).sort(() => Math.random() - 0.5);
+        ps.forEach((p, i) => { p.t = ts[i]; p.el.innerHTML = pieceHTML(p); });
+      } while (findRuns().length || !hasMove());
+      await wait(300);
+    };
+
+    const floatText = (t) => { const f = document.createElement('div'); f.className = 'stack-flash'; f.textContent = t; api.field.appendChild(f); setTimeout(() => f.remove(), 800); };
+
+    const won = () => need.length ? need.every((c) => c.got >= c.n) : score >= L.score;
+
+    const finish = async (win) => {
+      over = true;
+      if (win && moves > 0) { floatText('Sugar rush!'); score += moves * 60; moves = 0; drawNeed(); await wait(500); }
+      const stars = win ? 1 + (score >= L.stars[1] ? 1 : 0) + (score >= L.stars[2] ? 1 : 0) : 0;
+      if (win) {
+        g.matchStars[n] = Math.max(g.matchStars[n] || 0, stars);
+        if (n === g.matchLevel && n < LEVELS.length) g.matchLevel = n + 1;
+        api.wrap.querySelector('[data-best]').textContent = g.matchLevel;
+      }
+      const left = need.reduce((a, c) => a + Math.min(c.got, c.n), 0) / Math.max(1, need.reduce((a, c) => a + c.n, 0));
+      const pts = win ? 6 + stars * 4 : Math.floor((need.length ? left : score / L.score) * 6);
+      const r = reward('match', pts);
+      if (win) play('yay');
+      setTimeout(() => {
+        card(api, win
+          ? `<h2>Level ${n} done!</h2><div class="m3-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? 'on' : ''}">★</span>`).join('')}</div><p>${score.toLocaleString()} points</p>${r.html}<p class="small">${playsLine('match')}</p>`
+          : `<h2>Out of moves!</h2><p>So close. Have another go at level ${n}.</p>${r.html}<p class="small">${playsLine('match')}</p>`,
+        () => play_(win && n < LEVELS.length ? n + 1 : n), win && n < LEVELS.length ? `Level ${n + 1}` : 'Try again');
+        const btns = api.msg.querySelector('.btns');
+        const mapBtn = document.createElement('button');
+        mapBtn.className = 'pill'; mapBtn.textContent = 'Levels';
+        mapBtn.onclick = (e) => { e.stopPropagation(); map(); };
+        btns.prepend(mapBtn);
+      }, 400);
+    };
+
+    const trySwap = async (a, b) => {
+      if (busy || over || !a || !b || Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
+      busy = true;
+      sel = null; boardEl.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
+      swapCells(a, b);
+      play('tap');
+      await wait(200);
+      const rain = [a, b].find((p) => p.sp === 'rainbow');
+      if (rain) {
+        const other = rain === a ? b : a;
+        const set = new Set([rain]);
+        if (other.sp === 'rainbow') grid.flat().forEach((p) => set.add(p));
+        else grid.flat().forEach((p) => { if (p.t === other.t) { if (other.sp && p !== other) p.sp = other.sp === 'bomb' ? 'bomb' : Math.random() < 0.5 ? 'row' : 'col'; set.add(p); } });
+        rain.sp = null;
+        moves--;
+        await blast(set, 2);
+        await gravity();
+        await resolve();
+      } else if (a.sp && b.sp) {
+        moves--;
+        await blast(new Set([a, b]), 2);
+        await gravity();
+        await resolve();
+      } else if (findRuns().length) {
+        moves--;
+        await resolve([a, b]);
+      } else {
+        swapCells(a, b);
+        await wait(200);
+        busy = false;
+        return;
+      }
+      drawNeed();
+      busy = false;
+      if (won()) finish(true);
+      else if (moves <= 0) finish(false);
+    };
+
+    let sel = null;
+    let start = null;
+    const cellAt = (e) => {
+      const rect = boardEl.getBoundingClientRect();
+      const c = Math.floor((e.clientX - rect.left) / size);
+      const r = Math.floor((e.clientY - rect.top) / size);
+      return r >= 0 && r < ROWS && c >= 0 && c < COLS ? grid[r][c] : null;
+    };
+    boardEl.onpointerdown = (e) => {
+      if (busy || over) return;
+      e.preventDefault();
+      const p = cellAt(e);
+      if (!p) return;
+      start = { x: e.clientX, y: e.clientY, p };
+      if (sel && sel !== p && Math.abs(sel.r - p.r) + Math.abs(sel.c - p.c) === 1) { const a = sel; start = null; trySwap(a, p); return; }
+      boardEl.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
+      sel = p; p.el.classList.add('sel');
+    };
+    boardEl.onpointermove = (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x; const dy = e.clientY - start.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < size * 0.35) return;
+      const p = start.p; start = null;
+      const [dr, dc] = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [Math.sign(dy), 0];
+      const q = grid[p.r + dr] && grid[p.r + dr][p.c + dc];
+      if (q) trySwap(p, q);
+    };
+    boardEl.onpointerup = () => { start = null; };
+    boardEl.style.touchAction = 'none';
+    // For testing: lets a script play a move.
+    api.wrap._m3 = { grid, trySwap, LEVEL: L, need };
+  };
+  map();
 }
 
 // ---------- Coffee Rush ----------
@@ -276,17 +557,17 @@ export function openCoffeeRush(onClose) {
 
 // ---------- the games menu ----------
 export function openGames(onClose) {
-  const row = (key, title, what, art, best) => {
+  const row = (key, title, what, art, best, bestLabel = 'Best') => {
     const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
-      <span class="game-txt"><b>${title}</b><small>${what}</small><small>Best: ${best || 0}</small></span>
+      <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
       <span class="game-left ${left ? '' : 'none'}">${left ? `${left} reward ${left === 1 ? 'game' : 'games'}` : 'Just for fun'}</span></button>`;
   };
   const g = G.state.games;
   const m = openModal(`<h2>Games corner</h2><p class="hint">Each game gives hearts and coins for its first ${REWARDED_PLAYS} plays every day.</p>
     <div class="game-list">
       ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
-      ${row('match', 'Cake Match', 'Find the matching fruit cakes.', cakeSVG(CAKES[0]), g.matchBest)}
+      ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
       ${row('coffee', 'Coffee Rush', 'Make drinks for thirsty cows.', cupSVG(['espresso', 'milk', 'cream']), g.coffeeBest)}
     </div><div class="btns"><button class="pill" data-x>Close</button></div>`, { onClose });
   const root = m;
