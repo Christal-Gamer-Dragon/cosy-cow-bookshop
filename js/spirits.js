@@ -72,6 +72,14 @@ export function pedestalSVG(inner = '') {
     <path d="M22 84 H58 L54 120 H26Z" fill="#fff6ea" ${st(2.2)}/><path d="M28 90 V114 M40 90 V116 M52 90 V114" stroke="#f1dfc2" stroke-width="3"/>
     <rect x="14" y="118" width="52" height="8" rx="3" fill="#f4c752" ${st(2)}/>
     <ellipse cx="40" cy="84" rx="24" ry="6" fill="#f4c752" ${st(2)}/><ellipse cx="40" cy="82" rx="20" ry="4.4" fill="#fff6ea" ${st(1.4)}/>
-    ${inner ? `<g transform="translate(14 27) scale(.65)">${inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>` : `<text x="40" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#b9a090" font-family="sans-serif">empty</text>`}</svg>`;
+    ${inner ? `<g transform="translate(10 20) scale(.75)">${inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>` : `<text x="40" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#b9a090" font-family="sans-serif">empty</text>`}</svg>`;
 }
 
+
+// ---------- the display pedestal (furniture) ----------
+// The apartment sets get() so the pedestal always shows the spirit picked in the save.
+export const SPIRIT_VIEW = { get: () => null };
+export const PEDESTAL = { id: 'spirit-pedestal', name: 'Spirit display pedestal', set: null, group: 'spirits', kind: 'floor', hearts: 30, w: 14 };
+export const PEDESTAL_ART = {
+  'spirit-pedestal': () => { const sp = SPIRITS.find((x) => x.id === SPIRIT_VIEW.get()); return pedestalSVG(sp ? spiritSVG(sp) : ''); },
+};

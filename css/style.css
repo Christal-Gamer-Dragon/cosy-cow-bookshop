@@ -914,3 +914,5 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .help-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff4f8; border: 2px solid #f3d6dc; display: grid; place-items: center; font-size: 18px; }
 .help-card .btns { display: flex; justify-content: center; margin-top: 10px; }
 .help-card .btns .pill { min-width: 140px; }
+.buy.on{background:#ffe3ee;color:#e06b99}
+.set-card.spirits .set-thumb svg{max-height:88%}

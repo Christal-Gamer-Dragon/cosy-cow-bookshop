@@ -1,10 +1,12 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051942';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051942';
-import { furnitureSVG } from './art.js?v=202612051942';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051942';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051942';
-import { renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051942';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051943';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051943';
+import { furnitureSVG } from './art.js?v=202612051943';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051943';
+import { play } from './audio.js?v=202612051943';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051943';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW } from './spirits.js?v=202612051943';
+import { renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051943';
 
 let mode = 'storage';
 let selected = null;
@@ -40,6 +42,7 @@ export function renderRoom() {
   }
   renderPet(box, openFurnitureShop);
   $('#itemTools').classList.toggle('hidden', !selected || !a.placed.some((p) => p.uid === selected));
+  spiritBtn();
 }
 
 function startDrag(e, p, el) {
@@ -48,6 +51,7 @@ function startDrag(e, p, el) {
   selected = p.uid;
   $$('.ritem').forEach((x) => x.classList.toggle('selected', x === el));
   $('#itemTools').classList.remove('hidden');
+  spiritBtn();
   const rect = $('#room').getBoundingClientRect();
   drag = { p, el, rect, sx: e.clientX, sy: e.clientY, ox: p.x, oy: p.y, moved: false };
   el.setPointerCapture?.(e.pointerId);
@@ -108,6 +112,33 @@ function itemRow(f) {
     <button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button></div>`;
 }
 
+// The pedestal shows whichever spirit the player picked.
+SPIRIT_VIEW.get = () => (G.state.spirits && G.state.spirits.shown) || null;
+function spiritBtn() {
+  const p = G.state.apartment.placed.find((x) => x.uid === selected);
+  $('#spiritBtn').classList.toggle('hidden', !p || p.id !== 'spirit-pedestal');
+}
+const spiritState = () => { const s = G.state; if (!s.spirits) s.spirits = { owned: [], shown: null }; return s.spirits; };
+
+function spiritsHTML() {
+  const s = G.state;
+  const sp = spiritState();
+  const shown = SPIRITS.find((x) => x.id === sp.shown);
+  const hasPed = (s.apartment.owned['spirit-pedestal'] || 0) > 0;
+  let html = `<button class="pill small back-btn" data-view="grid">‹ All collections</button>`;
+  html += `<div class="set-banner"><div class="set-thumb">${furnitureSVG('spirit-pedestal', COWS)}</div><div><h3>Spirit plushies</h3><div class="sub">Collect fuzzy spirits and show one at a time on your display pedestal. ${shown ? `<b>${esc(shown.name)}</b> is on display.` : hasPed ? 'Tap Display on a spirit you own.' : 'Get the pedestal first, then collect spirits.'}</div></div></div>`;
+  html += groupItems({ id: 'spirits', group: true }).map(itemRow).join('');
+  html += `<div class="section-title">Spirits <span class="coin-note">(${sp.owned.length} of ${SPIRITS.length} collected)</span></div>`;
+  html += SPIRITS.map((x) => {
+    const own = sp.owned.includes(x.id);
+    const btn = !own ? `<button class="buy pink" data-spiritbuy="${x.id}" ${s.hearts < x.hearts ? 'disabled' : ''}>${ico('heart')} ${x.hearts}</button>`
+      : sp.shown === x.id ? `<button class="buy on" data-spiritshow="" title="Take off display">On display</button>`
+        : `<button class="buy" data-spiritshow="${x.id}">Display</button>`;
+    return `<div class="row cat-item"><div class="thumb">${spiritSVG(x)}</div><div class="grow"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.theme)} spirit${own ? ' · Yours!' : ''}</div></div>${btn}</div>`;
+  }).join('');
+  return html;
+}
+
 function gridHTML() {
   const s = G.state;
   const a = s.apartment;
@@ -116,6 +147,8 @@ function gridHTML() {
   const pet = pets[0] && pets[0].p;
   let html = `<p class="hint">Pick a collection to shop. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p><div class="set-grid">`;
   html += `<button class="set-card pets" data-view="pets"><span class="badge-new">New!</span><div class="set-thumb">${petSVG(pet || PETS.find((p) => p.id === 'cat-calico'))}</div><b>Pets</b><span class="set-prog">${pets.length ? pets.map((x) => `${esc(x.st.name)} ${fedToday(x.kind)}/${FEEDS_PER_DAY}`).join(' · ') + ' treats' : 'Adopt a friend'}</span></button>`;
+  { const sp = spiritState(); const sh = SPIRITS.find((x) => x.id === sp.shown) || SPIRITS.find((x) => x.id === 'puffscale');
+    html += `<button class="set-card spirits" data-view="spirits"><span class="badge-new">New!</span><div class="set-thumb">${spiritSVG(sh)}</div><b>Spirits</b><span class="set-prog">${sp.owned.length} of ${SPIRITS.length} collected</span></button>`; }
   for (const g of shopGroups()) {
     const items = groupItems(g);
     if (!items.length) continue;
@@ -166,6 +199,7 @@ function petsHTML() {
 
 function catalogHTML() {
   if (shopView === 'pets') return petsHTML();
+  if (shopView === 'spirits') return spiritsHTML();
   if (shopView !== 'grid') return setHTML(shopView);
   return gridHTML();
 }
@@ -184,6 +218,21 @@ export function openFurnitureShop(view) {
     if (b.id === 'shopDone') { closeModal(); mode = 'storage'; renderAptPanel(); return; }
     if (b.dataset.rename) { renamePet(b.dataset.rename, () => openFurnitureShop('pets')); return; }
     if (b.dataset.adopt) { openAdopt(() => { shopView = 'pets'; }); return; }
+    if (b.dataset.spiritbuy) {
+      const x = SPIRITS.find((q) => q.id === b.dataset.spiritbuy);
+      const sp = spiritState();
+      if (!x || sp.owned.includes(x.id) || G.state.hearts < x.hearts) return;
+      G.state.hearts -= x.hearts;
+      sp.owned.push(x.id);
+      if (!sp.shown) sp.shown = x.id;
+      play('yay'); save(); changed('hearts'); changed('apartment');
+      toast(`${esc(x.name)} joined your collection!${(G.state.apartment.owned['spirit-pedestal'] || 0) ? '' : ' Get a pedestal to show it off.'}`);
+      redraw(true); return;
+    }
+    if (b.dataset.spiritshow !== undefined) {
+      spiritState().shown = b.dataset.spiritshow || null;
+      save(); changed('apartment'); renderRoom(); redraw(true); return;
+    }
     if (b.dataset.treat) {
       const t = TREATS.find((x) => x.id === b.dataset.treat);
       if (buyTreat(t.id)) { toast(`Bought a ${esc(t.name.toLowerCase())}.`); redraw(true); }
@@ -274,6 +323,7 @@ export function bindApartment() {
     const p = G.state.apartment.placed.find((x) => x.uid === selected);
     if (p) { p.flip = !p.flip; save(); renderRoom(); }
   });
+  $('#spiritBtn').addEventListener('click', () => openFurnitureShop('spirits'));
   $('#storeBtn').addEventListener('click', () => {
     if (selected) { storeItem(selected); selected = null; }
   });
