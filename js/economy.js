@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612051520';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612051528';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -64,6 +64,11 @@ export function bloomedFlowers(s) {
   return ((s.patio && s.patio.slots) || []).filter((x) => x && x.rewarded).length;
 }
 
+// Each Book Fair hosted adds 15% to every sale, forever.
+export const FAIR_BONUS = 0.15;
+export function fairMult(s) { return 1 + FAIR_BONUS * (s.fairs || 0); }
+export function canHostFair(s) { return !nextLockedShelf(s) && starInfo(s.reviewPoints).stars >= 5; }
+
 export function decorMult(s) {
   return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s);
 }
@@ -72,7 +77,7 @@ export function decorMult(s) {
 export function avgSale(s) {
   const shelves = unlockedShelves(s);
   const mean = shelves.reduce((a, sh) => a + shelfPrice(s, sh.id), 0) / shelves.length;
-  return mean * tipMult(s) * (1 + secondBookChance(s)) * decorMult(s);
+  return mean * tipMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
 }
 
 export function arrivalSeconds(s) {

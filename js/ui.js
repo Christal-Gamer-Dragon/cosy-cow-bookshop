@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612051520';
+import { ICONS } from './art.js?v=202612051528';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -88,8 +88,10 @@ export function confetti(n = 60) {
 
 export function starsHTML(stars) {
   let h = '';
+  const sup = Math.max(0, Math.floor(stars) - 5); // stars 6 to 10 turn the gold stars pink, one by one
   for (let i = 1; i <= 5; i++) {
-    if (stars >= i) h += ico('star');
+    if (i <= sup) h += ico('starSuper');
+    else if (stars >= i) h += ico('star');
     else if (stars >= i - 0.5) h += ico('starHalf');
     else h += ico('starEmpty');
   }

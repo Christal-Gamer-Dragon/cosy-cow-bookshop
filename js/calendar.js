@@ -1,12 +1,12 @@
 // Daily gift calendar: open the game on any day to claim the next gift. Days don't have to be in a row.
 // Every few days there's an exclusive piece of wall art or furniture you can only get here.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612051520';
-import { FURNITURE } from './data.js?v=202612051520';
-import { ICONS } from './art.js?v=202612051520';
-import { F2 } from './furniture2.js?v=202612051520';
-import { heart } from './cowstyles.js?v=202612051520';
-import { $, money, ico, esc, openModal, closeModal, confetti, toast } from './ui.js?v=202612051520';
-import { play } from './audio.js?v=202612051520';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612051528';
+import { FURNITURE } from './data.js?v=202612051528';
+import { ICONS } from './art.js?v=202612051528';
+import { F2 } from './furniture2.js?v=202612051528';
+import { heart } from './cowstyles.js?v=202612051528';
+import { $, money, ico, esc, openModal, closeModal, confetti, toast } from './ui.js?v=202612051528';
+import { play } from './audio.js?v=202612051528';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
@@ -44,6 +44,28 @@ export const CAL_ITEMS = [
       <path d="M18 30 Q18 18 28 18 Q38 18 38 30Z" fill="#fff" ${st(1.8)}/><path d="M38 22 Q44 22 42 28" stroke="${OUT}" stroke-width="1.6" fill="none"/><path d="M18 22 L12 18" stroke="${OUT}" stroke-width="1.8"/>${heart(28, 25, 6, '#ff8fb1')}
       <path d="M46 30 L48 22 H62 L64 30Z" fill="#fff6e6" ${st(1.6)}/><path d="M46 22 Q55 14 64 22" fill="#ffc9d9" ${st(1.6)}/><circle cx="55" cy="15" r="2.4" fill="#ff5c7a" ${st(1)}/>
       <ellipse cx="28" cy="48" rx="9" ry="2.4" fill="#fff" ${st(1.4)}/><ellipse cx="52" cy="48" rx="9" ry="2.4" fill="#fff" ${st(1.4)}/></svg>` },
+  // Added later: five more login-only pieces.
+  { id: 'cal-milklamp', name: 'Milk bottle lamp', kind: 'floor', w: 10,
+    svg: () => `<svg viewBox="0 0 40 90"><ellipse cx="20" cy="86" rx="12" ry="3" fill="rgba(107,74,63,.18)"/><path d="M20 40 V82" stroke="${OUT}" stroke-width="3"/><ellipse cx="20" cy="83" rx="9" ry="3" fill="#ffc9d9" ${st(2)}/>
+      <circle cx="20" cy="22" r="17" fill="rgba(255,243,176,.45)"/><path d="M13 10 H27 V14 Q32 18 32 26 V40 Q32 44 28 44 H12 Q8 44 8 40 V26 Q8 18 13 14Z" fill="#fffdf6" ${st(2.2)}/>
+      <rect x="12" y="6" width="16" height="5" rx="2" fill="#ff8fb1" ${st(1.6)}/><path d="M8 30 H32 V36 H8Z" fill="#a9c8f5"/><path d="M8 30 H32 M8 36 H32" ${st(1.2)}/><ellipse cx="15" cy="26" rx="2" ry="4" fill="#fff8cc"/>${heart(20, 40, 5, '#ff8fb1')}</svg>` },
+  { id: 'cal-cowclock', name: 'Cow face wall clock', kind: 'wall', w: 11,
+    svg: () => `<svg viewBox="0 0 60 60"><path d="M12 16 L6 6 L18 11 M48 16 L54 6 L42 11" fill="#fff4d6" ${st(2)}/><ellipse cx="9" cy="24" rx="7" ry="4" fill="#ffc9d9" ${st(2)}/><ellipse cx="51" cy="24" rx="7" ry="4" fill="#ffc9d9" ${st(2)}/>
+      <circle cx="30" cy="32" r="22" fill="#fff" ${st(2.4)}/><path d="M14 20 Q20 12 28 14 Q26 24 16 26Z" fill="${OUT}"/><circle cx="44" cy="40" r="4" fill="${OUT}"/>
+      ${[0, 90, 180, 270].map((a) => `<circle cx="${(30 + 17 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(32 - 17 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="1.8" fill="#ff8fb1"/>`).join('')}
+      <path d="M30 32 V20 M30 32 L38 36" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="32" r="2" fill="${OUT}"/></svg>` },
+  { id: 'cal-daisyrug', name: 'Daisy rug', kind: 'rug', w: 26,
+    svg: () => `<svg viewBox="0 0 120 40"><g transform="translate(60 20) scale(1 .42)">${Array.from({ length: 10 }, (_, i) => `<ellipse rx="13" ry="26" transform="rotate(${i * 36}) translate(0 -28)" fill="#fff" ${st(2.6)}/>`).join('')}<circle r="22" fill="#ffd36e" ${st(2.6)}/>${heart(0, 2, 16, '#ff8fb1')}</g></svg>` },
+  { id: 'cal-beanbag', name: 'Strawberry milk beanbag', kind: 'floor', w: 17,
+    svg: () => `<svg viewBox="0 0 80 64"><ellipse cx="40" cy="60" rx="32" ry="4" fill="rgba(107,74,63,.18)"/><path d="M8 54 C2 30 22 12 40 14 C60 12 80 30 72 54 Q40 64 8 54Z" fill="#ffc9d9" ${st(2.4)}/>
+      <path d="M20 40 Q40 30 60 40" stroke="#ff9fbd" stroke-width="4" fill="none" stroke-linecap="round"/>${[[22, 26], [50, 22], [62, 44], [30, 50]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2.4" fill="#fff" ${st(1)}/>`).join('')}
+      <g transform="translate(46 32) rotate(-14)"><rect width="18" height="13" rx="1.5" fill="#9fd8c4" ${st(1.6)}/><path d="M9 0 V13" ${st(1.2)}/></g></svg>` },
+  { id: 'cal-planthanger', name: 'Hanging heart planter', kind: 'wall', w: 10,
+    svg: () => `<svg viewBox="0 0 44 80"><path d="M22 2 L8 44 M22 2 L36 44 M22 2 V44" stroke="#c9a27a" stroke-width="1.6"/><circle cx="22" cy="3" r="2.6" fill="none" stroke="${OUT}" stroke-width="1.6"/>
+      ${[16, 26].map((y) => `<path d="M${22 - (y - 2) * 0.33} ${y} Q22 ${y + 4} ${22 + (y - 2) * 0.33} ${y}" stroke="#c9a27a" stroke-width="1.4" fill="none"/>`).join('')}
+      <path d="M8 44 Q4 56 10 64 Q22 74 34 64 Q40 56 36 44Z" fill="#ffd6e2" ${st(2.2)}/>${heart(22, 58, 9, '#ff8fb1')}
+      <path d="M12 44 Q6 30 14 26 M22 44 Q20 28 24 22 M32 44 Q40 32 34 26" stroke="#6cbf5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      ${[[13, 30], [23, 26], [34, 30], [9, 38], [36, 38]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2" fill="#8fd16f" ${st(1)}/>`).join('')}<path d="M10 66 Q6 74 8 78 M34 66 Q38 72 36 78" stroke="#6cbf5c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>` },
 ];
 for (const it of CAL_ITEMS) {
   if (!FURNITURE.find((f) => f.id === it.id)) FURNITURE.push({ id: it.id, name: it.name, set: 'calendar', kind: it.kind, hearts: 0, w: it.w, exclusive: true });
@@ -52,11 +74,12 @@ export const CAL_ART = Object.fromEntries(CAL_ITEMS.map((x) => [x.id, x.svg]));
 for (const it of CAL_ITEMS) F2[it.id] = it.svg;
 
 // 28 gifts, then it starts again (with hearts instead of exclusives you already have).
-const ITEM_DAYS = { 4: 0, 7: 1, 11: 2, 14: 3, 18: 4, 21: 5, 25: 6, 28: 7 };
+// 13 exclusives: 4 in the first week, then 3 in each week after. The numbers point into CAL_ITEMS.
+const ITEM_DAYS = { 2: 8, 4: 0, 6: 9, 7: 1, 9: 10, 11: 2, 14: 3, 16: 11, 18: 4, 21: 5, 23: 12, 25: 6, 28: 7 };
 export function giftFor(n) { // n is 1..28
   if (ITEM_DAYS[n] != null) return { item: CAL_ITEMS[ITEM_DAYS[n]].id };
   if (n % 3 === 0) return { minutes: 10 + n }; // coins: this many minutes of shop sales
-  return { hearts: 5 + Math.floor(n / 2) };
+  return { hearts: 7 + Math.floor(n / 2) };
 }
 
 function cal() {

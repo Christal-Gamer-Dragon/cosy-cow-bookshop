@@ -1,16 +1,16 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051520';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051520';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051520';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612051528';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051528';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612051528';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051520';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051520';
-import { COUNTERS } from './counters.js?v=202612051520';
-import { CHURNS } from './churns.js?v=202612051520';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051520';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051520';
-import { play } from './audio.js?v=202612051520';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051528';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051528';
+import { COUNTERS } from './counters.js?v=202612051528';
+import { CHURNS } from './churns.js?v=202612051528';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051528';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612051528';
+import { play } from './audio.js?v=202612051528';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -67,9 +67,9 @@ function renderDecor() {
     html += `<div class="swatch-head">${label}</div><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
-      html += `<button class="swatch ${cur === it.id ? 'on' : ''}" data-shopsurface="${kind}:${it.id}">
+      html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${it.fair && !has ? 'locked' : ''}" data-shopsurface="${kind}:${it.id}">
         <div class="sw ${kind === 'wall' ? 'wp-' : 'fl-'}${it.id}"></div>
-        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : `${ico('heart')} ${it.hearts}`}</div></button>`;
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : `${ico('heart')} ${it.hearts}`}</div></button>`;
     }
     html += '</div>';
   }
@@ -388,7 +388,7 @@ function renderShelves() {
 
 function renderUpgrades() {
   const s = G.state;
-  let html = `<p class="hint">Upgrades make the shop cosier. Every purchase also earns review points toward your star rating.</p>`;
+  let html = fairCard(s) + `<p class="hint">Upgrades make the shop cosier. Every purchase also earns review points toward your star rating.</p>`;
   for (const u of UPGRADES) {
     const lvl = s.upgrades[u.id] || 0;
     const c = E.upgradeCost(s, u.id);
@@ -397,6 +397,50 @@ function renderUpgrades() {
       ${c == null ? '<span class="lvl">Maxed</span>' : `<button class="buy" data-upgrade="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`;
   }
   $('#panel').innerHTML = html;
+}
+
+export const FAIR_ICON = `<svg viewBox="0 0 60 50" class="fair-ico"><path d="M6 20 L30 6 L54 20Z" fill="#ff8fb1" stroke="#6b4a3f" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 20 V44 M46 20 V44" stroke="#6b4a3f" stroke-width="2.4"/><path d="M6 20 Q12 26 18 20 Q24 26 30 20 Q36 26 42 20 Q48 26 54 20" fill="#fff" stroke="#6b4a3f" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="30" width="24" height="14" rx="2" fill="#ffd36e" stroke="#6b4a3f" stroke-width="2"/><rect x="21" y="26" width="5" height="10" fill="#9fd8c4" stroke="#6b4a3f" stroke-width="1.4"/><rect x="27" y="24" width="5" height="12" fill="#b9a3ec" stroke="#6b4a3f" stroke-width="1.4"/><rect x="33" y="27" width="5" height="9" fill="#a9c8f5" stroke="#6b4a3f" stroke-width="1.4"/><path d="M30 6 V1" stroke="#6b4a3f" stroke-width="2"/><path d="M30 1 L37 3 L30 5Z" fill="#ffd36e" stroke="#6b4a3f" stroke-width="1.2"/></svg>`;
+const PRIZE_NAMES = { 1: 'Book Fair bunting wallpaper', 2: 'Prize ribbon checker floor', 3: 'Golden fair stars wallpaper' };
+
+function fairCard(s) {
+  const n = s.fairs || 0;
+  const bonus = Math.round(E.FAIR_BONUS * 100);
+  const stars = E.starInfo(s.reviewPoints).stars;
+  const shelvesLeft = SHELVES.filter((sh) => !E.isUnlocked(s, sh.id)).length;
+  const ready = E.canHostFair(s);
+  const need = [];
+  if (shelvesLeft) need.push(`unlock ${shelvesLeft} more shelf${shelvesLeft > 1 ? 'ves' : ''}`);
+  if (stars < 5) need.push('reach 5 stars');
+  const prize = PRIZE_NAMES[n + 1];
+  return `<div class="fair-card ${ready ? 'ready' : ''}">${FAIR_ICON}<div class="grow">
+    <div class="name">Book Fair${n ? ` <span class="fair-count">${n} hosted</span>` : ''}</div>
+    <div class="sub">Host a big fair to sell everything off and start fresh, with <b>+${bonus}% on every sale forever</b>${prize ? ` and the <b>${prize}</b>` : ''}.${n ? ` Your fairs give +${bonus * n}% right now.` : ''}</div>
+    ${ready ? '' : `<div class="lvl">To host: ${need.join(' and ')}</div>`}</div>
+    <button class="buy pink" data-fair="1" ${ready ? '' : 'disabled'}>Host</button></div>`;
+}
+
+function confirmFair() {
+  const s = G.state;
+  const bonus = Math.round(E.FAIR_BONUS * 100);
+  openModal(`<div class="fair-big">${FAIR_ICON}</div><h2>Host Book Fair ${(s.fairs || 0) + 1}?</h2>
+    <p>Every cow in town comes to buy your books! Afterwards you start a fresh little shop that sells <b>${bonus}% more</b>, forever.</p>
+    <div class="fair-lists"><div><b>Starts fresh</b><br>Coins, shelves, restocks, upgrades</div>
+    <div><b>You keep</b><br>Stars, hearts, home, patio, decor, cows met, stickers and games</div></div>
+    <p class="small">You also get hearts and 300 review points. A backup is saved first, just in case.</p>
+    <div class="btns"><button class="pill" id="fairNo">Not yet</button><button class="pill go" id="fairYes">Host the fair!</button></div>`);
+  $('#fairNo').onclick = closeModal;
+  $('#fairYes').onclick = () => {
+    const r = hostBookFair();
+    closeModal();
+    if (!r) return;
+    clearCows();
+    confetti(120);
+    const prize = r.prize ? `<p>You won the <b>${PRIZE_NAMES[r.fairs]}</b>! Find it in the decor list.</p>` : '';
+    openModal(`<div class="fair-big">${FAIR_ICON}</div><h2>What a fair!</h2><p>The whole town came. Your shop now sells <b>+${bonus * r.fairs}%</b> more on every book.</p>
+      <div class="big-reward"><span>${ico('heart')} +${r.hearts}</span></div>${prize}
+      <div class="btns"><button class="pill go" id="fairDone">Open the new shop</button></div>`);
+    $('#fairDone').onclick = closeModal;
+  };
 }
 
 function renderCowlection() {
@@ -440,6 +484,7 @@ export function bindShop() {
     if (b.dataset.restock) restock(b.dataset.restock);
     else if (b.dataset.unlock) unlockShelf(b.dataset.unlock);
     else if (b.dataset.upgrade) buyUpgrade(b.dataset.upgrade);
+    else if (b.dataset.fair) confirmFair();
     else if (b.dataset.churnstyle) {
       if (!buyShopStyle('churn', b.dataset.churnstyle, CHURNS)) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
       renderChurn();
@@ -452,7 +497,8 @@ export function bindShop() {
     }
     else if (b.dataset.shopsurface) {
       const [kind, id] = b.dataset.shopsurface.split(':');
-      if (!buySurface(kind, id, 'shop')) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
+      const it = (kind === 'wall' ? WALLPAPERS : FLOORS).find((x) => x.id === id);
+      if (!buySurface(kind, id, 'shop')) toast(it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
       applyShopLook();
       renderPanel();
     }

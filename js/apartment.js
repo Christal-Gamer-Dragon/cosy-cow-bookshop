@@ -1,8 +1,8 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051520';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051520';
-import { furnitureSVG } from './art.js?v=202612051520';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons } from './ui.js?v=202612051520';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051528';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051528';
+import { furnitureSVG } from './art.js?v=202612051528';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons } from './ui.js?v=202612051528';
 
 let mode = 'storage';
 let selected = null;
@@ -139,9 +139,9 @@ export function renderAptPanel() {
     html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
-      html += `<button class="swatch ${cur === it.id ? 'on' : ''}" data-surface="${it.id}">
+      html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${it.fair && !has ? 'locked' : ''}" data-surface="${it.id}">
         <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>
-        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : `${ico('heart')} ${it.hearts}`}</div></button>`;
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : `${ico('heart')} ${it.hearts}`}</div></button>`;
     }
     html += '</div>';
   }
@@ -181,7 +181,8 @@ export function bindApartment() {
       if (item) { selected = item.uid; renderRoom(); }
     } else if (b.dataset.surface) {
       const kind = mode === 'wallpaper' ? 'wall' : 'floor';
-      if (!buySurface(kind, b.dataset.surface)) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
+      const it = (kind === 'wall' ? WALLPAPERS : FLOORS).find((x) => x.id === b.dataset.surface);
+      if (!buySurface(kind, b.dataset.surface)) toast(it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in the shop's Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
     }
   });
   $('#flipBtn').addEventListener('click', () => {

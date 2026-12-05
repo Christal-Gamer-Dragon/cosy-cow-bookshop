@@ -1,16 +1,17 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051520';
-import { loadBest, askPersist } from './save.js?v=202612051520';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051520';
-import { ICONS, setCowStyle } from './art.js?v=202612051520';
-import { sound } from './audio.js?v=202612051520';
-import { music } from './music.js?v=202612051520';
-import { openCalendar, canClaim } from './calendar.js?v=202612051520';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051520';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051520';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051520';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051520';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051520';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051528';
+import { loadBest, askPersist } from './save.js?v=202612051528';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051528';
+import { ICONS, setCowStyle } from './art.js?v=202612051528';
+import { sound } from './audio.js?v=202612051528';
+import { music } from './music.js?v=202612051528';
+import { openCalendar, canClaim } from './calendar.js?v=202612051528';
+import { checkStickers } from './stickers.js?v=202612051528';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051528';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051528';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051528';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051528';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051528';
 
 let view = 'shop';
 let last = performance.now();
@@ -141,6 +142,8 @@ async function boot() {
   else if (!state.settings.guideSeen) setTimeout(() => startTour(() => { if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs); }), 600);
   else if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs);
   else if (!state.settings.cloudCode && !state.settings.cloudPrompted && state.totals.cows > 20) cloudPrompt();
+  // Stickers are checked every few seconds, but not while the first-time guide is open.
+  setInterval(() => { if (state.settings.tourDone && !document.querySelector('.stack-wrap, .mg-wrap')) checkStickers(); }, 3000);
   // The daily gift waits until any welcome pop-ups are closed.
   let quiet = 0;
   const giftTimer = setInterval(() => {

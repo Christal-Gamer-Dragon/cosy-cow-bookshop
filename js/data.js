@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051520';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051528';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -33,6 +33,8 @@ export const COWS = [
     blurb: 'Believes in dragons, quietly and firmly.' },
   { id: 'matcha', name: 'Matcha Cow', base: '#fbfff8', spot: '#a8d68c', snout: '#ffd1c9', acc: 'leaf', fav: 'nature', shelf: 'nature',
     blurb: 'Smells faintly of green tea and clover.' },
+  { id: 'katrina', name: 'Katrina Cow', base: '#3b4672', spot: '#8fa8e6', snout: '#ffd6e2', acc: 'spider-dangle', fav: 'spooky', shelf: 'spooky',
+    blurb: 'Inky blue and fond of spooky stories. Her spider friend dangles along on a silver thread.' },
 ];
 
 // Rare visitors: they turn up now and then and leave a few extra hearts.
@@ -130,7 +132,7 @@ export const UPGRADES = [
 ];
 export const UPGRADE_GROWTH = 1.5;
 
-// Star rating: review points needed for each half star from 1 to 5.
+// Star rating: review points needed for each half star from 1 to 5, then whole super stars up to 10.
 export const STAR_STEPS = [
   { stars: 1, points: 0, mult: 1 },
   { stars: 1.5, points: 20, mult: 1.5 },
@@ -141,6 +143,12 @@ export const STAR_STEPS = [
   { stars: 4, points: 700, mult: 3.4 },
   { stars: 4.5, points: 1100, mult: 3.5 },
   { stars: 5, points: 1600, mult: 3.6 },
+  // Super stars, a long-term goal after 5 stars.
+  { stars: 6, points: 2400, mult: 3.8 },
+  { stars: 7, points: 3400, mult: 4.0 },
+  { stars: 8, points: 4600, mult: 4.2 },
+  { stars: 9, points: 6000, mult: 4.4 },
+  { stars: 10, points: 8000, mult: 4.6 },
 ];
 
 // Apartment furniture. kind: 'floor' items stand on the floor, 'wall' items hang on the wall, 'rug' lies flat.
@@ -187,6 +195,9 @@ export const WALLPAPERS = [
   { id: 'katrina-stars', name: 'Katrina midnight stars', hearts: 25 },
   { id: 'katrina-damask-blue', name: 'Katrina bats and moons (blue-black)', hearts: 30 },
   { id: 'katrina-stars-blue', name: 'Katrina midnight stars (blue-black)', hearts: 25 },
+  // Book Fair prizes. You can't buy these, you win them by hosting fairs.
+  { id: 'fair-bunting', name: 'Book Fair bunting', hearts: 0, fair: 1 },
+  { id: 'fair-stars', name: 'Golden fair stars', hearts: 0, fair: 3 },
 ];
 
 export const FLOORS = [
@@ -203,6 +214,7 @@ export const FLOORS = [
   { id: 'katrina-ebony', name: 'Katrina ebony planks', hearts: 20 },
   { id: 'katrina-checker-blue', name: 'Katrina ice-blue checker (blue-black)', hearts: 25 },
   { id: 'katrina-ebony-blue', name: 'Katrina inkwood planks (blue-black)', hearts: 20 },
+  { id: 'fair-ribbon', name: 'Prize ribbon checker', hearts: 0, fair: 2 },
 ];
 
 // Words for cloud codes. Four of these plus four digits make a code that is hard to guess.

@@ -1,5 +1,5 @@
-import { F2 } from './furniture2.js?v=202612051520';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612051520';
+import { F2 } from './furniture2.js?v=202612051528';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051528';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -265,6 +265,7 @@ export const ICONS = {
   heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C4 15 1 10 4 6 C6.5 3 10 4 12 7 C14 4 17.5 3 20 6 C23 10 20 15 12 21Z" fill="#ff8fab" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="8" cy="8" rx="2" ry="1.3" fill="#fff" opacity=".7"/></svg>`,
   star: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 l2.8 6 6.5 .7 -4.9 4.4 1.4 6.4 L12 16.8 6.2 20 7.6 13.6 2.7 9.2 9.2 8.5Z" fill="#ffd36e" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   starHalf: `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="hs"><stop offset="50%" stop-color="#ffd36e"/><stop offset="50%" stop-color="#f3e6d6"/></linearGradient></defs><path d="M12 2.5 l2.8 6 6.5 .7 -4.9 4.4 1.4 6.4 L12 16.8 6.2 20 7.6 13.6 2.7 9.2 9.2 8.5Z" fill="url(#hs)" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  starSuper: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 l2.8 6 6.5 .7 -4.9 4.4 1.4 6.4 L12 16.8 6.2 20 7.6 13.6 2.7 9.2 9.2 8.5Z" fill="#ff8fc4" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 9.5 l1 -2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12.5" r="1.6" fill="#fff6b0"/></svg>`,
   starEmpty: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 l2.8 6 6.5 .7 -4.9 4.4 1.4 6.4 L12 16.8 6.2 20 7.6 13.6 2.7 9.2 9.2 8.5Z" fill="#f3e6d6" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   churn: `<svg viewBox="0 0 60 80" aria-hidden="true"><rect x="18" y="2" width="24" height="8" rx="3" fill="#cfd8e3" stroke="${OUT}" stroke-width="2.5"/>
     <path d="M14 14 Q30 6 46 14 L50 70 Q30 80 10 70Z" fill="#e8eef5" stroke="${OUT}" stroke-width="2.8" stroke-linejoin="round"/>

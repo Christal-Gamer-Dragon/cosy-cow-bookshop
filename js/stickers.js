@@ -1,0 +1,86 @@
+// Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
+import { G, save, changed, addReview, E } from './game.js?v=202612051528';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612051528';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612051528';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612051528';
+import { CAL_ART } from './calendar.js?v=202612051528';
+import { FAIR_ICON } from './shop.js?v=202612051528';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612051528';
+import { play } from './audio.js?v=202612051528';
+
+const OUT = '#6b4a3f';
+// Put any svg inside the sticker at a given box.
+const emb = (svg, x, y, w, h) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+const big = (svg) => emb(svg, 10, 10, 40, 40);
+const sticker = (bg, inner) => `<svg viewBox="0 0 60 60" class="sticker-svg"><circle cx="30" cy="31" r="28" fill="rgba(107,74,63,.18)"/><circle cx="30" cy="30" r="28" fill="#fff" stroke="${OUT}" stroke-width="1.6"/><circle cx="30" cy="30" r="23.5" fill="${bg}"/>${inner}</svg>`;
+
+const g = (s) => s.games || {};
+const regularsDone = (s) => { const r = (g(s).cafe && g(s).cafe.regulars) || {}; return REGULARS.filter((x) => (r[x.cow] || 0) >= REGULAR_CARD_AT).length; };
+const allShelves = (s) => SHELVES.every((sh) => E.isUnlocked(s, sh.id)) || (s.fairs || 0) > 0;
+
+// 20 stickers. test() says if it is earned; prog() gives [now, goal] for the progress line.
+export const STICKERS = [
+  { id: 'open', name: 'Grand opening', goal: 'Sell your first book', bg: '#ffe1ec', art: () => big(ICONS.books), prog: (s) => [s.totals.sales, 1], hearts: 5 },
+  { id: 'sold1k', name: 'Busy bookshop', goal: 'Sell 1,000 books', bg: '#fff1c4', art: () => big(ICONS.books), prog: (s) => [s.totals.sales, 1000], hearts: 15 },
+  { id: 'sold10k', name: 'Famous in town', goal: 'Sell 10,000 books', bg: '#ffd6a8', art: () => big(ICONS.star), prog: (s) => [s.totals.sales, 10000], hearts: 40 },
+  { id: 'pats', name: 'Gentle hooves', goal: 'Pat cows 500 times', bg: '#ffe1ec', art: () => big(ICONS.heart), prog: (s) => [s.totals.pats, 500], hearts: 15 },
+  { id: 'allcows', name: 'Herd friends', goal: 'Meet every kind of shop cow', bg: '#dff3e6', art: () => emb(cowSVG(COWS[0]), 8, 8, 44, 44), prog: (s) => [COWS.filter((c) => s.cowsMet[c.id]).length, COWS.length], hearts: 25 },
+  { id: 'rare', name: 'Lucky day', goal: 'Meet a rare cow', bg: '#e6e0ff', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'cloud') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => s.cowsMet[r.id]).length, 1], hearts: 10 },
+  { id: 'allrare', name: 'Rare collector', goal: 'Meet every rare cow', bg: '#fff1c4', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'golden') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => s.cowsMet[r.id]).length, RARE_COWS.length], hearts: 50 },
+  { id: 'perfect', name: 'Book matchmaker', goal: 'Give 25 perfect recommendations', bg: '#dceaff', art: () => emb(cowSVG(CURIOUS), 8, 8, 44, 44), prog: (s) => [s.totals.perfect, 25], hearts: 20 },
+  { id: 'shelves', name: 'Full house', goal: 'Unlock every shelf', bg: '#f3e6d6', art: () => big(ICONS.books), test: allShelves, prog: (s) => [SHELVES.filter((sh) => E.isUnlocked(s, sh.id)).length, SHELVES.length], hearts: 20 },
+  { id: 'star5', name: 'Five-star shop', goal: 'Reach 5 stars', bg: '#fff1c4', art: () => big(ICONS.star), prog: (s) => [E.starInfo(s.reviewPoints).stars, 5], hearts: 20 },
+  { id: 'star10', name: 'Super star shop', goal: 'Reach 10 stars', bg: '#ffe1ec', art: () => big(ICONS.starSuper), prog: (s) => [E.starInfo(s.reviewPoints).stars, 10], hearts: 80 },
+  { id: 'fair', name: 'Fair host', goal: 'Host a Book Fair', bg: '#e0f4ff', art: () => emb(FAIR_ICON, 8, 12, 44, 37), prog: (s) => [s.fairs || 0, 1], hearts: 0 },
+  { id: 'decor', name: 'Home sweet home', goal: 'Place 10 pieces of furniture at home', bg: '#ffe9d6', art: () => emb(furnitureSVG('banana-couch', COWS), 9, 12, 42, 36), prog: (s) => [E.placedDecor(s).length, 10], hearts: 15 },
+  { id: 'set', name: 'Matching set', goal: 'Complete a furniture set', bg: '#f0ffd6', art: () => emb(furnitureSVG('banana-couch', COWS), 9, 12, 42, 36), prog: (s) => [E.completedSets(s).length, 1], hearts: 15 },
+  { id: 'bloom', name: 'Green hooves', goal: 'Have 4 flowers in bloom on the patio', bg: '#dff3e6', art: () => big(ICONS.flower), prog: (s) => [E.bloomedFlowers(s), 4], hearts: 15 },
+  { id: 'stack', name: 'Steady hooves', goal: 'Stack 15 books in Book Stack', bg: '#e6e0ff', art: () => big(ICONS.books), prog: (s) => [g(s).stackBest || 0, 15], hearts: 15 },
+  { id: 'match10', name: 'Cake fan', goal: 'Beat Cake Match level 10', bg: '#ffe1ec', art: () => big(cakeSVG(CAKES[0])), prog: (s) => [Math.min(10, (g(s).matchLevel || 1) - 1), 10], hearts: 15 },
+  { id: 'match30', name: 'Master baker', goal: 'Beat all 30 Cake Match levels', bg: '#fff1c4', art: () => big(cakeSVG(CAKES[6])), test: (s) => ((g(s).matchStars || {})[30] || 0) > 0, prog: (s) => [Object.values(g(s).matchStars || {}).filter((v) => v > 0).length, 30], hearts: 50 },
+  { id: 'cafe10', name: 'Barista', goal: 'Reach day 10 in Coffee Rush', bg: '#f3e6d6', art: () => emb(cupSVG(['espresso', 'milk'], 'heart'), 12, 9, 36, 40), prog: (s) => [(g(s).cafe && g(s).cafe.day) || 1, 10], hearts: 15 },
+  { id: 'regulars', name: 'Café family', goal: 'Earn every café regular card', bg: '#dff3e6', art: () => emb(cupSVG(['matcha', 'milk'], 'spots'), 12, 9, 36, 40), prog: (s) => [regularsDone(s), REGULARS.length], hearts: 30 },
+  { id: 'gift7', name: 'Welcome back', goal: 'Claim 7 daily gifts', bg: '#ffe9d6', art: () => emb(CAL_ART['cal-cloudchair'](), 10, 12, 40, 34), prog: (s) => [(s.calendar && s.calendar.claimed) || 0, 7], hearts: 10 },
+  { id: 'gift28', name: 'Every day cosy', goal: 'Claim all 28 daily gifts', bg: '#e6e0ff', art: () => emb(CAL_ART['cal-plushcow'](), 10, 10, 40, 40), prog: (s) => [(s.calendar && s.calendar.claimed) || 0, 28], hearts: 30 },
+  { id: 'rich', name: 'Cream of the crop', goal: 'Earn $100,000 in total', bg: '#fff1c4', art: () => big(ICONS.coin), prog: (s) => [Math.floor(s.totals.earned), 100000], hearts: 30 },
+];
+const REVIEW_PER_STICKER = 25;
+
+const earned = (st, s) => (st.test ? st.test(s) : (() => { const [a, b] = st.prog(s); return a >= b; })());
+
+// Called every couple of seconds. New stickers are given out quietly in a batch.
+export function checkStickers() {
+  const s = G.state;
+  if (!s || !s.stickers) return;
+  const fresh = [];
+  for (const st of STICKERS) {
+    if (s.stickers[st.id]) continue;
+    let ok = false;
+    try { ok = earned(st, s); } catch { ok = false; }
+    if (ok) { s.stickers[st.id] = Date.now(); s.hearts += st.hearts; fresh.push(st); }
+  }
+  if (!fresh.length) return;
+  addReview(REVIEW_PER_STICKER * fresh.length);
+  save();
+  changed('hearts');
+  play('yay');
+  if (fresh.length === 1) toast(`<span class="toast-sticker">${fresh[0].art ? sticker(fresh[0].bg, fresh[0].art()) : ''}</span> New sticker: <b>${esc(fresh[0].name)}</b>! +${fresh[0].hearts} ${ico('heart')}`, 4000);
+  else toast(`You earned <b>${fresh.length} new stickers</b>! Open the Sticker Book in Settings.`, 4200);
+}
+
+export function stickerCount(s = G.state) { return STICKERS.filter((x) => s.stickers && s.stickers[x.id]).length; }
+
+export function openStickerBook(onClose) {
+  const s = G.state;
+  const got = stickerCount(s);
+  const cells = STICKERS.map((st) => {
+    const has = !!s.stickers[st.id];
+    let line = '';
+    if (!has) { const [a, b] = st.prog(s); line = `<i class="stk-prog"><span style="width:${Math.min(100, Math.round((100 * a) / b))}%"></span></i>`; }
+    return `<div class="stk ${has ? 'got' : 'locked'}">${sticker(has ? st.bg : '#eee6dc', st.art())}<b>${esc(st.name)}</b><small>${esc(st.goal)}</small>${line}</div>`;
+  }).join('');
+  openModal(`<h2>Sticker Book</h2><p class="hint" style="text-align:center">${got} of ${STICKERS.length} stickers. Each one gives hearts and review points.</p>
+    <div class="stk-grid">${cells}</div><div class="btns"><button class="pill" id="stkClose">Close</button></div>`, { onClose });
+  $('#modal').classList.add('wide');
+  $('#stkClose').onclick = closeModal;
+}

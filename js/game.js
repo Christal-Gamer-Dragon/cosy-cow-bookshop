@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612051520';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051520';
-import { saveNow, safetyBackup } from './save.js?v=202612051520';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051520';
-import { toast, confetti, money } from './ui.js?v=202612051520';
-import { play } from './audio.js?v=202612051520';
+import * as E from './economy.js?v=202612051528';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051528';
+import { saveNow, safetyBackup } from './save.js?v=202612051528';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051528';
+import { toast, confetti, money } from './ui.js?v=202612051528';
+import { play } from './audio.js?v=202612051528';
 
 export const G = {
   state: null,
@@ -249,6 +249,7 @@ export function buySurface(kind, id, where = 'room') {
   const ownedKey = kind === 'wall' ? 'ownedWalls' : 'ownedFloors';
   const item = list.find((x) => x.id === id);
   if (!item) return false;
+  if (item.fair && !s.apartment[ownedKey].includes(id)) return false;
   if (!s.apartment[ownedKey].includes(id)) {
     if (s.hearts < item.hearts) return false;
     s.hearts -= item.hearts;
@@ -260,6 +261,32 @@ export function buySurface(kind, id, where = 'room') {
   save();
   changed('apartment');
   return true;
+}
+
+// Book Fair: sell off the stock for a fresh start with a permanent bonus.
+// Money, shelves, restocks and upgrades reset. Stars, hearts, home, patio, decor, cows and games all stay.
+export const FAIR_PRIZES = { 1: ['wall', 'fair-bunting'], 2: ['floor', 'fair-ribbon'], 3: ['wall', 'fair-stars'] };
+export function hostBookFair() {
+  const s = G.state;
+  if (!E.canHostFair(s)) return null;
+  safetyBackup(s, 'Before Book Fair ' + ((s.fairs || 0) + 1));
+  s.fairs = (s.fairs || 0) + 1;
+  s.money = 0;
+  s.shelves = { picture: 0 };
+  s.upgrades = {};
+  s.churn.money = 0; s.churn.books = 0;
+  const hearts = 40 + 10 * s.fairs;
+  s.hearts += hearts;
+  const prize = FAIR_PRIZES[s.fairs] || null;
+  if (prize) {
+    const key = prize[0] === 'wall' ? 'ownedWalls' : 'ownedFloors';
+    if (!s.apartment[key].includes(prize[1])) s.apartment[key].push(prize[1]);
+  }
+  addReview(300);
+  play('yay');
+  save();
+  changed('all');
+  return { fairs: s.fairs, hearts, prize };
 }
 
 export function replaceState(next, label) {
