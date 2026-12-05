@@ -1,15 +1,16 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051450';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051450';
-import { highlandCow } from './cowstyles.js?v=202612051450';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612051454';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612051454';
+import { highlandCow } from './cowstyles.js?v=202612051454';
 const RARE_ART = { highland: highlandCow };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051450';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612051450';
-import { COUNTERS } from './counters.js?v=202612051450';
-import { CHURNS } from './churns.js?v=202612051450';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051450';
-import { play } from './audio.js?v=202612051450';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612051454';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612051454';
+import { COUNTERS } from './counters.js?v=202612051454';
+import { CHURNS } from './churns.js?v=202612051454';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612051454';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612051454';
+import { play } from './audio.js?v=202612051454';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -414,6 +415,16 @@ function renderCowlection() {
     html += `<div class="cow-card rare ${n ? '' : 'unmet'}">${cowSVG(r)}<div class="name">${n ? esc(r.name) : '???'}</div>
       <div class="sub">${n ? `Rare! ${n} visits. ${esc(r.blurb)}` : 'A rare visitor. Keep your shop open!'}</div></div>`;
   }
+  const regs = (s.games.cafe && s.games.cafe.regulars) || {};
+  html += `</div><div class="swatch-head">Café regulars</div><p class="hint">Serve a regular their favourite drink in Coffee Rush ${REGULAR_CARD_AT} times to earn their card.</p><div class="cow-grid">`;
+  for (const r of REGULARS) {
+    const c = COWS.find((x) => x.id === r.cow);
+    const n = regs[r.cow] || 0;
+    const got = n >= REGULAR_CARD_AT;
+    html += `<div class="cow-card regular ${got ? '' : 'unmet'}"><div class="reg-art">${cowSVG(c)}<span class="reg-cup">${cupSVG(['espresso', 'milk'], r.art)}</span></div><div class="name">${got ? esc(c.name) : '???'}</div>
+      <div class="sub">${got ? `Café regular! Served ${n} times.` : `${n} of ${REGULAR_CARD_AT} favourite drinks served`}</div></div>`;
+  }
+  html += `</div><div class="cow-grid">`;
   html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
   html += `</div><div class="stats">
     <div>Books sold: <b>${s.totals.sales.toLocaleString()}</b></div><div>Cows served: <b>${s.totals.cows.toLocaleString()}</b></div>

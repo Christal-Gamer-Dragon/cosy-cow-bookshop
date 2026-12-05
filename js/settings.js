@@ -1,18 +1,18 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051450';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051450';
-import { newState } from './state.js?v=202612051450';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051450';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051450';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051450';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051450';
-import { sound, play } from './audio.js?v=202612051450';
-import { music, TRACKS } from './music.js?v=202612051450';
-import { CHURNS } from './churns.js?v=202612051450';
-import { COUNTERS } from './counters.js?v=202612051450';
-import { slotSVG } from './garden.js?v=202612051450';
-import { F2 } from './furniture2.js?v=202612051450';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051450';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051454';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051454';
+import { newState } from './state.js?v=202612051454';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051454';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051454';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051454';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051454';
+import { sound, play } from './audio.js?v=202612051454';
+import { music, TRACKS } from './music.js?v=202612051454';
+import { CHURNS } from './churns.js?v=202612051454';
+import { COUNTERS } from './counters.js?v=202612051454';
+import { slotSVG } from './garden.js?v=202612051454';
+import { F2 } from './furniture2.js?v=202612051454';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051454';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

@@ -580,3 +580,48 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .guide-dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 2px; }
 .guide-dots span { width: 8px; height: 8px; border-radius: 50%; background: #f3d6dc; }
 .guide-dots span.on { background: #ff8fb1; width: 20px; border-radius: 6px; }
+
+/* Coffee Rush café */
+.cf-mode { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+.cf-mode button { flex: 1; background: #fff; border: 2.5px solid var(--line); border-radius: 12px; padding: 6px 4px; font: 700 12px var(--body); color: var(--ink); }
+.cf-mode button.on { background: #ffe3ec; box-shadow: 0 0 0 3px #ff8fb1; }
+.cf-tipline { font: 700 14px var(--body); }
+.cf-tipline svg, .cf-goal svg, .cf-up svg { width: 16px; height: 16px; vertical-align: -3px; }
+.cf-ups { display: grid; gap: 6px; text-align: left; margin: 8px 0; }
+.cf-up { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 8px; }
+.cf-up > div { flex: 1; }
+.cf-up b { font: 400 15px var(--head); color: #e06b99; display: block; }
+.cf-up small { display: block; font-size: 11.5px; }
+.cf-max { font: 700 12px var(--body); color: #3f9a6a; }
+.cf-relax { text-align: center; font: 700 12px var(--body); background: #e9fbf2; border: 2px solid var(--line); border-radius: 10px; padding: 2px; flex: none; }
+.cf-goal { text-align: center; font: 600 13px var(--body); flex: none; }
+.cf-stage2 { display: grid; gap: 8px; flex: 1; min-height: 0; }
+.cf-stage2.n1 { grid-template-columns: 1fr; }
+.cf-stage2.n2 { grid-template-columns: 1fr 1fr; }
+.cf-slot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; gap: 4px; }
+.cf-bubble2 { background: #fff; border: 2.5px solid var(--line); border-radius: 16px; padding: 4px 8px; text-align: center; font: 600 12px var(--body); width: 100%; box-sizing: border-box; }
+.cf-bubble2 b { font: 400 15px var(--head); color: #e06b99; display: block; }
+.cf-bubble2 em { font-style: normal; font: 700 10px var(--body); background: #ffd86b; border-radius: 8px; padding: 0 6px; }
+.cf-stage2.n2 .cf-bubble2 b { font-size: 13px; }
+.cf-stage2 .cf-recipe svg { width: 24px; height: 24px; }
+.cf-want { font: 800 12px var(--body); color: #c2577e; background: #ffe3ec; border-radius: 8px; padding: 1px 5px; }
+.cf-cow2 { width: 100px; flex: none; }
+.cf-stage2.n2 .cf-cow2 { width: 80px; }
+.cf-cow2 svg { width: 100%; height: auto; display: block; }
+.cf-cow2.in { animation: cfIn .4s ease-out; }
+.cf-slot .cf-patience { width: 80%; }
+.cf-cup { position: relative; }
+.cf-art { display: none; gap: 4px; }
+.cf-art.show { display: flex; }
+.cf-art .pill { flex: 1; font-size: 11px; padding: 4px 2px; }
+.cf-row { display: flex; gap: 6px; }
+.cf-row .pill { flex: 1; }
+.cf-ings.n4 { grid-template-columns: repeat(4, 1fr); }
+.cf-ings.n4 .cf-ing svg { width: 28px; height: 28px; }
+.cf-steam { position: absolute; left: 30%; top: -6px; width: 40%; height: 30px; pointer-events: none; }
+.cf-steam i { position: absolute; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 1.5px rgba(107,74,63,.25); animation: steam 1.1s ease-out forwards; }
+.cf-steam i:nth-child(1) { left: 10%; } .cf-steam i:nth-child(2) { left: 45%; animation-delay: .15s; } .cf-steam i:nth-child(3) { left: 80%; animation-delay: .3s; }
+@keyframes steam { from { transform: translateY(0) scale(.6); opacity: .9; } to { transform: translateY(-26px) scale(1.4); opacity: 0; } }
+.cow-card .reg-art { position: relative; }
+.cow-card .reg-cup { position: absolute; right: 0; bottom: 0; width: 38%; }
+.cow-card .reg-cup svg { width: 100%; height: auto; }

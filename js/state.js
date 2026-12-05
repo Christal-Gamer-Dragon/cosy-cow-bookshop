@@ -20,7 +20,7 @@ export function newState(now = Date.now()) {
     totals: { sales: 0, cows: 0, pats: 0, perfect: 0, recs: 0, earned: 0, byShelf: {} },
     daily: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
-    games: { stackBest: 0, stackDay: '', stackPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, matchLevel: 1, matchStars: {}, coffeeBest: 0, coffeeDay: '', coffeePlays: 0 },
+    games: { stackBest: 0, stackDay: '', stackPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, matchLevel: 1, matchStars: {}, coffeeBest: 0, coffeeDay: '', coffeePlays: 0, cafe: { day: 1, tips: 0, up: {}, regulars: {}, relaxed: false } },
     shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy', 'basic'], ownedChurns: ['happy'] },
     apartment: {
       owned: { mattress: 1, crate: 1, 'window-arch': 1 },
