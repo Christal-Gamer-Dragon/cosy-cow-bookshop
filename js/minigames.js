@@ -1,19 +1,23 @@
 // The games corner: Book Stack plus two more mini games, Cake Match and Coffee Rush.
 // Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051515';
-import { COWS } from './data.js?v=202612051515';
-import { cowSVG } from './art.js?v=202612051515';
-import { heart } from './cowstyles.js?v=202612051515';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051515';
-import { play } from './audio.js?v=202612051515';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051515';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051518';
+import { COWS } from './data.js?v=202612051518';
+import { cowSVG } from './art.js?v=202612051518';
+import { heart } from './cowstyles.js?v=202612051518';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051518';
+import { play } from './audio.js?v=202612051518';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051518';
 
 const OUT = '#6b4a3f';
 
 // ---------- daily plays ----------
+// Reward games per day. Cake Match has lots of levels, so it allows more (each pays less).
+const CAPS = { match: 25 };
+export const capFor = (key) => CAPS[key] || REWARDED_PLAYS;
 export function playsLeftFor(key) {
   const g = G.state.games;
-  return g[key + 'Day'] === dayKey() ? Math.max(0, REWARDED_PLAYS - (g[key + 'Plays'] || 0)) : REWARDED_PLAYS;
+  const cap = capFor(key);
+  return g[key + 'Day'] === dayKey() ? Math.max(0, cap - (g[key + 'Plays'] || 0)) : cap;
 }
 
 export function totalPlaysLeft() {
@@ -74,7 +78,7 @@ function card(api, html, onGo, goLabel = 'Start') {
 
 function playsLine(key) {
   const left = playsLeftFor(key);
-  return left ? `${left} of ${REWARDED_PLAYS} reward games left today.` : 'No reward games left today. You can still play for fun!';
+  return left ? `${left} of ${capFor(key)} reward games left today.` : 'No reward games left today. You can still play for fun!';
 }
 
 // ---------- Cake Match ----------
@@ -347,8 +351,9 @@ export function openCakeMatch(onClose) {
       }
       const left = need.reduce((a, c) => a + Math.min(c.got, c.n), 0) / Math.max(1, need.reduce((a, c) => a + c.n, 0));
       const pts = win ? 6 + stars * 4 : Math.floor((need.length ? left : score / L.score) * 6);
-      // Cake Match has lots of levels, so it pays less per game than the others.
-      const r = reward('match', pts, 0.4);
+      // Cake Match pays less per game than the others (it has 25 reward games a day),
+      // but higher levels pay more, so progress feels rewarding over time.
+      const r = reward('match', pts, 0.15 + 0.02 * n);
       if (win) play('yay');
       setTimeout(() => {
         card(api, win
@@ -451,6 +456,7 @@ Object.assign(ING, {
   caramel: { name: 'Caramel', color: '#d99a4e', icon: `<svg viewBox="0 0 24 24"><path d="M8 4 H16 L15 8 Q19 10 19 15 Q19 21 12 21 Q5 21 5 15 Q5 10 9 8Z" fill="#e8a85a" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 14 Q12 17 16 14" stroke="#fff3d6" stroke-width="1.6" fill="none"/></svg>` },
   pumpkin: { name: 'Pumpkin', color: '#f29a4a', icon: `<svg viewBox="0 0 24 24"><path d="M12 7 C5 7 4 12 5 16 C6 20 10 20 12 19 C14 20 18 20 19 16 C20 12 19 7 12 7Z" fill="#ffa53d" stroke="${OUT}" stroke-width="1.5"/><path d="M12 8 V19 M8.5 9 Q7.5 14 9 19 M15.5 9 Q16.5 14 15 19" stroke="#d9772a" stroke-width="1.1" fill="none"/><path d="M12 7 Q12 4 14 3" stroke="#6cbf5c" stroke-width="1.8" fill="none"/></svg>` },
   velvet: { name: 'Velvet', color: '#2b2236', icon: `<svg viewBox="0 0 24 24"><path d="M12 3 C7 10 6 13 6 15 a6 6 0 0 0 12 0 C18 13 17 10 12 3Z" fill="#2b2236" stroke="${OUT}" stroke-width="1.5"/><path d="M9 14 q2 -2.5 3 0 q1 -2.5 3 0 q-1.5 .6 -3 2 q-1.5 -1.4 -3 -2Z" fill="#b79ad6"/></svg>` },
+  pastry: { name: 'Pastry', color: '#e8b27a', icon: `<svg viewBox="0 0 24 24"><path d="M3 15 Q4 8 12 7 Q20 8 21 15 Q17 13 12 17 Q7 13 3 15Z" fill="#f2c27a" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10 Q9 13 8 15 M12 8.5 V16 M16 10 Q15 13 16 15" stroke="#c98a3e" stroke-width="1.1" fill="none"/></svg>` },
   vanilla: { name: 'Vanilla', color: '#fff1c2', icon: `<svg viewBox="0 0 24 24"><path d="M6 20 Q10 12 18 4" stroke="#6b4a3f" stroke-width="2.4" stroke-linecap="round"/><path d="M16 5 C20 4 21 7 18 9" fill="#fff1c2" stroke="${OUT}" stroke-width="1.4"/><circle cx="9" cy="10" r="3.2" fill="#fff1c2" stroke="${OUT}" stroke-width="1.3"/><circle cx="14" cy="15" r="2.6" fill="#fff1c2" stroke="${OUT}" stroke-width="1.3"/></svg>` },
 });
 
@@ -485,12 +491,35 @@ export const CAFE_UPGRADES = [
   { id: 'machine', name: 'Faster espresso machine', what: '+6 seconds every day', costs: [20, 50, 100] },
   { id: 'frother', name: 'Milk frother', what: 'Cows wait 20% longer and milk drinks tip +1', costs: [40, 90] },
   { id: 'station', name: 'Second station', what: 'Serve two cows at once', costs: [80] },
+  { id: 'syrups', name: 'Syrup rack', what: 'Drinks with a flavour syrup tip +1', costs: [60] },
+  { id: 'pastry', name: 'Pastry case', what: 'Some cows also want a pastry for +3 tips', costs: [120] },
+  { id: 'lights', name: 'Fairy lights', what: 'Regulars visit more often', costs: [70, 140] },
+  { id: 'jar', name: 'Café tip jar', what: '+10% tips', costs: [50, 110, 200] },
 ];
+
+// Cups you can collect for the café. Just for looks.
+export const CUPS = [
+  { id: 'classic', name: 'Classic white', cost: 0, body: '#ffffff', deco: '' },
+  { id: 'pink', name: 'Strawberry pink', cost: 40, body: '#ffd6e2', deco: 'hearts' },
+  { id: 'cow', name: 'Cow print', cost: 60, body: '#ffffff', deco: 'spots' },
+  { id: 'mint', name: 'Mint gingham', cost: 60, body: '#d8f3e8', deco: 'stripes' },
+  { id: 'katrina', name: 'Katrina midnight', cost: 100, body: '#26304f', deco: 'stars' },
+  { id: 'peach', name: 'Peachy', cost: 80, body: '#ffd1b8', deco: 'hearts' },
+];
+let cupSkin = CUPS[0];
 
 const ART_SVG = {
   heart: heart(30, 25, 12, '#fff', '#c9a27a'),
   spots: `<ellipse cx="24" cy="24" rx="4" ry="3" fill="#6b3f2a"/><ellipse cx="35" cy="26" rx="3" ry="2.4" fill="#6b3f2a"/><circle cx="30" cy="21" r="1.8" fill="#6b3f2a"/>`,
 };
+
+function cupDeco(d) {
+  if (d === 'hearts') return [[20, 43], [30, 43], [40, 43]].map(([x, y]) => heart(x, y, 6, '#ff8fb1')).join('');
+  if (d === 'spots') return `<ellipse cx="20" cy="41" rx="4" ry="3" fill="${OUT}"/><ellipse cx="38" cy="46" rx="4" ry="3" fill="${OUT}"/><circle cx="29" cy="44" r="1.8" fill="${OUT}"/>`;
+  if (d === 'stripes') return [16, 24, 32, 40].map((x) => `<rect x="${x}" y="36" width="4" height="14" fill="#9fd8c4"/>`).join('');
+  if (d === 'stars') return [[20, 43], [30, 42], [40, 44]].map(([x, y]) => `<path d="M${x} ${y - 3} L${x + 1} ${y - 1} L${x + 3} ${y} L${x + 1} ${y + 1} L${x} ${y + 3} L${x - 1} ${y + 1} L${x - 3} ${y} L${x - 1} ${y - 1}Z" fill="#fff3b0"/>`).join('');
+  return '';
+}
 
 export function cupSVG(parts, art = null) {
   const layers = parts.filter((p) => p !== 'cream');
@@ -498,8 +527,8 @@ export function cupSVG(parts, art = null) {
   const fill = layers.map((p, i) => `<rect x="14" y="${54 - (i + 1) * h}" width="32" height="${h + 0.5}" fill="${ING[p].color}"/>`).join('');
   const cream = parts.includes('cream') ? `<path d="M14 22 Q14 14 22 15 Q24 8 30 9 Q36 8 38 15 Q46 14 46 22Z" fill="#fff" stroke="${OUT}" stroke-width="1.8"/>` : '';
   const foam = art && !parts.includes('cream') ? `<ellipse cx="30" cy="24" rx="15" ry="4.5" fill="#f2dcc0" stroke="${OUT}" stroke-width="1.4"/>${ART_SVG[art]}` : '';
-  return `<svg viewBox="0 0 60 64" aria-hidden="true"><defs><clipPath id="cupclip"><path d="M12 22 H48 L44 56 Q30 60 16 56Z"/></clipPath></defs>
-    <g clip-path="url(#cupclip)"><rect x="0" y="0" width="60" height="64" fill="#fff"/>${fill}</g>
+  return `<svg viewBox="0 0 60 64" aria-hidden="true"><defs><clipPath id="cupclip"><path d="M12 22 H48 L44 56 Q30 60 16 56Z"/></clipPath><clipPath id="cupsleeve"><rect x="0" y="37" width="60" height="12"/></clipPath></defs>
+    <g clip-path="url(#cupclip)"><rect x="0" y="0" width="60" height="64" fill="#fff"/>${fill}${cupSkin.deco ? `<rect x="0" y="36" width="60" height="14" fill="${cupSkin.body}" stroke="${OUT}" stroke-width="1.6"/><g clip-path="url(#cupsleeve)">${cupDeco(cupSkin.deco)}</g>` : ''}</g>
     <path d="M12 22 H48 L44 56 Q30 60 16 56Z" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M47 28 Q56 28 55 36 Q54 43 45 42" stroke="${OUT}" stroke-width="2.4" fill="none"/>
     ${cream}${foam}${parts.length ? '' : heart(30, 40, 12, '#ffc9d9')}</svg>`;
@@ -514,6 +543,9 @@ function cafe() {
   c.up = c.up || {};
   c.regulars = c.regulars || {};
   c.relaxed = !!c.relaxed;
+  c.cups = c.cups || ['classic'];
+  c.cup = c.cup || 'classic';
+  c.bestStreak = c.bestStreak || 0;
   return c;
 }
 
@@ -531,19 +563,26 @@ export function openCoffeeRush(onClose) {
   const ingsFor = (day) => [...new Set(recipesFor(day).flatMap((d) => d.parts))];
   const goalFor = (day) => 4 + Math.min(10, day);
 
+  const special = () => { const pool = recipesFor(C.day); return pool[(C.day * 7 + new Date().getDate()) % pool.length]; };
   const home = () => {
+    cupSkin = CUPS.find((x) => x.id === C.cup) || CUPS[0];
     const newOnes = DRINKS.filter((d) => d.day === C.day);
     card(api, `<h2>Coffee Rush</h2><div class="mg-cakes">${cupSVG(['espresso', 'milk'], 'heart')}${cupSVG(['strawberry', 'milk', 'cream'])}${cupSVG(['matcha', 'milk'], 'spots')}</div>
       <p><b>Day ${C.day}</b>: serve <b>${goalFor(C.day)}</b> cows to open tomorrow.${newOnes.length ? ` New today: <b>${newOnes.map((d) => esc(d.name)).join(', ')}</b>!` : ''}</p>
       <p class="small">Tap the ingredients in order, add latte art for extra tips, then Serve. Regulars with a favourite order tip double.</p>
       <div class="cf-mode"><button class="${C.relaxed ? '' : 'on'}" data-mode="0">Rush (timer)</button><button class="${C.relaxed ? 'on' : ''}" data-mode="1">Relaxed (no timer)</button></div>
-      <div class="cf-tipline">${ico('coin')} <b>${C.tips}</b> tips saved</div>
+      <div class="cf-special">Today's special: <b>${esc(special().name)}</b> (double tips!)</div>
+      <div class="cf-tipline">${ico('coin')} <b>${C.tips}</b> tips saved${C.bestStreak ? ` &middot; best streak ${C.bestStreak}` : ''}</div>
       <p class="small">${playsLine('coffee')}</p>`, () => startDay(), `Open day ${C.day}`);
     const btns = api.msg.querySelector('.btns');
     const up = document.createElement('button');
     up.className = 'pill'; up.textContent = 'Upgrades';
     up.onclick = (e) => { e.stopPropagation(); upgrades(); };
     btns.prepend(up);
+    const cups = document.createElement('button');
+    cups.className = 'pill'; cups.textContent = 'Cups';
+    cups.onclick = (e) => { e.stopPropagation(); cupShop(); };
+    btns.prepend(cups);
     api.msg.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); C.relaxed = b.dataset.mode === '1'; save(); home(); }; });
   };
 
@@ -564,6 +603,21 @@ export function openCoffeeRush(onClose) {
     }; });
   };
 
+  const cupShop = () => {
+    card(api, `<h2>Cup collection</h2><p class="small">Collect cute cups for your café. You have ${ico('coin')} <b>${C.tips}</b> tips.</p>
+      <div class="cf-cups">${CUPS.map((cp) => {
+        const has = C.cups.includes(cp.id);
+        const prev = cupSkin; cupSkin = cp; const art = cupSVG(['espresso', 'milk'], 'heart'); cupSkin = prev;
+        return `<button class="cf-cupopt ${C.cup === cp.id ? 'on' : ''}" data-cup="${cp.id}" ${!has && C.tips < cp.cost ? 'disabled' : ''}>${art}<span>${esc(cp.name)}</span><em>${has ? (C.cup === cp.id ? 'Using' : 'Owned') : `${cp.cost} tips`}</em></button>`;
+      }).join('')}</div>`, () => home(), 'Back');
+    api.msg.querySelectorAll('[data-cup]').forEach((b) => { b.onclick = (e) => {
+      e.stopPropagation();
+      const cp = CUPS.find((x) => x.id === b.dataset.cup);
+      if (!C.cups.includes(cp.id)) { if (C.tips < cp.cost) return; C.tips -= cp.cost; C.cups.push(cp.id); play('coin'); }
+      C.cup = cp.id; cupSkin = cp; save(); cupShop();
+    }; });
+  };
+
   const startDay = () => {
     const day = C.day;
     const goal = goalFor(day);
@@ -571,7 +625,9 @@ export function openCoffeeRush(onClose) {
     const total = COFFEE_BASE_SECS + lvl('machine') * 6;
     const stations = lvl('station') ? 2 : 1;
     const pool = recipesFor(day);
-    const ings = ingsFor(day);
+    const ings = [...ingsFor(day), ...(lvl('pastry') ? ['pastry'] : [])];
+    const todays = special();
+    let streak = 0;
     let served = 0;
     let tipsToday = 0;
     let left = total;
@@ -605,7 +661,7 @@ export function openCoffeeRush(onClose) {
     const newCow = (i) => {
       const regs = REGULARS.filter((r) => pool.some((d) => d.id === r.drink));
       let d; let cow; let want = null; let regular = null;
-      if (regs.length && Math.random() < 0.3) {
+      if (regs.length && Math.random() < 0.3 + 0.1 * lvl('lights')) {
         regular = regs[Math.floor(Math.random() * regs.length)];
         d = DRINKS.find((x) => x.id === regular.drink);
         cow = COWS.find((x) => x.id === regular.cow);
@@ -617,10 +673,12 @@ export function openCoffeeRush(onClose) {
         cow = COWS[Math.floor(Math.random() * COWS.length)];
         if (d.parts.includes('milk') && !d.parts.includes('cream') && Math.random() < 0.35) want = Math.random() < 0.5 ? 'heart' : 'spots';
       }
+      const pastry = lvl('pastry') && Math.random() < 0.3;
+      if (pastry) d = { ...d, parts: [...d.parts, 'pastry'], name: d.name + ' + pastry' };
       const max = Math.max(9, 18 - day * 0.7) * (1 + 0.2 * lvl('frother')) * (regular ? 1.2 : 1);
       slots[i] = { d, cow, want, regular, max, pat: max };
       const el = stage.children[i];
-      el.innerHTML = `<div class="cf-bubble2">${regular ? '<em>Regular!</em>' : ''}<b>${esc(d.name)}</b>
+      el.innerHTML = `<div class="cf-bubble2">${regular ? '<em>Regular!</em>' : ''}${d.id === todays.id ? '<em class="sp">Special x2</em>' : ''}<b>${esc(d.name)}</b>
           <div class="cf-recipe">${d.parts.map((p) => ING[p].icon).join('<i>›</i>')}${want ? `<i>+</i><span class="cf-want">${want === 'heart' ? '♥' : 'spots'}</span>` : ''}</div></div>
         <div class="cf-cow2 in">${cowSVG(cow, 'happy')}</div>${relaxed ? '' : '<div class="cf-patience"><div></div></div>'}`;
     };
@@ -662,6 +720,7 @@ export function openCoffeeRush(onClose) {
       if (i < 0) {
         play('tap');
         flash(slots.some((s) => s && [...cup].sort().join() === [...s.d.parts].sort().join()) ? 'Right things, wrong order!' : 'Oops, not quite!');
+        streak = 0;
         cup = []; art = null; drawCup();
         return;
       }
@@ -669,6 +728,13 @@ export function openCoffeeRush(onClose) {
       let tip = 2 + (relaxed ? 0 : s.pat > s.max * 0.6 ? 2 : s.pat > s.max * 0.3 ? 1 : 0);
       if (art) tip += art === s.want ? 3 : 1;
       if (cup.includes('milk') && lvl('frother')) tip += 1;
+      if (lvl('syrups') && cup.some((x) => ['caramel', 'vanilla', 'pumpkin', 'strawberry', 'velvet'].includes(x))) tip += 1;
+      if (cup.includes('pastry')) tip += 3;
+      if (s.d.id === todays.id) tip *= 2;
+      streak += 1;
+      if (streak > C.bestStreak) C.bestStreak = streak;
+      if (streak >= 3) tip += Math.min(5, streak - 2);
+      tip = Math.round(tip * (1 + 0.1 * lvl('jar')));
       if (s.regular) {
         tip *= 2;
         const n = (C.regulars[s.cow.id] || 0) + 1;
@@ -681,7 +747,7 @@ export function openCoffeeRush(onClose) {
       $f('[data-served]').textContent = served;
       $f('[data-tips]').textContent = tipsToday;
       play('moo');
-      flash(art && art === s.want ? `Perfect art! +${tip}` : `Thank you! +${tip}`);
+      flash(streak >= 3 ? `${streak} in a row! +${tip}` : art && art === s.want ? `Perfect art! +${tip}` : `Thank you! +${tip}`);
       cup = []; art = null; drawCup();
       save();
       if (relaxed && served >= goal) return finishDay();
@@ -696,7 +762,7 @@ export function openCoffeeRush(onClose) {
         s.pat -= 0.25;
         const pb = stage.children[i].querySelector('.cf-patience > div');
         if (pb) pb.style.width = Math.max(0, (s.pat / s.max) * 100) + '%';
-        if (s.pat <= 0) { flash('Moo... they left'); newCow(i); }
+        if (s.pat <= 0) { flash('Moo... they left'); streak = 0; newCow(i); }
       });
       if (left <= 0) finishDay();
     }, 250));
@@ -714,7 +780,7 @@ export function openGames(onClose) {
       <span class="game-left ${left ? '' : 'none'}">${left ? `${left} reward ${left === 1 ? 'game' : 'games'}` : 'Just for fun'}</span></button>`;
   };
   const g = G.state.games;
-  const m = openModal(`<h2>Games corner</h2><p class="hint">Each game gives hearts and coins for its first ${REWARDED_PLAYS} plays every day.</p>
+  const m = openModal(`<h2>Games corner</h2><p class="hint">Each game gives hearts and coins for its first ${REWARDED_PLAYS} plays every day (Cake Match: ${capFor('match')}, and higher levels pay more).</p>
     <div class="game-list">
       ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}

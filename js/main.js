@@ -1,15 +1,15 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051515';
-import { loadBest, askPersist } from './save.js?v=202612051515';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051515';
-import { ICONS, setCowStyle } from './art.js?v=202612051515';
-import { sound } from './audio.js?v=202612051515';
-import { music } from './music.js?v=202612051515';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051515';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051515';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051515';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051515';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051515';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612051518';
+import { loadBest, askPersist } from './save.js?v=202612051518';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051518';
+import { ICONS, setCowStyle } from './art.js?v=202612051518';
+import { sound } from './audio.js?v=202612051518';
+import { music } from './music.js?v=202612051518';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051518';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051518';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051518';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051518';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051518';
 
 let view = 'shop';
 let last = performance.now();

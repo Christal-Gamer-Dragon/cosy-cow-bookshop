@@ -628,3 +628,11 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0; }
 .period-tabs button { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 2px; font: 700 12px var(--body); color: var(--ink); }
 .period-tabs button.on { background: #ffe3ec; box-shadow: 0 0 0 2.5px #ff8fb1; }
+.cf-special { font: 600 13px var(--body); background: #fff6d6; border: 2px solid var(--line); border-radius: 12px; padding: 4px 8px; margin: 6px 0; }
+.cf-bubble2 em.sp { background: #ff8fb1; color: #fff; margin-left: 4px; }
+.cf-cups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.cf-cupopt { background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 4px; font: 700 11px var(--body); color: var(--ink); }
+.cf-cupopt svg { width: 56px; height: 60px; display: block; margin: 0 auto; }
+.cf-cupopt em { display: block; font-style: normal; color: #c2577e; }
+.cf-cupopt.on { background: #ffe3ec; box-shadow: 0 0 0 3px #ff8fb1; }
+.mg-wrap .stack-card .btns { flex-wrap: wrap; }
