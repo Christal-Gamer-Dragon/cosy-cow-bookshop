@@ -1,20 +1,20 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052311';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052311';
-import { furnitureSVG } from './art.js?v=202612052311';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052311';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052311';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612052311';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052312';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052312';
+import { furnitureSVG } from './art.js?v=202612052312';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052312';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052312';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612052312';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052311';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052311';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052311';
-import { COUNTERS } from './counters.js?v=202612052311';
-import { CHURNS } from './churns.js?v=202612052311';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052311';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052311';
-import { play } from './audio.js?v=202612052311';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052312';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052312';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052312';
+import { COUNTERS } from './counters.js?v=202612052312';
+import { CHURNS } from './churns.js?v=202612052312';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052312';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052312';
+import { play } from './audio.js?v=202612052312';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -482,7 +482,7 @@ function fairCard(s) {
   const prize = PRIZE_NAMES[n + 1];
   return `<div class="fair-card ${ready ? 'ready' : ''}">${FAIR_ICON}<div class="grow">
     <div class="name">Book Fair${n ? ` <span class="fair-count">${n} hosted</span>` : ''}</div>
-    <div class="sub">Host a big fair to sell everything off and start fresh (coins, shelves, upgrades and your Cowlection), with <b>+${bonus}% on every sale forever</b>${prize ? ` and the <b>${prize}</b>` : ''}.${n ? ` Your fairs give +${bonus * n}% right now.` : ''}</div>
+    <div class="sub">Host a big fair to sell everything off and start fresh (coins, shelves, upgrades and everyday Cowlection cows), with <b>+${bonus}% on every sale forever</b>${prize ? ` and the <b>${prize}</b>` : ''}.${n ? ` Your fairs give +${bonus * n}% right now.` : ''}</div>
     ${days ? `<div class="lvl">Unlocks in ${days} day${days > 1 ? 's' : ''}.${need.length ? ` Then ${need.join(' and ')}.` : ''}</div>` : ready ? '' : `<div class="lvl">To host: ${need.join(' and ')}</div>`}</div>
     <button class="buy pink" data-fair="1" ${ready ? '' : 'disabled'}>Host</button></div>`;
 }
@@ -492,8 +492,8 @@ function confirmFair() {
   const bonus = Math.round(E.FAIR_BONUS * 100);
   openModal(`<div class="fair-big">${FAIR_ICON}</div><h2>Host Book Fair ${(s.fairs || 0) + 1}?</h2>
     <p>Every cow in town comes to buy your books! Afterwards you start a fresh little shop that sells <b>${bonus}% more</b>, forever.</p>
-    <div class="fair-lists"><div><b>Starts fresh</b><br>Coins, shelves, shelf levels, upgrades and the Cowlection</div>
-    <div><b>You keep</b><br>Stars, hearts, furniture, wallpaper, floors, pets, spirits, patio, stickers and games</div></div>
+    <div class="fair-lists"><div><b>Starts fresh</b><br>Coins, shelves, shelf levels, upgrades and the everyday cows in your Cowlection</div>
+    <div><b>You keep</b><br>Stars, hearts, rare cows you found, furniture, wallpaper, floors, pets, spirits, patio, stickers and games</div></div>
     <p class="small">You also get hearts and 300 review points. A backup is saved first, just in case.</p>
     <div class="btns"><button class="pill" id="fairNo">Not yet</button><button class="pill go" id="fairYes">Host the fair!</button></div>`);
   $('#fairNo').onclick = closeModal;

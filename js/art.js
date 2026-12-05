@@ -1,14 +1,14 @@
-import { F2 } from './furniture2.js?v=202612052311';
-import { F3 } from './furniture3.js?v=202612052311';
-import { SG } from './stargaze.js?v=202612052311';
-import { BED_ART } from './beds.js?v=202612052311';
-import { PET_BED_ART } from './pets.js?v=202612052311';
-import { PEDESTAL_ART } from './spirits.js?v=202612052311';
-import { WIN3_ART } from './windows3.js?v=202612052311';
-import { RB_ART } from './rainbow.js?v=202612052311';
-import { TV_ART } from './axolotl.js?v=202612052311';
-import { CAFE_ART } from './cafeprizes.js?v=202612052311';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612052311';
+import { F2 } from './furniture2.js?v=202612052312';
+import { F3 } from './furniture3.js?v=202612052312';
+import { SG } from './stargaze.js?v=202612052312';
+import { BED_ART } from './beds.js?v=202612052312';
+import { PET_BED_ART } from './pets.js?v=202612052312';
+import { PEDESTAL_ART } from './spirits.js?v=202612052312';
+import { WIN3_ART } from './windows3.js?v=202612052312';
+import { RB_ART } from './rainbow.js?v=202612052312';
+import { TV_ART } from './axolotl.js?v=202612052312';
+import { CAFE_ART } from './cafeprizes.js?v=202612052312';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612052312';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
