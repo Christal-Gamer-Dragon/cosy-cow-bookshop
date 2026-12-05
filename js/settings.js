@@ -1,13 +1,18 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051448';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051448';
-import { newState } from './state.js?v=202612051448';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051448';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES } from './art.js?v=202612051448';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051448';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051448';
-import { sound, play } from './audio.js?v=202612051448';
-import { music, TRACKS } from './music.js?v=202612051448';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051450';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051450';
+import { newState } from './state.js?v=202612051450';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051450';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051450';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051450';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051450';
+import { sound, play } from './audio.js?v=202612051450';
+import { music, TRACKS } from './music.js?v=202612051450';
+import { CHURNS } from './churns.js?v=202612051450';
+import { COUNTERS } from './counters.js?v=202612051450';
+import { slotSVG } from './garden.js?v=202612051450';
+import { F2 } from './furniture2.js?v=202612051450';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051450';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -105,7 +110,7 @@ export function openSettings() {
 
   const m = openModal(`
     <h2>Settings</h2>
-    <div class="btns" style="margin-top:0"><button class="pill" id="statsFromSettings">See shop stats</button></div>
+    <div class="btns" style="margin-top:0"><button class="pill" id="guideFromSettings">How to play</button><button class="pill" id="statsFromSettings">See shop stats</button></div>
     <h3>Cow style</h3>
     <div class="style-pick">${COW_STYLE_CHOICES.map(([k, n]) => { setCowStyle(k); const svg = cowSVG(COWS[0], 'happy'); return `<button class="style-opt ${st.cowStyle === k ? 'on' : ''}" data-cowstyle="${k}">${svg}<span>${n}</span></button>`; }).join('')}</div>
     <div class="toggle-row"><span>Sound effects</span><button class="switch ${st.sound ? 'on' : ''}" id="swSound" aria-label="Sound"></button></div>
@@ -150,6 +155,7 @@ export function openSettings() {
     document.querySelectorAll('[data-cowstyle]').forEach((x) => x.classList.toggle('on', x === b));
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
+  $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -222,26 +228,43 @@ function confirmReset() {
   };
 }
 
-// ---------- tour ----------
+// ---------- how to play ----------
+// A friendly guide shown on first start (and once to existing players after big updates).
+// It can be opened again from Settings > How to play.
 export function startTour(after) {
+  const big = (svg) => `<div class="guide-art">${svg}</div>`;
+  const cow = (c, mood = 'happy') => big(cowSVG(c, mood));
+  const icon = (k) => big(ICONS[k]);
   const steps = [
-    { cow: COWS[0], title: 'Welcome to The Dairy Tale!', text: 'Cows wander in, browse the shelves and buy books. <b>Tap a cow</b> to give it a pat. Happy cows give you hearts.' },
-    { cow: COWS[1], title: 'Grow your shop', text: 'Tap <b>Advertise</b> to hand out flyers and bring the next cow in right away. Spend money on new shelves and upgrades below. Making cows happy raises your <b>star rating</b>, and more stars bring more cows.' },
-    { cow: CURIOUS, title: 'Come back once a day', text: 'While you are away, sales collect in the <b>Milk Churn</b> by the counter, up to one day. Pop in daily to collect. Curious Cows in glasses want book recommendations, and <b>Upstairs</b> is your own apartment to decorate.' },
+    { art: cow(COWS[0]), title: 'Welcome to The Dairy Tale!', text: 'You run a cosy little bookshop for cows. Cows wander in, browse the shelves and buy books, even while the game is closed.' },
+    { art: cow(COWS[1]), title: 'Pat the cows', text: '<b>Tap a cow</b> to give it a pat. Happy cows leave <b>hearts</b>, which you spend on decorating.' },
+    { art: icon('megaphone'), title: 'Advertise', text: 'Tap <b>Advertise</b> to hand out flyers and bring a new customer in <b>right now</b>. It recharges after a few seconds, so tap it whenever you are playing.' },
+    { art: icon('books'), title: 'Shelves and upgrades', text: 'Spend coins on <b>new shelves</b> (new books bring new cow friends) and on <b>upgrades</b>. Happy cows raise your <b>star rating</b>, and more stars bring more cows.' },
+    { art: big(CHURNS.happy.svg(0.7, true)), title: 'The Milk Churn', text: 'While you are away, sales pour into the <b>Milk Churn</b>, up to one day’s worth. Pop in daily and tap it to collect.' },
+    { art: cow(CURIOUS), title: 'Curious Cows and the Cowlection', text: 'Cows in glasses want a <b>book recommendation</b>. Pick a good one for bonus hearts. Every cow you meet joins your <b>Cowlection</b>, and some rare cows only visit now and then!' },
+    { art: big(COUNTERS.cozy.svg()), title: 'Decor', text: 'In the <b>Decor</b> tab, change the shop’s wallpaper, floor, Milk Churn and checkout counter.' },
+    { art: big(cakeSVG(CAKES[0])), title: 'Games corner', text: 'Tap <b>Games</b> in the shop for <b>Book Stack</b>, <b>Cake Match</b> and <b>Coffee Rush</b> (or tap the espresso machine). The first 3 plays of each game every day give hearts and coins.' },
+    { art: big(F2['peach-armchair']()), title: 'Your apartment', text: 'Go <b>Upstairs</b> to decorate your own home. Open the <b>Shop</b> tab to buy furniture with hearts, then place it from <b>Storage</b>. Drag things around, flip them or put them away.' },
+    { art: big(slotSVG({ pot: 'gingham', seed: 'peony', planted: 0 }, 1)), title: 'The back patio', text: 'From upstairs, step out to the <b>Patio</b>. Buy pots and seeds, and flowers grow in real time. Every bloom adds 1% to your sales.' },
+    { art: icon('gear'), title: 'Settings and saving', text: 'Your shop <b>saves by itself</b>. In <b>Settings</b> you can turn on <b>cloud save</b>, copy a backup code, switch on <b>music</b>, pick a cow style, see your stats, and open this guide again.' },
   ];
   let i = 0;
   const show = () => {
     const st = steps[i];
+    const last = i === steps.length - 1;
     openModal(`
-      <div class="hero">${cowSVG(st.cow, 'happy')}</div>
+      ${st.art}
       <h2>${st.title}</h2><p style="text-align:center">${st.text}</p>
-      <div class="btns">${i < steps.length - 1 ? '<button class="pill" id="skip">Skip</button>' : ''}<button class="pill go" id="next">${i < steps.length - 1 ? 'Next' : "Let's go!"}</button></div>`,
+      <div class="guide-dots">${steps.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="btns">${i > 0 ? '<button class="pill" id="back">Back</button>' : '<button class="pill" id="skip">Skip</button>'}<button class="pill go" id="next">${last ? "Let's go!" : 'Next'}</button></div>`,
     { dismissable: false });
     $('#next').onclick = () => { i++; if (i < steps.length) show(); else finish(); };
     if ($('#skip')) $('#skip').onclick = finish;
+    if ($('#back')) $('#back').onclick = () => { i--; show(); };
   };
   const finish = () => {
     G.state.settings.tourDone = true;
+    G.state.settings.guideSeen = true;
     save();
     closeModal();
     if (after) after();

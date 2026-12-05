@@ -1,15 +1,15 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612051448';
-import { loadBest, askPersist } from './save.js?v=202612051448';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051448';
-import { ICONS, setCowStyle } from './art.js?v=202612051448';
-import { sound } from './audio.js?v=202612051448';
-import { music } from './music.js?v=202612051448';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051448';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051448';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051448';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051448';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051448';
+import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612051450';
+import { loadBest, askPersist } from './save.js?v=202612051450';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051450';
+import { ICONS, setCowStyle } from './art.js?v=202612051450';
+import { sound } from './audio.js?v=202612051450';
+import { music } from './music.js?v=202612051450';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051450';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051450';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051450';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051450';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051450';
 
 let view = 'shop';
 let last = performance.now();
@@ -133,6 +133,7 @@ async function boot() {
   requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
 
   if (!state.settings.tourDone) startTour(() => setTimeout(cloudPrompt, 400));
+  else if (!state.settings.guideSeen) setTimeout(() => startTour(() => { if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs); }), 600);
   else if (awaySecs > 5 * 60 && (state.churn.money >= 1 || state.churn.hearts > 0)) welcomeBack(awaySecs);
   else if (!state.settings.cloudCode && !state.settings.cloudPrompted && state.totals.cows > 20) cloudPrompt();
 }

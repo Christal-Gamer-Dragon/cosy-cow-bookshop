@@ -43,6 +43,7 @@ export function newState(now = Date.now()) {
       musicVol: 0.5,
       musicTrack: 0,
       tourDone: false,
+      guideSeen: false,
       homeTipShown: false,
       backupReminder: true,
       lastBackupReminder: now,

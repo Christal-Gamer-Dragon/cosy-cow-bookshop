@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus two more mini games, Cake Match and Coffee Rush.
 // Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051448';
-import { COWS } from './data.js?v=202612051448';
-import { cowSVG } from './art.js?v=202612051448';
-import { heart } from './cowstyles.js?v=202612051448';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051448';
-import { play } from './audio.js?v=202612051448';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051448';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051450';
+import { COWS } from './data.js?v=202612051450';
+import { cowSVG } from './art.js?v=202612051450';
+import { heart } from './cowstyles.js?v=202612051450';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051450';
+import { play } from './audio.js?v=202612051450';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051450';
 
 const OUT = '#6b4a3f';
 
@@ -78,7 +78,7 @@ function playsLine(key) {
 }
 
 // ---------- Cake Match ----------
-const CAKES = [
+export const CAKES = [
   { id: 'strawberry', sponge: '#fff1dc', cream: '#ffc9d9', fruit: (x, y) => `<path d="M${x} ${y - 5} C${x - 6} ${y - 5} ${x - 6} ${y + 3} ${x} ${y + 7} C${x + 6} ${y + 3} ${x + 6} ${y - 5} ${x} ${y - 5}Z" fill="#ff5c7a" stroke="${OUT}" stroke-width="1.4"/><path d="M${x - 3} ${y - 5} L${x} ${y - 8} L${x + 3} ${y - 5}Z" fill="#6cc46c"/>` },
   { id: 'peach', sponge: '#fff1dc', cream: '#ffd9c2', fruit: (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#ffb38f" stroke="${OUT}" stroke-width="1.4"/><path d="M${x} ${y - 6} Q${x + 2} ${y} ${x} ${y + 5}" stroke="#e98a6a" stroke-width="1" fill="none"/><path d="M${x} ${y - 6} C${x + 3} ${y - 10} ${x + 7} ${y - 9} ${x + 6} ${y - 7}Z" fill="#8fd16f"/>` },
   { id: 'blueberry', sponge: '#f6e8ff', cream: '#d6deff', fruit: (x, y) => [[-4, 1], [4, 1], [0, -4]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="3.8" fill="#5e72c4" stroke="${OUT}" stroke-width="1.2"/>`).join('') },

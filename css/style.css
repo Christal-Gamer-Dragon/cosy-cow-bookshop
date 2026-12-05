@@ -575,3 +575,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mg-wrap .stack-card { max-height: calc(100% - 24px); overflow-y: auto; }
 .mg-wrap .stack-msg { z-index: 5; }
 .floater.ad { color: #c2577e; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 14px; white-space: nowrap; }
+.modal .guide-art { display: grid; place-items: center; height: 130px; margin-bottom: 4px; }
+.modal .guide-art svg { max-width: 150px; max-height: 124px; width: auto; height: 124px; }
+.guide-dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 2px; }
+.guide-dots span { width: 8px; height: 8px; border-radius: 50%; background: #f3d6dc; }
+.guide-dots span.on { background: #ff8fb1; width: 20px; border-radius: 6px; }
