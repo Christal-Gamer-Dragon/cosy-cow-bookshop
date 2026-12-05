@@ -1,12 +1,12 @@
 // Gift Wrap: a cow tells you a riddle about what they love. Pick the right book, pack it,
 // choose the wrapping paper they hint at, and add the bow they want. 5 cows a game.
-import { G, save } from './game.js?v=202612051958';
-import { COWS, BOOKS, REQUESTS } from './data.js?v=202612051958';
-import { cowSVG, bookCoverSVG } from './art.js?v=202612051958';
-import { heart } from './cowstyles.js?v=202612051958';
-import { ico, esc, confetti } from './ui.js?v=202612051958';
-import { play } from './audio.js?v=202612051958';
-import { shell, card, reward, usePlay, playsLine } from './minigames.js?v=202612051958';
+import { G, save } from './game.js?v=202612052014';
+import { COWS, BOOKS, REQUESTS } from './data.js?v=202612052014';
+import { cowSVG, bookCoverSVG } from './art.js?v=202612052014';
+import { heart } from './cowstyles.js?v=202612052014';
+import { ico, esc, confetti } from './ui.js?v=202612052014';
+import { play } from './audio.js?v=202612052014';
+import { shell, card, reward, usePlay, playsLine } from './minigames.js?v=202612052014';
 
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
@@ -17,20 +17,29 @@ export const PAPERS = [
   { id: 'dots', name: 'Pink dots', cost: 0, hint: 'pink with little white dots', pat: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ff9fbd"/><circle cx="3" cy="3" r="1.6" fill="#fff"/><circle cx="8" cy="8" r="1.6" fill="#fff"/></pattern>` },
   { id: 'stripes', name: 'Mint stripes', cost: 0, hint: 'minty green stripes', pat: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c9f0dc"/><rect width="4" height="10" fill="#7cc4a0"/></pattern>` },
   { id: 'kraft', name: 'Brown kraft', cost: 0, hint: 'plain brown paper, simple and natural', pat: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#d2a679"/><path d="M0 7 L4 6" stroke="#b98a5c" stroke-width=".8"/></pattern>` },
-  { id: 'gingham', name: 'Blue gingham', cost: 15, fancy: true, hint: 'blue checks, like a picnic blanket', pat: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#eef5ff"/><rect width="5" height="10" fill="#a9c8f5" fill-opacity=".6"/><rect width="10" height="5" fill="#a9c8f5" fill-opacity=".6"/></pattern>` },
-  { id: 'cowprint', name: 'Cow print', cost: 20, fancy: true, hint: 'black and white spots, just like me', pat: (id) => `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff"/><path d="M2 3 Q6 0 8 4 Q7 8 3 7Z" fill="#4a3a35"/><path d="M10 10 Q14 9 15 12 Q13 16 10 14Z" fill="#4a3a35"/></pattern>` },
-  { id: 'strawberry', name: 'Strawberry', cost: 25, fancy: true, hint: 'covered in strawberries', pat: (id) => `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff0f4"/><path d="M4 3 Q1 3 2 7 Q3 10 4 10 Q5 10 6 7 Q7 3 4 3Z" fill="#ff5c7a"/><path d="M2.6 3 L4 1.6 L5.4 3Z" fill="#6cc46c"/><path d="M11 9 Q8 9 9 13 Q10 15 11 15 Q12 15 13 13 Q14 9 11 9Z" fill="#ff5c7a"/></pattern>` },
-  { id: 'lace', name: 'Katrina lace', cost: 30, fancy: true, hint: 'dark purple lace, a little bit spooky', pat: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#4b3d6e"/><circle cx="6" cy="6" r="3.4" fill="none" stroke="#c9b8f5" stroke-width=".9"/><circle cx="0" cy="0" r="2" fill="none" stroke="#c9b8f5" stroke-width=".8"/><circle cx="12" cy="12" r="2" fill="none" stroke="#c9b8f5" stroke-width=".8"/></pattern>` },
-  { id: 'starry', name: 'Starry night', cost: 35, fancy: true, hint: 'deep blue with golden stars', pat: (id) => `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2f3a6b"/><path d="M4 2 L5 4.5 L7.5 5 L5 5.6 L4 8 L3 5.6 L0.5 5 L3 4.5Z" fill="#ffd36e"/><circle cx="11" cy="11" r=".9" fill="#fff"/></pattern>` },
+  { id: 'gingham', name: 'Blue gingham', cost: 40, fancy: true, hint: 'blue checks, like a picnic blanket', pat: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#eef5ff"/><rect width="5" height="10" fill="#a9c8f5" fill-opacity=".6"/><rect width="10" height="5" fill="#a9c8f5" fill-opacity=".6"/></pattern>` },
+  { id: 'cowprint', name: 'Cow print', cost: 55, fancy: true, hint: 'black and white spots, just like me', pat: (id) => `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff"/><path d="M2 3 Q6 0 8 4 Q7 8 3 7Z" fill="#4a3a35"/><path d="M10 10 Q14 9 15 12 Q13 16 10 14Z" fill="#4a3a35"/></pattern>` },
+  { id: 'strawberry', name: 'Strawberry', cost: 70, fancy: true, hint: 'covered in strawberries', pat: (id) => `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff0f4"/><path d="M4 3 Q1 3 2 7 Q3 10 4 10 Q5 10 6 7 Q7 3 4 3Z" fill="#ff5c7a"/><path d="M2.6 3 L4 1.6 L5.4 3Z" fill="#6cc46c"/><path d="M11 9 Q8 9 9 13 Q10 15 11 15 Q12 15 13 13 Q14 9 11 9Z" fill="#ff5c7a"/></pattern>` },
+  { id: 'lace', name: 'Katrina lace', cost: 90, fancy: true, hint: 'dark purple lace, a little bit spooky', pat: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#4b3d6e"/><circle cx="6" cy="6" r="3.4" fill="none" stroke="#c9b8f5" stroke-width=".9"/><circle cx="0" cy="0" r="2" fill="none" stroke="#c9b8f5" stroke-width=".8"/><circle cx="12" cy="12" r="2" fill="none" stroke="#c9b8f5" stroke-width=".8"/></pattern>` },
+  { id: 'starry', name: 'Starry night', cost: 110, fancy: true, hint: 'deep blue with golden stars', pat: (id) => `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2f3a6b"/><path d="M4 2 L5 4.5 L7.5 5 L5 5.6 L4 8 L3 5.6 L0.5 5 L3 4.5Z" fill="#ffd36e"/><circle cx="11" cy="11" r=".9" fill="#fff"/></pattern>` },
+  { id: 'hearts', name: 'Candy hearts', cost: 60, fancy: true, hint: 'pink with little red hearts', pat: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ffe3ec"/><path d="M3 4 a1.5 1.5 0 0 1 3 0 a1.5 1.5 0 0 1 3 0 q0 2 -3 4 q-3 -2 -3 -4Z" fill="#ff5c8a" transform="translate(-1.5 -1)"/><path d="M3 4 a1.2 1.2 0 0 1 2.4 0 a1.2 1.2 0 0 1 2.4 0 q0 1.6 -2.4 3.2 q-2.4 -1.6 -2.4 -3.2Z" fill="#ff9fbd" transform="translate(4 5)"/></pattern>` },
+  { id: 'lemon', name: 'Lemon slices', cost: 75, fancy: true, hint: 'sunny yellow with lemon slices', pat: (id) => `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff8c9"/><circle cx="4" cy="4" r="3" fill="#ffe14d" stroke="#f2c21a" stroke-width=".8"/><path d="M4 1.4 V6.6 M1.4 4 H6.6 M2.2 2.2 L5.8 5.8 M5.8 2.2 L2.2 5.8" stroke="#fff6b0" stroke-width=".5"/><circle cx="11" cy="11" r="2.2" fill="#ffe14d" stroke="#f2c21a" stroke-width=".7"/></pattern>` },
+  { id: 'cloud', name: 'Cloudy sky', cost: 85, fancy: true, hint: 'soft blue sky with fluffy clouds', pat: (id) => `<pattern id="${id}" width="18" height="14" patternUnits="userSpaceOnUse"><rect width="18" height="14" fill="#bfe3ff"/><path d="M2 6 a2 2 0 0 1 3 -2 a2.6 2.6 0 0 1 5 1 a1.8 1.8 0 0 1 0 3.4 H3 a1.7 1.7 0 0 1 -1 -2.4Z" fill="#fff"/><path d="M11 12 a1.5 1.5 0 0 1 2.4 -1.4 a2 2 0 0 1 3.6 .8 a1.3 1.3 0 0 1 0 2.4 H12 Z" fill="#fff"/></pattern>` },
+  { id: 'confetti', name: 'Party confetti', cost: 100, fancy: true, hint: 'white with party confetti, like a birthday', pat: (id) => `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fffdf8"/><rect x="1" y="2" width="3" height="1.4" fill="#ff6b8b" transform="rotate(30 2 3)"/><rect x="8" y="1" width="3" height="1.4" fill="#6fb8e8" transform="rotate(-25 9 2)"/><rect x="4" y="9" width="3" height="1.4" fill="#ffd36e" transform="rotate(-40 5 10)"/><rect x="10" y="9" width="3" height="1.4" fill="#7cc4a0" transform="rotate(20 11 10)"/><circle cx="7" cy="6" r=".9" fill="#b9a3ec"/></pattern>` },
+  { id: 'plaid', name: 'Cosy plaid', cost: 120, fancy: true, hint: 'warm red plaid, like a cosy blanket', pat: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e57373"/><rect y="4" width="12" height="4" fill="#c94f4f" fill-opacity=".7"/><rect x="4" width="4" height="12" fill="#c94f4f" fill-opacity=".7"/><path d="M0 1 H12 M0 11 H12 M1 0 V12 M11 0 V12" stroke="#ffe0c2" stroke-width=".5"/></pattern>` },
+  { id: 'rainbow', name: 'Secret rainbow', cost: 0, unlock: 21, secret: true, fancy: true, hint: 'every colour of the rainbow', pat: (id) => `<pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">${['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#74c0fc', '#b197fc'].map((c, i) => `<rect x="${i * 4}" width="4" height="24" fill="${c}"/>`).join('')}</pattern>` },
 ];
 export const BOWS = [
   { id: 'red', name: 'Red ribbon', cost: 0, hint: 'a classic red bow', c: '#e0325a', c2: '#ff6f8a' },
   { id: 'pink', name: 'Pink ribbon', cost: 0, hint: 'a soft pink bow', c: '#ff8fb1', c2: '#ffc9d9' },
   { id: 'blue', name: 'Sky ribbon', cost: 0, hint: 'a sky blue bow', c: '#6fb8e8', c2: '#a9d8f5' },
-  { id: 'satin', name: 'Gold satin', cost: 15, fancy: true, hint: 'something shiny and golden', c: '#e8b04a', c2: '#ffe08a', shine: true },
-  { id: 'polka', name: 'Polka dot', cost: 20, fancy: true, hint: 'a bow with dots on it', c: '#ffd36e', c2: '#fff1b8', dots: true },
-  { id: 'glitter', name: 'Glitter', cost: 25, fancy: true, hint: 'something super sparkly', c: '#b9a3ec', c2: '#e6dcff', sparkle: true },
-  { id: 'velvet', name: 'Black velvet', cost: 30, fancy: true, hint: 'dark and fancy, like Katrina', c: '#2b2440', c2: '#4b3d6e' },
+  { id: 'satin', name: 'Gold satin', cost: 45, fancy: true, hint: 'something shiny and golden', c: '#e8b04a', c2: '#ffe08a', shine: true },
+  { id: 'polka', name: 'Polka dot', cost: 60, fancy: true, hint: 'a bow with dots on it', c: '#ffd36e', c2: '#fff1b8', dots: true },
+  { id: 'glitter', name: 'Glitter', cost: 0, unlock: 6, fancy: true, hint: 'something super sparkly', c: '#b9a3ec', c2: '#e6dcff', sparkle: true },
+  { id: 'velvet', name: 'Black velvet', cost: 90, fancy: true, hint: 'dark and fancy, like Katrina', c: '#2b2440', c2: '#4b3d6e' },
+  { id: 'mint', name: 'Mint lace', cost: 50, fancy: true, hint: 'a fresh minty green bow', c: '#5fbf9a', c2: '#c4f2dd', shine: true },
+  { id: 'heart', name: 'Sweetheart', cost: 80, fancy: true, hint: 'a bright pink bow with dots of love', c: '#ff4f86', c2: '#ffb3c9', dots: true },
+  { id: 'pearl', name: 'Pearl bow', cost: 110, fancy: true, hint: 'creamy white and elegant, like pearls', c: '#cfc4b6', c2: '#fffaf2', shine: true, dots: true },
 ];
 export const GIFT_UPGRADES = [
   { id: 'tags', name: 'Gift tags', what: '+1 tip on every gift', costs: [20, 40, 70] },
@@ -67,7 +76,7 @@ function wrapState() {
   const g = G.state.games;
   if (!g.wrap) g.wrap = {};
   const w = g.wrap;
-  w.level = w.level || 1; w.tips = w.tips || 0; w.up = w.up || {}; w.perfect = w.perfect || 0;
+  w.level = w.level || 1; w.tips = w.tips || 0; w.played = w.played || 0; w.up = w.up || {}; w.perfect = w.perfect || 0;
   w.papers = w.papers || ['dots', 'stripes', 'kraft']; w.bows = w.bows || ['red', 'pink', 'blue'];
   return w;
 }
@@ -99,6 +108,10 @@ export function openGiftWrap(onClose) {
   const supplies = () => {
     const row = (list, owned, key, icon) => list.map((it) => {
       const has = owned.includes(it.id);
+      if (!has && it.unlock) {
+        const art = it.secret ? '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="6" fill="#f3e9f7" stroke="#6b4a3f" stroke-width="2" stroke-dasharray="4 3"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="800" fill="#b39ccf" font-family="sans-serif">?</text></svg>' : icon(it);
+        return `<button class="gw-sup locked" disabled>${art}<span>${it.secret ? 'Secret' : esc(it.name)}</span><em>Play ${it.unlock} games (${Math.min(W.played, it.unlock)}/${it.unlock})</em></button>`;
+      }
       return `<button class="gw-sup ${has ? 'on' : ''}" data-${key}="${it.id}" ${!has && W.tips < it.cost ? 'disabled' : ''}>${icon(it)}<span>${esc(it.name)}</span><em>${has ? 'Owned' : `${it.cost} tips`}</em></button>`;
     }).join('');
     card(api, `<h2>Papers and bows</h2><p class="small">New papers and bows mean cows can ask for them, and fancy ones earn <b>double tips</b>. You have ${ico('coin')} <b>${W.tips}</b> tips.</p>
@@ -107,7 +120,7 @@ export function openGiftWrap(onClose) {
       e.stopPropagation();
       const isP = !!b.dataset.paper; const list = isP ? PAPERS : BOWS; const owned = isP ? W.papers : W.bows;
       const it = list.find((x) => x.id === (b.dataset.paper || b.dataset.bow));
-      if (owned.includes(it.id) || W.tips < it.cost) return;
+      if (owned.includes(it.id) || it.unlock || W.tips < it.cost) return;
       W.tips -= it.cost; owned.push(it.id); save(); play('coin'); supplies();
     }; });
   };
@@ -263,6 +276,9 @@ export function openGiftWrap(onClose) {
     };
     const finish = () => {
       W.tips += tipsGot; W.perfect += perfects;
+      W.played += 1;
+      const unlocked = [...PAPERS.map((x) => [x, W.papers]), ...BOWS.map((x) => [x, W.bows])].filter(([x, own]) => x.unlock && W.played >= x.unlock && !own.includes(x.id));
+      unlocked.forEach(([x, own]) => own.push(x.id));
       const levelUp = perfects >= Math.ceil(cows * 0.6);
       if (levelUp) W.level += 1;
       // A great game scores about 25, the same scale as the other games.
@@ -270,7 +286,7 @@ export function openGiftWrap(onClose) {
       api.setBest(G.state.games.giftBest || 0);
       save();
       card(api, `<h2>${perfects === cows ? 'Every gift perfect!' : 'All wrapped up!'}</h2><p>You scored <b>${score}</b> points with <b>${perfects}</b> perfect ${perfects === 1 ? 'gift' : 'gifts'}.${r.best ? ' New best!' : ''}</p>
-        <p class="small">+${tipsGot} tips for upgrades.${levelUp ? ` <b>Level ${W.level}!</b>${W.level === 4 ? ' Riddles get trickier now.' : ''}` : ''}</p>${r.html}<p class="small">${playsLine('gift')}</p>`, home, 'Wrapping table');
+        <p class="small">+${tipsGot} tips for upgrades.${levelUp ? ` <b>Level ${W.level}!</b>${W.level === 4 ? ' Riddles get trickier now.' : ''}` : ''}</p>${r.html}${unlocked.map(([x]) => `<p class="gw-unlock">${x.secret ? 'You found a secret!' : 'Unlocked!'} <b>${esc(x.name)}</b> ${PAPERS.includes(x) ? 'paper' : 'bow'} is yours.</p>`).join('')}<p class="small">${playsLine('gift')}</p>`, home, 'Wrapping table');
     };
     next();
   };
