@@ -1,12 +1,13 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052014';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052014';
-import { furnitureSVG } from './art.js?v=202612052014';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052014';
-import { play } from './audio.js?v=202612052014';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052014';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES } from './spirits.js?v=202612052014';
-import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052014';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052025';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052025';
+import { furnitureSVG } from './art.js?v=202612052025';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052025';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612052025';
+import { play } from './audio.js?v=202612052025';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052025';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES } from './spirits.js?v=202612052025';
+import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052025';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -216,14 +217,16 @@ function catalogHTML() {
 
 export function openFurnitureShop(view) {
   if (typeof view === 'string') shopView = view;
-  const draw = () => `<div class="shop-head"><h2>Furniture shop</h2><div class="shop-hearts">${shopView === 'pets' ? `${ico('coin')} <b>${money(G.state.money)}</b></div><div class="shop-hearts">` : ''}${ico('heart')} <b>${G.state.hearts}</b></div></div>${catalogHTML()}
+  const draw = () => `<div class="shop-head"><h2>Furniture shop <button class="pill small shop-help" data-help="1" aria-label="How it works">?</button></h2><div class="shop-hearts">${shopView === 'pets' ? `${ico('coin')} <b>${money(G.state.money)}</b></div><div class="shop-hearts">` : ''}${ico('heart')} <b>${G.state.hearts}</b></div></div>${catalogHTML()}
     <div class="btns sticky-btns"><button class="pill go" id="shopDone">Done: go to Storage</button></div>`;
   const m = openModal(draw(), { onClose: () => { mode = 'storage'; renderAptPanel(); } });
+  helpOnce('furniture');
   m.classList.add('wide');
   const redraw = (keep) => { const top = m.scrollTop; m.innerHTML = draw(); fillIcons(m); m.scrollTop = keep ? top : 0; };
   m.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.help) { showHelp(document.body, 'furniture'); return; }
     if (b.dataset.view) { shopView = b.dataset.view; redraw(false); return; }
     if (b.id === 'shopDone') { closeModal(); mode = 'storage'; renderAptPanel(); return; }
     if (b.dataset.rename) { renamePet(b.dataset.rename, () => openFurnitureShop('pets')); return; }

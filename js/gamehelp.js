@@ -1,7 +1,14 @@
 // First-time directions for each mini game, shown automatically once and again from the "?" button.
-import { G, save } from './game.js?v=202612052014';
+import { G, save } from './game.js?v=202612052025';
 
 const HELP = {
+  furniture: { title: 'How the furniture shop works', steps: [
+    ['💗', 'Buy with hearts', 'Pat cows, finish games and claim gifts to earn hearts. Spend them on furniture here.'],
+    ['🗂️', 'Pick a collection', 'Each card is a furniture set. Tap one to see everything in it, plus the Pets and Spirits sections.'],
+    ['📦', 'It goes to Storage', 'Things you buy wait in <b>Storage</b>. Tap one there to put it in your room.'],
+    ['👆', 'Drag it into place', 'Drag furniture anywhere you like. Tap it to flip it or put it away.'],
+    ['📈', 'Earn more', 'Every placed item adds <b>+1%</b> to shop earnings, and a full set adds <b>+5%</b> more!'],
+  ] },
   match: { title: 'How to play Cake Match', steps: [
     ['👆', 'Swap two cakes', 'Drag a cake onto its neighbour (or tap one, then the other) to line up <b>3 or more</b> of the same treat.'],
     ['🎯', 'Finish the goal', 'The goal is at the top: points, treats to collect, frosting to scrape or a boss to beat. Watch your <b>moves</b>!'],
@@ -36,6 +43,7 @@ export function showHelp(wrap, key, onDone) {
   ov.className = 'help-ov';
   ov.innerHTML = `<div class="help-card"><h2>${h.title}</h2><div class="help-steps">${h.steps.map(([e, b, t], i) => `<div class="help-step" style="animation-delay:${i * 0.08}s"><span class="help-ico">${e}</span><div><b>${b}</b><br>${t}</div></div>`).join('')}</div>
     <div class="btns"><button class="pill go" data-ok>Got it!</button></div></div>`;
+  if (wrap === document.body) ov.style.position = 'fixed';
   wrap.appendChild(ov);
   ov.querySelector('[data-ok]').onclick = (e) => { e.stopPropagation(); ov.remove(); onDone && onDone(); };
 }
@@ -52,4 +60,13 @@ export function addHelp(wrap, key) {
   const s = G.state.settings;
   if (!s.helpSeen) s.helpSeen = {};
   if (!s.helpSeen[key]) { s.helpSeen[key] = true; save(); showHelp(wrap, key); }
+}
+
+// First-time directions for screens that aren't mini games, like the furniture shop.
+export function helpOnce(key) {
+  const s = G.state.settings;
+  if (!s.helpSeen) s.helpSeen = {};
+  if (s.helpSeen[key]) return;
+  s.helpSeen[key] = true; save();
+  showHelp(document.body, key);
 }

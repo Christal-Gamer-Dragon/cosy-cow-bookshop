@@ -1,17 +1,17 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052014';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052014';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052014';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052025';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052025';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052025';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052014';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052014';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052014';
-import { COUNTERS } from './counters.js?v=202612052014';
-import { CHURNS } from './churns.js?v=202612052014';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052014';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052014';
-import { play } from './audio.js?v=202612052014';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052025';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052025';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052025';
+import { COUNTERS } from './counters.js?v=202612052025';
+import { CHURNS } from './churns.js?v=202612052025';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052025';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052025';
+import { play } from './audio.js?v=202612052025';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -390,7 +390,7 @@ function renderShelves() {
 
 function renderUpgrades() {
   const s = G.state;
-  let html = fairCard(s) + `<p class="hint">Upgrades make the shop cosier. Every purchase also earns review points toward your star rating.</p>`;
+  let html = `<p class="hint">Upgrades make the shop cosier. Every purchase also earns review points toward your star rating.</p>`;
   for (const u of UPGRADES) {
     const lvl = s.upgrades[u.id] || 0;
     const c = E.upgradeCost(s, u.id);
@@ -398,6 +398,7 @@ function renderUpgrades() {
       <div class="lvl">Level ${lvl} of ${u.max}</div></div>
       ${c == null ? '<span class="lvl">Maxed</span>' : `<button class="buy" data-upgrade="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`;
   }
+  html += fairCard(s);
   $('#panel').innerHTML = html;
 }
 
@@ -411,13 +412,14 @@ function fairCard(s) {
   const shelvesLeft = SHELVES.filter((sh) => !E.isUnlocked(s, sh.id)).length;
   const ready = E.canHostFair(s);
   const need = [];
-  if (shelvesLeft) need.push(`unlock ${shelvesLeft} more shelf${shelvesLeft > 1 ? 'ves' : ''}`);
+  if (shelvesLeft) need.push(`unlock ${shelvesLeft} more ${shelvesLeft > 1 ? 'shelves' : 'shelf'}`);
   if (stars < 5) need.push('reach 5 stars');
+  const days = E.fairDaysLeft(s);
   const prize = PRIZE_NAMES[n + 1];
   return `<div class="fair-card ${ready ? 'ready' : ''}">${FAIR_ICON}<div class="grow">
     <div class="name">Book Fair${n ? ` <span class="fair-count">${n} hosted</span>` : ''}</div>
     <div class="sub">Host a big fair to sell everything off and start fresh, with <b>+${bonus}% on every sale forever</b>${prize ? ` and the <b>${prize}</b>` : ''}.${n ? ` Your fairs give +${bonus * n}% right now.` : ''}</div>
-    ${ready ? '' : `<div class="lvl">To host: ${need.join(' and ')}</div>`}</div>
+    ${days ? `<div class="lvl">Unlocks in ${days} day${days > 1 ? 's' : ''}.${need.length ? ` Then ${need.join(' and ')}.` : ''}</div>` : ready ? '' : `<div class="lvl">To host: ${need.join(' and ')}</div>`}</div>
     <button class="buy pink" data-fair="1" ${ready ? '' : 'disabled'}>Host</button></div>`;
 }
 

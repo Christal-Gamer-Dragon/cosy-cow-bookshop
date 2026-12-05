@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052014';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052025';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -67,7 +67,13 @@ export function bloomedFlowers(s) {
 // Each Book Fair hosted adds 15% to every sale, forever.
 export const FAIR_BONUS = 0.15;
 export function fairMult(s) { return 1 + FAIR_BONUS * (s.fairs || 0); }
-export function canHostFair(s) { return !nextLockedShelf(s) && starInfo(s.reviewPoints).stars >= 5; }
+// The Book Fair stays locked for a new shop's first few days.
+export const FAIR_MIN_DAYS = 5;
+export function fairDaysLeft(s, now = Date.now()) {
+  const start = s.createdAt || now;
+  return Math.max(0, Math.ceil(FAIR_MIN_DAYS - (now - start) / 86400000));
+}
+export function canHostFair(s) { return !nextLockedShelf(s) && starInfo(s.reviewPoints).stars >= 5 && fairDaysLeft(s) === 0; }
 
 export function decorMult(s) {
   return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s);
