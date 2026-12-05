@@ -1,7 +1,7 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it once, and watch it bloom.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp, sellFlowers } from './game.js?v=202612052228';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, sellPrice, SELL_MULT, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612052228';
-import { $, esc, money, ico, duration, toast } from './ui.js?v=202612052228';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp, sellFlowers, fertilize } from './game.js?v=202612052240';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, sellPrice, SELL_MULT, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612052240';
+import { $, esc, money, ico, duration, toast } from './ui.js?v=202612052240';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
@@ -56,13 +56,15 @@ export function renderPatioPanel() {
         <div class="growbar"><div style="width:${Math.round(g * 100)}%"></div></div>
         <div class="sub" id="growLeft">Blooms in ${duration(timeLeft(slot))}</div></div>
         <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.watered ? 'Watered' : 'Water'}</button></div>
-        <p class="hint">Watering once makes it grow 25% faster.</p>`;
+        <p class="hint">Watering once makes it grow 25% faster.</p>
+        ${FERTILIZERS.map((f) => { const on = slot[f.id === 'speed' ? 'fertSpeed' : 'fertBoost']; return `<div class="row"><div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.what)}${f.id === 'boost' ? `: ${money(sellPrice(slot.seed, true))} instead of ${money(sellPrice(slot.seed))}` : ''}</div></div>
+          <button class="buy ${on ? '' : 'pink'}" data-fert="${f.id}" data-cost="${f.price}" ${on || s.money < f.price ? 'disabled' : ''}>${on ? 'Added' : money(f.price)}</button></div>`; }).join('')}`;
     } else if (!slot.rewarded) {
       html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)} bloomed!</div><div class="sub">Collect ${BLOOM_REWARD.hearts} hearts and review points.</div></div>
         <button class="buy pink" data-bloom="${sel}">Collect ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>`;
     } else {
-      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)}</div><div class="sub">In full bloom! Sell it for ${SELL_MULT}x what you paid, or keep it as decor (+1% sales).</div></div>
-        <button class="buy pink" data-sell="${sel}">Sell ${money(sellPrice(slot.seed))}</button></div>
+      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)}</div><div class="sub">In full bloom! Sell it for ${slot.fertBoost ? SELL_MULT * 2 : SELL_MULT}x what you paid, or keep it as decor (+1% sales).</div></div>
+        <button class="buy pink" data-sell="${sel}">Sell ${money(sellPrice(slot.seed, slot.fertBoost))}</button></div>
         <div class="row"><div class="grow"><div class="sub">Rather plant something new? Clearing the pot gives no money back.</div></div><button class="buy" data-dig="${sel}">Plant again</button></div>`;
     }
   }
@@ -102,6 +104,7 @@ export function bindPatio() {
     else if (d.pot) buyPot(sel, d.pot);
     else if (d.seed) { if (plantSeed(sel, d.seed)) toast('Planted! Check back later to see it grow.'); }
     else if (d.water) waterPlant(+d.water);
+    else if (d.fert) { if (fertilize(sel, d.fert)) toast(d.fert === 'speed' ? 'Fertilized! It will grow twice as fast now.' : 'Fertilized! This one will sell for double.'); }
     else if (d.bloom) collectBloom(+d.bloom);
     else if (d.dig) digUp(+d.dig);
     else if (d.sell) { const got = sellFlowers(+d.sell); if (got) toast(`Sold for ${money(got)}! The pot is ready to plant again.`); }

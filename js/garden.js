@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612052228';
+import { heart } from './cowstyles.js?v=202612052240';
 
-import { bluify } from './midnight.js?v=202612052228';
+import { bluify } from './midnight.js?v=202612052240';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -36,13 +36,20 @@ export const SLOT_COSTS = [0, 0, 0, 0, 1000, 2500, 5000, 10000];
 export const BLOOM_REWARD = { hearts: 2, points: 5 };
 // Fully grown flowers can be sold for 3 times what the seeds cost (or kept as decor for +1% sales).
 export const SELL_MULT = 3;
-export const sellPrice = (seedId) => (SEEDS.find((x) => x.id === seedId)?.price || 0) * SELL_MULT;
+export const sellPrice = (seedId, boosted = false) => (SEEDS.find((x) => x.id === seedId)?.price || 0) * SELL_MULT * (boosted ? 2 : 1);
 
+// Cheap fertilizers for a growing plant (one of each per planting).
+export const FERTILIZERS = [
+  { id: 'speed', name: 'Grow-fast fertilizer', price: 10, what: 'Grows twice as fast' },
+  { id: 'boost', name: 'Bloom-boost fertilizer', price: 15, what: 'Sells for double' },
+];
+export function growMs(slot) {
+  const seed = SEEDS.find((x) => x.id === slot.seed);
+  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1);
+}
 export function growth(slot, now = Date.now()) {
   if (!slot || !slot.seed) return 0;
-  const seed = SEEDS.find((x) => x.id === slot.seed);
-  const total = seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1);
-  return Math.min(1, Math.max(0, (now - slot.planted) / total));
+  return Math.min(1, Math.max(0, (now - slot.planted) / growMs(slot)));
 }
 
 export function stageOf(g) {
@@ -50,9 +57,7 @@ export function stageOf(g) {
 }
 
 export function timeLeft(slot, now = Date.now()) {
-  const seed = SEEDS.find((x) => x.id === slot.seed);
-  const total = seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1);
-  return Math.max(0, slot.planted + total - now) / 1000;
+  return Math.max(0, slot.planted + growMs(slot) - now) / 1000;
 }
 
 // ---------- art ----------

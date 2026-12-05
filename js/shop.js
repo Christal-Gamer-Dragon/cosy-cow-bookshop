@@ -1,19 +1,19 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052228';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052228';
-import { furnitureSVG } from './art.js?v=202612052228';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052228';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052228';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052240';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052240';
+import { furnitureSVG } from './art.js?v=202612052240';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052240';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052240';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052228';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052228';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052228';
-import { COUNTERS } from './counters.js?v=202612052228';
-import { CHURNS } from './churns.js?v=202612052228';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052228';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052228';
-import { play } from './audio.js?v=202612052228';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052240';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052240';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052240';
+import { COUNTERS } from './counters.js?v=202612052240';
+import { CHURNS } from './churns.js?v=202612052240';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052240';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052240';
+import { play } from './audio.js?v=202612052240';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -60,10 +60,10 @@ export function applyShopLook() {
 function renderDecor() {
   const s = G.state;
   const a = s.apartment;
-  let html = `<p class="hint">Make the shop yours. Churns, wallpaper and floors cost hearts; counters cost coins. Patterns you buy here or upstairs work in both places.</p>`;
+  let html = `<p class="hint">Make the shop yours. Every churn, wallpaper and floor costs ${E.SHOP_LOOK_HEARTS} hearts here; counters cost coins. Patterns you buy here or upstairs work in both places.</p>`;
   const pick = (head, list, owned, cur, attr, draw) => `<div class="swatch-head">${head}</div><div class="counter-pick">${Object.entries(list).map(([k, c]) => {
     const has = owned.includes(k);
-    return `<button class="counter-opt ${cur === k ? 'on' : ''} ${has ? '' : 'locked'}" data-${attr}="${k}">${draw(c)}<span>${esc(c.name)}</span><em class="price">${has ? (cur === k ? 'On' : 'Owned') : c.price != null ? money(c.price) : `${ico('heart')} ${c.hearts}`}</em></button>`;
+    return `<button class="counter-opt ${cur === k ? 'on' : ''} ${has ? '' : 'locked'}" data-${attr}="${k}">${draw(c)}<span>${esc(c.name)}</span><em class="price">${has ? (cur === k ? 'On' : 'Owned') : c.price != null ? money(c.price) : `${ico('heart')} ${E.shopLookHearts(c)}`}</em></button>`;
   }).join('')}</div>`;
   html += pick('Milk Churn', CHURNS, s.shopLook.ownedChurns || ['happy'], s.shopLook.churn || 'happy', 'churnstyle', (c) => c.svg(0.6, false));
   html += pick('Checkout counter', COUNTERS, s.shopLook.ownedCounters || ['cozy', 'basic'], s.shopLook.counter, 'counter', (c) => c.svg());
@@ -73,7 +73,7 @@ function renderDecor() {
       const has = owned.includes(it.id);
       html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${it.fair && !has ? 'locked' : ''}" data-shopsurface="${kind}:${it.id}">
         <div class="sw ${kind === 'wall' ? 'wp-' : 'fl-'}${it.id}"></div>
-        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : `${ico('heart')} ${it.hearts}`}</div></button>`;
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : E.shopLookHearts(it) ? `${ico('heart')} ${E.shopLookHearts(it)}` : 'Free'}</div></button>`;
     }
     html += '</div>';
   }

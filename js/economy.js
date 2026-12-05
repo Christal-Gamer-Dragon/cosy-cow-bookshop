@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052228';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052240';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -50,6 +50,9 @@ export function saleHeartChance(s) { return TUNING.saleHeartChance + 0.08 * upgr
 export const BAKERY_DAY = 25;
 export const hasBakery = (s) => ((s.games && s.games.cafe && s.games.cafe.day) || 1) > BAKERY_DAY;
 export function bakeryMult(s) { return hasBakery(s) ? 1.05 : 1; }
+// In the bookshop every paid wallpaper, floor and churn costs the same.
+export const SHOP_LOOK_HEARTS = 30;
+export const shopLookHearts = (item) => (item && item.hearts > 0 ? SHOP_LOOK_HEARTS : 0);
 export function fireMult(s) { return 1 + 0.05 * upgradeLevel(s, 'fireplace'); }
 export function storyEvery(s) { return 720 - 120 * upgradeLevel(s, 'storytime'); }
 export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime'); }

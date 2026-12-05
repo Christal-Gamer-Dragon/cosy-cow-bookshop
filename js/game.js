@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612052228';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052228';
-import { saveNow, safetyBackup } from './save.js?v=202612052228';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice } from './garden.js?v=202612052228';
-import { toast, confetti, money } from './ui.js?v=202612052228';
-import { play } from './audio.js?v=202612052228';
+import * as E from './economy.js?v=202612052240';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052240';
+import { saveNow, safetyBackup } from './save.js?v=202612052240';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612052240';
+import { toast, confetti, money } from './ui.js?v=202612052240';
+import { play } from './audio.js?v=202612052240';
 
 export const G = {
   state: null,
@@ -240,7 +240,7 @@ export function buyShopStyle(kind, id, list) {
   if (!owned.includes(id)) {
     // Counters cost coins, churns cost hearts.
     const coins = kind === 'counter';
-    const cost = coins ? item.price || 0 : item.hearts || 0;
+    const cost = coins ? item.price || 0 : E.shopLookHearts(item);
     if ((coins ? s.money : s.hearts) < cost) return false;
     if (coins) s.money -= cost; else s.hearts -= cost;
     owned.push(id);
@@ -260,8 +260,9 @@ export function buySurface(kind, id, where = 'room') {
   if (!item) return false;
   if (item.fair && !s.apartment[ownedKey].includes(id)) return false;
   if (!s.apartment[ownedKey].includes(id)) {
-    if (s.hearts < item.hearts) return false;
-    s.hearts -= item.hearts;
+    const cost = where === 'shop' ? E.shopLookHearts(item) : item.hearts;
+    if (s.hearts < cost) return false;
+    s.hearts -= cost;
     s.apartment[ownedKey].push(id);
     play('coin');
   }
@@ -340,7 +341,7 @@ export function plantSeed(i, seedId) {
   const slot = G.state.patio.slots[i];
   const seed = SEEDS.find((x) => x.id === seedId);
   if (!seed || !slot || slot.seed || !spend(seed.price)) return false;
-  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false });
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false });
   play('pat');
   save(); changed('patio');
   return true;
@@ -351,12 +352,25 @@ export function waterPlant(i) {
   if (!slot || !slot.seed || slot.watered || growth(slot) >= 1) return false;
   // Keep the progress fraction the same, then shorten what is left by a quarter.
   const g = growth(slot);
-  const seed = SEEDS.find((x) => x.id === slot.seed);
-  const full = seed.hours * 3600 * 1000;
-  const doneMs = g * full;
   slot.watered = true;
-  slot.planted = Date.now() - doneMs * 0.75;
+  slot.planted = Date.now() - g * growMs(slot);
   play('tap');
+  save(); changed('patio');
+  return true;
+}
+
+// Fertilizer: speed keeps the progress made so far and halves what is left; boost doubles the sale price.
+export function fertilize(i, id) {
+  const s = G.state;
+  const slot = s.patio.slots[i];
+  const f = FERTILIZERS.find((x) => x.id === id);
+  if (!f || !slot || !slot.seed || growth(slot) >= 1) return false;
+  const key = id === 'speed' ? 'fertSpeed' : 'fertBoost';
+  if (slot[key] || !spend(f.price)) return false;
+  const g = growth(slot);
+  slot[key] = true;
+  if (id === 'speed') slot.planted = Date.now() - g * growMs(slot);
+  play('pat');
   save(); changed('patio');
   return true;
 }
@@ -378,9 +392,9 @@ export function sellFlowers(i) {
   const slot = s.patio.slots[i];
   if (!slot || !slot.seed || growth(slot) < 1) return 0;
   if (!slot.rewarded) collectBloom(i);
-  const amount = sellPrice(slot.seed);
+  const amount = sellPrice(slot.seed, slot.fertBoost);
   earn(amount);
-  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false });
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false });
   play('coin');
   save(); changed('patio'); changed('money');
   return amount;
@@ -389,7 +403,7 @@ export function sellFlowers(i) {
 export function digUp(i) {
   const slot = G.state.patio.slots[i];
   if (!slot || !slot.seed) return false;
-  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false });
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false });
   save(); changed('patio');
   return true;
 }
