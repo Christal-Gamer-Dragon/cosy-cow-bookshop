@@ -10,18 +10,18 @@ const sparkles = (pts, c = '#fff') => pts.map(([x, y, r]) => twinkle(x, y, r || 
 const constel = (pts) => `<path d="M${pts.map((p) => p.join(' ')).join(' L')}" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')}`;
 
 export const STARGAZE = [
-  { id: 'sg-chalkboard', name: 'Stargazing chalkboard', kind: 'wall', hearts: 45, w: 24 },
-  { id: 'sg-clock', name: 'Star wall clock', kind: 'wall', hearts: 35, w: 12 },
-  { id: 'sg-telescope', name: 'Brass telescope', kind: 'floor', hearts: 55, w: 15 },
-  { id: 'sg-meteorite', name: 'Meteorite keepsake', kind: 'floor', hearts: 30, w: 10 },
-  { id: 'sg-armillary', name: 'Little armillary sphere', kind: 'floor', hearts: 60, w: 12 },
-  { id: 'sg-chair', name: 'Stargazing chair', kind: 'floor', hearts: 40, w: 11 },
-  { id: 'sg-desk', name: 'Star chart desk', kind: 'floor', hearts: 75, w: 22 },
-  { id: 'sg-table', name: 'Star coffee table', kind: 'floor', hearts: 40, w: 14 },
-  { id: 'sg-chest', name: 'Treasure display chest', kind: 'floor', hearts: 50, w: 17 },
-  { id: 'sg-lamp', name: 'Puffy star floor lamp', kind: 'floor', hearts: 45, w: 12 },
-  { id: 'sg-cabinet', name: 'Starry collection cabinet', kind: 'floor', hearts: 80, w: 15 },
-  { id: 'sg-rug', name: 'Planet stargazing rug', kind: 'rug', hearts: 40, w: 26 },
+  { id: 'sg-chalkboard', name: 'Stargazing chalkboard', set: 'stargazer', kind: 'wall', hearts: 45, w: 24 },
+  { id: 'sg-clock', name: 'Star wall clock', set: 'stargazer', kind: 'wall', hearts: 35, w: 12 },
+  { id: 'sg-telescope', name: 'Brass telescope', set: 'stargazer', kind: 'floor', hearts: 55, w: 15 },
+  { id: 'sg-meteorite', name: 'Meteorite keepsake', set: 'stargazer', kind: 'floor', hearts: 30, w: 10 },
+  { id: 'sg-armillary', name: 'Little armillary sphere', set: 'stargazer', kind: 'floor', hearts: 60, w: 12 },
+  { id: 'sg-chair', name: 'Stargazing chair', set: 'stargazer', kind: 'floor', hearts: 40, w: 11 },
+  { id: 'sg-desk', name: 'Star chart desk', set: 'stargazer', kind: 'floor', hearts: 75, w: 22 },
+  { id: 'sg-table', name: 'Star coffee table', set: 'stargazer', kind: 'floor', hearts: 40, w: 14 },
+  { id: 'sg-chest', name: 'Treasure display chest', set: 'stargazer', kind: 'floor', hearts: 50, w: 17 },
+  { id: 'sg-lamp', name: 'Puffy star floor lamp', set: 'stargazer', kind: 'floor', hearts: 45, w: 12 },
+  { id: 'sg-cabinet', name: 'Starry collection cabinet', set: 'stargazer', kind: 'floor', hearts: 80, w: 15 },
+  { id: 'sg-rug', name: 'Planet stargazing rug', set: 'stargazer', kind: 'rug', hearts: 40, w: 26 },
 ];
 
 export const SG = {
@@ -104,3 +104,5 @@ export const SG = {
     <circle cx="56" cy="24" r="10" fill="#ffb3d9" ${st(1.6)}/><ellipse cx="56" cy="24" rx="17" ry="4.4" fill="none" stroke="${GOLD}" stroke-width="2.4" transform="rotate(-10 56 24)"/>
     ${sparkles([[22, 20, 2.4], [32, 32, 1.8], [86, 16, 2.2], [96, 30, 2.6], [76, 34, 1.6], [40, 12, 1.4]], '#ffe08f')}<circle cx="86" cy="28" r="4" fill="${LAV}" ${st(1.2)}/></svg>`,
 };
+
+export const SETS_SG = [{ id: 'stargazer', name: 'Stargazer set' }];

@@ -1,5 +1,6 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051824';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612051824';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051832';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612051832';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612051832';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -172,6 +173,7 @@ export const FURNITURE = [
   { id: 'cow-portrait', name: 'Framed cow portrait', set: null, kind: 'wall', hearts: 50, w: 16 },
   ...FURNITURE2,
   ...FURNITURE3,
+  ...STARGAZE,
 ];
 
 export const SETS = [
@@ -179,6 +181,7 @@ export const SETS = [
   { id: 'orchard', name: 'Apple and pear orchard set' },
   ...SETS2,
   ...SETS3,
+  ...SETS_SG,
 ];
 
 export const WALLPAPERS = [

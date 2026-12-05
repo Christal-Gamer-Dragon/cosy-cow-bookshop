@@ -23,68 +23,72 @@ export const PETS = [
 ];
 
 let uid = 0;
+const DARKS = new Set(['#3a3436', '#4a3631', '#4a3b3a', '#3f3a3c']);
 export function petSVG(p, { mood = 'happy' } = {}) {
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;
   const m = new Set(p.marks);
-  const eyeDark = dog || p.base === '#3a3436' ? '#f6ece2' : OUT;
-  const headClip = `<clipPath id="${id}h"><ellipse cx="40" cy="34" rx="25" ry="21"/></clipPath>`;
-  const bodyClip = `<clipPath id="${id}b"><ellipse cx="40" cy="64" rx="17" ry="15"/></clipPath>`;
-  // Tail
+  const darkFace = DARKS.has(p.base) && !m.has('tortie') ? true : m.has('tortie');
+  const line = darkFace ? '#f6ece2' : OUT;
+  // Old-coordinate marks are scaled onto the bigger chibi head and smaller body.
+  const HEAD = 'matrix(1.2 0 0 1.19 -8 -4.46)';
+  const BODY = 'matrix(.82 0 0 .8 7.2 16.8)';
+  const tailC = m.has('point') || m.has('panda') ? p.dark || earC : p.id === 'beagle' ? p.light : p.base;
   const tail = dog
-    ? `<path d="M54 66 Q68 60 66 46" fill="none" stroke="${OUT}" stroke-width="9" stroke-linecap="round"/><path d="M54 66 Q68 60 66 46" fill="none" stroke="${p.id === 'beagle' ? p.light : p.id.startsWith('shiba') ? p.base : p.base}" stroke-width="5.4" stroke-linecap="round"/>${p.id.startsWith('shiba') ? `<circle cx="64" cy="50" r="5" fill="${p.light}" ${st(1.6)}/>` : ''}`
-    : `<path d="M54 70 Q72 68 70 52 Q69 44 62 46" fill="none" stroke="${OUT}" stroke-width="8.6" stroke-linecap="round"/><path d="M54 70 Q72 68 70 52 Q69 44 62 46" fill="none" stroke="${m.has('point') || m.has('panda') ? p.dark || earC : p.base}" stroke-width="5" stroke-linecap="round"/>${m.has('tabby') ? `<path d="M66 62 l4 -2 M69 54 l4 0" stroke="${p.dark}" stroke-width="2"/>` : ''}`;
-  // Body with marks
+    ? `<path d="M51 70 Q64 68 63 56" fill="none" stroke="${OUT}" stroke-width="8.4" stroke-linecap="round"/><path d="M51 70 Q64 68 63 56" fill="none" stroke="${tailC}" stroke-width="5" stroke-linecap="round"/>${p.id.startsWith('shiba') ? `<circle cx="62" cy="58" r="4.4" fill="${p.light}" ${st(1.6)}/>` : ''}`
+    : `<path d="M51 75 Q67 76 66 62 Q65 55 59 57" fill="none" stroke="${OUT}" stroke-width="8" stroke-linecap="round"/><path d="M51 75 Q67 76 66 62 Q65 55 59 57" fill="none" stroke="${tailC}" stroke-width="4.6" stroke-linecap="round"/>${m.has('tabby') ? `<path d="M63 70 l3 -2 M65 63 l4 0" stroke="${p.dark}" stroke-width="1.8"/>` : ''}`;
   let bodyMarks = '';
   if (m.has('saddle')) bodyMarks += `<path d="M22 56 Q40 46 58 56 V64 Q40 58 22 64Z" fill="${p.dark}"/>`;
-  if (m.has('whitebody')) bodyMarks += `<rect x="20" y="48" width="40" height="40" fill="${p.light}"/><path d="M20 56 Q28 52 30 60 Q24 64 20 62Z" fill="${p.base}"/>`;
-  if (m.has('tabby')) bodyMarks += `<path d="M24 58 q4 2 6 0 M23 66 q4 2 6 0 M56 58 q-4 2 -6 0 M57 66 q-4 2 -6 0" stroke="${p.dark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  if (m.has('whitebody')) bodyMarks += `<rect x="18" y="44" width="44" height="44" fill="${p.light}"/><path d="M20 56 Q28 52 30 60 Q24 64 20 62Z" fill="${p.base}"/>`;
+  if (m.has('tabby')) bodyMarks += `<path d="M24 58 q4 2 6 0 M23 66 q4 2 6 0 M56 58 q-4 2 -6 0 M57 66 q-4 2 -6 0" stroke="${p.dark}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
   if (m.has('calico')) bodyMarks += `<ellipse cx="26" cy="60" rx="8" ry="7" fill="#f0a14a"/><ellipse cx="55" cy="68" rx="7" ry="8" fill="#3a3436"/>`;
   if (m.has('cow')) bodyMarks += `<ellipse cx="54" cy="58" rx="8" ry="6" fill="#3a3436"/><ellipse cx="27" cy="72" rx="6" ry="5" fill="#3a3436"/>`;
-  if (m.has('panda')) bodyMarks += `<path d="M18 54 Q40 66 62 54 V50 H18Z" fill="#3a3436"/>`;
+  if (m.has('panda')) bodyMarks += `<path d="M18 54 Q40 66 62 54 V40 H18Z" fill="#3a3436"/>`;
   if (m.has('tortie')) bodyMarks += `<ellipse cx="28" cy="58" rx="6" ry="4" fill="#c9783c"/><ellipse cx="52" cy="70" rx="5" ry="4" fill="#d98a48"/><ellipse cx="44" cy="54" rx="4" ry="3" fill="#b8693a"/>`;
-  const belly = m.has('tortie') || p.base === '#3a3436' ? '' : `<ellipse cx="40" cy="68" rx="9" ry="10" fill="${p.light}"/>`;
-  const pawC = m.has('point') ? p.dark : m.has('panda') ? '#3a3436' : m.has('saddle') || m.has('whitebody') ? p.light : m.has('mitts') ? p.light : m.has('urajiro') ? p.light : p.base;
-  const body = `<ellipse cx="40" cy="64" rx="17" ry="15" fill="${p.base}"/><g clip-path="url(#${id}b)">${bodyMarks}${belly}</g><ellipse cx="40" cy="64" rx="17" ry="15" fill="none" ${st(2.2)}/>
-    <ellipse cx="32" cy="78" rx="6" ry="4.4" fill="${pawC}" ${st(1.8)}/><ellipse cx="48" cy="78" rx="6" ry="4.4" fill="${pawC}" ${st(1.8)}/>`;
-  // Ears
+  const belly = darkFace ? '' : `<ellipse cx="40" cy="72" rx="7" ry="7.5" fill="${p.light}"/>`;
+  const pawC = m.has('point') ? p.dark : m.has('panda') ? '#3a3436' : m.has('saddle') || m.has('whitebody') || m.has('mitts') || m.has('urajiro') ? p.light : p.base;
+  const body = `<defs><clipPath id="${id}b"><ellipse cx="40" cy="68" rx="14" ry="12.5"/></clipPath><clipPath id="${id}h"><ellipse cx="40" cy="36" rx="30" ry="25"/></clipPath></defs>
+    <ellipse cx="40" cy="68" rx="14" ry="12.5" fill="${p.base}"/><g clip-path="url(#${id}b)"><g transform="${BODY}">${bodyMarks}</g>${belly}</g><ellipse cx="40" cy="68" rx="14" ry="12.5" fill="none" ${st(2)}/>
+    <ellipse cx="33.5" cy="79.5" rx="5" ry="3.6" fill="${pawC}" ${st(1.7)}/><ellipse cx="46.5" cy="79.5" rx="5" ry="3.6" fill="${pawC}" ${st(1.7)}/>
+    <path d="M32 80 V78.4 M35 80 V78.4 M45 80 V78.4 M48 80 V78.4" stroke="${pawC === '#3a3436' || DARKS.has(pawC) ? '#8a7f82' : '#c9b2a6'}" stroke-width="1" stroke-linecap="round"/>`;
   let ears;
   if (dog && p.ears === 'flop') {
-    ears = `<path d="M20 20 Q8 22 8 40 Q9 50 17 46 Q22 36 24 24Z" fill="${earC}" ${st(2.2)}/><path d="M60 20 Q72 22 72 40 Q71 50 63 46 Q58 36 56 24Z" fill="${earC}" ${st(2.2)}/>`;
+    ears = `<path d="M17 18 Q2 18 4 40 Q6 54 17 47 Q22 34 26 20Z" fill="${earC}" ${st(2)}/><path d="M63 18 Q78 18 76 40 Q74 54 63 47 Q58 34 54 20Z" fill="${earC}" ${st(2)}/>`;
   } else {
-    const inner = dog ? p.light : '#ffc2d4';
-    ears = `<path d="M20 24 L16 4 L34 16Z" fill="${earC}" ${st(2.2)}/><path d="M60 24 L64 4 L46 16Z" fill="${earC}" ${st(2.2)}/>
-      <path d="M21 19 L19 9 L29 16Z" fill="${inner}" opacity="${earC === '#3a3436' || p.base === '#3a3436' ? 0.7 : 0.9}"/><path d="M59 19 L61 9 L51 16Z" fill="${inner}" opacity="${earC === '#3a3436' || p.base === '#3a3436' ? 0.7 : 0.9}"/>`;
+    const inner = dog ? p.light : '#ffbfd2';
+    const op = DARKS.has(earC) || DARKS.has(p.base) ? 0.65 : 0.95;
+    ears = `<path d="M13 30 Q8 4 19 5 Q28 7 37 14Z" fill="${earC}" ${st(2)}/><path d="M67 30 Q72 4 61 5 Q52 7 43 14Z" fill="${earC}" ${st(2)}/>
+      <path d="M17 23 Q15 11 21 11 Q27 12 31 15.5Z" fill="${inner}" opacity="${op}"/><path d="M63 23 Q65 11 59 11 Q53 12 49 15.5Z" fill="${inner}" opacity="${op}"/>`;
   }
-  // Head marks
   let headMarks = '';
-  if (m.has('blaze')) headMarks += `<path d="M36 12 Q40 10 44 12 L43 30 Q40 32 37 30Z" fill="${p.light}"/>`;
-  if (m.has('urajiro')) headMarks += `<ellipse cx="28" cy="42" rx="9" ry="8" fill="${p.light}"/><ellipse cx="52" cy="42" rx="9" ry="8" fill="${p.light}"/>`;
-  if (m.has('brows')) headMarks += `<ellipse cx="31" cy="25" rx="3" ry="2" fill="${p.dark}"/><ellipse cx="49" cy="25" rx="3" ry="2" fill="${p.dark}"/>`;
-  if (m.has('tabby')) headMarks += `<path d="M36 14 l1 7 M40 13 v8 M44 14 l-1 7 M15 32 h6 M15 37 h5 M65 32 h-6 M65 37 h-5" stroke="${p.dark}" stroke-width="2.2" stroke-linecap="round"/>`;
-  if (m.has('calico')) headMarks += `<path d="M14 20 Q30 10 38 22 Q30 32 14 32Z" fill="#f0a14a"/><path d="M66 18 Q52 10 46 20 Q54 28 66 28Z" fill="#3a3436"/>`;
-  if (m.has('cow')) headMarks += `<path d="M14 14 Q34 8 40 22 Q36 30 30 30 Q18 28 14 24Z" fill="#3a3436"/><ellipse cx="58" cy="44" rx="5" ry="4" fill="#3a3436"/>`;
-  if (m.has('panda')) headMarks += `<ellipse cx="30" cy="34" rx="7" ry="8" fill="#3a3436" transform="rotate(20 30 34)"/><ellipse cx="50" cy="34" rx="7" ry="8" fill="#3a3436" transform="rotate(-20 50 34)"/>`;
-  if (m.has('point')) headMarks += `<ellipse cx="40" cy="38" rx="13" ry="12" fill="${p.dark}" opacity=".85"/>`;
-  if (m.has('tortie')) headMarks += `<path d="M16 26 Q24 18 32 26 Q26 34 16 32Z" fill="#c9783c"/><ellipse cx="54" cy="44" rx="6" ry="4" fill="#d98a48"/><ellipse cx="48" cy="18" rx="4" ry="3" fill="#b8693a"/>`;
+  if (m.has('blaze')) headMarks += `<path d="M37 10 Q40 8 43 10 L42.5 26 Q40 28 37.5 26Z" fill="${p.light}"/>`;
+  if (m.has('urajiro')) headMarks += `<ellipse cx="27" cy="43" rx="9" ry="8" fill="${p.light}"/><ellipse cx="53" cy="43" rx="9" ry="8" fill="${p.light}"/>`;
+  if (m.has('brows')) headMarks += `<ellipse cx="31" cy="24" rx="3" ry="2" fill="${p.dark}"/><ellipse cx="49" cy="24" rx="3" ry="2" fill="${p.dark}"/>`;
+  if (m.has('tabby')) headMarks += `<path d="M36.5 13 l1 6 M40 12 v7 M43.5 13 l-1 6 M14 33 h6 M14 38 h5 M66 33 h-6 M66 38 h-5" stroke="${p.dark}" stroke-width="2" stroke-linecap="round"/>`;
+  if (m.has('calico')) headMarks += `<path d="M12 20 Q28 8 37 22 Q30 32 12 32Z" fill="#f0a14a"/><path d="M68 16 Q52 8 46 18 Q54 27 68 27Z" fill="#3a3436"/>`;
+  if (m.has('cow')) headMarks += `<path d="M12 12 Q34 6 39 21 Q35 27 30 27 Q18 26 12 22Z" fill="#3a3436"/><ellipse cx="59" cy="44" rx="4.5" ry="3.6" fill="#3a3436"/>`;
+  if (m.has('panda')) headMarks += `<ellipse cx="30" cy="35" rx="7" ry="8" fill="#3a3436" transform="rotate(25 30 35)"/><ellipse cx="50" cy="35" rx="7" ry="8" fill="#3a3436" transform="rotate(-25 50 35)"/>`;
+  if (m.has('point')) headMarks += `<ellipse cx="40" cy="39" rx="13" ry="11.5" fill="${p.dark}" opacity=".8"/>`;
+  if (m.has('tortie')) headMarks += `<path d="M14 24 Q24 16 32 25 Q26 33 14 31Z" fill="#c9783c"/><ellipse cx="55" cy="45" rx="6" ry="4" fill="#d98a48"/><ellipse cx="49" cy="16" rx="4" ry="3" fill="#b8693a"/>`;
   const muzzle = dog
-    ? `<ellipse cx="40" cy="42" rx="10" ry="7.5" fill="${p.light}"/>`
-    : m.has('point') || p.base === '#3a3436' || m.has('tortie') ? '' : `<ellipse cx="36" cy="42" rx="5" ry="4" fill="${p.light}"/><ellipse cx="44" cy="42" rx="5" ry="4" fill="${p.light}"/>`;
-  const head = `<ellipse cx="40" cy="34" rx="25" ry="21" fill="${p.base}"/><g clip-path="url(#${id}h)">${headMarks}${muzzle}</g><ellipse cx="40" cy="34" rx="25" ry="21" fill="none" ${st(2.4)}/>`;
-  // Face
-  const ring = dog ? '' : `<circle cx="30" cy="34" r="5.4" fill="${p.eye}"/><circle cx="50" cy="34" r="5.4" fill="${p.eye}"/>`;
-  const pupil = dog ? 5 : 3.4;
+    ? `<ellipse cx="40" cy="48.5" rx="9" ry="6.6" fill="${p.light}"/>`
+    : darkFace || m.has('point') ? '' : `<ellipse cx="36.4" cy="48.6" rx="4.6" ry="3.6" fill="${p.light}"/><ellipse cx="43.6" cy="48.6" rx="4.6" ry="3.6" fill="${p.light}"/>`;
+  const head = `<ellipse cx="40" cy="36" rx="30" ry="25" fill="${p.base}"/><g clip-path="url(#${id}h)"><g transform="${HEAD}">${headMarks}</g>${muzzle}</g><ellipse cx="40" cy="36" rx="30" ry="25" fill="none" ${st(2.2)}/>`;
+  const irisC = dog ? '#6b4430' : p.eye;
+  const eye = (x) => `<ellipse cx="${x}" cy="39" rx="7" ry="8.2" fill="#24191a"/>
+    <ellipse cx="${x}" cy="40.6" rx="5.6" ry="6.2" fill="url(#${id}i)"/><ellipse cx="${x}" cy="39.6" rx="3" ry="3.8" fill="#24191a"/>
+    <ellipse cx="${x + 2.4}" cy="35.6" rx="2.8" ry="2.6" fill="#fff"/><circle cx="${x - 2.6}" cy="43" r="1.3" fill="#fff"/><circle cx="${x + 3.4}" cy="42.4" r=".7" fill="#fff" opacity=".9"/>`;
   const eyes = mood === 'sleepy'
-    ? `<path d="M25 35 Q30 38 35 35 M45 35 Q50 38 55 35" stroke="${eyeDark === OUT ? OUT : '#f6ece2'}" stroke-width="2" fill="none" stroke-linecap="round"/>`
-    : `${ring}<circle cx="30" cy="34" r="${pupil}" fill="#2a1f1c" ${dog ? '' : `stroke="${OUT}" stroke-width="1"`}/><circle cx="50" cy="34" r="${pupil}" fill="#2a1f1c"/>
-       <circle cx="31.8" cy="31.6" r="1.8" fill="#fff"/><circle cx="51.8" cy="31.6" r="1.8" fill="#fff"/><circle cx="28.6" cy="36" r=".9" fill="#fff"/><circle cx="48.6" cy="36" r=".9" fill="#fff"/>`;
-  const nose = dog
-    ? `<ellipse cx="40" cy="40" rx="3.4" ry="2.4" fill="#2a1f1c"/><path d="M40 42.4 V44 M36 45 Q40 48 44 45" stroke="#2a1f1c" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
-    : `<path d="M38 40 H42 L40 42Z" fill="#ff8fab"/><path d="M40 42 V43.4 M37 44 Q40 46 43 44" stroke="${p.base === '#3a3436' || m.has('point') || m.has('tortie') ? '#f6ece2' : OUT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
-  const whisk = dog ? '' : `<path d="M26 42 H16 M26 45 L17 48 M54 42 H64 M54 45 L63 48" stroke="${p.base === '#3a3436' || m.has('tortie') ? '#d8cfd2' : '#b09a90'}" stroke-width="1" stroke-linecap="round"/>`;
-  const blush = `<ellipse cx="23" cy="42" rx="3.6" ry="2.2" fill="#ff9fc0" opacity=".55"/><ellipse cx="57" cy="42" rx="3.6" ry="2.2" fill="#ff9fc0" opacity=".55"/>`;
-  return `<svg viewBox="0 0 80 86"><defs>${headClip}${bodyClip}</defs><ellipse cx="40" cy="82" rx="22" ry="3.6" fill="rgba(90,61,51,.16)"/>${tail}${body}${dog && p.ears === 'flop' ? '' : ears}${head}${dog && p.ears === 'flop' ? ears : ''}${eyes}${nose}${whisk}${blush}</svg>`;
+    ? `<path d="M22 40 Q28 44 34 40 M46 40 Q52 44 58 40" stroke="${line}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+    : `<defs><radialGradient id="${id}i" cx="50%" cy="80%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${irisC}"/><stop offset="1" stop-color="#24191a"/></radialGradient></defs>${eye(28)}${eye(52)}`;
+  const nose = dog ? `<ellipse cx="40" cy="46.4" rx="2.8" ry="2" fill="#2a1f1c"/><ellipse cx="39.2" cy="45.8" rx=".9" ry=".5" fill="#fff" opacity=".7"/>` : `<path d="M38.4 46 Q40 45.4 41.6 46 L40 47.6Z" fill="#ff8fab"/>`;
+  const mouth = `<path d="M36.6 48.6 Q38.3 51 40 48.8 Q41.7 51 43.4 48.6" stroke="${dog ? '#2a1f1c' : line}" stroke-width="1.3" fill="none" stroke-linecap="round"/>${dog ? `<path d="M38.6 50.2 Q40 54 41.4 50.2Z" fill="#ff8fab" ${st(0.8)}/>` : ''}`;
+  const whisk = dog ? '' : `<path d="M14 45 L7 44 M14 48 L8 50 M66 45 L73 44 M66 48 L72 50" stroke="${darkFace ? '#d8cfd2' : '#b09a90'}" stroke-width="1" stroke-linecap="round"/>`;
+  const blush = `<ellipse cx="18.5" cy="48" rx="5" ry="3" fill="#ff8fb5" opacity=".5"/><ellipse cx="61.5" cy="48" rx="5" ry="3" fill="#ff8fb5" opacity=".5"/>
+    <path d="M16 47.6 l1.4 -1.4 M19 47.6 l1.4 -1.4 M60 47.6 l1.4 -1.4 M63 47.6 l1.4 -1.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`;
+  const flop = dog && p.ears === 'flop';
+  return `<svg viewBox="0 0 80 86"><ellipse cx="40" cy="82.5" rx="18" ry="3" fill="rgba(90,61,51,.16)"/>${tail}${body}${flop ? '' : ears}${head}${flop ? ears : ''}${eyes}${nose}${mouth}${whisk}${blush}</svg>`;
 }
 
 export const SNACKS = [
