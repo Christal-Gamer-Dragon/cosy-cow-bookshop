@@ -1,8 +1,8 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612051924';
-import { PETS, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612051924';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051924';
-import { play } from './audio.js?v=202612051924';
+import { G, save, changed, dayKey } from './game.js?v=202612051928';
+import { PETS, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612051928';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051928';
+import { play } from './audio.js?v=202612051928';
 
 export const FEEDS_PER_DAY = 3;
 const NAMES = ['Mochi', 'Biscuit', 'Pudding', 'Bean', 'Muffin', 'Peaches', 'Dumpling', 'Sprinkles', 'Waffles', 'Cocoa'];
