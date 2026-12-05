@@ -1,14 +1,14 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E } from './game.js';
-import { loadBest, askPersist } from './save.js';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js';
-import { ICONS, setCowStyle } from './art.js';
-import { sound } from './audio.js';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js';
-import { openBookStack, playsLeft } from './bookstack.js';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js';
+import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612050705';
+import { loadBest, askPersist } from './save.js?v=202612050705';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612050705';
+import { ICONS, setCowStyle } from './art.js?v=202612050705';
+import { sound } from './audio.js?v=202612050705';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612050705';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612050705';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612050705';
+import { openBookStack, playsLeft } from './bookstack.js?v=202612050705';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612050705';
 
 let view = 'shop';
 let last = performance.now();

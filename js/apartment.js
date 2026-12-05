@@ -1,8 +1,8 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js';
-import { furnitureSVG } from './art.js';
-import { $, $$, esc, ico, toast } from './ui.js';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612050705';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612050705';
+import { furnitureSVG } from './art.js?v=202612050705';
+import { $, $$, esc, ico, toast } from './ui.js?v=202612050705';
 
 let mode = 'shop';
 let selected = null;
@@ -80,7 +80,9 @@ export function renderAptPanel() {
   let html = '';
   if (mode === 'shop') {
     html += `<p class="hint">Furniture costs hearts. Bought items go to your Storage, then you drag them into the room. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p>`;
-    const groups = [...SETS.map((st) => ({ id: st.id, name: st.name })), { id: null, name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
+    const NEW = ['katrina'];
+    const sets = [...SETS].sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
+    const groups = [...sets.map((st) => ({ id: st.id, name: st.name + (NEW.includes(st.id) ? ' (new!)' : '') })), { id: null, name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
     for (const g of groups) {
       const items = FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
       const done = g.id && E.completedSets(s).some((x) => x.id === g.id);

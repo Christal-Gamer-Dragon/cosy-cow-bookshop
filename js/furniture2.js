@@ -1,5 +1,5 @@
 // Second batch of apartment furniture: peach, strawberry and blueberry sets, plus fruity extras.
-import { heart } from './cowstyles.js';
+import { heart } from './cowstyles.js?v=202612050705';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
