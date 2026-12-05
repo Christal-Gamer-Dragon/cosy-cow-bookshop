@@ -8,7 +8,7 @@ export const DOGS = [
   { id: 'dog-corgi', name: 'Corgi', kind: 'dog', base: '#e59a4e', light: '#ffffff', earC: '#e59a4e',
     ears: 'prick', blaze: true, chest: true, tongue: true, tail: 'none', paws: 'light' },
   { id: 'dog-scruffy', name: 'Scruffy terrier', kind: 'dog', base: '#e6d2a8', light: '#fbf4e4', earC: '#d9bf8f',
-    ears: 'shag', shaggy: true, beard: true, tail: 'fluff', paws: 'base' },
+    ears: 'shag', shaggy: true, beard: true, tv: 'a', tail: 'fluff', paws: 'base' },
   { id: 'dog-boxer', name: 'Boxer', kind: 'dog', base: '#cf8443', light: '#ffffff', earC: '#a8602c',
     ears: 'fold', mask: true, blaze: true, chest: true, tongue: true, bandana: { c: '#9fd6e8', dots: ['#ff8fab', '#ffffff'] }, tail: 'nub', paws: 'light' },
   { id: 'dog-choc', name: 'Choc and tan doxie', kind: 'dog', base: '#5c3527', light: '#d2894a', earC: '#4a2a1f', tan: '#d2894a',
@@ -69,7 +69,7 @@ export function dogSVG(p, { mood = 'happy' } = {}) {
   if (p.tail === 'none') tail = `<path d="${fuzz(52, 70, 5, 5, 6, 0.25)}" fill="${p.light}" ${st(1.8)}/>`;
 
   // ---- body
-  const bodyPath = p.shaggy ? wisp(40, 68, 14, 12.5, 18, 0.1, 0, Math.PI * 2, 5) : null;
+  const bodyPath = !p.shaggy || p.tv === 'b' ? null : p.tv === 'c' ? wisp(40, 68, 14, 12.5, 18, 0.07, 0, Math.PI * 2, 5) : fuzz(40, 68, 14, 12.5, 14, 0.07);
   const bodyShape = (attrs) => bodyPath ? `<path d="${bodyPath}" ${attrs}/>` : `<ellipse cx="40" cy="68" rx="14" ry="12.5" ${attrs}/>`;
   let bodyMarks = '';
   if (p.dapple) bodyMarks += `<path d="M27 60 q4 -4 8 0 q-2 5 -8 0Z M47 74 q5 -3 8 2 q-5 4 -8 -2Z M50 60 q3 -2 5 1 q-3 3 -5 -1Z" fill="#4a4d55"/><path d="M30 74 q3 -2 5 1 q-3 2 -5 -1Z M52 66 q2 -2 4 0 q-2 3 -4 0Z" fill="#d4d8dd"/>`;
@@ -106,12 +106,15 @@ export function dogSVG(p, { mood = 'happy' } = {}) {
       <path d="M16 25 Q13 10 20 10 Q27 12 32 15Z" fill="${p.light}"/><path d="M64 25 Q67 10 60 10 Q53 12 48 15Z" fill="${p.light}"/>`;
   } else if (p.ears === 'fold') {
     earsFront = `<path d="M13 22 Q10 12 22 12 Q30 13 28 22 Q22 22 18 32 Q12 30 13 22Z" fill="${p.earC}" ${st(2)}/><path d="M67 22 Q70 12 58 12 Q50 13 52 22 Q58 22 62 32 Q68 30 67 22Z" fill="${p.earC}" ${st(2)}/>`;
+  } else if (p.ears === 'shag' && p.tv === 'b') {
+    earsBack = `<path d="${fuzz(16, 16, 8, 8, 8, 0.12)}" fill="${p.earC}" ${st(2)}/><path d="${fuzz(64, 16, 8, 8, 8, 0.12)}" fill="${p.earC}" ${st(2)}/><circle cx="16.5" cy="16.5" r="4" fill="${p.light}"/><circle cx="63.5" cy="16.5" r="4" fill="${p.light}"/>`;
   } else if (p.ears === 'shag') {
-    earsBack = `<path d="${wisp(13, 40, 8, 14, 11, 0.18, 0, Math.PI * 2, 7)}" fill="${p.earC}" ${st(1.8)} transform="rotate(14 13 40)"/><path d="${wisp(67, 40, 8, 14, 11, 0.18, 0, Math.PI * 2, 11)}" fill="${p.earC}" ${st(1.8)} transform="rotate(-14 67 40)"/>`;
+    const e = (x, r, sd) => p.tv === 'c' ? wisp(x, 36, 8, 14, 10, 0.14, 0, Math.PI * 2, sd) : fuzz(x, 36, 8, 14, 10, 0.12);
+    earsFront = `<path d="${e(12, 0, 7)}" fill="${p.earC}" ${st(2)} transform="rotate(18 12 36)"/><path d="${e(68, 0, 11)}" fill="${p.earC}" ${st(2)} transform="rotate(-18 68 36)"/>`;
   }
 
   // ---- head
-  const headPath = p.shaggy ? wisp(40, 36, 30, 25, 30, 0.075, 0, Math.PI * 2, 13) : null;
+  const headPath = !p.shaggy || p.tv === 'b' ? null : p.tv === 'c' ? wisp(40, 36, 30, 25, 30, 0.05, 0, Math.PI * 2, 13) : fuzz(40, 36, 30, 25, 22, 0.05);
   const headShape = (attrs) => headPath ? `<path d="${headPath}" ${attrs}/>` : `<ellipse cx="40" cy="36" rx="30" ry="25" ${attrs}/>`;
   let hm = '';
   if (p.dapple) hm += `<path d="M14 26 q6 -6 12 0 q-4 7 -12 0Z M50 16 q6 -4 10 1 q-5 5 -10 -1Z M33 12 q4 -3 7 0 q-3 4 -7 0Z M58 30 q4 -2 6 2 q-4 3 -6 -2Z M20 46 q3 -2 6 0 q-3 3 -6 0Z" fill="#4a4d55"/><path d="M24 18 q3 -2 5 0 q-2 3 -5 0Z M45 24 q2 -2 4 0 q-2 2 -4 0Z M62 42 q2 -2 4 0 q-2 2 -4 0Z" fill="#d4d8dd"/>`;
@@ -119,14 +122,14 @@ export function dogSVG(p, { mood = 'happy' } = {}) {
   if (p.blaze) hm += `<path d="M37.5 11 Q40 9.5 42.5 11 L42 40 Q40 42 38 40Z" fill="${p.light}"/>`;
   if (p.mask) hm += `<ellipse cx="40" cy="57.5" rx="6" ry="3.2" fill="${p.light}"/>`;
   else if (p.tanMuzzle) hm += `<ellipse cx="40" cy="48.5" rx="9.5" ry="7" fill="${p.tan}"/>`;
-  else if (p.beard) hm += `<path d="${wisp(40, 43, 21, 15, 18, 0.12, 0, Math.PI * 2, 17)}" fill="${p.light}"/>`;
+  else if (p.beard) hm += p.tv === 'b' ? `<ellipse cx="40" cy="44" rx="21" ry="15" fill="${p.light}"/>` : p.tv === 'c' ? `<path d="${wisp(40, 45, 18, 13, 18, 0.1, 0, Math.PI * 2, 17)}" fill="${p.light}"/>` : `<path d="${fuzz(40, 45, 18, 13, 14, 0.08)}" fill="${p.light}"/>`;
   else hm += `<ellipse cx="40" cy="48.5" rx="${p.ears === 'prick' ? 12 : 9}" ry="${p.ears === 'prick' ? 7.6 : 6.6}" fill="${p.light}"/>`;
   if (p.brows) hm += `<ellipse cx="28" cy="27.6" rx="3.6" ry="2.4" fill="${p.tan}"/><ellipse cx="52" cy="27.6" rx="3.6" ry="2.4" fill="${p.tan}"/>`;
   const head = `<defs><clipPath id="${id}h">${headShape('')}</clipPath></defs>${headShape(`fill="${p.base}"`)}<g clip-path="url(#${id}h)">${hm}</g>${headShape(`fill="none" ${st(2.2)}`)}`;
 
   // ---- face
   const irisC = p.beard ? '#3a2620' : '#6b4430';
-  const eye = (x) => p.shaggy ? `<g transform="translate(${x} 40) scale(.74) translate(${-x} -40)">${eyeIn(x)}</g>` : eyeIn(x);
+  const eye = (x) => eyeIn(x);
   const eyeIn = (x) => `<ellipse cx="${x}" cy="39" rx="7" ry="8.2" fill="#24191a"/>
     <ellipse cx="${x}" cy="40.6" rx="5.6" ry="6.2" fill="url(#${id}i)"/><ellipse cx="${x}" cy="39.6" rx="3" ry="3.8" fill="#24191a"/>
     <ellipse cx="${x + 2.4}" cy="35.6" rx="2.8" ry="2.6" fill="#fff"/><circle cx="${x - 2.6}" cy="43" r="1.3" fill="#fff"/><circle cx="${x + 3.4}" cy="42.4" r=".7" fill="#fff" opacity=".9"/>`;
@@ -140,24 +143,22 @@ export function dogSVG(p, { mood = 'happy' } = {}) {
   const mouth = `${tongue}<path d="M36 48.4 Q38 51.6 40 48.8 Q42 51.6 44 48.4" stroke="#2a1f1c" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
   const blush = `<ellipse cx="18.5" cy="48" rx="5" ry="3" fill="#ff8fb5" opacity="${dark || p.mask ? 0.7 : 0.5}"/><ellipse cx="61.5" cy="48" rx="5" ry="3" fill="#ff8fb5" opacity="${dark || p.mask ? 0.7 : 0.5}"/>
     <path d="M16 47.6 l1.4 -1.4 M19 47.6 l1.4 -1.4 M60 47.6 l1.4 -1.4 M63 47.6 l1.4 -1.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`;
-  let shag = '';
+  let shag = '', top = '';
   if (p.shaggy) {
-    // fringe falling over the eyes
-    // soft hanging locks: [valley x, tip x, tip y]
-    const locks = [[15, 18, 31], [21, 24, 33], [27, 29, 34.5], [32, 35, 33], [38, 40, 31], [44, 46, 33], [49, 51, 34.5], [55, 57, 33], [61, 63, 31], [66, 66, 28]];
-    let edge = '';
-    for (let i = locks.length - 1; i >= 0; i--) {
-      const [vx, tx, ty] = locks[i];
-      const nx = i ? locks[i - 1][0] : 14;
-      edge += ` Q${vx + 1} ${ty - 2} ${tx} ${ty} Q${tx - 1} ${ty - 3} ${nx + 1} 27.5`;
+    const lock = '#d8be90';
+    if (p.tv === 'a') {
+      // three fluffy puffs on the forehead and a round little beard
+      top = `<path d="${fuzz(32, 17, 6, 5, 7, 0.16)}" fill="${p.base}" ${st(1.6)}/><path d="${fuzz(48, 17, 6, 5, 7, 0.16)}" fill="${p.base}" ${st(1.6)}/><path d="${fuzz(40, 14, 7, 6, 8, 0.16)}" fill="${p.base}" ${st(1.6)}/>`;
+      shag = `<path d="${fuzz(40, 50, 8.5, 5.6, 10, 0.16)}" fill="#fffaf0" stroke="#e6d3ae" stroke-width="1.2"/>`;
+    } else if (p.tv === 'b') {
+      // teddy: soft side-swept fringe
+      top = `<path d="M17 24 Q22 8 40 9 Q58 9 63 22 Q54 17 46 22 Q44 26 38 28 Q40 22 34 21 Q26 21 17 24Z" fill="${p.base}" ${st(1.6)}/><path d="M30 14 Q36 16 38 24 M44 12 Q50 15 52 19" stroke="${lock}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+    } else {
+      // wispy: a cowlick tuft, cheek wisps and a puffy moustache
+      top = `<path d="M33 13 Q34 2 38 6 Q39 0 42 5 Q46 1 46 12Z" fill="${p.base}" ${st(1.6)}/><path d="M24 22 q4 -2 6 2 M56 22 q-4 -2 -6 2" stroke="${lock}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      shag = `<path d="${wisp(36, 49.5, 5.4, 3.8, 8, 0.25, 0, Math.PI * 2, 29)}" fill="#fffaf0" stroke="#e6d3ae" stroke-width="1.1"/><path d="${wisp(44, 49.5, 5.4, 3.8, 8, 0.25, 0, Math.PI * 2, 31)}" fill="#fffaf0" stroke="#e6d3ae" stroke-width="1.1"/>`;
     }
-    const fringe = `${wisp(40, 36, 30, 25, 14, 0.075, Math.PI * 1.08, Math.PI * 1.92, 19)} L66 27.5${edge}Z`;
-    shag += `<path d="${fringe}" fill="${p.base}" ${st(1.3)}/><path d="M22 22 q2 6 1 10 M30 18 q1 7 -1 13 M38 16 q1 8 0 14 M46 17 q0 8 1 13 M54 19 q-1 7 1 12 M60 24 q-2 5 -1 8" stroke="#d2b789" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
-    // moustache and beard
-    shag += `<path d="${wisp(40, 52, 12, 8.5, 16, 0.16, 0, Math.PI * 2, 23)}" fill="${p.light}" ${st(1.5)}/><path d="M34 50 q-3 4 -2 8 M46 50 q3 4 2 8 M40 55 v5" stroke="#e3d3b4" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
   }
-  const faceBits = p.shaggy
-    ? `${eyes}${shag}<ellipse cx="40" cy="47.6" rx="3.2" ry="2.3" fill="#1f1716"/><ellipse cx="39.1" cy="47" rx="1" ry=".55" fill="#fff" opacity=".7"/><path d="M37.6 51.4 Q40 53.4 42.4 51.4" stroke="#2a1f1c" stroke-width="1.2" fill="none" stroke-linecap="round"/>${blush}`
-    : `${eyes}${nose}${mouth}${blush}`;
+  const faceBits = `${top}${eyes}${shag}${nose}${mouth}${blush}`;
   return `<svg viewBox="0 0 80 86"><ellipse cx="40" cy="82.5" rx="18" ry="3" fill="rgba(90,61,51,.16)"/>${tail}${body}${bandana}${earsBack}${head}${earsFront}${faceBits}</svg>`;
 }
