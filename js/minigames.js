@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus Cake Match, Coffee Rush and Shelf Sort.
-// Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051535';
-import { COWS, SHELVES } from './data.js?v=202612051535';
-import { cowSVG } from './art.js?v=202612051535';
-import { heart } from './cowstyles.js?v=202612051535';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051535';
-import { play } from './audio.js?v=202612051535';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051535';
+// Each game has a few daily games (3, or 25 for Cake Match) that give hearts and money. Then it's back tomorrow.
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051538';
+import { COWS, SHELVES } from './data.js?v=202612051538';
+import { cowSVG } from './art.js?v=202612051538';
+import { heart } from './cowstyles.js?v=202612051538';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051538';
+import { play } from './audio.js?v=202612051538';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051538';
 
 const OUT = '#6b4a3f';
 
@@ -31,20 +31,32 @@ function reward(key, score, mult = 1) {
   const best = score > (g[key + 'Best'] || 0);
   if (best) g[key + 'Best'] = score;
   let html = '';
-  if (playsLeftFor(key) > 0 && score > 0) {
-    if (g[key + 'Day'] !== dayKey()) { g[key + 'Day'] = dayKey(); g[key + 'Plays'] = 0; }
-    g[key + 'Plays'] += 1;
+  // The daily game was already counted when it started (see usePlay).
+  if (score > 0) {
     const r = { hearts: Math.max(1, Math.round(Math.min(12, Math.floor(score / 2)) * mult)), money: Math.round(score * E.activeMoneyPerMinute(s) * 0.5 * mult) };
     earn(r.money);
     s.hearts += r.hearts;
     html = `<div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts}</span></div>`;
     if (score >= 14) confetti(40);
-  } else if (score > 0) {
-    html = `<p class="small">That was a just-for-fun game. Reward games come back tomorrow.</p>`;
   }
   save();
   changed('money');
   return { best, html };
+}
+
+// Uses up one of today's games as it starts, so closing early doesn't give extra tries.
+// With none left, it shows a "come back tomorrow" card instead and returns false.
+function usePlay(api, key) {
+  const g = G.state.games;
+  if (playsLeftFor(key) <= 0) {
+    api.msg.innerHTML = `<div class="stack-card"><h2>All done for today!</h2><p>You've played all ${capFor(key)} of today's games. Come back tomorrow for more!</p><div class="btns"><button class="pill go" data-done>Close</button></div></div>`;
+    api.msg.querySelector('[data-done]').onclick = api.close;
+    return false;
+  }
+  if (g[key + 'Day'] !== dayKey()) { g[key + 'Day'] = dayKey(); g[key + 'Plays'] = 0; }
+  g[key + 'Plays'] += 1;
+  save();
+  return true;
 }
 
 function shell(title, unit, bestKey, onClose) {
@@ -78,7 +90,7 @@ function card(api, html, onGo, goLabel = 'Start') {
 
 function playsLine(key) {
   const left = playsLeftFor(key);
-  return left ? `${left} of ${capFor(key)} reward games left today.` : 'No reward games left today. You can still play for fun!';
+  return left ? `${left} of ${capFor(key)} daily games left.` : 'No daily games left. Come back tomorrow!';
 }
 
 // ---------- Cake Match ----------
@@ -172,6 +184,7 @@ export function openCakeMatch(onClose) {
   };
 
   const play_ = (n) => {
+    if (!usePlay(api, 'match')) return;
     const L = LEVELS[n - 1];
     let score = 0;
     let moves = L.moves;
@@ -619,6 +632,7 @@ export function openCoffeeRush(onClose) {
   };
 
   const startDay = () => {
+    if (!usePlay(api, 'coffee')) return;
     const day = C.day;
     const goal = goalFor(day);
     const relaxed = C.relaxed;
@@ -806,6 +820,7 @@ export function openShelfSort(onClose) {
   const kinds = order.slice(0, 6).map((sh, i) => ({ id: sh.id, name: sh.name, color: SORT_COLORS[i], mark: SORT_MARKS[i] }));
 
   const start = () => {
+    if (!usePlay(api, 'sort')) return;
     let score = 0, combo = 0, time = SORT_SECONDS, over = false, open = 3, queue = [];
     const pick = () => kinds[Math.floor(Math.random() * open)];
     const fill = () => { while (queue.length < 4) queue.push(pick()); };
@@ -905,10 +920,10 @@ export function openGames(onClose) {
     const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
       <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
-      <span class="game-left ${left ? '' : 'none'}">${left ? `${left} reward ${left === 1 ? 'game' : 'games'}` : key === 'stack' ? 'Back tomorrow' : 'Just for fun'}</span></button>`;
+      <span class="game-left ${left ? '' : 'none'}">${left ? `${left} daily ${left === 1 ? 'game' : 'games'} left` : 'Come back tomorrow'}</span></button>`;
   };
   const g = G.state.games;
-  const m = openModal(`<h2>Games corner</h2><p class="hint">Each game gives hearts and coins for its first ${REWARDED_PLAYS} plays every day (Cake Match: ${capFor('match')}, and higher levels pay more). Book Stack is 3 games a day, with a bonus when you beat your best.</p>
+  const m = openModal(`<h2>Games corner</h2><p class="hint">Every game gives hearts and coins. You get ${REWARDED_PLAYS} daily games of each (Cake Match gets ${capFor('match')}, and higher levels pay more). Beat your Book Stack best for a bonus!</p>
     <div class="game-list">
       ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
