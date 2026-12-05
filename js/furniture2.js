@@ -1,5 +1,6 @@
 // Second batch of apartment furniture: peach, strawberry and blueberry sets, plus fruity extras.
-import { heart } from './cowstyles.js?v=202612050807';
+import { bluify, BLUE } from './midnight.js?v=202612051440';
+import { heart } from './cowstyles.js?v=202612051440';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
@@ -224,3 +225,12 @@ export const F2 = {
     <path d="M10 44 L30 64 M30 44 L10 64 M8 54 L20 42 L32 54 L20 66Z" stroke="#e0a83a" stroke-width="1.5" fill="none"/>
     <path d="M8 70 H32 L30 88 H10Z" fill="#9fd8c4" ${st(2)}/><rect x="6" y="68" width="28" height="6" rx="2" fill="#bfe8d8" ${st(2)}/></svg>`,
 };
+
+// Blue-black twins of every Katrina piece.
+const KAT_IDS = FURNITURE2.filter((f) => f.set === 'katrina').map((f) => f.id);
+for (const id of KAT_IDS) {
+  const f = FURNITURE2.find((x) => x.id === id);
+  const twin = { ...f, id: id + '-blue', name: f.name + BLUE };
+  FURNITURE2.splice(FURNITURE2.indexOf(f) + 1, 0, twin);
+  F2[twin.id] = (...a) => bluify(F2[id](...a));
+}

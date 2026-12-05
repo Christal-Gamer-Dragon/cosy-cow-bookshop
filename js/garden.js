@@ -1,7 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612050807';
+import { heart } from './cowstyles.js?v=202612051440';
 
+import { bluify } from './midnight.js?v=202612051440';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -13,6 +14,9 @@ export const POTS = [
   { id: 'k-bat', name: 'Bat-wing pot', price: 900, set: 'katrina' },
   { id: 'k-cauldron', name: 'Little cauldron', price: 1200, set: 'katrina' },
   { id: 'k-moon', name: 'Moonlit urn', price: 1500, set: 'katrina' },
+  { id: 'k-bat-blue', name: 'Bat-wing pot (blue-black)', price: 900, set: 'katrina' },
+  { id: 'k-cauldron-blue', name: 'Little cauldron (blue-black)', price: 1200, set: 'katrina' },
+  { id: 'k-moon-blue', name: 'Moonlit urn (blue-black)', price: 1500, set: 'katrina' },
 ];
 
 export const SEEDS = [
@@ -24,6 +28,7 @@ export const SEEDS = [
   { id: 'rose', name: 'Pink roses', price: 150, hours: 6 },
   { id: 'peony', name: 'Peonies', price: 250, hours: 8 },
   { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina' },
+  { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina' },
 ];
 
 // Eight pot spots. The first four are free; the rest open for money.
@@ -49,6 +54,7 @@ export function timeLeft(slot, now = Date.now()) {
 
 // ---------- art ----------
 function potSVG(id) {
+  if (id.endsWith('-blue')) return bluify(potSVG(id.slice(0, -5)));
   switch (id) {
     case 'gingham':
       return `<defs><pattern id="pg" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#ff8fb1" opacity=".55"/><rect width="6" height="3" fill="#ff8fb1" opacity=".55"/></pattern></defs>
@@ -94,6 +100,7 @@ const leafPair = (y) => `<path d="M30 ${y} C22 ${y - 6} 16 ${y - 2} 16 ${y - 8} 
 const petals = (x, y, n, rx, ry, d, c, center) => `<g transform="translate(${x} ${y})">${Array.from({ length: n }, (_, i) => `<ellipse rx="${rx}" ry="${ry}" transform="rotate(${(360 / n) * i}) translate(0 -${d})" fill="${c}" stroke="${OUT}" stroke-width="1.4"/>`).join('')}<circle r="${d * 0.7}" fill="${center}" stroke="${OUT}" stroke-width="1.3"/></g>`;
 
 function bloomSVG(seed) {
+  if (seed.endsWith('-blue')) return bluify(bloomSVG(seed.slice(0, -5)));
   switch (seed) {
     case 'daisy':
       return stem(22, 22) + stem(30, 38) + leafPair(56) + petals(22, 42, 8, 2.6, 5, 5, '#fff', '#ffd86b') + petals(38, 34, 8, 2.6, 5, 5, '#fff', '#ffd86b');
@@ -147,5 +154,5 @@ export function potPreviewSVG(id) {
 }
 
 export function seedPreviewSVG(id) {
-  return `<svg viewBox="0 0 60 100">${bloomSVG(id)}${potSVG(SEEDS.find((x) => x.id === id)?.set === 'katrina' ? 'k-moon' : 'terracotta')}</svg>`;
+  return `<svg viewBox="0 0 60 100">${bloomSVG(id)}${potSVG(SEEDS.find((x) => x.id === id)?.set === 'katrina' ? (id.endsWith('-blue') ? 'k-moon-blue' : 'k-moon') : 'terracotta')}</svg>`;
 }

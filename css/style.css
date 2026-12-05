@@ -529,3 +529,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .music-track b { font: 400 16px var(--head); color: #e06b99; text-align: center; flex: 1; }
 .music-vol { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 600 13px var(--body); }
 .music-vol input { flex: 1; accent-color: #ff8fb1; }
+
+.wp-katrina-damask-blue { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='%2318213a'/><path d='M14 10 A7 7 0 1 0 19 22 A5.5 5.5 0 1 1 14 10Z' fill='%23d0e0ff'/><path d='M38 44 q4 -5 8 0 q4 -5 8 0 q-4 1 -8 5 q-4 -4 -8 -5Z' fill='%238eaadc'/><circle cx='48' cy='14' r='1.6' fill='%23e8f0ff'/><circle cx='16' cy='48' r='1.2' fill='%23e8f0ff'/></svg>") 0 0 / 64px 64px; }
+.wp-katrina-stars-blue { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect width='48' height='48' fill='%23111a33'/><path d='M12 6 l1.8 4 4 .6 -3 2.8 .8 4 -3.6 -2 -3.6 2 .8 -4 -3 -2.8 4 -.6Z' fill='%23fff3b0'/><circle cx='36' cy='30' r='1.6' fill='%23d0e0ff'/><circle cx='28' cy='12' r='1' fill='%23fff'/><circle cx='10' cy='38' r='1.2' fill='%23fff'/></svg>") 0 0 / 48px 48px; }
+.fl-katrina-checker-blue { background: conic-gradient(#141b2e 25%, #a9c0ee 0 50%, #141b2e 0 75%, #a9c0ee 0) 0 0 / 40px 40px; }
+.fl-katrina-ebony-blue { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 40px), linear-gradient(#243045, #141b2e); }

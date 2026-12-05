@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612050807';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051440';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -160,6 +160,8 @@ export const WALLPAPERS = [
   { id: 'polka', name: 'Polka dots', hearts: 15 },
   { id: 'katrina-damask', name: 'Katrina bats and moons', hearts: 30 },
   { id: 'katrina-stars', name: 'Katrina midnight stars', hearts: 25 },
+  { id: 'katrina-damask-blue', name: 'Katrina bats and moons (blue-black)', hearts: 30 },
+  { id: 'katrina-stars-blue', name: 'Katrina midnight stars (blue-black)', hearts: 25 },
 ];
 
 export const FLOORS = [
@@ -174,6 +176,8 @@ export const FLOORS = [
   { id: 'picnic', name: 'Picnic gingham', hearts: 20 },
   { id: 'katrina-checker', name: 'Katrina lilac checker', hearts: 25 },
   { id: 'katrina-ebony', name: 'Katrina ebony planks', hearts: 20 },
+  { id: 'katrina-checker-blue', name: 'Katrina ice-blue checker (blue-black)', hearts: 25 },
+  { id: 'katrina-ebony-blue', name: 'Katrina inkwood planks (blue-black)', hearts: 20 },
 ];
 
 // Words for cloud codes. Four of these plus four digits make a code that is hard to guess.
