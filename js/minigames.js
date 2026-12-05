@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus Cake Match, Coffee Rush and Shelf Sort.
 // Each game gives hearts and money for its first three plays a day; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051533';
-import { COWS, SHELVES } from './data.js?v=202612051533';
-import { cowSVG } from './art.js?v=202612051533';
-import { heart } from './cowstyles.js?v=202612051533';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051533';
-import { play } from './audio.js?v=202612051533';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051533';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051534';
+import { COWS, SHELVES } from './data.js?v=202612051534';
+import { cowSVG } from './art.js?v=202612051534';
+import { heart } from './cowstyles.js?v=202612051534';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051534';
+import { play } from './audio.js?v=202612051534';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051534';
 
 const OUT = '#6b4a3f';
 
@@ -905,10 +905,10 @@ export function openGames(onClose) {
     const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
       <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
-      <span class="game-left ${left ? '' : 'none'}">${left ? `${left} reward ${left === 1 ? 'game' : 'games'}` : 'Just for fun'}</span></button>`;
+      <span class="game-left ${left ? '' : 'none'}">${left ? `${left} reward ${left === 1 ? 'game' : 'games'}` : key === 'stack' ? 'Back tomorrow' : 'Just for fun'}</span></button>`;
   };
   const g = G.state.games;
-  const m = openModal(`<h2>Games corner</h2><p class="hint">Each game gives hearts and coins for its first ${REWARDED_PLAYS} plays every day (Cake Match: ${capFor('match')}, and higher levels pay more).</p>
+  const m = openModal(`<h2>Games corner</h2><p class="hint">Each game gives hearts and coins for its first ${REWARDED_PLAYS} plays every day (Cake Match: ${capFor('match')}, and higher levels pay more). Book Stack is 3 games a day, with a bonus when you beat your best.</p>
     <div class="game-list">
       ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}

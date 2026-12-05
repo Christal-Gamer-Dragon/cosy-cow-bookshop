@@ -1,10 +1,10 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
-// The first three games each day give hearts and money; after that it's just for fun.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051533';
-import { BOOKS } from './data.js?v=202612051533';
-import { money, ico, esc, confetti } from './ui.js?v=202612051533';
-import { play } from './audio.js?v=202612051533';
+// Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051534';
+import { BOOKS } from './data.js?v=202612051534';
+import { money, ico, esc, confetti } from './ui.js?v=202612051534';
+import { play } from './audio.js?v=202612051534';
 
 export const REWARDED_PLAYS = 3;
 const BOOK_H = 28;
@@ -13,6 +13,9 @@ export function playsLeft() {
   const g = G.state.games;
   return g.stackDay === dayKey() ? Math.max(0, REWARDED_PLAYS - g.stackPlays) : REWARDED_PLAYS;
 }
+
+// Bonus for a new best score: a few extra hearts and 25% more coins.
+export const BEST_BONUS = { hearts: 3, moneyMult: 1.25 };
 
 export function stackReward(score) {
   return { hearts: Math.min(12, Math.floor(score / 2)), money: Math.round(score * E.activeMoneyPerMinute(G.state) * 0.5) };
@@ -38,10 +41,10 @@ function showIntro(wrap, close) {
   const left = playsLeft();
   wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>Book Stack</h2>
     <p>Tap anywhere to drop the sliding book onto the pile. Line it up neatly: any part that hangs over the edge falls off!</p>
-    <p class="small">${left ? `${left} of ${REWARDED_PLAYS} reward games left today.` : 'No reward games left today. You can still play for fun!'}</p>
-    <button class="pill go" id="stackGo">Start</button></div>`;
+    <p class="small">${left ? `${left} of ${REWARDED_PLAYS} games left today. Beat your best for a bonus!` : `You've played all ${REWARDED_PLAYS} games today. Come back tomorrow!`}</p>
+    ${left ? '<button class="pill go" id="stackGo">Start</button>' : '<button class="pill" id="stackGo">Close</button>'}</div>`;
   wrap.querySelector('#stackFoot').textContent = '';
-  wrap.querySelector('#stackGo').onclick = (e) => { e.stopPropagation(); start(wrap, close); };
+  wrap.querySelector('#stackGo').onclick = (e) => { e.stopPropagation(); if (left) start(wrap, close); else close(); };
 }
 
 function bookEl(b, i) {
@@ -57,6 +60,12 @@ function bookEl(b, i) {
 }
 
 function start(wrap, close) {
+  if (playsLeft() <= 0) { showIntro(wrap, close); return; }
+  // The game counts as soon as it starts, so closing early doesn't give extra tries.
+  const g0 = G.state.games;
+  if (g0.stackDay !== dayKey()) { g0.stackDay = dayKey(); g0.stackPlays = 0; }
+  g0.stackPlays += 1;
+  save();
   const field = wrap.querySelector('#stackField');
   const pile = wrap.querySelector('#stackPile');
   wrap.querySelector('#stackMsg').innerHTML = '';
@@ -155,19 +164,16 @@ function finish(wrap, close) {
   const s = G.state;
   const g = s.games;
   const score = game.score;
-  const best = score > g.stackBest;
-  if (best) g.stackBest = score;
+  const best = score > g.stackBest && g.stackBest > 0;
+  if (score > g.stackBest) g.stackBest = score;
   let rewardHTML = '';
-  if (playsLeft() > 0 && score > 0) {
-    if (g.stackDay !== dayKey()) { g.stackDay = dayKey(); g.stackPlays = 0; }
-    g.stackPlays += 1;
+  if (score > 0) {
     const r = stackReward(score);
+    if (best) { r.hearts += BEST_BONUS.hearts; r.money = Math.round(r.money * BEST_BONUS.moneyMult); }
     earn(r.money);
     s.hearts += r.hearts;
-    rewardHTML = `<div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts}</span></div>`;
-    if (score >= 10) confetti(40);
-  } else if (score > 0) {
-    rewardHTML = `<p class="small">That was a just-for-fun game. Reward games come back tomorrow.</p>`;
+    rewardHTML = `<div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts}</span></div>${best ? `<p class="small">Includes your new-best bonus: +${BEST_BONUS.hearts} hearts and 25% more coins!</p>` : ''}`;
+    if (score >= 10 || best) confetti(40);
   }
   save();
   changed('money');
@@ -176,9 +182,9 @@ function finish(wrap, close) {
     if (!wrap.isConnected) return;
     wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>${score} ${score === 1 ? 'book' : 'books'}!</h2>
       ${best && score > 0 ? '<p><b>New best!</b></p>' : ''}${rewardHTML}
-      <p class="small">${playsLeft()} reward ${playsLeft() === 1 ? 'game' : 'games'} left today.</p>
-      <div class="btns"><button class="pill" id="stackDone">Close</button><button class="pill go" id="stackAgain">Play again</button></div></div>`;
-    wrap.querySelector('#stackAgain').onclick = (e) => { e.stopPropagation(); start(wrap, close); };
+      <p class="small">${playsLeft() ? `${playsLeft()} ${playsLeft() === 1 ? 'game' : 'games'} left today.` : 'That was your last game today. Come back tomorrow!'}</p>
+      <div class="btns"><button class="pill" id="stackDone">Close</button>${playsLeft() ? '<button class="pill go" id="stackAgain">Play again</button>' : ''}</div></div>`;
+    if (wrap.querySelector('#stackAgain')) wrap.querySelector('#stackAgain').onclick = (e) => { e.stopPropagation(); start(wrap, close); };
     wrap.querySelector('#stackDone').onclick = close;
   }, 700);
 }
