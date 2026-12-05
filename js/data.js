@@ -1,10 +1,10 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052047';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052047';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052047';
-import { BEDS } from './beds.js?v=202612052047';
-import { PET_BEDS } from './pets.js?v=202612052047';
-import { PEDESTAL } from './spirits.js?v=202612052047';
-import { WINDOWS3 } from './windows3.js?v=202612052047';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052048';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052048';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052048';
+import { BEDS } from './beds.js?v=202612052048';
+import { PET_BEDS } from './pets.js?v=202612052048';
+import { PEDESTAL } from './spirits.js?v=202612052048';
+import { WINDOWS3 } from './windows3.js?v=202612052048';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -51,6 +51,8 @@ export const RARE_COWS = [
     blurb: 'Floats in on a puff of cloud and leaves a tiny rainbow behind.' },
   { id: 'bee', name: 'Bumble Cow', rare: true, chance: 0.025, hearts: 6,
     blurb: 'Hums while she reads and always smells a little of honey.' },
+  { id: 'marigold', name: 'Marigold Cow', rare: true, chance: 0.02, hearts: 8,
+    blurb: 'Arrives in a crown of marigolds that never wilt, humming a soft song for someone she misses.' },
   { id: 'golden', name: 'Golden Cow', rare: true, chance: 0.008, hearts: 20,
     blurb: 'The rarest visitor of all. Some say she brings good luck to the whole shop.' },
 ];

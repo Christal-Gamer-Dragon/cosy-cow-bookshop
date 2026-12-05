@@ -1,6 +1,7 @@
 // Alternative cow looks. Each style draws into the same 100 x 112 box as the original cow,
 // so any of them can drop straight into the shop.
-import { accessoryAt } from './art.js?v=202612052047';
+import { accessoryAt } from './art.js?v=202612052048';
+import { marigoldFlower as mari } from './spirits.js?v=202612052048';
 
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -278,6 +279,15 @@ export const RARE_LOOKS = {
     cow: { base: '#ffe27a', spot: '#3a2e2a', snout: '#ffd6c2', acc: 'antennae' },
     under: `<g fill="#e8f6ff" stroke="${OUT}" stroke-width="1.8" opacity=".95"><ellipse cx="22" cy="78" rx="12" ry="8" transform="rotate(-30 22 78)"/><ellipse cx="78" cy="78" rx="12" ry="8" transform="rotate(30 78 78)"/></g>`,
     over: '',
+  },
+  marigold: {
+    cow: { base: '#fffaf0', spot: '#f5b25a', snout: '#ffd9c2', acc: 'none' },
+    under: '',
+    over: (() => {
+      const dots = (cx) => [-40, -20, 0, 20, 40].map((d) => { const a = (d - 90) * Math.PI / 180; return `<circle cx="${(cx + Math.cos(a) * 13).toFixed(1)}" cy="${(52 + Math.sin(a) * 13).toFixed(1)}" r="1.5" fill="#f59a2a" stroke="${OUT}" stroke-width=".7"/>`; }).join('');
+      const beads = Array.from({ length: 11 }, (_, i) => { const t = i / 10; return `<circle cx="${(30 + t * 40).toFixed(1)}" cy="${(78 + Math.sin(t * Math.PI) * 6).toFixed(1)}" r="2.6" fill="${['#f59a2a', '#fff', '#e06b99'][i % 3]}" stroke="${OUT}" stroke-width=".8"/>`; }).join('');
+      return `${mari(30, 20, 8.5)}${mari(50, 15, 10)}${mari(70, 20, 8.5)}${dots(35)}${dots(65)}<circle cx="50" cy="38" r="2.2" fill="#e06b99" stroke="${OUT}" stroke-width=".8"/>${beads}`;
+    })(),
   },
   golden: {
     cow: { base: '#fff0bf', spot: '#f2b94a', snout: '#ffd9b0', acc: 'crown' },

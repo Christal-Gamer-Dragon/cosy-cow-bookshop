@@ -76,6 +76,24 @@ export function spiritSVG(sp, { still = false } = {}) {
 
 // ---------- special redesigns ----------
 const hexes = (c, w) => { let d = ''; for (let r = 0; r < 9; r++) for (let q = 0; q < 8; q++) { const x = 10 + q * 9 + (r % 2) * 4.5; const y = 24 + r * 7.8; d += `M${x} ${y - 5} l4.3 2.5 v5 l-4.3 2.5 l-4.3 -2.5 v-5Z`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+
+// ---------- Marigold (sugar-skull plush) ----------
+const mari = (x, y, r, c1 = '#f59a2a', c2 = '#ffc44d') => {
+  let o = '';
+  for (let i = 0; i < 10; i++) { const a = i * 36 * Math.PI / 180; const px = (x + Math.cos(a) * r * 0.62).toFixed(1); const py = (y + Math.sin(a) * r * 0.62).toFixed(1); o += `<ellipse cx="${px}" cy="${py}" rx="${(r * 0.42).toFixed(1)}" ry="${(r * 0.3).toFixed(1)}" fill="${c1}" ${st(0.8)} transform="rotate(${i * 36} ${px} ${py})"/>`; }
+  for (let i = 0; i < 7; i++) { const a = (i * 51 + 20) * Math.PI / 180; o += `<circle cx="${(x + Math.cos(a) * r * 0.3).toFixed(1)}" cy="${(y + Math.sin(a) * r * 0.3).toFixed(1)}" r="${(r * 0.26).toFixed(1)}" fill="${c2}" ${st(0.6)}/>`; }
+  return o + `<circle cx="${x}" cy="${y}" r="${(r * 0.18).toFixed(1)}" fill="#e0701a"/>`;
+};
+export { mari as marigoldFlower };
+const ring = (cx, c) => Array.from({ length: 8 }, (_, i) => { const a = i * 45 * Math.PI / 180; return `<circle cx="${(cx + Math.cos(a) * 8.8).toFixed(1)}" cy="${(50 + Math.sin(a) * 8.8).toFixed(1)}" r="1.4" fill="${c}" ${st(0.6)}/>`; }).join('');
+const beads = (cs) => Array.from({ length: 9 }, (_, i) => { const t = i / 8; return `<circle cx="${(24 + t * 32).toFixed(1)}" cy="${(66 + Math.sin(t * Math.PI) * 7).toFixed(1)}" r="2.2" fill="${cs[i % cs.length]}" ${st(0.7)}/>`; }).join('');
+const MARIGOLD = { id: 'marigold', name: 'Marigold', theme: 'Sugar skull', hearts: 90, c1: '#fffaf0', c2: '#f1e2cf', eye: '#e0701a', glow: '#ffb347', patch: '#fff',
+  face: () => `${ring(31, '#f59a2a')}${ring(49, '#f59a2a')}<path d="M38.6 54.6 L40 52.6 L41.4 54.6 Q40 55.6 38.6 54.6Z" fill="${OUT}"/><path d="M35 60.5 Q40 63 45 60.5" stroke="${OUT}" stroke-width="1.2" fill="none"/><path d="M36.6 60 v2.4 M38.8 60.8 v2.4 M41.2 60.8 v2.4 M43.4 60 v2.4" stroke="${OUT}" stroke-width="1"/><circle cx="40" cy="33" r="1.6" fill="#e06b99"/><path d="M33 36 q7 4 14 0" stroke="#f59a2a" stroke-width="1.6" fill="none" stroke-dasharray="1.5 2.2"/>`,
+  top: () => `${mari(25, 27, 7)}${mari(40, 22, 8.5)}${mari(55, 27, 7)}<path d="M30 31 q-4 -2 -6 2 M50 31 q4 -2 6 2" stroke="#7cc47a" stroke-width="2.2" fill="none"/>`,
+  belly: () => beads(['#f59a2a', '#fff', '#e06b99']),
+  fx: (id, still) => (still ? '' : [[10, 40, 0], [68, 30, 1.4], [64, 66, 0.7], [14, 70, 2.1]].map(([x, y, b]) => `<g opacity="0"><ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.6" fill="#f59a2a" ${st(0.6)}/><animate attributeName="opacity" values="0;1;1;0" dur="3.6s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 -4;0 6" dur="3.6s" begin="${b}s" repeatCount="indefinite"/></g>`).join('')) + `${blink(12, 28, 2.6, '#ffe08f', 2.4, 0)}${blink(68, 48, 2.2, '#fff', 2.8, 1)}` };
+SPIRITS.push(MARIGOLD);
+
 export const SPECIAL = {
   honeydrop: { id: 'honeydrop', name: 'Honeydrop', theme: 'Honeycomb', hearts: 70, c1: '#ffeaa0', c2: '#f0a420', eye: '#a8743a', glow: '#ffc93c', patch: '#fff6d6',
     deco: () => `${hexes('#ffd76a', 2.2)}${hexes('#e0901a', 0.7)}`,
@@ -135,5 +153,6 @@ export const LORE = {
   moonmilk: ['legend', 'Dreamy', 'Sipped a glass of milk from the moon. Now a whole galaxy swirls inside.'],
   duskwing: ['legend', 'Mysterious', 'Flutters out at twilight from Katrina\'s window. Collects lost hair bows.'],
   puffscale: ['legend', 'Brave', 'A pocket-sized dragon who guards your bookshop and only breathes sparkles.'],
+  marigold: ['legend', 'Glowing', 'Wears a crown of marigolds that never wilt. Lights the way home for anyone who is missing someone.'],
   hexie: ['legend', 'Mischievous', 'A tiny demon with a heart-tipped tail. Its pranks always end with a hug.'],
 };

@@ -1,18 +1,18 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052047';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052047';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052047';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052047';
-const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), golden: rareLookCow('golden') };
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612052048';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612052048';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612052048';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612052048';
+const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052047';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612052047';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052047';
-import { COUNTERS } from './counters.js?v=202612052047';
-import { CHURNS } from './churns.js?v=202612052047';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052047';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052047';
-import { play } from './audio.js?v=202612052047';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612052048';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612052048';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612052048';
+import { COUNTERS } from './counters.js?v=202612052048';
+import { CHURNS } from './churns.js?v=202612052048';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612052048';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612052048';
+import { play } from './audio.js?v=202612052048';
 
 const scene = () => $('#scene');
 const cows = [];
