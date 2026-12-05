@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612052256';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052256';
-import { saveNow, safetyBackup } from './save.js?v=202612052256';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612052256';
-import { toast, confetti, money } from './ui.js?v=202612052256';
-import { play } from './audio.js?v=202612052256';
+import * as E from './economy.js?v=202612052311';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052311';
+import { saveNow, safetyBackup } from './save.js?v=202612052311';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612052311';
+import { toast, confetti, money } from './ui.js?v=202612052311';
+import { play } from './audio.js?v=202612052311';
 
 export const G = {
   state: null,
@@ -285,6 +285,8 @@ export function hostBookFair() {
   s.money = 0;
   s.shelves = { picture: 0 };
   s.upgrades = {};
+  // The Cowlection starts over too, so every cow is a new friend again. Stickers already earned stay.
+  s.cowsMet = {};
   s.churn.money = 0; s.churn.books = 0;
   const hearts = 40 + 10 * s.fairs;
   s.hearts += hearts;
