@@ -1,12 +1,12 @@
 // The games corner: Book Stack plus Cake Match, Coffee Rush and Shelf Sort.
 // Each game has a few daily games (3, or 25 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051624';
-import { COWS, SHELVES } from './data.js?v=202612051624';
-import { cowSVG } from './art.js?v=202612051624';
-import { heart } from './cowstyles.js?v=202612051624';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051624';
-import { play } from './audio.js?v=202612051624';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051624';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051627';
+import { COWS, SHELVES } from './data.js?v=202612051627';
+import { cowSVG } from './art.js?v=202612051627';
+import { heart } from './cowstyles.js?v=202612051627';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051627';
+import { play } from './audio.js?v=202612051627';
+import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051627';
 
 const OUT = '#6b4a3f';
 

@@ -1,6 +1,6 @@
 // A different look for each bookshelf: its own back panel and a little prop beside the books.
-import { shelfBooksSVG } from './art.js?v=202612051624';
-import { heart } from './cowstyles.js?v=202612051624';
+import { shelfBooksSVG } from './art.js?v=202612051627';
+import { heart } from './cowstyles.js?v=202612051627';
 
 const OUT = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -39,3 +39,30 @@ export function themedShelfSVG(sh, seed) {
   return t ? books.replace('</svg>', t.prop + '</svg>') : books;
 }
 export const shelfBg = (id) => (SHELF_THEMES[id] ? SHELF_THEMES[id].bg : '');
+
+// Prop choices still being picked. Each draws in the same 100 x 60 shelf space as the props above.
+const block = (x, y, s, c, letter) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1.6" fill="${c}" ${st(1.4)}/><rect x="${x + 2}" y="${y + 2}" width="${s - 4}" height="${s - 4}" rx="1" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><text x="${x + s / 2}" y="${y + s * 0.74}" font-size="${s * 0.62}" font-weight="900" text-anchor="middle" fill="${OUT}" font-family="Arial Rounded MT Bold, Arial, sans-serif">${letter}</text>`;
+export const PROP_OPTIONS = {
+  picture: [
+    ['Block stack', `${block(72, 41, 13, '#ff8fb1', 'A')}${block(85, 41, 13, '#6fb8e8', 'B')}<g transform="rotate(-8 85 34)">${block(78, 28, 13, '#ffd36e', 'C')}</g>`],
+  ],
+  romance: [
+    ['Love letter', `<g transform="translate(72 34) rotate(-8 12 10)"><rect x="0" y="2" width="24" height="17" rx="2" fill="#fff" ${st()}/><path d="M0 3 L12 12 L24 3" fill="none" ${st(1.4)}/>${heart(12, 13, 9, '#ff5c7a', OUT)}</g>`],
+    ['Chocolate box', `<g transform="translate(72 30)"><path d="M13 24 C3 17 -1 10 3 5 C6 1 11 2 13 6 C15 2 20 1 23 5 C27 10 23 17 13 24Z" fill="#e0325a" ${st()}/><path d="M13 21 C6 16 4 11 6 8 C8 5 11 6 13 9 C15 6 18 5 20 8 C22 11 20 16 13 21Z" fill="#8a5a3a"/><circle cx="10" cy="11" r="1.6" fill="#ffc9d9"/><circle cx="16" cy="11" r="1.6" fill="#fff3b0"/><circle cx="13" cy="15" r="1.6" fill="#ffc9d9"/><path d="M8 0 Q13 4 18 0" stroke="#ff8fb1" stroke-width="2" fill="none"/></g>`],
+    ['Teacups for two', `<g transform="translate(71 36)"><path d="M1 6 H11 V12 Q11 16 6 16 Q1 16 1 12Z" fill="#fff" ${st(1.3)}/><path d="M11 8 Q14 8 13 11 Q12 13 11 12" fill="none" ${st(1.1)}/><path d="M14 9 H24 V15 Q24 19 19 19 Q14 19 14 15Z" fill="#ffc9d9" ${st(1.3)}/><path d="M24 11 Q27 11 26 14 Q25 16 24 15" fill="none" ${st(1.1)}/>${heart(12.5, -1, 8, '#ff8fb1', OUT)}<path d="M6 4 Q4 2 6 0 M19 7 Q17 5 19 3" stroke="#c9a27a" stroke-width="1" fill="none"/></g>`],
+    ['Heart balloon', `<g transform="translate(73 18)"><path d="M12 22 C3 15 0 9 3 4 C6 0 10 1 12 5 C14 1 18 0 21 4 C24 9 21 15 12 22Z" fill="#ff5c7a" ${st()}/><path d="M7 6 Q8 4 10 5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M12 22 Q9 28 13 32 Q16 36 12 40" stroke="${OUT}" stroke-width="1" fill="none"/><rect x="6" y="32" width="12" height="4" rx="1" fill="#fff3b0" ${st(1.1)}/></g>`],
+  ],
+  sea: [
+    ['Mer-cow', `<g transform="translate(70 22)"><path d="M14 22 Q24 26 22 32 Q20 36 26 36 L28 32 L30 37 Q22 40 16 36 Q8 31 10 24Z" fill="#6fd1c4" ${st(1.3)}/><path d="M13 26 Q16 27 18 26 M14 29 Q17 30 19 29" stroke="#3f9a8e" stroke-width="1" fill="none"/><ellipse cx="12" cy="18" rx="6" ry="6" fill="#fff" ${st(1.3)}/><ellipse cx="12" cy="10" rx="7.5" ry="6.5" fill="#fff" ${st(1.3)}/><path d="M5 7 L2 4 L6 5 M19 7 L22 4 L18 5" fill="#fff4d6" ${st(1)}/><ellipse cx="8" cy="9" rx="2" ry="2.4" fill="#f7a8c4"/><circle cx="10" cy="10" r=".9" fill="${OUT}"/><circle cx="14" cy="10" r=".9" fill="${OUT}"/><ellipse cx="12" cy="13.5" rx="3.4" ry="2.2" fill="#ffc9d9" ${st(1)}/><path d="M16 4 Q18 1 21 3 Q19 6 16 4Z" fill="#ffc9b5" ${st(.9)}/><circle cx="10" cy="19" r="1.4" fill="#f7a8c4"/></g>`],
+    ['Little mermaid', `<g transform="translate(70 20)"><path d="M6 6 Q4 18 8 24 L5 26 Q9 8 12 4Z" fill="#ff8fb1"/><path d="M18 6 Q20 18 16 24 L19 26 Q15 8 12 4Z" fill="#ff8fb1"/><path d="M8 20 Q12 18 16 20 L16 26 Q12 28 8 26Z" fill="#ffd9c2" ${st(1.2)}/><path d="M8 26 Q12 28 16 26 Q22 30 20 35 Q18 38 24 38 L26 34 L28 39 Q20 42 14 38 Q8 33 8 26Z" fill="#9fb8f5" ${st(1.3)}/><path d="M9 21 Q10.5 19 12 21 Q13.5 19 15 21 L15 23 L9 23Z" fill="#b9a3ec" ${st(.9)}/><circle cx="12" cy="12" r="6.5" fill="#ffd9c2" ${st(1.3)}/><path d="M5.5 11 Q6 4 12 4 Q18 4 18.5 11 Q16 7 12 7.5 Q8 7 5.5 11Z" fill="#ff8fb1" ${st(1.1)}/><path d="M9 13 Q10 12 11 13 M13 13 Q14 12 15 13" stroke="${OUT}" stroke-width="1" fill="none"/><circle cx="8.5" cy="15" r="1.2" fill="#ffb3c7"/><circle cx="15.5" cy="15" r="1.2" fill="#ffb3c7"/><path d="M15 5 Q17 2 19 4 Q18 7 15 5Z" fill="#fff3b0" ${st(.8)}/></g>`],
+  ],
+  nature: [
+    ['Tulips', `<g transform="translate(73 18)"><path d="M6 14 Q8 26 11 30 M12 10 V30 M19 15 Q16 26 13 30" stroke="#5fae5f" stroke-width="1.8" fill="none"/><path d="M5 30 Q4 24 9 25" fill="#8fd16f" ${st(1)}/><path d="M19 30 Q21 23 15 25" fill="#8fd16f" ${st(1)}/>${[[6, 12, '#ff6f8a'], [12, 7, '#ffd36e'], [19, 13, '#b9a3ec']].map(([x, y, c]) => `<path d="M${x - 4} ${y - 4} L${x - 2} ${y - 1} L${x} ${y - 5} L${x + 2} ${y - 1} L${x + 4} ${y - 4} Q${x + 4} ${y + 4} ${x} ${y + 4} Q${x - 4} ${y + 4} ${x - 4} ${y - 4}Z" fill="${c}" ${st(1.1)}/>`).join('')}<path d="M3 29 H21 L19 38 H5Z" fill="#9fd8c4" ${st()}/></g>`],
+  ],
+  spooky: [
+    ['Pumpkin', null],
+    ['Little ghost', `<g transform="translate(73 26)"><path d="M3 26 V12 Q3 2 12 2 Q21 2 21 12 V26 L18 23 L15 26 L12 23 L9 26 L6 23Z" fill="#fff" ${st()}/><ellipse cx="9" cy="12" rx="1.6" ry="2.2" fill="${OUT}"/><ellipse cx="15" cy="12" rx="1.6" ry="2.2" fill="${OUT}"/><ellipse cx="12" cy="17" rx="2" ry="1.4" fill="#ffb3c7"/><circle cx="7" cy="15.5" r="1.3" fill="#ffc9d9"/><circle cx="17" cy="15.5" r="1.3" fill="#ffc9d9"/></g>`],
+    ['Candle and bat', `<g transform="translate(73 20)"><rect x="7" y="18" width="10" height="16" rx="1.5" fill="#f3ecff" ${st()}/><path d="M7 20 Q9 24 10 20 Q12 26 14 20 Q15 23 17 20" fill="#f3ecff" ${st(1)}/><path d="M12 18 V15" ${st(1.2)}/><path d="M12 9 Q15 13 12 15 Q9 13 12 9Z" fill="#ffd36e" stroke="#ff9e5e" stroke-width="1"/><rect x="4" y="33" width="16" height="4" rx="2" fill="#c9a24a" ${st(1.1)}/><g transform="translate(14 0)"><path d="M0 5 Q3 1 6 4 Q9 1 12 5 Q9 4 8 7 Q6 6 4 7 Q3 4 0 5Z" fill="#4b3d6e" ${st(1)}/><circle cx="5" cy="4.5" r=".6" fill="#fff"/><circle cx="7" cy="4.5" r=".6" fill="#fff"/></g></g>`],
+    ['Potion bottle', `<g transform="translate(73 22)"><rect x="9" y="2" width="6" height="5" rx="1" fill="#c9a27a" ${st(1.1)}/><path d="M9 7 H15 V12 Q22 15 22 24 Q22 34 12 34 Q2 34 2 24 Q2 15 9 12Z" fill="#e6dcff" ${st()}/><path d="M3.5 22 Q12 19 20.5 22 Q21 33 12 33 Q3 33 3.5 22Z" fill="#a46be0"/><circle cx="9" cy="27" r="1.6" fill="#fff" fill-opacity=".8"/><circle cx="14" cy="24" r="1" fill="#fff" fill-opacity=".8"/><path d="M6 15 Q5 18 6 20" stroke="#fff" stroke-width="1.4" fill="none"/></g>`],
+  ],
+};
