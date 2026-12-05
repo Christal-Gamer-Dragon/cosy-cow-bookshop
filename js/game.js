@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612052153';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052153';
-import { saveNow, safetyBackup } from './save.js?v=202612052153';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612052153';
-import { toast, confetti, money } from './ui.js?v=202612052153';
-import { play } from './audio.js?v=202612052153';
+import * as E from './economy.js?v=202612052156';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612052156';
+import { saveNow, safetyBackup } from './save.js?v=202612052156';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice } from './garden.js?v=202612052156';
+import { toast, confetti, money } from './ui.js?v=202612052156';
+import { play } from './audio.js?v=202612052156';
 
 export const G = {
   state: null,
@@ -371,6 +371,19 @@ export function collectBloom(i) {
   play('yay'); confetti(30);
   save(); changed('patio');
   return true;
+}
+
+export function sellFlowers(i) {
+  const s = G.state;
+  const slot = s.patio.slots[i];
+  if (!slot || !slot.seed || growth(slot) < 1) return 0;
+  if (!slot.rewarded) collectBloom(i);
+  const amount = sellPrice(slot.seed);
+  earn(amount);
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false });
+  play('coin');
+  save(); changed('patio'); changed('money');
+  return amount;
 }
 
 export function digUp(i) {

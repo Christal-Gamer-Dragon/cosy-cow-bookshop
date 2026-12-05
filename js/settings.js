@@ -1,20 +1,20 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612052153';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612052153';
-import { newState } from './state.js?v=202612052153';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612052153';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612052153';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612052153';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612052153';
-import { sound, play } from './audio.js?v=202612052153';
-import { music, TRACKS } from './music.js?v=202612052153';
-import { CHURNS } from './churns.js?v=202612052153';
-import { COUNTERS } from './counters.js?v=202612052153';
-import { slotSVG } from './garden.js?v=202612052153';
-import { F2 } from './furniture2.js?v=202612052153';
-import { cakeSVG, CAKES } from './minigames.js?v=202612052153';
-import { petSVG, PETS } from './pets.js?v=202612052153';
-import { furnitureSVG } from './art.js?v=202612052153';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612052156';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612052156';
+import { newState } from './state.js?v=202612052156';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612052156';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612052156';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612052156';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612052156';
+import { sound, play } from './audio.js?v=202612052156';
+import { music, TRACKS } from './music.js?v=202612052156';
+import { CHURNS } from './churns.js?v=202612052156';
+import { COUNTERS } from './counters.js?v=202612052156';
+import { slotSVG } from './garden.js?v=202612052156';
+import { F2 } from './furniture2.js?v=202612052156';
+import { cakeSVG, CAKES } from './minigames.js?v=202612052156';
+import { petSVG, PETS } from './pets.js?v=202612052156';
+import { furnitureSVG } from './art.js?v=202612052156';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -158,8 +158,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612052153').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612052153').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612052156').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612052156').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };

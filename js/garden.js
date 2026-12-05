@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612052153';
+import { heart } from './cowstyles.js?v=202612052156';
 
-import { bluify } from './midnight.js?v=202612052153';
+import { bluify } from './midnight.js?v=202612052156';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -34,6 +34,9 @@ export const SEEDS = [
 // Eight pot spots. The first four are free; the rest open for money.
 export const SLOT_COSTS = [0, 0, 0, 0, 1000, 2500, 5000, 10000];
 export const BLOOM_REWARD = { hearts: 2, points: 5 };
+// Fully grown flowers can be sold for 3 times what the seeds cost (or kept as decor for +1% sales).
+export const SELL_MULT = 3;
+export const sellPrice = (seedId) => (SEEDS.find((x) => x.id === seedId)?.price || 0) * SELL_MULT;
 
 export function growth(slot, now = Date.now()) {
   if (!slot || !slot.seed) return 0;

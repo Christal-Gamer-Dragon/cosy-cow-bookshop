@@ -1,7 +1,7 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it once, and watch it bloom.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp } from './game.js?v=202612052153';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612052153';
-import { $, esc, money, ico, duration, toast } from './ui.js?v=202612052153';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp, sellFlowers } from './game.js?v=202612052156';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, sellPrice, SELL_MULT, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612052156';
+import { $, esc, money, ico, duration, toast } from './ui.js?v=202612052156';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
@@ -38,7 +38,7 @@ export function renderPatioPanel() {
   const p = s.patio;
   const slot = p.slots[sel];
   const n = sel + 1;
-  let html = `<p class="hint">Tap a spot on the patio. Flowers grow in real time, even when the game is closed. Each bloom stays as decor and adds 1% to sales.</p>`;
+  let html = `<p class="hint">Tap a spot on the patio. Flowers grow in real time, even when the game is closed. Grown flowers sell for 3x the seed price, or stay as decor and add 1% to sales.</p>`;
   if (sel >= p.unlocked) {
     html += sel === p.unlocked
       ? `<div class="row"><div class="grow"><div class="name">Spot ${n}</div><div class="sub">Clear this spot for more pots.</div></div>
@@ -61,8 +61,9 @@ export function renderPatioPanel() {
       html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)} bloomed!</div><div class="sub">Collect ${BLOOM_REWARD.hearts} hearts and review points.</div></div>
         <button class="buy pink" data-bloom="${sel}">Collect ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>`;
     } else {
-      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)}</div><div class="sub">In full bloom. It stays here as decor.</div></div>
-        <button class="buy" data-dig="${sel}">Plant again</button></div>`;
+      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)}</div><div class="sub">In full bloom! Sell it for ${SELL_MULT}x what you paid, or keep it as decor (+1% sales).</div></div>
+        <button class="buy pink" data-sell="${sel}">Sell ${money(sellPrice(slot.seed))}</button></div>
+        <div class="row"><div class="grow"><div class="sub">Rather plant something new? Clearing the pot gives no money back.</div></div><button class="buy" data-dig="${sel}">Plant again</button></div>`;
     }
   }
   $('#patioPanel').innerHTML = html;
@@ -103,6 +104,7 @@ export function bindPatio() {
     else if (d.water) waterPlant(+d.water);
     else if (d.bloom) collectBloom(+d.bloom);
     else if (d.dig) digUp(+d.dig);
+    else if (d.sell) { const got = sellFlowers(+d.sell); if (got) toast(`Sold for ${money(got)}! The pot is ready to plant again.`); }
     renderPatio(); renderPatioPanel();
   });
 }
