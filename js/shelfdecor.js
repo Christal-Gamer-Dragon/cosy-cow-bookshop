@@ -7,6 +7,10 @@ const mug = (x, y, c, h = '#ff5c8a') => `<g transform="translate(${x} ${y})">
   <path d="M-9 -12 H9 V2 Q9 8 0 8 Q-9 8 -9 2Z" fill="${c}" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M9 -8 Q15 -8 15 -3 Q15 2 9 1" stroke="${OUT}" stroke-width="2.2" fill="none"/>
   ${heart(0, -3, 9, h)}</g>`;
+const togo = (x, y, c) => `<g transform="translate(${x} ${y})">
+  <path d="M-6 -24 H6 L4.5 0 H-4.5Z" fill="${c}" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="-7.5" y="-27" width="15" height="4" rx="1.5" fill="#fff" stroke="${OUT}" stroke-width="1.6"/><rect x="-5" y="-30" width="10" height="3.5" rx="1.5" fill="#fff" stroke="${OUT}" stroke-width="1.4"/>
+  <path d="M-5.6 -17 H5.6 L5 -8 H-5Z" fill="#c9a27a" stroke="${OUT}" stroke-width="1.4"/>${heart(0, -12.5, 6, '#ff5c8a')}</g>`;
 const steam = (x, y) => `<path d="M${x - 3} ${y} q-3 -5 0 -9 q3 -4 0 -8 M${x + 3} ${y} q-3 -5 0 -9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
 
 export const SHELF_DECOR = {
@@ -26,13 +30,20 @@ export const SHELF_DECOR = {
   espressoMint: {
     name: 'Mint cow-print espresso machine',
     svg: () => `<svg viewBox="0 0 100 60">
-      <path d="M14 56 V18 Q14 6 28 6 H50 Q64 6 64 18 V56Z" fill="#bfe8d8" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>
-      <ellipse cx="24" cy="16" rx="6" ry="4" fill="#fff" opacity=".9"/><ellipse cx="54" cy="44" rx="5" ry="6" fill="#fff" opacity=".9"/><ellipse cx="22" cy="46" rx="4" ry="3" fill="#fff" opacity=".9"/>
-      <path d="M32 14 C28 10 24 15 32 20 C40 15 36 10 32 14Z M46 14 C42 10 38 15 46 20 C54 15 50 10 46 14Z" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.4"/>
-      <rect x="26" y="26" width="26" height="6" rx="3" fill="#8a7a8f" stroke="${OUT}" stroke-width="1.8"/><rect x="34" y="31" width="10" height="5" fill="#8a7a8f" stroke="${OUT}" stroke-width="1.6"/>
-      <rect x="22" y="52" width="34" height="5" rx="2" fill="#fff" stroke="${OUT}" stroke-width="1.8"/>
-      ${mug(39, 50, '#ffd6e2', '#fff')}
-      ${mug(80, 50, '#fff')}${steam(80, 36)}
+      <rect x="10" y="10" width="54" height="40" rx="7" fill="#bfe8d8" stroke="${OUT}" stroke-width="2.5"/>
+      <rect x="8" y="5" width="58" height="8" rx="3" fill="#9fd8c4" stroke="${OUT}" stroke-width="2.2"/>
+      <ellipse cx="18" cy="22" rx="5" ry="4" fill="#fff"/><ellipse cx="57" cy="40" rx="4" ry="5" fill="#fff"/>
+      <circle cx="55" cy="18.5" r="4.8" fill="#fff" stroke="${OUT}" stroke-width="1.8"/><path d="M55 18.5 L57.3 16.2" stroke="#ff5c8a" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="25" y="16" width="20" height="8" rx="2" fill="#8a7a8f" stroke="${OUT}" stroke-width="1.8"/>
+      <path d="M28 24 H42 L40 29 H30Z" fill="#c9c3cf" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M42 26.5 H58" stroke="${OUT}" stroke-width="3.6" stroke-linecap="round"/><path d="M42 26.5 H58" stroke="#5a4a5f" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M14 26 V36 Q14 39 17 39" stroke="${OUT}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M33 30 v3 M37 30 v3" stroke="#8a5a3a" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M29 34 H41 L39.5 46 H30.5Z" fill="#fff" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>${heart(35, 40, 6, '#ff5c8a')}
+      <rect x="18" y="46" width="38" height="5" rx="2" fill="#e8f6f0" stroke="${OUT}" stroke-width="1.8"/>
+      <path d="M22 48.5 H52" stroke="${OUT}" stroke-width="1" stroke-dasharray="2 2" opacity=".5"/>
+      <rect x="14" y="50" width="6" height="6" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="54" y="50" width="6" height="6" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/>
+      ${togo(76, 57, '#ffd6e2')}${togo(89, 57, '#fff')}
       </svg>`,
   },
   espressoButter: {

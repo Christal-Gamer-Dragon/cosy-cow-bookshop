@@ -163,7 +163,92 @@ export function mochiPlushCow(cow, mood = 'normal') {
 </svg>`;
 }
 
+// Darken a #rrggbb colour by a fraction, for hair and hooves.
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v) => Math.max(0, Math.round(v * (1 - f))).toString(16).padStart(2, '0');
+  return '#' + c(n >> 16) + c((n >> 8) & 255) + c(n & 255);
+}
+
+// Style 5, "Sweetheart": a sitting cow with a big head, a swoopy fringe, glossy lashy eyes and a heart on its chest.
+export function sweetCow(cow, mood = 'normal') {
+  const id = 'sw' + (uid++);
+  const hair = shade(cow.spot, 0.08);
+  const hoof = shade(cow.spot, 0.12);
+  const head = 'M50 20 C76 20 84 30 84 50 C84 68 72 78 50 78 C28 78 16 68 16 50 C16 30 24 20 50 20Z';
+  const eye = (x, flip) => mood === 'happy'
+    ? `<path d="M${x - 7} ${54} Q${x} ${45} ${x + 7} ${54}" stroke="${OUT}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+    : mood === 'sleepy'
+      ? `<path d="M${x - 7} 52 Q${x} 57 ${x + 7} 52" stroke="${OUT}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="53" rx="8.4" ry="10" fill="#4a2236"/>
+         <ellipse cx="${x}" cy="57" rx="6.4" ry="5.4" fill="${shade(cow.spot, 0.1)}" opacity=".95"/>
+         <circle cx="${x + 2.8 * flip}" cy="49" r="3.3" fill="#fff"/><circle cx="${x - 3 * flip}" cy="58" r="1.5" fill="#fff"/><circle cx="${x + 3.4 * flip}" cy="57" r="1" fill="#fff"/>
+         <path d="M${x + 7.5 * flip} 46 l${3.5 * flip} -2.5 M${x + 8.5 * flip} 49.5 l${4 * flip} -.5" stroke="#4a2236" stroke-width="1.8" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><clipPath id="${id}h"><path d="${head}"/></clipPath><clipPath id="${id}b"><ellipse cx="50" cy="88" rx="22" ry="17"/></clipPath></defs>
+  <ellipse cx="50" cy="108" rx="26" ry="3.5" fill="rgba(107,74,63,.18)"/>
+  <path d="M27 92 Q16 88 18 78" stroke="${OUT}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M18 78 C14 74 16 70 20 71 C22 74 21 77 18 78Z" fill="${hair}" stroke="${OUT}" stroke-width="1.6"/>
+  <ellipse cx="50" cy="88" rx="22" ry="17" fill="${cow.base}"/>
+  <g clip-path="url(#${id}b)" fill="${cow.spot}"><circle cx="32" cy="82" r="5"/><circle cx="66" cy="80" r="4"/><circle cx="68" cy="94" r="5"/><circle cx="34" cy="96" r="3.5"/></g>
+  <ellipse cx="50" cy="88" rx="22" ry="17" fill="none" stroke="${OUT}" stroke-width="2.5"/>
+  ${heart(50, 85, 11, hoof, OUT)}
+  <path d="M30 98 Q30 108 40 107 Q46 106 45 99" fill="${cow.base}" stroke="${OUT}" stroke-width="2.3"/>
+  <path d="M70 98 Q70 108 60 107 Q54 106 55 99" fill="${cow.base}" stroke="${OUT}" stroke-width="2.3"/>
+  <ellipse cx="37" cy="105" rx="6" ry="2.6" fill="${hoof}"/><ellipse cx="63" cy="105" rx="6" ry="2.6" fill="${hoof}"/>
+  <g transform="rotate(-14 14 46)"><path d="M22 40 C10 36 2 40 3 46 C6 52 16 52 24 50Z" fill="${cow.base}" stroke="${OUT}" stroke-width="2.4"/><path d="M19 43 C12 41 8 43 8 46 C10 49 15 49 19 48Z" fill="${cow.snout}"/></g>
+  <g transform="rotate(14 86 46)"><path d="M78 40 C90 36 98 40 97 46 C94 52 84 52 76 50Z" fill="${cow.base}" stroke="${OUT}" stroke-width="2.4"/><path d="M81 43 C88 41 92 43 92 46 C90 49 85 49 81 48Z" fill="${cow.snout}"/></g>
+  <path d="M28 26 Q22 16 26 10 Q32 16 34 23Z" fill="#fff4d6" stroke="${OUT}" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M72 26 Q78 16 74 10 Q68 16 66 23Z" fill="#fff4d6" stroke="${OUT}" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="${head}" fill="${cow.base}"/>
+  <g clip-path="url(#${id}h)" fill="${cow.spot}"><ellipse cx="18" cy="38" rx="9" ry="12"/><ellipse cx="82" cy="40" rx="8" ry="11"/><circle cx="74" cy="70" r="4"/></g>
+  <path d="${head}" fill="none" stroke="${OUT}" stroke-width="2.6"/>
+  <path d="M27 36 C28 22 40 16 52 17 C64 17 74 24 74 36 C70 31 66 33 64 38 C62 31 57 30 53 36 C52 30 47 28 44 34 C42 41 38 44 34 46 C35 40 32 36 27 36Z" fill="${hair}" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M50 18 C47 10 52 6 57 8 C54 9 52 12 54 15" fill="none" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M40 24 Q48 20 56 22" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+  ${eye(35, -1)}${eye(65, 1)}
+  <ellipse cx="25" cy="64" rx="7" ry="4" fill="#ff7fa3" opacity=".45"/><ellipse cx="75" cy="64" rx="7" ry="4" fill="#ff7fa3" opacity=".45"/>
+  <ellipse cx="50" cy="67" rx="10" ry="6.5" fill="${cow.snout}" stroke="${OUT}" stroke-width="2"/>
+  <ellipse cx="46" cy="66.5" rx="1.6" ry="2.2" fill="#c96a84"/><ellipse cx="54" cy="66.5" rx="1.6" ry="2.2" fill="#c96a84"/>
+  <path d="M48 71.5 Q50 73 52 71.5" stroke="${OUT}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  ${accessoryAt(cow.acc, { dx: -50, dy: 2, eyeL: 35, eyeR: 65, eyeY: 53, bookX: 80, bookY: 92 })}
+</svg>`;
+}
+
+// The rare Highland Cow: shaggy fringe over the eyes, long curved horns and a flower crown. Drawn the same in every style.
+export function highlandCow(cow, mood = 'normal') {
+  const fur = '#c8895a', dark = '#a86b40', snout = '#f3c9a6';
+  const eyes = mood === 'happy'
+    ? `<path d="M35 55 Q39 50 43 55 M57 55 Q61 50 65 55" stroke="${OUT}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="39" cy="54" r="3.6" fill="${OUT}"/><circle cx="40.2" cy="52.8" r="1.2" fill="#fff"/><circle cx="61" cy="54" r="3.6" fill="${OUT}"/><circle cx="62.2" cy="52.8" r="1.2" fill="#fff"/>`;
+  const flower = (x, y, r, c) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="${r * 0.55}" ry="${r}" transform="rotate(${a}) translate(0 -${r * 0.8})" fill="${c}" stroke="${OUT}" stroke-width="1.3"/>`).join('')}<circle r="${r * 0.5}" fill="#f2a23a" stroke="${OUT}" stroke-width="1.2"/></g>`;
+  return `<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="50" cy="108" rx="26" ry="3.5" fill="rgba(107,74,63,.18)"/>
+  <path d="M74 88 Q86 86 86 76" stroke="${OUT}" stroke-width="2.2" fill="none"/><path d="M86 76 C80 72 84 66 90 70 C92 74 90 77 86 76Z" fill="${dark}" stroke="${OUT}" stroke-width="1.6"/>
+  <rect x="34" y="92" width="11" height="14" rx="4" fill="${fur}" stroke="${OUT}" stroke-width="2.3"/><rect x="55" y="92" width="11" height="14" rx="4" fill="${fur}" stroke="${OUT}" stroke-width="2.3"/>
+  <rect x="34" y="101" width="11" height="5" rx="2.5" fill="${OUT}" opacity=".7"/><rect x="55" y="101" width="11" height="5" rx="2.5" fill="${OUT}" opacity=".7"/>
+  <path d="M26 84 C26 70 36 66 50 66 C64 66 74 70 74 84 C74 96 64 99 50 99 C36 99 26 96 26 84Z" fill="${fur}" stroke="${OUT}" stroke-width="2.5"/>
+  <path d="M42 76 l3 5 l3 -5 M52 76 l3 5 l3 -5 M46 88 l3 4 l3 -4" stroke="${OUT}" stroke-width="1.5" fill="none" opacity=".55" stroke-linecap="round"/>
+  <path d="M26 34 C16 32 10 24 12 14 C16 21 21 24 30 26Z" fill="#f7e6c4" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M74 34 C84 32 90 24 88 14 C84 21 79 24 70 26Z" fill="#f7e6c4" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+  <ellipse cx="17" cy="46" rx="10" ry="5.5" fill="${fur}" stroke="${OUT}" stroke-width="2.3" transform="rotate(-18 17 46)"/>
+  <ellipse cx="83" cy="46" rx="10" ry="5.5" fill="${fur}" stroke="${OUT}" stroke-width="2.3" transform="rotate(18 83 46)"/>
+  <path d="M24 50 C22 34 32 24 50 24 C68 24 78 34 76 50 C78 62 76 72 70 74 L66 70 L62 76 L56 72 L50 77 L44 72 L38 76 L34 70 L30 74 C24 72 22 62 24 50Z" fill="${fur}" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M25 46 C26 30 36 26 50 26 C64 26 74 30 75 46 L71 42 L68 50 L63 43 L59 51 L55 43 L50 51 L45 43 L41 51 L37 43 L32 50 L29 42Z" fill="${dark}" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+  ${eyes}
+  <ellipse cx="31" cy="62" rx="5.5" ry="3.2" fill="#ff8f8f" opacity=".45"/><ellipse cx="69" cy="62" rx="5.5" ry="3.2" fill="#ff8f8f" opacity=".45"/>
+  <ellipse cx="50" cy="64" rx="13" ry="9" fill="${snout}" stroke="${OUT}" stroke-width="2.2"/>
+  <circle cx="45.5" cy="62" r="1.7" fill="${OUT}"/><circle cx="54.5" cy="62" r="1.7" fill="${OUT}"/>
+  <path d="M45 67 Q50 71.5 55 67" stroke="${OUT}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+  <path d="M30 28 Q24 22 30 20 M70 28 Q76 22 70 20" stroke="#7fb08a" stroke-width="0" fill="none"/>
+  <ellipse cx="33" cy="25" rx="5" ry="2.6" fill="#8fc49a" stroke="${OUT}" stroke-width="1.3" transform="rotate(-30 33 25)"/>
+  <ellipse cx="67" cy="25" rx="5" ry="2.6" fill="#8fc49a" stroke="${OUT}" stroke-width="1.3" transform="rotate(30 67 25)"/>
+  ${flower(39, 24, 4.4, '#ffc49a')}${flower(61, 24, 4.4, '#ffd1dc')}${flower(50, 20, 6, '#f7a3b5')}
+</svg>`;
+}
+
 export const COW_STYLES = {
+  sweet: { name: 'Sweetheart', draw: sweetCow },
   mochiplush: { name: 'Mochi plush', draw: mochiPlushCow },
   mochi: { name: 'Mochi', draw: mochiCow },
   plush: { name: 'Plushie', draw: plushCow },

@@ -33,6 +33,12 @@ export const COWS = [
     blurb: 'Smells faintly of green tea and clover.' },
 ];
 
+// Rare visitors: they turn up now and then and leave a few extra hearts.
+export const RARE_COWS = [
+  { id: 'highland', name: 'Highland Cow', rare: true, chance: 0.03, hearts: 5,
+    blurb: 'Wandered down from the hills in a flower crown. Very fluffy, very polite.' },
+];
+
 export const CURIOUS = { id: 'curious', name: 'Curious Cow', base: '#ffffff', spot: '#9fb8e8', snout: '#ffc9d9', acc: 'glasses' };
 
 export const BOOKS = [

@@ -62,9 +62,10 @@ export function accessoryAt(kind, o) {
 // Which cow look to draw: 'classic' or a key of COW_STYLES. Set from the player's settings.
 let cowStyle = 'mochiplush';
 export function setCowStyle(style) { cowStyle = style === 'classic' || COW_STYLES[style] ? style : 'mochiplush'; }
-export const COW_STYLE_CHOICES = [['mochiplush', 'Mochi plush'], ['mochi', 'Mochi'], ['plush', 'Plushie'], ['classic', 'Classic']];
+export const COW_STYLE_CHOICES = [['sweet', 'Sweetheart'], ['mochiplush', 'Mochi plush'], ['mochi', 'Mochi'], ['plush', 'Plushie'], ['classic', 'Classic']];
 
 export function cowSVG(cow, mood = 'normal') {
+  if (cow.draw) return cow.draw(cow, mood);
   if (cowStyle !== 'classic') return COW_STYLES[cowStyle].draw(cow, mood);
   return classicCow(cow, mood);
 }

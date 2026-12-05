@@ -1,6 +1,9 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
 import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, E } from './game.js';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS } from './data.js';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js';
+import { highlandCow } from './cowstyles.js';
+const RARE_ART = { highland: highlandCow };
+for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
 import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js';
 import { SHELF_DECOR } from './shelfdecor.js';
 import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js';
@@ -63,7 +66,7 @@ function renderDecor() {
 }
 
 function plantSVG() {
-  return SHELF_DECOR.espressoPink.svg();
+  return SHELF_DECOR.espressoMint.svg();
 }
 
 // ---------- cows ----------
@@ -74,7 +77,8 @@ function availableCows() {
 function spawnCow({ curious = false } = {}) {
   const s = G.state;
   const kinds = availableCows();
-  const kind = curious ? CURIOUS : kinds[Math.floor(Math.random() * kinds.length)];
+  let kind = curious ? CURIOUS : kinds[Math.floor(Math.random() * kinds.length)];
+  if (!curious) for (const r of RARE_COWS) if (Math.random() < r.chance) kind = r;
   const shelves = E.unlockedShelves(s);
   let shelf = shelves[Math.floor(Math.random() * shelves.length)];
   if (!curious && kind.fav && E.isUnlocked(s, kind.fav) && Math.random() < 0.4) shelf = SHELVES.find((x) => x.id === kind.fav);
@@ -94,6 +98,7 @@ function spawnCow({ curious = false } = {}) {
   $('#cows').appendChild(el);
   cows.push(cow);
   if (!curious && meetCow(kind.id)) toast(`New friend! <b>${esc(kind.name)}</b> visited for the first time.`);
+  else if (kind.rare) toast(`A rare <b>${esc(kind.name)}</b> is visiting!`);
   place(cow);
   return cow;
 }
@@ -179,6 +184,7 @@ function updateCow(cow, dt) {
         floater(cow.x, cow.y - 24, `+${moneyExact(Math.round(r.amount * 100) / 100)}`);
         if (r.heart) setTimeout(() => floater(cow.x + 6, cow.y - 30, `+1 ${ico('heart')}`, 'heart'), 250);
         if (r.books === 2) setTimeout(() => floater(cow.x - 6, cow.y - 34, 'Two books!'), 400);
+        if (cow.kind.rare) { G.state.hearts += cow.kind.hearts; changed('hearts'); setTimeout(() => floater(cow.x, cow.y - 44, `+${cow.kind.hearts} ${ico('heart')}`, 'heart'), 600); }
         leave(cow);
       }
       break;
@@ -388,6 +394,11 @@ function renderCowlection() {
     const sh = SHELVES.find((x) => x.id === c.shelf);
     html += `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div>
       <div class="sub">${n ? `${n} visits. ${esc(c.blurb)}` : `Comes when ${esc(sh.name)} opens`}</div></div>`;
+  }
+  for (const r of RARE_COWS) {
+    const n = s.cowsMet[r.id] || 0;
+    html += `<div class="cow-card rare ${n ? '' : 'unmet'}">${cowSVG(r)}<div class="name">${n ? esc(r.name) : '???'}</div>
+      <div class="sub">${n ? `Rare! ${n} visits. ${esc(r.blurb)}` : 'A rare visitor. Keep your shop open!'}</div></div>`;
   }
   html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
   html += `</div><div class="stats">
