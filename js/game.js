@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612051939';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051939';
-import { saveNow, safetyBackup } from './save.js?v=202612051939';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051939';
-import { toast, confetti, money } from './ui.js?v=202612051939';
-import { play } from './audio.js?v=202612051939';
+import * as E from './economy.js?v=202612051942';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612051942';
+import { saveNow, safetyBackup } from './save.js?v=202612051942';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612051942';
+import { toast, confetti, money } from './ui.js?v=202612051942';
+import { play } from './audio.js?v=202612051942';
 
 export const G = {
   state: null,

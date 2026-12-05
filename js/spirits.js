@@ -1,4 +1,4 @@
-// Spirit plushies: little gem-jelly friends that sit on a display pedestal in the apartment.
+// Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -31,27 +31,39 @@ export const SPIRITS = [
   { id: 'snowpuff', name: 'Snowpuff', theme: 'Holiday', hearts: 70, c1: '#f2f8ff', c2: '#9cc4ee', eye: '#3f6fa8',
     top: () => `<path d="M40 8 V24 M33 12 L47 20 M47 12 L33 20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M40 8 V24 M33 12 L47 20 M47 12 L33 20" stroke="${OUT}" stroke-width="1" stroke-linecap="round" opacity=".5"/>`,
     deco: () => `<path d="M22 58 Q40 64 58 58 L58 63 Q40 70 22 63Z" fill="#ff8f9f" ${st(1.4)}/><path d="M50 62 L54 74 L48 73Z" fill="#ff8f9f" ${st(1.2)}/>` },
+  { id: 'puffscale', name: 'Puffscale', theme: 'Little dragon', hearts: 90, c1: '#e4f8d8', c2: '#62bf7c', eye: '#2f7a4a', patch: '#fff3c4',
+    top: () => `<path d="M35 27 L37.5 18 L40 24 L42.5 18 L45 27Z" fill="#9fe0a8" ${st(1.4)}/><path d="M27 31 Q22 21 27 17 Q29 25 33 28Z M53 31 Q58 21 53 17 Q51 25 47 28Z" fill="#fff3c4" ${st(1.4)}/>`,
+    side: () => { const w = `<path d="M18 44 Q6 40 5 28 Q10 33 13 30 Q14 36 18 35 Q17 39 21 40Z" fill="#9fe0a8" ${st(1.5)}/>`; return `${w}<g transform="translate(80 0) scale(-1 1)">${w}</g><path d="M58 74 Q72 78 73 66 L78 62 L70 61 Q69 70 58 69Z" fill="#62bf7c" ${st(1.5)}/>`; },
+    deco: () => `<path d="M33 66 h14 M32 71 h16" stroke="#e6d39a" stroke-width="1" opacity=".9"/>` },
+  { id: 'hexie', name: 'Hexie', theme: 'Little demon', hearts: 90, c1: '#ffd9e2', c2: '#e65a78', eye: '#9a1f3c', patch: '#ffe3ea',
+    top: () => `<path d="M28 32 Q19 24 23 12 Q27 22 34 27Z M52 32 Q61 24 57 12 Q53 22 46 27Z" fill="#5a2a3a" ${st(1.4)}/>`,
+    side: () => { const w = `<path d="M18 48 Q4 47 3 33 Q8 38 11 34 Q12 40 16 38 Q16 43 21 43Z" fill="#5a2a3a" ${st(1.4)}/>`; return `${w}<g transform="translate(80 0) scale(-1 1)">${w}</g><path d="M58 76 Q72 80 71 66" fill="none" stroke="${OUT}" stroke-width="4.6" stroke-linecap="round"/><path d="M58 76 Q72 80 71 66" fill="none" stroke="#e65a78" stroke-width="2.2" stroke-linecap="round"/><path d="M71 67 Q66 62 68 59 Q70 57 71 60 Q72 57 74 59 Q76 62 71 67Z" fill="#e65a78" ${st(1.2)}/>`; },
+    face: () => `<path d="M41.2 58.8 L42.2 61.4 L43.2 58.6Z" fill="#fff" ${st(0.8)}/>`,
+    deco: () => `${twinkle(27, 66, 2, '#fff')}${twinkle(53, 64, 1.6, '#fff')}` },
+  { id: 'grumbo', name: 'Grumbo', theme: 'Little ogre', hearts: 80, c1: '#eef6cf', c2: '#9dbf5c', eye: '#5a6a2a', patch: '#f6e8c8',
+    top: () => `<path d="M35 27 Q36 17 39 23 Q40 15 42 23 Q45 17 45 27Z" fill="#7a5a3a" ${st(1.4)}/>`,
+    side: () => { const e = `<ellipse cx="13" cy="44" rx="7" ry="5" fill="#9dbf5c" ${st(1.6)}/><ellipse cx="12" cy="44" rx="3.4" ry="2.2" fill="#ffb3c4"/>`; return `${e}<g transform="translate(80 0) scale(-1 1)">${e}</g>`; },
+    face: () => `<path d="M35.4 61.6 L36.4 58 L37.8 61.2Z M42.2 61.2 L43.6 58 L44.6 61.6Z" fill="#fffaf0" ${st(0.9)}/>`,
+    deco: () => `<g transform="rotate(-25 56 36)"><rect x="50" y="33" width="12" height="5" rx="2.4" fill="#ffd9a8" ${st(1)}/><circle cx="54.5" cy="35.5" r=".6" fill="${OUT}"/><circle cx="57.5" cy="35.5" r=".6" fill="${OUT}"/></g>` },
 ];
 
 let uid = 0;
-export function spiritSVG(sp, { bob = false } = {}) {
-  const id = 'sp' + (++uid);
-  return `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></linearGradient>
-    <radialGradient id="${id}e" cx="50%" cy="75%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${sp.eye}"/><stop offset="1" stop-color="#2a1f1c"/></radialGradient></defs>
-    <ellipse cx="40" cy="84" rx="22" ry="3.4" fill="rgba(107,74,63,.16)"/>
+// Fuzzy stitched plush with button eyes and a felt heart patch.
+const FUZZ = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; const r = i % 2 ? 1 : 1.06; return `${i ? 'L' : 'M'}${(40 + 25 * r * Math.cos(a)).toFixed(1)} ${(54 + 28 * r * Math.sin(a)).toFixed(1)}`; }).join(' ') + 'Z';
+export function spiritSVG(sp) {
+  const id = 'sf' + (++uid);
+  return `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></radialGradient><clipPath id="${id}c"><path d="${FUZZ}"/></clipPath></defs>
+    <ellipse cx="40" cy="85" rx="22" ry="3.4" fill="rgba(107,74,63,.16)"/>
     ${sp.side ? sp.side() : ''}
-    <ellipse cx="31" cy="80" rx="6" ry="4" fill="${sp.c2}" ${st(1.8)}/><ellipse cx="49" cy="80" rx="6" ry="4" fill="${sp.c2}" ${st(1.8)}/>
-    <path d="M16 70 Q12 34 40 22 Q68 34 64 70 Q64 81 40 81 Q16 81 16 70Z" fill="url(#${id})" ${st(2.4)}/>
-    <path d="M22 40 L30 30 L36 44Z M50 30 L60 40 L52 46Z M24 66 L32 58 L36 72Z" fill="#fff" opacity=".28"/>
-    <path d="M22 44 Q24 34 32 29" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
-    <path d="M17 56 Q10 52 11 46 Q15 50 18 50Z M63 56 Q70 52 69 46 Q65 50 62 50Z" fill="${sp.c2}" ${st(1.6)}/>
-    ${sp.top()}${sp.deco()}
-    <ellipse cx="31" cy="49" rx="6" ry="7" fill="url(#${id}e)" ${st(1.4)}/><ellipse cx="49" cy="49" rx="6" ry="7" fill="url(#${id}e)" ${st(1.4)}/>
-    <path d="M29.6 44.8 a1.6 1.6 0 0 1 2.8 0 a1.6 1.6 0 0 1 2.8 0 q0 2 -2.8 3.6 q-2.8 -1.6 -2.8 -3.6Z" fill="#fff"/><path d="M47.6 44.8 a1.6 1.6 0 0 1 2.8 0 a1.6 1.6 0 0 1 2.8 0 q0 2 -2.8 3.6 q-2.8 -1.6 -2.8 -3.6Z" fill="#fff"/>
-    <circle cx="29" cy="53" r="1.1" fill="#fff"/><circle cx="47" cy="53" r="1.1" fill="#fff"/>
-    <path d="M37 57 Q38.5 59.4 40 57.4 Q41.5 59.4 43 57" stroke="${OUT}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="23" cy="56" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/><ellipse cx="57" cy="56" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/>
-    ${twinkle(12, 24, 3)}${twinkle(68, 36, 2.4)}${twinkle(66, 14, 1.8, '#ffe08f')}</svg>`;
+    <ellipse cx="29" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/><ellipse cx="51" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/>
+    <path d="${FUZZ}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${sp.deco ? sp.deco() : ''}</g><path d="${FUZZ}" fill="none" ${st(2)}/>
+    <path d="M40 30 V40 M28 74 Q40 79 52 74" stroke="${OUT}" stroke-width="1.2" stroke-dasharray="2 2.4" fill="none" opacity=".6"/>
+    <ellipse cx="40" cy="70" rx="9" ry="6" fill="${sp.patch || '#fff'}" opacity="${sp.patch ? 1 : 0.75}" ${st(1)}/><path d="M37 69 a1.6 1.6 0 0 1 3 -1 a1.6 1.6 0 0 1 3 1 q0 2 -3 3.4 q-3 -1.4 -3 -3.4Z" fill="#ff8fb1"/>
+    <ellipse cx="17" cy="58" rx="5" ry="7" fill="${sp.c2}" ${st(1.6)} transform="rotate(20 17 58)"/><ellipse cx="63" cy="58" rx="5" ry="7" fill="${sp.c2}" ${st(1.6)} transform="rotate(-20 63 58)"/>
+    <circle cx="31" cy="50" r="6" fill="#2a1f1c"/><circle cx="49" cy="50" r="6" fill="#2a1f1c"/><circle cx="33" cy="47.6" r="2.2" fill="#fff"/><circle cx="51" cy="47.6" r="2.2" fill="#fff"/><circle cx="29" cy="52.6" r="1" fill="#fff"/><circle cx="47" cy="52.6" r="1" fill="#fff"/>
+    <path d="M37 58 Q40 61 43 58" stroke="${OUT}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="22" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/><ellipse cx="58" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/>
+    ${sp.face ? sp.face() : ''}${sp.top()}</svg>`;
 }
 
 export function pedestalSVG(inner = '') {
@@ -63,55 +75,3 @@ export function pedestalSVG(inner = '') {
     ${inner ? `<g transform="translate(14 27) scale(.65)">${inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>` : `<text x="40" y="70" text-anchor="middle" font-size="9" font-weight="700" fill="#b9a090" font-family="sans-serif">empty</text>`}</svg>`;
 }
 
-// ---------- style directions (preview) ----------
-const eyesHeart = (id, eye, y = 49) => `<defs><radialGradient id="${id}e" cx="50%" cy="75%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${eye}"/><stop offset="1" stop-color="#2a1f1c"/></radialGradient></defs>
-  <ellipse cx="31" cy="${y}" rx="6.4" ry="7.4" fill="url(#${id}e)" ${st(1.4)}/><ellipse cx="49" cy="${y}" rx="6.4" ry="7.4" fill="url(#${id}e)" ${st(1.4)}/>
-  <path d="M29.6 ${y - 4.2} a1.6 1.6 0 0 1 2.8 0 a1.6 1.6 0 0 1 2.8 0 q0 2 -2.8 3.6 q-2.8 -1.6 -2.8 -3.6Z M47.6 ${y - 4.2} a1.6 1.6 0 0 1 2.8 0 a1.6 1.6 0 0 1 2.8 0 q0 2 -2.8 3.6 q-2.8 -1.6 -2.8 -3.6Z" fill="#fff"/>
-  <circle cx="29" cy="${y + 4}" r="1.1" fill="#fff"/><circle cx="47" cy="${y + 4}" r="1.1" fill="#fff"/>
-  <path d="M37 ${y + 8} Q38.5 ${y + 10.4} 40 ${y + 8.4} Q41.5 ${y + 10.4} 43 ${y + 8}" stroke="${OUT}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="22" cy="${y + 7}" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/><ellipse cx="58" cy="${y + 7}" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/>`;
-
-export const STYLES = {
-  crystal: { name: 'A. Crystal buddies', blurb: 'Chunky sparkly gem bodies with crystal points on top.', svg: (sp) => {
-    const id = 'sc' + (++uid);
-    return `<svg viewBox="0 0 80 90"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></linearGradient></defs>
-      <ellipse cx="40" cy="85" rx="22" ry="3.4" fill="rgba(107,74,63,.16)"/>
-      <rect x="24" y="76" width="11" height="8" rx="3" fill="${sp.c2}" ${st(1.8)}/><rect x="45" y="76" width="11" height="8" rx="3" fill="${sp.c2}" ${st(1.8)}/>
-      <path d="M17 50 L9 46 L12 58 Z M63 50 L71 44 L68 58Z" fill="${sp.c2}" ${st(1.6)}/>
-      <path d="M17 78 L15 40 L22 32 L26 18 L33 28 L40 12 L47 28 L54 18 L58 32 L65 40 L63 78 Q40 84 17 78Z" fill="url(#${id})" ${st(2.4)}/>
-      <path d="M22 32 L33 28 L30 40Z M47 28 L58 32 L50 40Z M33 28 L40 12 L47 28 L40 34Z M15 40 L22 32 L24 50Z M65 40 L58 32 L56 50Z M20 70 L28 62 L34 78Z M46 78 L54 64 L62 72Z" fill="#fff" opacity=".32"/>
-      <path d="M40 34 L40 12 M26 18 L30 40 M54 18 L50 40" stroke="#fff" stroke-width="1.2" opacity=".6"/>
-      ${eyesHeart(id, sp.eye, 52)}${twinkle(10, 24, 3)}${twinkle(70, 30, 2.4)}${twinkle(66, 10, 2, '#ffe08f')}${sp.crystalTop ? sp.crystalTop() : ''}</svg>`;
-  } },
-  gummy: { name: 'B. Gummy cubes', blurb: 'Squishy glossy jelly cubes with little ears and stubby paws.', svg: (sp) => {
-    const id = 'sg' + (++uid);
-    return `<svg viewBox="0 0 80 90"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></linearGradient></defs>
-      <ellipse cx="40" cy="85" rx="24" ry="3.4" fill="rgba(107,74,63,.16)"/>
-      <path d="M18 34 Q14 20 24 22 Q28 26 26 32Z M62 34 Q66 20 56 22 Q52 26 54 32Z" fill="${sp.c2}" ${st(1.8)}/>
-      <path d="M14 46 Q14 28 32 27 H48 Q66 28 66 46 V68 Q66 83 48 83 H32 Q14 83 14 68Z" fill="url(#${id})" ${st(2.4)}/>
-      <path d="M20 42 Q20 33 30 32" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><circle cx="20" cy="49" r="2" fill="#fff" opacity=".8"/>
-      <path d="M58 70 Q60 62 58 56" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".45"/>
-      <ellipse cx="27" cy="83" rx="7" ry="3.4" fill="${sp.c2}" ${st(1.6)}/><ellipse cx="53" cy="83" rx="7" ry="3.4" fill="${sp.c2}" ${st(1.6)}/>
-      <path d="M14 58 Q7 58 8 50 Q12 52 14 52Z M66 58 Q73 58 72 50 Q68 52 66 52Z" fill="${sp.c2}" ${st(1.6)}/>
-      ${eyesHeart(id, sp.eye, 52)}${sp.top()}${twinkle(8, 30, 3)}${twinkle(72, 40, 2.4)}</svg>`;
-  } },
-  plush: { name: 'C. Fuzzy plushies', blurb: 'Soft stitched plush toys with fuzzy edges and felt patches.', svg: (sp) => {
-    const id = 'sf' + (++uid);
-    const fuzz = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; const r = i % 2 ? 1 : 1.06; return `${i ? 'L' : 'M'}${(40 + 25 * r * Math.cos(a)).toFixed(1)} ${(54 + 28 * r * Math.sin(a)).toFixed(1)}`; }).join(' ') + 'Z';
-    return `<svg viewBox="0 0 80 90"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${sp.c1}"/><stop offset="1" stop-color="${sp.c2}"/></radialGradient></defs>
-      <ellipse cx="40" cy="85" rx="22" ry="3.4" fill="rgba(107,74,63,.16)"/>
-      <ellipse cx="29" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/><ellipse cx="51" cy="80" rx="7" ry="5" fill="${sp.c2}" ${st(1.8)}/>
-      <path d="${fuzz}" fill="url(#${id})" ${st(2)}/>
-      <path d="M40 30 V40 M28 70 Q40 76 52 70" stroke="${OUT}" stroke-width="1.2" stroke-dasharray="2 2.4" fill="none" opacity=".6"/>
-      <ellipse cx="40" cy="70" rx="9" ry="6" fill="#fff" opacity=".7" ${st(1)}/><path d="M37 69 a1.6 1.6 0 0 1 3 -1 a1.6 1.6 0 0 1 3 1 q0 2 -3 3.4 q-3 -1.4 -3 -3.4Z" fill="#ff8fb1"/>
-      <ellipse cx="17" cy="56" rx="5" ry="7" fill="${sp.c2}" ${st(1.6)} transform="rotate(20 17 56)"/><ellipse cx="63" cy="56" rx="5" ry="7" fill="${sp.c2}" ${st(1.6)} transform="rotate(-20 63 56)"/>
-      <circle cx="31" cy="50" r="6" fill="#2a1f1c"/><circle cx="49" cy="50" r="6" fill="#2a1f1c"/><circle cx="33" cy="47.6" r="2.2" fill="#fff"/><circle cx="51" cy="47.6" r="2.2" fill="#fff"/><circle cx="29" cy="52.6" r="1" fill="#fff"/><circle cx="47" cy="52.6" r="1" fill="#fff"/>
-      <path d="M37 58 Q40 61 43 58" stroke="${OUT}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="22" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/><ellipse cx="58" cy="57" rx="4" ry="2.4" fill="#ff8fb1" opacity=".6"/>
-      ${sp.plushTop ? sp.plushTop() : sp.top().replace(/translate\(0 0\)/, '')}</svg>`;
-  } },
-};
-// Crystal-style toppers sit higher on the pointy head.
-SPIRITS.find((s) => s.id === 'berrybell').crystalTop = () => `<path d="M33 14 L37 6 L40 11 L43 6 L47 14 Q40 17 33 14Z" fill="#6cc46c" ${st(1.6)}/>`;
-SPIRITS.find((s) => s.id === 'moonmilk').crystalTop = () => `<path d="M58 4 A9 9 0 0 0 58 22 A5 9 0 0 1 58 4Z" fill="#ffe08f" ${st(1.4)}/>`;
-SPIRITS.find((s) => s.id === 'moochi').crystalTop = () => `<path d="M24 22 Q14 16 18 8 Q22 16 27 18Z M56 22 Q66 16 62 8 Q58 16 53 18Z" fill="#fff3c4" ${st(1.4)}/><path d="M22 60 Q28 54 34 60 Q32 66 24 66Z" fill="#3a3436" opacity=".85"/>`;

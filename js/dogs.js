@@ -8,7 +8,7 @@ export const DOGS = [
   { id: 'dog-corgi', name: 'Corgi', kind: 'dog', base: '#e59a4e', light: '#ffffff', earC: '#e59a4e',
     ears: 'prick', blaze: true, chest: true, tongue: true, tail: 'none', paws: 'light' },
   { id: 'dog-scruffy', name: 'Scruffy terrier', kind: 'dog', base: '#e6d2a8', light: '#fbf4e4', earC: '#d9bf8f',
-    ears: 'shag', shaggy: true, beard: true, tv: 'a', tail: 'fluff', paws: 'base' },
+    ears: 'shag', shaggy: true, beard: true, tv: 'c', tail: 'fluff', paws: 'base' },
   { id: 'dog-boxer', name: 'Boxer', kind: 'dog', base: '#cf8443', light: '#ffffff', earC: '#a8602c',
     ears: 'fold', mask: true, blaze: true, chest: true, tongue: true, bandana: { c: '#9fd6e8', dots: ['#ff8fab', '#ffffff'] }, tail: 'nub', paws: 'light' },
   { id: 'dog-choc', name: 'Choc and tan doxie', kind: 'dog', base: '#5c3527', light: '#d2894a', earC: '#4a2a1f', tan: '#d2894a',

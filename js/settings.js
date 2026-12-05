@@ -1,20 +1,20 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051939';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051939';
-import { newState } from './state.js?v=202612051939';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051939';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051939';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051939';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051939';
-import { sound, play } from './audio.js?v=202612051939';
-import { music, TRACKS } from './music.js?v=202612051939';
-import { CHURNS } from './churns.js?v=202612051939';
-import { COUNTERS } from './counters.js?v=202612051939';
-import { slotSVG } from './garden.js?v=202612051939';
-import { F2 } from './furniture2.js?v=202612051939';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051939';
-import { petSVG, PETS } from './pets.js?v=202612051939';
-import { furnitureSVG } from './art.js?v=202612051939';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051942';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051942';
+import { newState } from './state.js?v=202612051942';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051942';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051942';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051942';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051942';
+import { sound, play } from './audio.js?v=202612051942';
+import { music, TRACKS } from './music.js?v=202612051942';
+import { CHURNS } from './churns.js?v=202612051942';
+import { COUNTERS } from './counters.js?v=202612051942';
+import { slotSVG } from './garden.js?v=202612051942';
+import { F2 } from './furniture2.js?v=202612051942';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051942';
+import { petSVG, PETS } from './pets.js?v=202612051942';
+import { furnitureSVG } from './art.js?v=202612051942';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -158,8 +158,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051939').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051939').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612051942').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051942').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -248,7 +248,7 @@ export function startTour(after) {
       tips: [tip(I('books'), 'New shelves', 'New books bring new cow friends.'), tip(I('star'), 'Upgrades and stars', 'More stars bring more cows.'), tip(I('heart'), 'Curious Cows', 'Recommend a book for bonus hearts and fill your Cowlection.')] },
     { bg: 'lav', art: cakeSVG(CAKES[0]), title: 'Play in the Games corner',
       tips: [tip(I('console'), 'Four cute games', 'Book Stack, Gift Wrap, Cake Match and Coffee Rush.'), tip(I('bell'), 'Daily games', 'The pink bell means you have games left today.'), tip(I('gift'), 'Daily gifts', 'Log in each day to open the gift calendar.')] },
-    { bg: 'peach', art: `<div class="tour-duo">${furnitureSVG('star-bed')}${pet('shiba-red')}</div>`, title: 'Make it home',
+    { bg: 'peach', art: `<div class="tour-duo">${furnitureSVG('star-bed')}${pet('dog-corgi')}</div>`, title: 'Make it home',
       tips: [tip(I('stairs'), 'Your apartment', 'Go Upstairs and buy furniture sets with hearts.'), tip(pet('cat-calico'), 'Adopt pets', 'Have a dog and a cat! They wander, nap and eat treats 3 times a day.'), tip(I('flower'), 'The patio', 'Grow flowers that boost your sales.')] },
     { bg: 'sky', art: ICONS.gear, title: 'Your shop is safe',
       tips: [tip(I('gear'), 'Saves by itself', 'In Settings, turn on cloud save and music, or open this guide again.'), tip(I('heart'), 'Moving phones?', 'Turn on cloud save first, so your shop comes with you.')] },

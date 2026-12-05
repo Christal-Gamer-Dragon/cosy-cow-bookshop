@@ -1,16 +1,13 @@
-// Apartment pets: one adoptable chibi dog or cat that wanders the apartment.
+// Apartment pets: one dog and one cat can be adopted and wander the apartment.
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612051942';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
 // Old pet ids that were replaced, mapped to the closest current pet.
-export const PET_FALLBACK = {};
+export const PET_FALLBACK = { ...DOG_FALLBACK };
 
 export const PETS = [
-  { id: 'beagle', name: 'Beagle', kind: 'dog', ears: 'flop', base: '#d9984f', light: '#fffaf2', earC: '#7a4a2a', marks: ['blaze', 'saddle'], dark: '#7a4a2a', eye: '#3a2a24' },
-  { id: 'shiba-red', name: 'Red Shiba', kind: 'dog', ears: 'prick', base: '#e7a052', light: '#fff6e8', marks: ['urajiro'], eye: '#3a2a24' },
-  { id: 'shiba-black', name: 'Black and tan Shiba', kind: 'dog', ears: 'prick', base: '#4a3b3a', light: '#fff6e8', marks: ['urajiro', 'brows'], dark: '#d9984f', eye: '#3a2a24' },
-  { id: 'shiba-cream', name: 'Cream Shiba', kind: 'dog', ears: 'prick', base: '#fbf3e6', light: '#ffffff', earC: '#f3e2c8', marks: [], eye: '#3a2a24' },
-  { id: 'sheepdog', name: 'Sheepdog', kind: 'dog', ears: 'flop', base: '#3f3a3c', light: '#ffffff', earC: '#3f3a3c', marks: ['blaze', 'whitebody'], eye: '#3a2a24' },
+  ...DOGS,
   { id: 'cat-silver', name: 'Silver tabby', kind: 'cat', base: '#c9cdd3', light: '#fbfbfc', marks: ['tabby'], dark: '#7d838c', eye: '#7fc58a' },
   { id: 'cat-brown', name: 'Brown tabby', kind: 'cat', base: '#a98466', light: '#f6ece2', marks: ['tabby'], dark: '#6b4c38', eye: '#6fb2d9' },
   { id: 'cat-orange', name: 'Orange tabby', kind: 'cat', base: '#f2a64a', light: '#fff4e4', marks: ['tabby'], dark: '#d47a2a', eye: '#e2b13c' },
@@ -29,6 +26,7 @@ export const PETS = [
 let uid = 0;
 const DARKS = new Set(['#2f2a2c', '#3a3436', '#4a3631', '#4a3b3a', '#3f3a3c']);
 export function petSVG(p, { mood = 'happy' } = {}) {
+  if (p.kind === 'dog') return dogSVG(p, { mood });
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;
