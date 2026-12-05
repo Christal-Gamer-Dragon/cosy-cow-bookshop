@@ -46,7 +46,7 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   if (m.has('calico')) bodyMarks += `<ellipse cx="26" cy="60" rx="8" ry="7" fill="#f0a14a"/><ellipse cx="55" cy="68" rx="7" ry="8" fill="#3a3436"/>`;
   if (m.has('cow')) bodyMarks += `<ellipse cx="54" cy="58" rx="8" ry="6" fill="#3a3436"/><ellipse cx="27" cy="72" rx="6" ry="5" fill="#3a3436"/>`;
   if (m.has('panda')) bodyMarks += `<path d="M18 54 Q40 66 62 54 V40 H18Z" fill="#3a3436"/>`;
-  if (m.has('tuxedo')) bodyMarks += `<path d="M27 48 Q40 58 53 48 L46 66 Q42 76 40 80 Q38 76 34 66Z" fill="#fff"/>`;
+  if (m.has('tuxedo')) bodyMarks += `<path d="M26 48 H54 L48 62 Q43 74 40 80 Q37 74 32 62Z" fill="#fff"/>`;
   if (m.has('tortie')) bodyMarks += `<ellipse cx="28" cy="58" rx="6" ry="4" fill="#c9783c"/><ellipse cx="52" cy="70" rx="5" ry="4" fill="#d98a48"/><ellipse cx="44" cy="54" rx="4" ry="3" fill="#b8693a"/>`;
   const belly = darkFace ? '' : `<ellipse cx="40" cy="72" rx="7" ry="7.5" fill="${p.light}"/>`;
   const pawC = m.has('point') ? p.dark : m.has('panda') ? '#3a3436' : m.has('saddle') || m.has('whitebody') || m.has('tuxedo') || m.has('mitts') || m.has('urajiro') ? p.light : p.base;
