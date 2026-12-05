@@ -1,10 +1,14 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612052149';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612052149';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052149';
-import { play } from './audio.js?v=202612052149';
+import { G, save, changed, dayKey } from './game.js?v=202612052153';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612052153';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052153';
+import { play } from './audio.js?v=202612052153';
 
 export const FEEDS_PER_DAY = 3;
+// Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
+// scratches one piece of furniture. Tap the scratches to fix them. Nothing is ever broken for good.
+export const CARE_HEARTS = 2;
+export const SCRATCH_FIX_HEARTS = 10;
 const NAMES = ['Mochi', 'Biscuit', 'Pudding', 'Bean', 'Muffin', 'Peaches', 'Dumpling', 'Sprinkles', 'Waffles', 'Cocoa'];
 const BED_IDS = new Set(PET_BEDS.map((b) => b.id).concat(['katrina-catbed', 'katrina-catbed-blue']));
 
@@ -67,12 +71,78 @@ export function feedPet(kind, id) {
   if (pt.fedDay !== dayKey()) { pt.fedDay = dayKey(); pt.fed = 0; }
   s.pet.treats[id] -= 1;
   pt.fed += 1;
+  markLoved(kind);
   pt.fedTotal = (pt.fedTotal || 0) + 1;
   s.hearts += t.hearts;
   play('pat');
   save();
   changed('hearts');
   celebrate(kind, t.hearts);
+  return true;
+}
+
+// ---------- hugs, pats and scratched furniture ----------
+const yesterday = () => dayKey(Date.now() - 864e5);
+export const lovedToday = (kind) => petSlots()[kind].lovedDay === dayKey();
+function markLoved(kind) {
+  const pt = petSlots()[kind];
+  pt.lovedDay = dayKey();
+  const need = document.querySelector(`.pet-walker[data-kind="${kind}"] .pet-need`);
+  if (need) need.remove();
+}
+// how: 'hug' or 'pat'. Each gives a couple of hearts once a day.
+export function careFor(kind, how) {
+  const pt = petSlots()[kind];
+  if (!pt.id) return false;
+  const key = how === 'hug' ? 'hugDay' : 'patDay';
+  const first = pt[key] !== dayKey();
+  pt[key] = dayKey();
+  markLoved(kind);
+  if (first) { G.state.hearts += CARE_HEARTS; changed('hearts'); }
+  play('pat');
+  save();
+  const w = walkers.find((x) => x.kind === kind);
+  const name = esc(pt.name);
+  if (w && w.el.isConnected) {
+    w.el.classList.remove('happy', 'hugged', 'patted'); void w.el.offsetWidth;
+    w.el.classList.add(how === 'hug' ? 'hugged' : 'patted', 'happy');
+  }
+  celebrate(kind, first ? CARE_HEARTS : 0, how === 'hug' ? `${name} loves your hug!` : `${name} loves being petted!`);
+  return true;
+}
+// Once a day: any pet nobody loved yesterday scratches one piece of furniture (one scratch per pet at a time).
+export function checkScratches() {
+  const s = G.state;
+  const placed = s.apartment.placed || [];
+  const today = dayKey();
+  const made = [];
+  for (const { kind, st } of myPets()) {
+    if (st.scratchCheck === today) continue;
+    st.scratchCheck = today;
+    // Pets from older saves start out loved, so nobody gets a surprise on day one.
+    if (!st.lovedDay) { st.lovedDay = today; continue; }
+    if (st.lovedDay === today || st.lovedDay === yesterday() || (st.adopted && dayKey(st.adopted) >= yesterday())) continue;
+    if (placed.some((q) => q.scratch === kind)) continue;
+    const pick = placed.filter((q) => !q.scratch && SCRATCHABLE(q.id));
+    if (!pick.length) continue;
+    const q = pick[Math.floor(Math.random() * pick.length)];
+    q.scratch = kind;
+    made.push({ kind, q });
+  }
+  if (made.length || myPets().length) save();
+  return made;
+}
+let SCRATCHABLE = () => false;
+export function setScratchable(fn) { SCRATCHABLE = fn; }
+export function fixScratch(uid) {
+  const s = G.state;
+  const q = (s.apartment.placed || []).find((x) => x.uid === uid);
+  if (!q || !q.scratch || s.hearts < SCRATCH_FIX_HEARTS) return false;
+  s.hearts -= SCRATCH_FIX_HEARTS;
+  delete q.scratch;
+  play('coin');
+  save();
+  changed('hearts');
   return true;
 }
 
@@ -104,18 +174,18 @@ function nameStep(id, onDone) {
   const suggestion = NAMES[Math.floor(Math.random() * NAMES.length)];
   const m = openModal(`<div class="hero pet-hero">${petSVG(p)}</div><h2>Name your ${esc(p.name.toLowerCase())}</h2>
     <input type="text" id="petName" maxlength="14" value="${suggestion}" aria-label="Pet name">
-    <p class="hint" style="text-align:center">Your pet will wander around the apartment and nap in a pet bed. Feed it treats up to 3 times a day for hearts.</p>
+    <p class="hint" style="text-align:center">Your pet will wander around the apartment and nap in a pet bed. Hug it, pet it or give it treats each day, or it might scratch the furniture!</p>
     <div class="btns"><button class="pill" id="petBack">Back</button><button class="pill go" id="petYes">Welcome home!</button></div>`);
   m.querySelector('#petBack').onclick = () => openAdopt(onDone);
   m.querySelector('#petYes').onclick = () => {
     const s = G.state;
     const pt = petSlots()[p.kind];
     if (pt.id) { closeModal(); return; }
-    Object.assign(pt, blank(), { id, name: (m.querySelector('#petName').value || suggestion).trim().slice(0, 14) || suggestion, adopted: Date.now() });
+    Object.assign(pt, blank(), { id, name: (m.querySelector('#petName').value || suggestion).trim().slice(0, 14) || suggestion, adopted: Date.now(), lovedDay: dayKey() });
     play('yay');
     save();
     closeModal();
-    toast(`${esc(pt.name)} moved in! Tap your pet to feed it treats.`);
+    toast(`${esc(pt.name)} moved in! Tap your pet to hug it or give it treats.`);
     changed('apartment');
     if (onDone) onDone();
   };
@@ -131,6 +201,8 @@ export function openPetMenu(kind, openShop) {
     const left = feedsLeft(kind);
     const owned = TREATS.filter((t) => s.pet.treats[t.id] > 0);
     return `<div class="hero pet-hero">${petSVG(p, { mood: left ? 'happy' : 'sleepy' })}</div><h2>${esc(pt.name)} <button class="pill small rename-btn" id="petRename">Rename</button></h2>
+      <div class="pet-care"><button class="pill ${pt.hugDay === dayKey() ? 'done' : 'go'}" id="petHug">🤗 Hug</button><button class="pill ${pt.patDay === dayKey() ? 'done' : 'go'}" id="petPat">✋ Pet</button></div>
+      <p class="pet-love ${lovedToday(kind) ? 'ok' : ''}">${lovedToday(kind) ? `${esc(pt.name)} feels loved today ♥` : `${esc(pt.name)} misses you! A hug, a pet or a treat each day keeps the furniture safe from scratches.`}</p>
       <div class="pet-meals">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < fedToday(kind) ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div>
       <p style="text-align:center">${left ? `${esc(pt.name)} can have <b>${left} more treat${left > 1 ? 's' : ''}</b> today.` : `${esc(pt.name)} has a full tummy! Come back tomorrow for more treats.`}</p>
       ${owned.length ? `<div class="treat-list">${owned.map((t) => `<button class="treat-btn" data-feed="${t.id}" ${left ? '' : 'disabled'}><div class="treat-art">${treatSVG(t.id)}</div><b>${esc(t.name)}</b><span>x${s.pet.treats[t.id]} · +${t.hearts} ${ico('heart')}</span></button>`).join('')}</div>`
@@ -142,6 +214,7 @@ export function openPetMenu(kind, openShop) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.id === 'petClose') { closeModal(); return; }
+    if (b.id === 'petHug' || b.id === 'petPat') { closeModal(); careFor(kind, b.id === 'petHug' ? 'hug' : 'pat'); return; }
     if (b.id === 'petRename') { renamePet(kind, () => openPetMenu(kind, openShop)); return; }
     if (b.id === 'petShop') { closeModal(); openShop && openShop('pets'); return; }
     if (b.dataset.feed && feedPet(kind, b.dataset.feed)) {
@@ -174,7 +247,7 @@ export function renderPet(box, openShop) {
     el.className = 'pet-walker';
     el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo' }[kind];
     el.dataset.kind = kind;
-    el.innerHTML = `<span class="pet-name">${esc(st.name)}</span><div class="pet-bob">${petSVG(p)}</div>`;
+    el.innerHTML = `<span class="pet-name">${esc(st.name)}</span>${st.lovedDay === dayKey() ? '' : '<span class="pet-need">♥</span>'}<div class="pet-bob">${petSVG(p)}</div>`;
     if (st._x == null) { st._x = [60, 34, 78][i] || 50; st._y = [92, 88, 90][i] || 90; }
     el.style.left = st._x + '%';
     el.style.top = st._y + '%';
@@ -217,14 +290,14 @@ function wander(w) {
   el.style.zIndex = String(20 + Math.round(y * 2) + 1);
 }
 
-function celebrate(kind, n) {
+function celebrate(kind, n, msg) {
   const w = walkers.find((x) => x.kind === kind);
   const name = G.state.pets[kind].name;
-  setTimeout(() => toast(`${esc(name)} loved it! +${n} hearts`), 200);
+  setTimeout(() => toast(`${msg || `${esc(name)} loved it!`}${n ? ` +${n} hearts` : ''}`), 200);
   const el = w && w.el;
   if (!el || !el.isConnected) return;
   el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy');
-  for (let i = 0; i < Math.min(n, 6); i++) {
+  for (let i = 0; i < Math.min(Math.max(n, 3), 6); i++) {
     const h = document.createElement('div');
     h.className = 'pet-heart';
     h.style.left = (30 + Math.random() * 40) + '%';

@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052149';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612052153';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -58,7 +58,7 @@ export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, '
 export function placedDecor(s) {
   return (s.apartment.placed || []).filter((p) => {
     const f = FURNITURE.find((x) => x.id === p.id);
-    return f && !f.starter;
+    return f && !f.starter && !p.scratch;
   });
 }
 

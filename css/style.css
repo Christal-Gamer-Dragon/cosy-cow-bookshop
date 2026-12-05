@@ -1028,3 +1028,24 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cf-prize-row svg { width: 56px; height: 56px; }
 .cf-prize-gift svg { width: 16px !important; height: 16px !important; vertical-align: -3px; }
 .cf-prize-gift { font-size: 14px !important; display: block !important; }
+
+/* pet care: hugs, pats and scratched furniture */
+.pet-care { display: flex; gap: 8px; justify-content: center; margin: 6px 0 2px; }
+.pet-care .pill { min-width: 110px; }
+.pet-care .pill.done { background: #ffe3ee; color: #e06b99; }
+.pet-love { text-align: center; font-size: 13px; font-weight: 700; color: #c0567f; margin: 4px 0; }
+.pet-love.ok { color: #4f9a76; }
+.pet-need { position: absolute; right: 2%; top: -6%; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1.5px solid var(--line); color: #ff6f9c; font-size: 12px; font-weight: 800; pointer-events: none; animation: petNeed 1.6s ease-in-out infinite; z-index: 2; }
+@keyframes petNeed { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.12); } }
+.pet-walker.hugged .pet-bob { animation: petHug .9s ease-in-out; }
+@keyframes petHug { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18, .88); } 60% { transform: scale(.94, 1.08); } }
+.pet-walker.patted .pet-bob { animation: petPat .8s ease-in-out; transform-origin: 50% 100%; }
+@keyframes petPat { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
+.ritem .scratch-marks { position: absolute; left: 35%; top: 14%; width: 30%; height: 62%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.ritem .scratch-marks svg { pointer-events: none; width: 100%; height: 100%; }
+.scratch-fix { position: absolute; right: -14%; top: -16%; font: 800 10px var(--head); background: #fff; color: #e06b99; border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px; animation: petNeed 1.6s ease-in-out infinite; pointer-events: none; }
+.scratch-hero { display: flex; justify-content: center; }
+.scratch-wrap { position: relative; width: 46%; }
+.scratch-wrap > svg { width: 100%; display: block; }
+.scratch-wrap .scratch-marks { position: absolute; left: 35%; top: 14%; width: 30%; height: 62%; }
+.scratch-wrap .scratch-marks svg { width: 100%; height: 100%; display: block; }

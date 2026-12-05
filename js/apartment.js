@@ -1,13 +1,13 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052149';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052149';
-import { furnitureSVG } from './art.js?v=202612052149';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052149';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612052149';
-import { play } from './audio.js?v=202612052149';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052149';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052149';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612052149';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052153';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052153';
+import { furnitureSVG } from './art.js?v=202612052153';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052153';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612052153';
+import { play } from './audio.js?v=202612052153';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052153';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052153';
+import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612052153';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -22,8 +22,37 @@ const LIMITS = {
 const snap = (v) => Math.round(v / 1.5) * 1.5;
 const def = (id) => FURNITURE.find((f) => f.id === id);
 
+// Pets only scratch floor furniture: not rugs, wall things, windows or their own beds.
+setScratchable((id) => { const f = def(id); return !!f && f.kind === 'floor' && !f.starter && !/bed|pedestal/.test(id); });
+const SCRATCH_SVG = '<svg viewBox="0 0 40 30" preserveAspectRatio="none" aria-hidden="true">' + [0, 1, 2].map((i) => `<path d="M${10 + i * 8} 4 Q${14 + i * 8} 14 ${8 + i * 8} 26" stroke="#6b4a3f" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".55"/><path d="M${10 + i * 8} 4 Q${14 + i * 8} 14 ${8 + i * 8} 26" stroke="#fff3e0" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('') + '</svg>';
+function openFix(p) {
+  const s = G.state;
+  const f = def(p.id);
+  const pet = s.pets && s.pets[p.scratch];
+  const name = pet && pet.name ? esc(pet.name) : 'Your pet';
+  const can = s.hearts >= SCRATCH_FIX_HEARTS;
+  const m = openModal(`<div class="hero scratch-hero"><div class="scratch-wrap">${furnitureSVG(p.id, COWS)}<div class="scratch-marks">${SCRATCH_SVG}</div></div></div>
+    <h2>Scratched ${esc(f ? f.name.toLowerCase() : 'furniture')}</h2>
+    <p style="text-align:center">${name} felt a bit left out yesterday and scratched this. Fix it up for ${ico('heart')} <b>${SCRATCH_FIX_HEARTS}</b> hearts.</p>
+    <p class="hint" style="text-align:center">Scratched furniture doesn't count toward your decor bonus until it's fixed. A hug, a pet or a treat each day keeps your pets happy.</p>
+    <div class="btns"><button class="pill" id="fixLater">Later</button><button class="pill go" id="fixNow" ${can ? '' : 'disabled'}>${can ? `Fix it (${SCRATCH_FIX_HEARTS} hearts)` : `Need ${SCRATCH_FIX_HEARTS} hearts`}</button></div>`);
+  m.querySelector('#fixLater').onclick = closeModal;
+  m.querySelector('#fixNow').onclick = () => {
+    if (!fixScratch(p.uid)) return;
+    closeModal();
+    toast(`Good as new! ${name === 'Your pet' ? '' : `Give ${name} a hug so it doesn't happen again.`}`);
+    renderRoom();
+  };
+}
+
 export function renderRoom() {
   const a = G.state.apartment;
+  const made = checkScratches();
+  if (made.length) {
+    const { kind, q } = made[0];
+    const pet = G.state.pets[kind];
+    setTimeout(() => toast(`Oh no! ${esc(pet.name)} scratched your ${esc((def(q.id) || {}).name || 'furniture').toLowerCase()}. Tap the scratches to fix it.`, 4200), 600);
+  }
   $('#roomWall').className = 'room-wall wp-' + a.wallpaper;
   $('#roomFloor').className = 'room-floor fl-' + a.floor;
   const box = $('#roomItems');
@@ -39,6 +68,16 @@ export function renderRoom() {
     el.style.zIndex = f.kind === 'rug' ? 5 : f.id.startsWith('window-') ? 6 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
     el.dataset.uid = p.uid;
     el.innerHTML = furnitureSVG(p.id, COWS);
+    if (p.scratch) {
+      el.classList.add('scratched');
+      const sc = document.createElement('button');
+      sc.className = 'scratch-marks tap';
+      sc.setAttribute('aria-label', 'Fix the scratches');
+      sc.innerHTML = SCRATCH_SVG + '<span class="scratch-fix">Fix</span>';
+      sc.addEventListener('pointerdown', (e) => e.stopPropagation());
+      sc.addEventListener('click', (e) => { e.stopPropagation(); openFix(p); });
+      el.appendChild(sc);
+    }
     el.addEventListener('pointerdown', (e) => startDrag(e, p, el));
     box.appendChild(el);
   }
