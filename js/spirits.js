@@ -74,7 +74,7 @@ export function spiritSVG(sp, { still = false } = {}) {
     ${sp.fx ? sp.fx(id, still) : `${blink(12, 30, 3, '#fff', 2.4, 0)}${blink(68, 40, 2.4, '#fff', 2.4, 1.2)}${blink(64, 16, 2, '#ffe08f', 3, 0.6)}`}</svg>`;
 }
 
-// ---------- special redesigns (draft) ----------
+// ---------- special redesigns ----------
 const hexes = (c, w) => { let d = ''; for (let r = 0; r < 9; r++) for (let q = 0; q < 8; q++) { const x = 10 + q * 9 + (r % 2) * 4.5; const y = 24 + r * 7.8; d += `M${x} ${y - 5} l4.3 2.5 v5 l-4.3 2.5 l-4.3 -2.5 v-5Z`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
 export const SPECIAL = {
   honeydrop: { id: 'honeydrop', name: 'Honeydrop', theme: 'Honeycomb', hearts: 70, c1: '#ffeaa0', c2: '#f0a420', eye: '#a8743a', glow: '#ffc93c', patch: '#fff6d6',
@@ -97,6 +97,12 @@ export const SPECIAL = {
     top: (id, still) => `<g>${still ? '' : '<animateTransform attributeName="transform" type="rotate" values="-6 46 16;6 46 16;-6 46 16" dur="4s" repeatCount="indefinite"/>'}<path d="M44 2 A13 13 0 0 0 44 28 A7.5 13 0 0 1 44 2Z" fill="#ffe08f" ${st(1.6)}/><path d="M38 21 q-1 4 1 6 q2 -2 1 -6" fill="#fffaf2" ${st(1)}/><circle cx="40" cy="12" r="1" fill="#e0b83a"/><circle cx="41" cy="17" r=".8" fill="#e0b83a"/></g>`,
     fx: (id, still) => `<g>${still ? '' : '<animateMotion dur="6s" repeatCount="indefinite" path="M0 0 C20 -6 40 6 30 18 C20 30 -10 20 -6 8 C-4 2 -2 2 0 0Z"/>'}${starP(16, 20, 4)}</g>${blink(66, 26, 2.8, '#fff', 2, 0)}${blink(12, 54, 2.2, '#fff', 2.6, 0.8)}${blink(70, 62, 2, '#ffe08f', 3, 1.5)}` },
 };
+// Swap the specials into the collection. Bubblepop takes Tidepearl's place.
+export const SPIRIT_RENAMES = { tidepearl: 'bubblepop' };
+for (const [i, x] of SPIRITS.entries()) {
+  const nid = SPIRIT_RENAMES[x.id] || x.id;
+  if (SPECIAL[nid]) SPIRITS[i] = SPECIAL[nid];
+}
 
 export function pedestalSVG(inner = '') {
   return `<svg viewBox="0 0 80 130" aria-hidden="true"><ellipse cx="40" cy="126" rx="28" ry="3.6" fill="rgba(107,74,63,.16)"/>

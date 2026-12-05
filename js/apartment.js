@@ -1,14 +1,15 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051947';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051947';
-import { furnitureSVG } from './art.js?v=202612051947';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051947';
-import { play } from './audio.js?v=202612051947';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051947';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW } from './spirits.js?v=202612051947';
-import { renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051947';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051948';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051948';
+import { furnitureSVG } from './art.js?v=202612051948';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612051948';
+import { play } from './audio.js?v=202612051948';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612051948';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES } from './spirits.js?v=202612051948';
+import { openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet } from './petlife.js?v=202612051948';
 
 let mode = 'storage';
+let decorKind = 'wall';
 let selected = null;
 let drag = null;
 
@@ -113,12 +114,21 @@ function itemRow(f) {
 }
 
 // The pedestal shows whichever spirit the player picked.
-SPIRIT_VIEW.get = () => (G.state.spirits && G.state.spirits.shown) || null;
+SPIRIT_VIEW.get = () => (G.state.spirits ? spiritState().shown : null);
 function spiritBtn() {
   const p = G.state.apartment.placed.find((x) => x.uid === selected);
   $('#spiritBtn').classList.toggle('hidden', !p || p.id !== 'spirit-pedestal');
 }
-const spiritState = () => { const s = G.state; if (!s.spirits) s.spirits = { owned: [], shown: null }; return s.spirits; };
+const spiritState = () => {
+  const s = G.state;
+  if (!s.spirits) s.spirits = { owned: [], shown: null };
+  const sp = s.spirits;
+  if (sp.owned.some((x) => SPIRIT_RENAMES[x]) || SPIRIT_RENAMES[sp.shown]) {
+    sp.owned = [...new Set(sp.owned.map((x) => SPIRIT_RENAMES[x] || x))];
+    if (SPIRIT_RENAMES[sp.shown]) sp.shown = SPIRIT_RENAMES[sp.shown];
+  }
+  return sp;
+};
 
 function spiritsHTML() {
   const s = G.state;
@@ -248,6 +258,28 @@ export function openFurnitureShop(view) {
   };
 }
 
+function petPanelHTML() {
+  const s = G.state;
+  const pets = myPets();
+  let html = '<div class="pet-panel">';
+  for (const k of ['dog', 'cat']) {
+    const x = pets.find((q) => q.kind === k);
+    if (x) {
+      const done = fedToday(k);
+      html += `<div class="pet-slot"><div class="pet-slot-art">${petSVG(x.p)}</div><div class="grow"><b>${esc(x.st.name)}</b><div class="sub">${esc(x.p.name)}</div>
+        <div class="pet-meals small">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < done ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div></div>
+        <div class="pet-slot-btns"><button class="pill small go" data-petfeed="${k}" ${feedsLeft(k) ? '' : 'disabled'}>${feedsLeft(k) ? 'Feed' : 'Full'}</button><button class="pill small" data-petrename="${k}">Rename</button></div></div>`;
+    } else {
+      html += `<div class="pet-slot empty"><div class="pet-slot-art">${petSVG(PETS.find((p) => p.kind === k))}</div><div class="grow"><b>No ${k} yet</b><div class="sub">You can have one dog and one cat.</div></div>
+        <div class="pet-slot-btns"><button class="pill small go" data-adoptcta="1">Adopt a ${k}</button></div></div>`;
+    }
+  }
+  html += `<div class="section-title">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div><div class="treat-shop">`;
+  html += TREATS.map((t) => `<button class="treat-buy" data-treat="${t.id}" ${s.money < t.coins ? 'disabled' : ''}><div class="treat-art">${treatSVG(t.id)}</div><b>${esc(t.name)}</b><span>+${t.hearts} ${ico('heart')} · have ${s.pet.treats[t.id] || 0}</span><span class="price">${ico('coin')} ${t.coins}</span></button>`).join('');
+  html += `</div><button class="pill wide-btn" data-petshop="1">Shop pet beds</button></div>`;
+  return html;
+}
+
 export function renderAptPanel() {
   const s = G.state;
   const a = s.apartment;
@@ -264,8 +296,11 @@ export function renderAptPanel() {
       html += `<button class="cat" data-place="${f.id}"><div class="tthumb">${furnitureSVG(f.id, COWS)}</div>${esc(f.name)}${n > 1 ? ` <b>x${n}</b>` : ''}</button>`;
     }
     html += '</div>';
+  } else if (mode === 'pets') {
+    html += petPanelHTML();
   } else {
-    const isWall = mode === 'wallpaper';
+    const isWall = decorKind === 'wall';
+    html += `<div class="seg"><button class="${isWall ? 'on' : ''}" data-dk="wall">Wallpaper</button><button class="${isWall ? '' : 'on'}" data-dk="floor">Floor</button></div>`;
     const list = isWall ? WALLPAPERS : FLOORS;
     const owned = isWall ? a.ownedWalls : a.ownedFloors;
     const cur = isWall ? a.wallpaper : a.floor;
@@ -298,6 +333,15 @@ export function bindApartment() {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.adoptcta) { openAdopt(); return; }
+    if (b.dataset.dk) { decorKind = b.dataset.dk; renderAptPanel(); return; }
+    if (b.dataset.petfeed) { openPetMenu(b.dataset.petfeed, openFurnitureShop); return; }
+    if (b.dataset.petrename) { renamePet(b.dataset.petrename, () => { closeModal(); renderAptPanel(); }); return; }
+    if (b.dataset.petshop) { openFurnitureShop('pets'); return; }
+    if (b.dataset.treat) {
+      const t = TREATS.find((x) => x.id === b.dataset.treat);
+      if (t && buyTreat(t.id)) { toast(`Bought a ${esc(t.name.toLowerCase())}.`); renderAptPanel(); }
+      return;
+    }
     if (b.dataset.buy) {
       const f = def(b.dataset.buy);
       if (buyFurniture(f.id)) toast(`${esc(f.name)} is in your Storage. Tap Storage to place it.`);
@@ -314,7 +358,7 @@ export function bindApartment() {
       const item = placeItem(f.id, x, y);
       if (item) { selected = item.uid; renderRoom(); }
     } else if (b.dataset.surface) {
-      const kind = mode === 'wallpaper' ? 'wall' : 'floor';
+      const kind = decorKind;
       const it = (kind === 'wall' ? WALLPAPERS : FLOORS).find((x) => x.id === b.dataset.surface);
       if (!buySurface(kind, b.dataset.surface)) toast(it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in the shop's Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
     }

@@ -916,3 +916,23 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .help-card .btns .pill { min-width: 140px; }
 .buy.on{background:#ffe3ee;color:#e06b99}
 .set-card.spirits .set-thumb svg{max-height:88%}
+/* apartment: walls & floors toggle and the pets tab */
+.seg{display:flex;gap:0;margin:0 auto 10px;width:max-content;border:2.5px solid var(--ink,#6b4a3f);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:800 15px var(--head);padding:8px 18px;border:0;background:transparent;color:#6b4a3f}
+.seg button.on{background:#ffd6e5;color:#e06b99}
+.pet-panel{display:flex;flex-direction:column;gap:10px}
+.pet-slot{display:flex;align-items:center;gap:10px;background:#fff8f2;border:2.5px solid #f1dcd0;border-radius:18px;padding:8px 10px}
+.pet-slot.empty{opacity:.85;border-style:dashed}
+.pet-slot-art{width:68px;flex:none}.pet-slot-art svg{width:100%;display:block}
+.pet-slot.empty .pet-slot-art{filter:grayscale(.6);opacity:.7}
+.pet-slot b{font:800 18px var(--head);color:#e06b99}
+.pet-slot .sub{font-size:13px}
+.pet-slot-btns{display:flex;flex-direction:column;gap:6px}
+.pet-meals.small{justify-content:flex-start;margin-top:3px}.pet-meals.small .ico{width:18px;height:18px}
+.treat-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.treat-buy{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2.5px solid #f1dcd0;border-radius:16px;padding:8px 4px;font-size:12px;color:#6b4a3f}
+.treat-buy:disabled{opacity:.5}
+.treat-buy .treat-art{width:44px}.treat-buy .treat-art svg{width:100%}
+.treat-buy b{font:800 13px var(--head);text-align:center}
+.treat-buy .ico{width:13px;height:13px;vertical-align:-2px}
+.treat-buy .price{background:#dff3e6;border-radius:999px;padding:2px 8px;font-weight:800}
