@@ -1,5 +1,5 @@
 // Apartment pets: one dog and one cat can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612052029';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612052033';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 

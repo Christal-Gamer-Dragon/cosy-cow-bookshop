@@ -1,14 +1,14 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612052029';
-import { COWS, SHELVES } from './data.js?v=202612052029';
-import { cowSVG } from './art.js?v=202612052029';
-import { heart } from './cowstyles.js?v=202612052029';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612052029';
-import { play } from './audio.js?v=202612052029';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612052029';
-import { addHelp } from './gamehelp.js?v=202612052029';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612052029';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612052033';
+import { COWS, SHELVES } from './data.js?v=202612052033';
+import { cowSVG } from './art.js?v=202612052033';
+import { heart } from './cowstyles.js?v=202612052033';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612052033';
+import { play } from './audio.js?v=202612052033';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612052033';
+import { addHelp } from './gamehelp.js?v=202612052033';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612052033';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -716,7 +716,29 @@ export function openCakeMatch(onClose) {
       drawNeed();
       busy = false;
       if (won()) finish(true);
-      else if (moves <= 0) finish(false);
+      else if (moves <= 0) outOfMoves();
+    };
+
+    // Out of moves: offer 5 more (use one you own, or buy one here) before the level ends.
+    const outOfMoves = () => {
+      busy = true;
+      const own = puState(); const pu = POWERUPS.find((x) => x.id === 'moves');
+      const have = own.moves || 0; const buys = puBuysLeft(); const cash = G.state.money;
+      const canBuy = buys > 0 && cash >= pu.coins;
+      const label = have ? `Use +5 moves (you have ${have})` : `Buy +5 moves for ${ico('coin')} ${money(pu.coins)}`;
+      const note = have ? '' : buys <= 0 ? 'You\'ve bought all of today\'s power-ups.' : !canBuy ? `You have ${ico('coin')} ${money(cash)}. Not quite enough.` : `You can buy ${buys} more power-up${buys === 1 ? '' : 's'} today.`;
+      api.msg.innerHTML = `<div class="stack-card"><h2>Out of moves!</h2><div class="m3-plus5">${pu.svg}</div><p>So close! Keep going with 5 more moves?</p>
+        ${have || canBuy ? `<button class="pill go big-go" data-more>${label}</button>` : ''}${note ? `<p class="small">${note}</p>` : ''}
+        <div class="btns sub-row"><button class="pill" data-giveup>${have || canBuy ? 'No thanks' : 'OK'}</button></div></div>`;
+      const more = api.msg.querySelector('[data-more]');
+      if (more) more.onclick = (e) => {
+        e.stopPropagation();
+        if (!(own.moves > 0) && !buyPU('moves')) return;
+        own.moves -= 1; save();
+        api.msg.innerHTML = '';
+        moves += 5; floatText('+5 moves!'); play('yay'); drawNeed(); drawTray(); busy = false;
+      };
+      api.msg.querySelector('[data-giveup]').onclick = (e) => { e.stopPropagation(); api.msg.innerHTML = ''; finish(false); };
     };
 
     let sel = null;

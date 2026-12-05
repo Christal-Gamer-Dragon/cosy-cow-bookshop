@@ -1,11 +1,11 @@
-import { F2 } from './furniture2.js?v=202612052029';
-import { F3 } from './furniture3.js?v=202612052029';
-import { SG } from './stargaze.js?v=202612052029';
-import { BED_ART } from './beds.js?v=202612052029';
-import { PET_BED_ART } from './pets.js?v=202612052029';
-import { PEDESTAL_ART } from './spirits.js?v=202612052029';
-import { WIN3_ART } from './windows3.js?v=202612052029';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612052029';
+import { F2 } from './furniture2.js?v=202612052033';
+import { F3 } from './furniture3.js?v=202612052033';
+import { SG } from './stargaze.js?v=202612052033';
+import { BED_ART } from './beds.js?v=202612052033';
+import { PET_BED_ART } from './pets.js?v=202612052033';
+import { PEDESTAL_ART } from './spirits.js?v=202612052033';
+import { WIN3_ART } from './windows3.js?v=202612052033';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612052033';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
