@@ -1,10 +1,10 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612050707';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612050707';
-import { furnitureSVG } from './art.js?v=202612050707';
-import { $, $$, esc, ico, toast } from './ui.js?v=202612050707';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612050709';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612050709';
+import { furnitureSVG } from './art.js?v=202612050709';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons } from './ui.js?v=202612050709';
 
-let mode = 'shop';
+let mode = 'storage';
 let selected = null;
 let drag = null;
 
@@ -73,36 +73,64 @@ function onUp() {
   drag = null;
 }
 
-export function renderAptPanel() {
+function catalogHTML() {
   const s = G.state;
   const a = s.apartment;
-  $$('[data-apt]').forEach((b) => b.classList.toggle('active', b.dataset.apt === mode));
-  let html = '';
-  if (mode === 'shop') {
-    html += `<p class="hint">Furniture costs hearts. Bought items go to your Storage, then you drag them into the room. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p>`;
+    let html = `<p class="hint">Furniture costs hearts. Bought items go to your Storage, then you drag them into the room. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p>`;
     const NEW = ['katrina'];
     const sets = [...SETS].sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
     const groups = [...sets.map((st) => ({ id: st.id, name: st.name + (NEW.includes(st.id) ? ' (new!)' : '') })), { id: null, name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
-    for (const g of groups) {
+    html += `<div class="chips">${groups.map((g, i) => `<button class="chip-btn" data-jump="cg${i}">${esc(g.name.replace(' (new!)', ''))}</button>`).join('')}</div>`;
+    groups.forEach((g, gi) => {
       const items = FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
       const done = g.id && E.completedSets(s).some((x) => x.id === g.id);
-      html += `<div class="section-title">${esc(g.name)}${done ? ' (complete!)' : ''}</div>`;
+      html += `<div class="section-title" id="cg${gi}">${esc(g.name)}${done ? ' (complete!)' : ''}</div>`;
       for (const f of items) {
         const owned = a.owned[f.id] || 0;
         html += `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
           <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
           <button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button></div>`;
       }
+    });
+  return html;
+}
+
+export function openFurnitureShop() {
+  const draw = () => `<div class="shop-head"><h2>Furniture shop</h2><div class="shop-hearts">${ico('heart')} <b>${G.state.hearts}</b></div></div>${catalogHTML()}
+    <div class="btns sticky-btns"><button class="pill go" id="shopDone">Done: go to Storage</button></div>`;
+  const m = openModal(draw(), { onClose: () => { mode = 'storage'; renderAptPanel(); } });
+  m.classList.add('wide');
+  m.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.jump) { m.querySelector('#' + b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (b.id === 'shopDone') { closeModal(); mode = 'storage'; renderAptPanel(); return; }
+    if (b.dataset.buy) {
+      const f = def(b.dataset.buy);
+      if (buyFurniture(f.id)) {
+        toast(`${esc(f.name)} is in your Storage.`);
+        const top = m.scrollTop;
+        m.innerHTML = draw(); fillIcons(m); m.scrollTop = top;
+      }
     }
-  } else if (mode === 'storage') {
+  };
+}
+
+export function renderAptPanel() {
+  const s = G.state;
+  const a = s.apartment;
+  $$('[data-apt]').forEach((b) => b.classList.toggle('active', b.dataset.apt === mode));
+  let html = '';
+  if (mode === 'storage') {
     const inStore = FURNITURE.filter((f) => storageCount(f.id) > 0);
     html += `<p class="hint">Tap an item to put it in the room, then drag it where you like. Tap a placed item to flip it or put it away.</p>`;
-    if (!inStore.length) html += `<p class="hint"><b>Storage is empty.</b> Buy something cute in the Shop tab.</p>`;
+    if (!inStore.length) html += `<p class="hint"><b>Storage is empty.</b> Tap Shop to buy something cute.</p>`;
+    html += '<div class="cat-grid tray">';
     for (const f of inStore) {
-      html += `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
-        <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${storageCount(f.id)} in storage</div></div>
-        <button class="buy" data-place="${f.id}">Place</button></div>`;
+      const n = storageCount(f.id);
+      html += `<button class="cat" data-place="${f.id}"><div class="tthumb">${furnitureSVG(f.id, COWS)}</div>${esc(f.name)}${n > 1 ? ` <b>x${n}</b>` : ''}</button>`;
     }
+    html += '</div>';
   } else {
     const isWall = mode === 'wallpaper';
     const list = isWall ? WALLPAPERS : FLOORS;
@@ -129,7 +157,10 @@ export function bindApartment() {
     selected = null;
     renderRoom();
   });
-  $$('[data-apt]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.apt; renderAptPanel(); }));
+  $$('[data-apt]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.apt === 'shop') { openFurnitureShop(); return; }
+    mode = b.dataset.apt; renderAptPanel();
+  }));
   $('#aptPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
