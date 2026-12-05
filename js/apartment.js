@@ -1,8 +1,8 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051751';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051751';
-import { furnitureSVG } from './art.js?v=202612051751';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons } from './ui.js?v=202612051751';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612051759';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612051759';
+import { furnitureSVG } from './art.js?v=202612051759';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons } from './ui.js?v=202612051759';
 
 let mode = 'storage';
 let selected = null;
