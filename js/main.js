@@ -1,15 +1,15 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612051505';
-import { loadBest, askPersist } from './save.js?v=202612051505';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051505';
-import { ICONS, setCowStyle } from './art.js?v=202612051505';
-import { sound } from './audio.js?v=202612051505';
-import { music } from './music.js?v=202612051505';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051505';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051505';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051505';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051505';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051505';
+import { G, onChange, save, catchUp, changed, E } from './game.js?v=202612051506';
+import { loadBest, askPersist } from './save.js?v=202612051506';
+import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612051506';
+import { ICONS, setCowStyle } from './art.js?v=202612051506';
+import { sound } from './audio.js?v=202612051506';
+import { music } from './music.js?v=202612051506';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612051506';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612051506';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612051506';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612051506';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612051506';
 
 let view = 'shop';
 let last = performance.now();

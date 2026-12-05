@@ -1,4 +1,4 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051505';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612051506';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -39,6 +39,12 @@ export const COWS = [
 export const RARE_COWS = [
   { id: 'highland', name: 'Highland Cow', rare: true, chance: 0.03, hearts: 5,
     blurb: 'Wandered down from the hills in a flower crown. Very fluffy, very polite.' },
+  { id: 'cloud', name: 'Cloud Cow', rare: true, chance: 0.025, hearts: 6,
+    blurb: 'Floats in on a puff of cloud and leaves a tiny rainbow behind.' },
+  { id: 'bee', name: 'Bumble Cow', rare: true, chance: 0.025, hearts: 6,
+    blurb: 'Hums while she reads and always smells a little of honey.' },
+  { id: 'golden', name: 'Golden Cow', rare: true, chance: 0.008, hearts: 20,
+    blurb: 'The rarest visitor of all. Some say she brings good luck to the whole shop.' },
 ];
 
 export const CURIOUS = { id: 'curious', name: 'Curious Cow', base: '#ffffff', spot: '#9fb8e8', snout: '#ffc9d9', acc: 'glasses' };
