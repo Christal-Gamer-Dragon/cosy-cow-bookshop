@@ -1,13 +1,13 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052242';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052242';
-import { TV_ROOM } from './axolotl.js?v=202612052242';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612052242';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612052242';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052242';
-import { BEDS } from './beds.js?v=202612052242';
-import { PET_BEDS } from './pets.js?v=202612052242';
-import { PEDESTAL } from './spirits.js?v=202612052242';
-import { WINDOWS3 } from './windows3.js?v=202612052242';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052244';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052244';
+import { TV_ROOM } from './axolotl.js?v=202612052244';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612052244';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612052244';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052244';
+import { BEDS } from './beds.js?v=202612052244';
+import { PET_BEDS } from './pets.js?v=202612052244';
+import { PEDESTAL } from './spirits.js?v=202612052244';
+import { WINDOWS3 } from './windows3.js?v=202612052244';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -15,13 +15,13 @@ export const SHELVES = [
   { id: 'silly', name: 'Silly Stories', price: 10, cost: 200, colors: ['#ffd36e', '#ff9e7a', '#c6a8f0', '#8fdccf'] },
   { id: 'mystery', name: 'Mysteries', price: 12, cost: 800, colors: ['#7a6fb0', '#4f7ca8', '#a5577a', '#3f8a7e'] },
   { id: 'romance', name: 'Romance', price: 12, cost: 2000, colors: ['#f48fb1', '#ffb3c7', '#e05f8a', '#ffc9de'] },
-  { id: 'history', name: 'History', price: 18, cost: 8750, colors: ['#b4835a', '#8a6a4a', '#c9a46b', '#7d8f5a'] },
-  { id: 'fantasy', name: 'Fantasy', price: 16, cost: 12500, colors: ['#9d7bd8', '#6fb8e8', '#e7a1e0', '#7bd3c0'] },
-  { id: 'sea', name: 'Sea Adventures', price: 14, cost: 17500, colors: ['#4fa3d1', '#7fd0e8', '#2f7fb0', '#f2e2b8'] },
-  { id: 'nature', name: 'Nature', price: 20, cost: 22500, colors: ['#7cbf6a', '#a8d68c', '#5a9e5a', '#d9c27a'] },
-  { id: 'crafts', name: 'Arts and Crafts', price: 22, cost: 30000, colors: ['#ff8fa3', '#ffd166', '#6ecbf5', '#b5e48c'] },
-  { id: 'drama', name: 'Drama', price: 15, cost: 37500, colors: ['#c0392b', '#e8a0a0', '#8e5a9e', '#f0c27b'] },
-  { id: 'spooky', name: 'Spooky Stories', price: 13, cost: 45000, colors: ['#ff9f43', '#6c5b7b', '#3d3d5c', '#a3d977'] },
+  { id: 'history', name: 'History', price: 18, cost: 13000, colors: ['#b4835a', '#8a6a4a', '#c9a46b', '#7d8f5a'] },
+  { id: 'fantasy', name: 'Fantasy', price: 16, cost: 19000, colors: ['#9d7bd8', '#6fb8e8', '#e7a1e0', '#7bd3c0'] },
+  { id: 'sea', name: 'Sea Adventures', price: 14, cost: 26000, colors: ['#4fa3d1', '#7fd0e8', '#2f7fb0', '#f2e2b8'] },
+  { id: 'nature', name: 'Nature', price: 20, cost: 34000, colors: ['#7cbf6a', '#a8d68c', '#5a9e5a', '#d9c27a'] },
+  { id: 'crafts', name: 'Arts and Crafts', price: 22, cost: 45000, colors: ['#ff8fa3', '#ffd166', '#6ecbf5', '#b5e48c'] },
+  { id: 'drama', name: 'Drama', price: 15, cost: 56000, colors: ['#c0392b', '#e8a0a0', '#8e5a9e', '#f0c27b'] },
+  { id: 'spooky', name: 'Spooky Stories', price: 13, cost: 67500, colors: ['#ff9f43', '#6c5b7b', '#3d3d5c', '#a3d977'] },
 ];
 
 export const RESTOCK_MAX = 10;
@@ -134,21 +134,21 @@ export const REQUESTS = [
 // per: what one level adds. fx(level) says what you have at that level, for the "now -> next" line.
 // old: the max level before the overhaul, used to move old saves onto the new levels.
 export const UPGRADES = [
-  { id: 'tip', name: 'Tip Jar', what: 'A jar on the counter that fills with coins', per: 0.06, costs: [100, 360, 1200], max: 3, old: 5,
+  { id: 'tip', name: 'Tip Jar', what: 'A jar on the counter that fills with coins', per: 0.06, costs: [150, 550, 1800], max: 3, old: 5,
     fx: (l) => (l ? `Tips +${l * 6}%` : 'No tips yet') },
-  { id: 'cushions', name: 'Comfy Cushions', what: 'A new floor cushion for every level', per: 2, costs: [160, 480, 1440, 4000], max: 4, old: 8,
+  { id: 'cushions', name: 'Comfy Cushions', what: 'A new floor cushion for every level', per: 2, costs: [250, 700, 2250, 6000], max: 4, old: 8,
     fx: (l) => `${4 + l * 2} cows can shop at once` },
-  { id: 'glasses', name: 'Reading Glasses Rack', what: 'A spinner that fills with colourful glasses', per: 0.15, costs: [240, 800, 2600], max: 3, old: 5,
+  { id: 'glasses', name: 'Reading Glasses Rack', what: 'A spinner that fills with colourful glasses', per: 0.15, costs: [350, 1200, 4000], max: 3, old: 5,
     fx: (l) => (l ? `Curious Cows ${l * 15}% sooner, +${l * 30}% rewards` : 'Curious Cows at the normal pace') },
-  { id: 'bell', name: 'Welcome Bell', what: 'A brass bell over the door, then a chalkboard sign and flower pots', per: 0.10, costs: [400, 1400, 4800], max: 3, old: 5,
+  { id: 'bell', name: 'Welcome Bell', what: 'A brass bell over the door, then a chalkboard sign and flower pots', per: 0.10, costs: [600, 2000, 7250], max: 3, old: 5,
     fx: (l) => (l ? `Cows come ${l * 10}% more often` : 'Cows come at the normal pace') },
-  { id: 'nook', name: 'Reading Nook', what: 'A comfy armchair, a reading lamp, then a rug and cushion', per: 0.05, costs: [480, 1600, 5200], max: 3, old: 5,
+  { id: 'nook', name: 'Reading Nook', what: 'A comfy armchair, a reading lamp, then a rug and cushion', per: 0.05, costs: [700, 2500, 7750], max: 3, old: 5,
     fx: (l) => (l ? `${l * 5}% of cows buy 2 books` : 'Cows buy 1 book') },
-  { id: 'churn', name: 'Creamier Churn', what: 'A prize ribbon, a milk crate, then sparkles', per: 0.15, costs: [600, 2000, 6400], max: 3, old: 5,
+  { id: 'churn', name: 'Creamier Churn', what: 'A prize ribbon, a milk crate, then sparkles', per: 0.15, costs: [900, 3000, 9500], max: 3, old: 5,
     fx: (l) => (l ? `Away sales +${l * 15}%` : 'Away sales at the normal pace') },
-  { id: 'storytime', name: 'Storytime Hour', what: 'A storybook easel, then bunting, then a pile of picture books', per: 1, costs: [1000, 3200, 10000], max: 3, old: 5,
+  { id: 'storytime', name: 'Storytime Hour', what: 'A storybook easel, then bunting, then a pile of picture books', per: 1, costs: [1500, 4750, 15000], max: 3, old: 5,
     fx: (l) => (l ? `${2 + l * 2} cows every ${12 - l * 2} min` : 'No storytime yet') },
-  { id: 'fireplace', name: 'Cosy Fireplace', what: 'A crackling fireplace, then a garland, then a log basket', per: 0.05, costs: [1200, 4000, 12000], max: 3, old: 10, from: 'cocoa',
+  { id: 'fireplace', name: 'Cosy Fireplace', what: 'A crackling fireplace, then a garland, then a log basket', per: 0.05, costs: [1800, 6000, 18000], max: 3, old: 10, from: 'cocoa',
     fx: (l) => (l ? `Sales +${l * 5}%, hearts +${l * 8}%` : 'No fireplace yet') },
 ];
 // Prices are set per level (cheapest first) so each one matches how much it helps.
