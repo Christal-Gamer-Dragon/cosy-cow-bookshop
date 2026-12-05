@@ -1,12 +1,13 @@
-// The games corner: Book Stack plus Cake Match, Coffee Rush and Shelf Sort.
+// The games corner: Gift Wrap, Cake Match, Coffee Rush and Shelf Sort.
 // Each game has a few daily games (3, or 25 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051702';
-import { COWS, SHELVES } from './data.js?v=202612051702';
-import { cowSVG } from './art.js?v=202612051702';
-import { heart } from './cowstyles.js?v=202612051702';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051702';
-import { play } from './audio.js?v=202612051702';
-import { openBookStack, playsLeft as stackPlaysLeft, REWARDED_PLAYS } from './bookstack.js?v=202612051702';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612051713';
+import { COWS, SHELVES } from './data.js?v=202612051713';
+import { cowSVG } from './art.js?v=202612051713';
+import { heart } from './cowstyles.js?v=202612051713';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612051713';
+import { play } from './audio.js?v=202612051713';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612051713';
+export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
 
@@ -21,11 +22,11 @@ export function playsLeftFor(key) {
 }
 
 export function totalPlaysLeft() {
-  return stackPlaysLeft() + playsLeftFor('match') + playsLeftFor('coffee') + playsLeftFor('sort');
+  return playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee') + playsLeftFor('sort');
 }
 
-// score is on the same scale as Book Stack (about 10 to 25 for a good game).
-function reward(key, score, mult = 1) {
+// score is about 10 to 25 for a good game.
+export function reward(key, score, mult = 1) {
   const s = G.state;
   const g = s.games;
   const best = score > (g[key + 'Best'] || 0);
@@ -46,7 +47,7 @@ function reward(key, score, mult = 1) {
 
 // Uses up one of today's games as it starts, so closing early doesn't give extra tries.
 // With none left, it shows a "come back tomorrow" card instead and returns false.
-function usePlay(api, key) {
+export function usePlay(api, key) {
   const g = G.state.games;
   if (playsLeftFor(key) <= 0) {
     api.msg.innerHTML = `<div class="stack-card"><h2>All done for today!</h2><p>You've played all ${capFor(key)} of today's games. Come back tomorrow for more!</p><div class="btns"><button class="pill go" data-done>Close</button></div></div>`;
@@ -59,7 +60,7 @@ function usePlay(api, key) {
   return true;
 }
 
-function shell(title, unit, bestKey, onClose) {
+export function shell(title, unit, bestKey, onClose) {
   const wrap = document.createElement('div');
   wrap.className = 'stack-wrap mg-wrap';
   wrap.innerHTML = `<div class="stack-top"><button class="pill small" data-close>Close</button>
@@ -81,14 +82,14 @@ function shell(title, unit, bestKey, onClose) {
   return api;
 }
 
-function card(api, html, onGo, goLabel = 'Start') {
+export function card(api, html, onGo, goLabel = 'Start') {
   api.msg.innerHTML = `<div class="stack-card">${html}<div class="btns">${goLabel === 'Start' ? '' : '<button class="pill" data-done>Close</button>'}<button class="pill go" data-go>${goLabel}</button></div></div>`;
   api.msg.querySelector('[data-go]').onclick = (e) => { e.stopPropagation(); api.msg.innerHTML = ''; onGo(); };
   const d = api.msg.querySelector('[data-done]');
   if (d) d.onclick = api.close;
 }
 
-function playsLine(key) {
+export function playsLine(key) {
   const left = playsLeftFor(key);
   return left ? `${left} of ${capFor(key)} daily games left.` : 'No daily games left. Come back tomorrow!';
 }
@@ -917,15 +918,15 @@ export function openShelfSort(onClose) {
 
 export function openGames(onClose) {
   const row = (key, title, what, art, best, bestLabel = 'Best') => {
-    const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
+    const left = playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
       <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
       <span class="game-left ${left ? '' : 'none'}">${left ? `${left} daily ${left === 1 ? 'game' : 'games'} left` : 'Come back tomorrow'}</span></button>`;
   };
   const g = G.state.games;
-  const m = openModal(`<h2>Games corner</h2><p class="hint">Every game gives hearts and coins. You get ${REWARDED_PLAYS} daily games of each (Cake Match gets ${capFor('match')}, and higher levels pay more). Beat your Book Stack best for a bonus!</p>
+  const m = openModal(`<h2>Games corner</h2><p class="hint">Every game gives hearts and coins. You get ${REWARDED_PLAYS} daily games of each (Cake Match gets ${capFor('match')}, and higher levels pay more).</p>
     <div class="game-list">
-      ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
+      ${row('gift', 'Gift Wrap', 'Solve a riddle, then pack and wrap the perfect gift.', boxSVG(5, null, PAPERS[0], BOWS[0]), (g.wrap && g.wrap.level) || 1, 'Level')}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
       ${row('coffee', 'Coffee Rush', 'Run a little café, day by day.', cupSVG(['espresso', 'milk'], 'heart'), (g.cafe && g.cafe.day) || 1, 'Day')}
       ${row('sort', 'Shelf Sort', 'Sort a big delivery onto the right shelves.', sortBookSVG({ color: '#b9a3ec', mark: 'star' }, -6), g.sortBest)}
@@ -936,7 +937,7 @@ export function openGames(onClose) {
     b.onclick = () => {
       closeModal();
       const k = b.dataset.game;
-      if (k === 'stack') openBookStack(onClose);
+      if (k === 'gift') openGiftWrap(onClose);
       else if (k === 'match') openCakeMatch(onClose);
       else if (k === 'sort') openShelfSort(onClose);
       else openCoffeeRush(onClose);

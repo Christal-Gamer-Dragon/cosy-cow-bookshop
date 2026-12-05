@@ -721,3 +721,30 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes ssPop { to { transform: translateY(-30px); opacity: 0; } }
 #churnScene.gulp { animation: churnGulp .4s ease-out; transform-origin: 50% 100%; }
 @keyframes churnGulp { 40% { transform: scale(1.08, .94); } }
+
+/* Gift Wrap */
+._gw .mg-field { gap: 8px; }
+.gw-hero svg { width: 120px; height: auto; }
+.gw-top { display: flex; justify-content: space-between; font: 700 13px var(--body); }
+.gw-top svg { width: 15px; height: 15px; vertical-align: -3px; }
+.gw-stage { display: flex; align-items: flex-end; gap: 6px; }
+.gw-cow { width: 30%; max-width: 120px; flex: none; }
+.gw-cow svg { width: 100%; height: auto; display: block; }
+.gw-stage .cf-bubble { font-size: 13px; line-height: 1.35; }
+.gw-stage .cf-bubble b.gw-hint { display: inline; font: 800 13px var(--body); color: #e06b99; margin: 0; }
+.gw-stage .cf-bubble em { font-style: normal; font: 700 11px var(--body); background: #ffd86b; border-radius: 8px; padding: 0 6px; }
+.gw-box { display: flex; justify-content: center; flex: 1; min-height: 90px; }
+.gw-box svg { height: 100%; max-height: 170px; width: auto; }
+.gw-pick { flex: none; padding-bottom: 6px; display: flex; justify-content: center; }
+.gw-books, .gw-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; width: 100%; }
+.gw-book, .gw-opt { background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 3px; font: 700 11px var(--body); color: var(--ink); line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.gw-book svg { width: 40px; height: 52px; }
+.gw-opt svg { width: 44px; height: 44px; }
+.gw-book:active, .gw-opt:active { transform: scale(.94); background: #ffe3ec; }
+.gw-step { font-size: 16px; padding: 12px 22px; }
+.gw-sups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.gw-sup { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; font: 700 10.5px var(--body); color: var(--ink); line-height: 1.1; }
+.gw-sup svg { width: 36px; height: 36px; }
+.gw-sup em { font-style: normal; font-size: 10px; opacity: .8; }
+.gw-sup.on { background: #e8f7ee; }
+.gw-sup:disabled { opacity: .5; }
