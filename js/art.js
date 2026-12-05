@@ -1,9 +1,9 @@
-import { F2 } from './furniture2.js?v=202612051928';
-import { F3 } from './furniture3.js?v=202612051928';
-import { SG } from './stargaze.js?v=202612051928';
-import { BED_ART } from './beds.js?v=202612051928';
-import { PET_BED_ART } from './pets.js?v=202612051928';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612051928';
+import { F2 } from './furniture2.js?v=202612051933';
+import { F3 } from './furniture3.js?v=202612051933';
+import { SG } from './stargaze.js?v=202612051933';
+import { BED_ART } from './beds.js?v=202612051933';
+import { PET_BED_ART } from './pets.js?v=202612051933';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612051933';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
