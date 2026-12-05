@@ -1,10 +1,10 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612050709';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612050709';
-import { saveNow, safetyBackup } from './save.js?v=202612050709';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612050709';
-import { toast, confetti, money } from './ui.js?v=202612050709';
-import { play } from './audio.js?v=202612050709';
+import * as E from './economy.js?v=202612050801';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS } from './data.js?v=202612050801';
+import { saveNow, safetyBackup } from './save.js?v=202612050801';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth } from './garden.js?v=202612050801';
+import { toast, confetti, money } from './ui.js?v=202612050801';
+import { play } from './audio.js?v=202612050801';
 
 export const G = {
   state: null,
@@ -207,6 +207,24 @@ export function storeItem(uid) {
   a.placed = a.placed.filter((p) => p.uid !== uid);
   save();
   changed('apartment');
+}
+
+export function buyShopStyle(kind, id, list) {
+  const s = G.state;
+  const key = kind === 'churn' ? 'ownedChurns' : 'ownedCounters';
+  const item = list[id];
+  if (!item) return false;
+  const owned = s.shopLook[key] || (s.shopLook[key] = []);
+  if (!owned.includes(id)) {
+    if (s.hearts < (item.hearts || 0)) return false;
+    s.hearts -= item.hearts || 0;
+    owned.push(id);
+    play('coin');
+    changed('hearts');
+  }
+  s.shopLook[kind] = id;
+  save();
+  return true;
 }
 
 export function buySurface(kind, id, where = 'room') {

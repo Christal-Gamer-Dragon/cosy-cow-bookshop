@@ -1,5 +1,5 @@
 // The shape of a saved shop, and how old saves are upgraded to the current shape.
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function newState(now = Date.now()) {
   return {
@@ -21,7 +21,7 @@ export function newState(now = Date.now()) {
     daily: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     games: { stackBest: 0, stackDay: '', stackPlays: 0 },
-    shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy' },
+    shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy'], ownedChurns: ['happy'] },
     apartment: {
       owned: { mattress: 1, crate: 1, 'window-arch': 1 },
       placed: [
@@ -66,6 +66,15 @@ const MIGRATIONS = {
   // 2 -> 3: Sweetheart became the default cow look.
   2: (s) => {
     if (s.settings && (!s.settings.cowStyle || s.settings.cowStyle === 'mochiplush')) s.settings.cowStyle = 'sweet';
+    return s;
+  },
+  // 3 -> 4: churn and counter styles became decor you buy. Keep whatever the player already picked.
+  3: (s) => {
+    const l = s.shopLook;
+    if (l) {
+      l.ownedCounters = [...new Set(['cozy', l.counter || 'cozy'])];
+      l.ownedChurns = [...new Set(['happy', l.churn || 'happy'])];
+    }
     return s;
   },
 };

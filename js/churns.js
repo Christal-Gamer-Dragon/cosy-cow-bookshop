@@ -1,6 +1,6 @@
 // Milk Churn designs. Each has a little window on the front that fills with milk as the
 // churn collects away-earnings, and a happy face once it is full.
-import { heart } from './cowstyles.js?v=202612050709';
+import { heart } from './cowstyles.js?v=202612050801';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.4) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
@@ -30,6 +30,7 @@ const sparkles = (full) => full ? `<path d="M6 10 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.
 export const CHURNS = {
   happy: {
     name: 'Happy mint churn',
+    hearts: 0,
     svg: (frac, full) => `<svg viewBox="0 0 60 80" aria-hidden="true">
       ${sparkles(full)}
       <rect x="19" y="3" width="22" height="7" rx="3" fill="#9fd8c4" ${st(2.2)}/>
@@ -43,6 +44,7 @@ export const CHURNS = {
   },
   cow: {
     name: 'Cow churn',
+    hearts: 40,
     svg: (frac, full) => `<svg viewBox="0 0 60 80" aria-hidden="true">
       ${sparkles(full)}
       <path d="M18 8 Q14 0 19 -1 Q21 4 22 8Z M42 8 Q46 0 41 -1 Q39 4 38 8Z" fill="#fff4d6" ${st(1.8)}/>
@@ -57,6 +59,7 @@ export const CHURNS = {
   },
   strawberry: {
     name: 'Strawberry milk churn',
+    hearts: 60,
     svg: (frac, full) => { const gid = 'sg' + (uid++); return `<svg viewBox="0 0 60 80" aria-hidden="true">
       <defs><pattern id="${gid}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#ff8fb1" opacity=".55"/><rect width="6" height="3" fill="#ff8fb1" opacity=".55"/></pattern></defs>
       ${sparkles(full)}
@@ -72,6 +75,7 @@ export const CHURNS = {
   },
   katrina: {
     name: 'Katrina moonlit churn',
+    hearts: 80,
     svg: (frac, full) => `<svg viewBox="0 0 60 80" aria-hidden="true">
       ${sparkles(full)}
       <path d="M12 22 C4 14 0 18 1 10 C5 14 8 12 10 16 C10 10 14 10 15 16Z M48 22 C56 14 60 18 59 10 C55 14 52 12 50 16 C50 10 46 10 45 16Z" fill="#2e2236" ${st(1.6)}/>

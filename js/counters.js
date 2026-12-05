@@ -1,6 +1,6 @@
 // Checkout counter designs for the shop. Each is drawn in a 100 x 110 box, sitting on the floor
 // in the bottom-left corner of the shop, with the till on top.
-import { heart } from './cowstyles.js?v=202612050709';
+import { heart } from './cowstyles.js?v=202612050801';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
@@ -22,6 +22,7 @@ function bell(x) {
 export const COUNTERS = {
   cozy: {
     name: 'Cosy gingham counter',
+    hearts: 0,
     svg: () => `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet"><defs>
       <pattern id="cgg" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#ff8fb1" opacity=".5"/><rect width="10" height="5" fill="#ff8fb1" opacity=".5"/></pattern></defs>
       ${till('#bfe8d8', '#f4fff9', '#ff8fb1')}${bell(84)}
@@ -34,6 +35,7 @@ export const COUNTERS = {
   },
   milk: {
     name: 'Cow-print counter',
+    hearts: 50,
     svg: () => `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet">
       ${till('#ffc9d9', '#fff', '#9fd8c4')}${bell(84)}
       <g transform="translate(14 22)"><path d="M0 18 V6 L5 0 H11 L16 6 V18Z" fill="#fff" ${st(1.6)}/><rect x="0" y="9" width="16" height="5" fill="#9fd8c4"/><path d="M5 0 L8 -3 L11 0" fill="#fff" ${st(1.3)}/></g>
@@ -45,6 +47,7 @@ export const COUNTERS = {
   },
   cake: {
     name: 'Strawberry shortcake counter',
+    hearts: 70,
     svg: () => `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet">
       ${till('#fff6e6', '#ffe3ec', '#ff5c7a')}
       ${[[12, 34], [84, 34]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 -6 C-7 -6 -7 3 0 8 C7 3 7 -6 0 -6Z" fill="#ff5c7a" ${st(1.5)}/><path d="M-3 -6 L0 -9 L3 -6Z" fill="#6cc46c"/></g>`).join('')}
@@ -59,6 +62,7 @@ export const COUNTERS = {
   },
   katrina: {
     name: 'Katrina velvet counter',
+    hearts: 90,
     svg: () => `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet">
       ${till('#4a2a66', '#e8d3ff', '#b79ad6')}
       <g transform="translate(86 24)"><circle r="9" fill="#fff3b0" opacity=".3"/><rect x="-3" y="0" width="6" height="14" rx="1.5" fill="#f3eaff" ${st(1.4)}/><path d="M0 -8 C-4 -3 -2 0 0 0 C2 0 4 -3 0 -8Z" fill="#ffd86b" ${st(1.1)}/><ellipse cx="0" cy="15" rx="6" ry="2" fill="#2e2236"/></g>

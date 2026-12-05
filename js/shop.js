@@ -1,15 +1,15 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, E } from './game.js?v=202612050709';
-import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612050709';
-import { highlandCow } from './cowstyles.js?v=202612050709';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, collectChurn, save, buySurface, buyShopStyle, E } from './game.js?v=202612050801';
+import { SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612050801';
+import { highlandCow } from './cowstyles.js?v=202612050801';
 const RARE_ART = { highland: highlandCow };
 for (const r of RARE_COWS) r.draw = RARE_ART[r.id];
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612050709';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612050709';
-import { COUNTERS } from './counters.js?v=202612050709';
-import { CHURNS } from './churns.js?v=202612050709';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612050709';
-import { play } from './audio.js?v=202612050709';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612050801';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612050801';
+import { COUNTERS } from './counters.js?v=202612050801';
+import { CHURNS } from './churns.js?v=202612050801';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612050801';
+import { play } from './audio.js?v=202612050801';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -55,9 +55,13 @@ export function applyShopLook() {
 function renderDecor() {
   const s = G.state;
   const a = s.apartment;
-  let html = `<p class="hint">Change the shop's counter, wallpaper and floor. Patterns you buy here or upstairs work in both places.</p>`;
-  html += `<div class="swatch-head">Milk Churn</div><div class="counter-pick">${Object.entries(CHURNS).map(([k, c]) => `<button class="counter-opt ${(s.shopLook.churn || 'happy') === k ? 'on' : ''}" data-churnstyle="${k}">${c.svg(0.6, false)}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
-  html += `<div class="swatch-head">Checkout counter</div><div class="counter-pick">${Object.entries(COUNTERS).map(([k, c]) => `<button class="counter-opt ${s.shopLook.counter === k ? 'on' : ''}" data-counter="${k}">${c.svg()}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
+  let html = `<p class="hint">Buy and switch the shop's Milk Churn, counter, wallpaper and floor with hearts. Patterns you buy here or upstairs work in both places.</p>`;
+  const pick = (head, list, owned, cur, attr, draw) => `<div class="swatch-head">${head}</div><div class="counter-pick">${Object.entries(list).map(([k, c]) => {
+    const has = owned.includes(k);
+    return `<button class="counter-opt ${cur === k ? 'on' : ''} ${has ? '' : 'locked'}" data-${attr}="${k}">${draw(c)}<span>${esc(c.name)}</span><em class="price">${has ? (cur === k ? 'On' : 'Owned') : `${ico('heart')} ${c.hearts}`}</em></button>`;
+  }).join('')}</div>`;
+  html += pick('Milk Churn', CHURNS, s.shopLook.ownedChurns || ['happy'], s.shopLook.churn || 'happy', 'churnstyle', (c) => c.svg(0.6, false));
+  html += pick('Checkout counter', COUNTERS, s.shopLook.ownedCounters || ['cozy'], s.shopLook.counter, 'counter', (c) => c.svg());
   for (const [kind, list, owned, cur, label] of [['wall', WALLPAPERS, a.ownedWalls, s.shopLook.wall, 'Wallpaper'], ['floor', FLOORS, a.ownedFloors, s.shopLook.floor, 'Floor']]) {
     html += `<div class="swatch-head">${label}</div><div class="swatches">`;
     for (const it of list) {
@@ -426,14 +430,12 @@ export function bindShop() {
     else if (b.dataset.unlock) unlockShelf(b.dataset.unlock);
     else if (b.dataset.upgrade) buyUpgrade(b.dataset.upgrade);
     else if (b.dataset.churnstyle) {
-      G.state.shopLook.churn = b.dataset.churnstyle;
-      save();
+      if (!buyShopStyle('churn', b.dataset.churnstyle, CHURNS)) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
       renderChurn();
       renderPanel();
     }
     else if (b.dataset.counter) {
-      G.state.shopLook.counter = b.dataset.counter;
-      save();
+      if (!buyShopStyle('counter', b.dataset.counter, COUNTERS)) toast('Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
       applyShopLook();
       renderPanel();
     }
