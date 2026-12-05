@@ -1,18 +1,18 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051518';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051518';
-import { newState } from './state.js?v=202612051518';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051518';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051518';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051518';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051518';
-import { sound, play } from './audio.js?v=202612051518';
-import { music, TRACKS } from './music.js?v=202612051518';
-import { CHURNS } from './churns.js?v=202612051518';
-import { COUNTERS } from './counters.js?v=202612051518';
-import { slotSVG } from './garden.js?v=202612051518';
-import { F2 } from './furniture2.js?v=202612051518';
-import { cakeSVG, CAKES } from './minigames.js?v=202612051518';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612051520';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612051520';
+import { newState } from './state.js?v=202612051520';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612051520';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612051520';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612051520';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612051520';
+import { sound, play } from './audio.js?v=202612051520';
+import { music, TRACKS } from './music.js?v=202612051520';
+import { CHURNS } from './churns.js?v=202612051520';
+import { COUNTERS } from './counters.js?v=202612051520';
+import { slotSVG } from './garden.js?v=202612051520';
+import { F2 } from './furniture2.js?v=202612051520';
+import { cakeSVG, CAKES } from './minigames.js?v=202612051520';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -110,7 +110,7 @@ export function openSettings() {
 
   const m = openModal(`
     <h2>Settings</h2>
-    <div class="btns" style="margin-top:0"><button class="pill" id="guideFromSettings">How to play</button><button class="pill" id="statsFromSettings">See shop stats</button></div>
+    <div class="btns" style="margin-top:0"><button class="pill" id="giftsFromSettings">Daily gifts</button><button class="pill" id="guideFromSettings">How to play</button><button class="pill" id="statsFromSettings">See shop stats</button></div>
     <h3>Cow style</h3>
     <div class="style-pick">${COW_STYLE_CHOICES.map(([k, n]) => { setCowStyle(k); const svg = cowSVG(COWS[0], 'happy'); return `<button class="style-opt ${st.cowStyle === k ? 'on' : ''}" data-cowstyle="${k}">${svg}<span>${n}</span></button>`; }).join('')}</div>
     <div class="toggle-row"><span>Sound effects</span><button class="switch ${st.sound ? 'on' : ''}" id="swSound" aria-label="Sound"></button></div>
@@ -156,6 +156,7 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612051520').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };

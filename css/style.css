@@ -636,3 +636,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cf-cupopt em { display: block; font-style: normal; color: #c2577e; }
 .cf-cupopt.on { background: #ffe3ec; box-shadow: 0 0 0 3px #ff8fb1; }
 .mg-wrap .stack-card .btns { flex-wrap: wrap; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.cal-day { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 2px 1px 3px; text-align: center; font: 600 9px var(--body); position: relative; min-width: 0; }
+.cal-day b { display: block; font: 400 12px var(--head); color: #e06b99; }
+.cal-day svg { width: 100%; height: 30px; display: block; }
+.cal-day .gift-ico svg { width: 22px; height: 22px; margin: 4px auto; }
+.cal-day small { display: block; line-height: 1.1; font-size: 8.5px; }
+.cal-day.special { background: #fff6d6; }
+.cal-day.done { opacity: .45; }
+.cal-day.done::after { content: '✓'; position: absolute; top: 2px; right: 4px; color: #3f9a6a; font-weight: 800; font-size: 12px; }
+.cal-day.next { box-shadow: 0 0 0 3px #ff8fb1; background: #ffe3ec; }
