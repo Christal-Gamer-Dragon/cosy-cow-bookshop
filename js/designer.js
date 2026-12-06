@@ -1,11 +1,11 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062140';
-import { COWS, FURNITURE } from './data.js?v=202612062140';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062140';
-import { money, esc, confetti } from './ui.js?v=202612062140';
-import { play } from './audio.js?v=202612062140';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062140';
+import { G, save, changed, earn, E } from './game.js?v=202612062206';
+import { COWS, FURNITURE } from './data.js?v=202612062206';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062206';
+import { money, esc, confetti } from './ui.js?v=202612062206';
+import { play } from './audio.js?v=202612062206';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062206';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -61,7 +61,7 @@ export const DESIGN_UPS = [
   { id: 'hint', name: 'Designer eye', what: (l) => (l >= 2 ? 'See secret tastes and sparkles on perfect picks' : l ? 'See each client\'s secret taste' : 'No hints yet'), max: 2, base: 1200, mult: 1.5 },
   { id: 'tips', name: 'Charm school', what: (l) => `4 and 5 star tips +${l * 10}%`, max: 3, base: 1000, mult: 1.5 },
   { id: 'mult', name: 'Famous designer', what: (l) => `Rewards +${l * 10}%`, max: 3, base: 2000, mult: 1.5 },
-  { id: 'choices', name: 'Bigger catalogue', what: (l) => `${12 + 3 * l} furniture choices`, max: 2, base: 1200, mult: 1.6 },
+  { id: 'choices', name: 'Bigger box', what: (l) => `${8 + 2 * l} items in the box`, max: 2, base: 1200, mult: 1.6 },
   { id: 'extra', name: 'Busy studio', what: (l) => `${3 + l} designs a day`, max: 2, base: 5000, mult: 1.6 },
 ];
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
@@ -134,10 +134,13 @@ export function dailyBrief() {
 const clientOf = (b) => (b.client === VIP.id ? VIP : CLIENTS.find((c) => c.id === b.client));
 
 function catalogue(brief) {
-  const pool = POOL(); const n = 12 + 3 * lvl('choices');
+  const all = POOL(); const n = 8 + 2 * lvl('choices');
+  const own = (G.state.apartment && G.state.apartment.owned) || {};
+  const mine = all.filter((f) => own[f.id] > 0);
+  const pool = mine.length >= n ? mine : all;
   const take = [];
   const add = (list, k) => shuffle(list.filter((f) => !take.includes(f))).slice(0, k).forEach((f) => take.push(f));
-  brief.must.forEach((t) => add(pool.filter((f) => furnTags(f).type === t), 2));
+  brief.must.forEach((t) => { add(mine.filter((f) => furnTags(f).type === t), 1); if (!take.some((f) => furnTags(f).type === t)) add(all.filter((f) => furnTags(f).type === t), 1); });
   add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style), 2);
   add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color)), 2);
   add(pool.filter((f) => furnTags(f).style === brief.like.style), 2);
@@ -145,6 +148,7 @@ function catalogue(brief) {
   if (brief.bonus === 'lamps2') add(pool.filter((f) => furnTags(f).type === 'lamp'), 2);
   if (brief.bonus === 'rug') add(pool.filter((f) => furnTags(f).type === 'rug'), 1);
   add(pool, n - take.length);
+  add(all, n - take.length);
   return shuffle(take.slice(0, n));
 }
 
@@ -215,17 +219,23 @@ export function openRoomDesigner(onClose) {
   const home = () => {
     const s = G.state; const d = D();
     const daily = d.dailyDay !== dayKey();
-    const ups = DESIGN_UPS.map((u) => { const l = lvl(u.id); const c = upCost(u, l);
-      return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}</div></div>${l >= u.max ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-dup="${u.id}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
     const nextU = STAR_UNLOCKS.find(([n]) => d.stars < n);
     card(api, `<h2>Room Designer</h2><p>Read the client's brief, design a whole room, then submit it for a review. More stars, more coins and tips!</p>
       <p class="small">Stars earned: <b>${d.stars}</b> · Rooms: <b>${d.rooms}</b> · Five-star rooms: <b>${d.fives}</b>${nextU ? `<br>Next unlock at ${nextU[0]} stars: ${esc(nextU[1])}` : ''}</p>
-      <div class="dz-ups">${ups}</div><p class="small">${playsLine('design')}</p>`, () => start(null), 'Meet a client');
+      <p class="small">${playsLine('design')}</p>`, () => start(null), '▶ Start');
     const row = api.msg.querySelector('.sub-row');
-    row.innerHTML = `<button class="pill" data-daily ${daily ? '' : 'disabled'}>${daily ? '⭐ Daily challenge' : 'Daily done ✓'}</button><button class="pill" data-port>Portfolio (${d.portfolio.length})</button>`;
+    row.innerHTML = `<button class="pill" data-ups>⬆ Upgrades</button><button class="pill" data-daily ${daily ? '' : 'disabled'}>${daily ? '⭐ Daily' : 'Daily ✓'}</button><button class="pill" data-port>Portfolio</button>`;
     row.querySelector('[data-daily]').onclick = () => { api.msg.innerHTML = ''; start(dailyBrief()); };
     row.querySelector('[data-port]').onclick = () => portfolio();
-    api.msg.querySelector('.dz-ups').onclick = (e) => { const b = e.target.closest('[data-dup]'); if (b && !b.disabled && buyUp(b.dataset.dup)) home(); };
+    row.querySelector('[data-ups]').onclick = () => upgrades();
+  };
+  const upgrades = () => {
+    const s = G.state;
+    const ups = DESIGN_UPS.map((u) => { const l = lvl(u.id); const c = upCost(u, l);
+      return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}</div></div>${l >= u.max ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-dup="${u.id}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
+    api.msg.innerHTML = `<div class="stack-card"><h2>Upgrades</h2><p class="small">You have ${money(s.money)}</p><div class="dz-ups">${ups}</div><button class="pill go big-go" data-back>Back</button></div>`;
+    api.msg.querySelector('.dz-ups').onclick = (e) => { const b = e.target.closest('[data-dup]'); if (b && !b.disabled && buyUp(b.dataset.dup)) upgrades(); };
+    api.msg.querySelector('[data-back]').onclick = () => home();
   };
   const portfolio = () => {
     const d = D();
@@ -250,9 +260,10 @@ export function openRoomDesigner(onClose) {
       const selP = L.pieces.find((p) => p.r * L.w + p.c === selCell);
       api.field.innerHTML = `${briefHTML(brief, client)}${lvl('hint') ? `<p class="dz-hintline">💡 Secret taste: ${esc(client.name)} adores <b>${esc(client.styles.join(' and '))}</b> rooms.</p>` : ''}
         ${roomHTML(L, { selCell })}
-        <div class="dz-tools">${selP ? `<button class="pill small" data-flip>Flip</button><button class="pill small" data-remove>Remove</button><span>Tap an empty square to move it</span>` : selItem ? `<span>Tap a square to place <b>${esc(selItem.name)}</b></span>` : '<span>Pick furniture below, then tap a square</span>'}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
+        <div class="dz-tools">${selP ? `<button class="pill small" data-flip>Flip</button><button class="pill small" data-remove>Remove</button><span>Tap an empty square to move it</span>` : selItem ? `<span>Tap a square to place <b>${esc(selItem.name)}</b></span>` : '<span>Pull an item from the box, then tap a spot</span>'}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
         <div class="dz-looks"><select data-wall aria-label="Wallpaper">${a.ownedWalls.map((id) => `<option value="${id}" ${id === L.wall ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select><select data-floor aria-label="Floor">${a.ownedFloors.map((id) => `<option value="${id}" ${id === L.floor ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select></div>
-        <div class="dz-grid">${items.map((f) => `<button class="dz-item ${selItem === f ? 'on' : ''}" data-it="${f.id}">${perfect.has(f.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(f.id, COWS)}<span>${esc(f.name)}</span><small>${f.hearts || 0} ♥</small></button>`).join('')}</div>
+        <p class="dz-hintline">📦 Unpack the box: ${items.length - L.pieces.length} left</p>
+        <div class="dz-grid">${items.filter((f) => !L.pieces.some((p) => p.id === f.id)).map((f) => `<button class="dz-item ${selItem === f ? 'on' : ''}" data-it="${f.id}">${perfect.has(f.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(f.id, COWS)}<span>${esc(f.name)}</span><small>${f.hearts || 0} ♥</small></button>`).join('')}</div>
         <button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>Submit to ${esc(client.name)}</button>`;
     };
     api.field.onchange = (e) => { if (e.target.dataset.wall !== undefined) L.wall = e.target.value; if (e.target.dataset.floor !== undefined) L.floor = e.target.value; draw(); };
@@ -265,7 +276,7 @@ export function openRoomDesigner(onClose) {
         const moving = L.pieces.find((p) => p.r * L.w + p.c === selCell);
         if (here) { selCell = selCell === i ? -1 : i; selItem = null; }
         else if (moving) { moving.r = r; moving.c = c; selCell = -1; play('pat'); }
-        else if (selItem) { L.pieces.push({ id: selItem.id, r, c, flip: false }); play('pat'); }
+        else if (selItem) { L.pieces.push({ id: selItem.id, r, c, flip: false }); selItem = null; play('pat'); }
         draw(); return;
       }
       const sp = L.pieces.find((p) => p.r * L.w + p.c === selCell);
