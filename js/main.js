@@ -1,17 +1,18 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612062027';
-import { loadBest, askPersist } from './save.js?v=202612062027';
-import { $, fillIcons, money, starsHTML, modalOpen } from './ui.js?v=202612062027';
-import { ICONS, setCowStyle } from './art.js?v=202612062027';
-import { sound } from './audio.js?v=202612062027';
-import { music } from './music.js?v=202612062027';
-import { openCalendar, canClaim } from './calendar.js?v=202612062027';
-import { checkStickers } from './stickers.js?v=202612062027';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612062027';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612062027';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612062027';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612062027';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612062027';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612062032';
+import { loadBest, askPersist } from './save.js?v=202612062032';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612062032';
+import { ICONS, setCowStyle } from './art.js?v=202612062032';
+import { sound } from './audio.js?v=202612062032';
+import { music } from './music.js?v=202612062032';
+import { openCalendar, canClaim } from './calendar.js?v=202612062032';
+import { checkStickers } from './stickers.js?v=202612062032';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612062032';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612062032';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612062032';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612062032';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612062032';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612062032';
 
 let view = 'shop';
 let last = performance.now();
@@ -42,13 +43,21 @@ function renderBadges() {
 }
 
 function showView(v) {
+  const from = view;
   view = v;
+  if (from === 'flowers' && v !== 'flowers') clearFlowerCows();
+  $('#flowerView').classList.toggle('hidden', v !== 'flowers');
+  // Sliding between the bookshop and the Flower Shop next door.
+  const slide = from === 'shop' && v === 'flowers' ? ['#flowerView', 'slide-l'] : from === 'flowers' && v === 'shop' ? ['#shopView', 'slide-r'] : null;
+  document.querySelectorAll('.slide-l, .slide-r').forEach((e) => e.classList.remove('slide-l', 'slide-r'));
+  if (slide) { const el = $(slide[0]); void el.offsetWidth; el.classList.add(slide[1]); }
   $('#shopView').classList.toggle('hidden', v !== 'shop');
   $('#aptView').classList.toggle('hidden', v !== 'apt');
   $('#patioView').classList.toggle('hidden', v !== 'patio');
   window.scrollTo(0, 0);
   if (v === 'apt') { renderRoom(); renderAptPanel(); }
   else if (v === 'patio') { renderPatio(); renderPatioPanel(); }
+  else if (v === 'flowers') { renderFlowerRoom(); renderFlowerPanel(); }
   else { renderBookcase(); renderPanel(); }
 }
 
@@ -60,6 +69,7 @@ onChange((what) => {
   if (view === 'shop' && (what === 'shelves' || what === 'upgrades' || what === 'stars')) renderPanel();
   if (what === 'apartment' && view === 'apt') { renderRoom(); renderAptPanel(); }
   if (view === 'patio' && (what === 'patio' || what === 'money')) { renderPatioPanel(); }
+  if (view === 'flowers' && (what === 'fshop' || what === 'all')) { renderFlowerRoom(); renderFlowerPanel(); }
   if (what === 'all') { renderPatio(); renderPatioPanel(); }
   if (what === 'money' || what === 'hearts') {
     renderChurn();
@@ -77,6 +87,7 @@ function frame(now) {
     const dt = Math.min(dtRaw, 0.25);
     catchUp(dt);
     if (view === 'shop') tickShop(dt);
+    if (view === 'flowers') tickFlowerShop(dt); else fshopIdle(dt);
     tickReminders(dt);
   }
   if (now - lastPanelRefresh > 1000) {
@@ -85,6 +96,7 @@ function frame(now) {
     renderChurn();
     // keep buy buttons' enabled state fresh as money comes in
     if (view === 'shop') refreshAffordability();
+    if (view === 'flowers') document.querySelectorAll('#fsPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
     if (view === 'patio') {
       tickPatio();
       document.querySelectorAll('#patioPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
@@ -117,6 +129,9 @@ async function boot() {
   // Time away: fill the churn (capped at 12 hours) and maybe have a Curious Cow waiting.
   const awaySecs = Math.max(0, (Date.now() - (state.lastSeen || Date.now())) / 1000);
   if (!fresh) catchUp(awaySecs);
+  // The Flower Shop keeps selling while you are away (up to 8 hours' worth).
+  const fsAway = fresh ? { n: 0 } : fshopIdle(Math.min(OFFLINE_CAP, awaySecs));
+  if (fsAway.n) setTimeout(() => toast(`While you were away, your Flower Shop sold <b>${fsAway.n}</b> flower${fsAway.n === 1 ? '' : 's'} for <b>${money(fsAway.money)}</b>!`, 4200), 1500);
   if (awaySecs > 30 * 60) state.curious.waiting = true;
   state.lastSeen = Date.now();
   save();
@@ -134,6 +149,9 @@ async function boot() {
   // The espresso corner on the shelves opens Coffee Rush.
   $('#bookcase').addEventListener('click', (e) => { if (e.target.closest('.cell.plant')) openCoffeeRush(renderBadges); });
   bindPatio();
+  bindFlowerShop();
+  $('#toFlowers').addEventListener('click', () => showView('flowers'));
+  $('#fromFlowers').addEventListener('click', () => showView('shop'));
   $('#downBtn').addEventListener('click', () => showView('shop'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { onHide(); music.pause(); } else { last = performance.now(); music.resume(); } });
   window.addEventListener('pagehide', onHide);

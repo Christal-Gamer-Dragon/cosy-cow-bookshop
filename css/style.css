@@ -1171,3 +1171,40 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .inv-empty { opacity: .55; }
 .inv-q { font-size: 34px; line-height: 1.6; opacity: .4; }
 .gup-list .buy { min-height: 44px; min-width: 84px; }
+
+/* Flower Shop annex */
+.fs-arrow { position: absolute; top: 40%; z-index: 300; display: flex; align-items: center; gap: 2px; min-width: 52px; min-height: 52px; padding: 4px 8px; border: 2.5px solid var(--line); border-radius: 18px; background: #fff; color: var(--ink); font: 800 26px var(--head); box-shadow: 0 3px 0 rgba(107,74,63,.25); }
+.fs-arrow .ico { width: 22px; height: 22px; }
+.fs-arrow.right { right: 6px; top: 10px; animation: bob 2.2s ease-in-out infinite; }
+.fs-arrow.left { left: 6px; top: 10px; }
+.slide-l { animation: slideL .38s ease-out; }
+.slide-r { animation: slideR .38s ease-out; }
+@keyframes slideL { from { transform: translateX(60%); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes slideR { from { transform: translateX(-60%); opacity: .3; } to { transform: none; opacity: 1; } }
+.fscene .wall { inset: 0 0 32% 0; }
+.fscene .floor { inset: 68% 0 0 0; }
+.fs-sign { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); padding: 4px 14px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; font: 400 18px var(--head); color: var(--pink-d); white-space: nowrap; }
+.fs-table { position: absolute; left: 5%; right: 25%; top: 58%; height: 7%; background: #c98a5a; border: 2.5px solid var(--line); border-radius: 8px; box-shadow: 0 4px 0 rgba(107,74,63,.25); }
+.fs-slots { position: absolute; inset: 0; }
+.fs-slot { position: absolute; width: clamp(40px, 11%, 64px); aspect-ratio: 40 / 62; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; z-index: 120; }
+.fs-slot .fs-flower { width: 100%; margin-bottom: -18%; }
+.fs-slot .fs-flower svg { width: 100%; display: block; }
+.fs-slot .fs-vase { width: 70%; display: block; }
+.fs-slot .fs-empty { font: 400 20px var(--head); color: var(--line); opacity: .4; margin-bottom: 4px; }
+.fs-counter { position: absolute; left: 4%; top: 78%; width: 30%; height: 16%; background: #f3c9a0; border: 2.5px solid var(--line); border-radius: 10px 10px 4px 4px; z-index: 170; }
+.fscene .door { right: 3%; top: 26%; }
+.cow .bubble.fs-bubble { padding: 2px; }
+.cow .bubble.fs-bubble svg { width: 100%; height: 100%; }
+.stk-apt { display: block; font-style: normal; font: 700 9px var(--body); color: #fff; background: var(--pink-d); border-radius: 6px; padding: 1px 5px; margin: 2px auto 0; width: max-content; }
+.fs-swatch { display: block; width: 100%; height: 44px; border: 2px solid var(--line); border-radius: 10px; margin-bottom: 4px; position: relative; }
+.fs-look.sel { outline: 3px solid var(--pink-d); }
+/* flower room walls */
+.fw-petal .wall, .fs-swatch.fw-petal { background: #fff0f5 radial-gradient(circle, #ffc9d9 3px, transparent 3.5px) 0 0 / 22px 22px; }
+.fw-sage .wall, .fs-swatch.fw-sage { background: repeating-linear-gradient(90deg, #e8f3e2 0 14px, #d2e8c8 14px 28px); }
+.fw-lilac .wall, .fs-swatch.fw-lilac { background-color: #f6f0ff; background-image: linear-gradient(90deg, rgba(185,163,236,.3) 50%, transparent 50%), linear-gradient(rgba(185,163,236,.3) 50%, transparent 50%); background-size: 22px 22px; }
+.fw-buttercup .wall, .fs-swatch.fw-buttercup { background: #fffbe0 radial-gradient(circle at 50% 50%, #ffd86b 4px, #fff 4.5px 6px, transparent 6.5px) 0 0 / 30px 30px; }
+/* flower room floors */
+.ff-oak .floor, .fs-swatch.ff-oak { background: repeating-linear-gradient(90deg, rgba(107,74,63,.16) 0 2px, transparent 2px 46px), linear-gradient(#f0c696, #e3ad74); }
+.ff-terracotta .floor, .fs-swatch.ff-terracotta { background: #e49a72; background-image: linear-gradient(90deg, rgba(107,74,63,.25) 2px, transparent 2px), linear-gradient(rgba(107,74,63,.25) 2px, transparent 2px); background-size: 34px 34px; }
+.ff-mint .floor, .fs-swatch.ff-mint { background: conic-gradient(#bfe8d6 25%, #fff 0 50%, #bfe8d6 0 75%, #fff 0) 0 0 / 36px 36px; }
+.ff-mosaic .floor, .fs-swatch.ff-mosaic { background: #ffe1ec radial-gradient(circle, #ff9fbd 5px, transparent 5.5px) 0 0 / 20px 20px, radial-gradient(circle, #b9a3ec 4px, transparent 4.5px) 10px 10px / 20px 20px; }

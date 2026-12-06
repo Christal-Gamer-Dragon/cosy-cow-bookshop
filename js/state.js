@@ -27,6 +27,7 @@ export function newState(now = Date.now()) {
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0 },
+    fshop: { slots: [], up: {}, sold: 0, earned: 0, served: 0, favs: 0, met: {}, acc: 0, wall: 'petal', floor: 'oak', walls: ['petal'], floors: ['oak'] },
     games: { stackBest: 0, stackDay: '', stackPlays: 0, giftBest: 0, giftDay: '', giftPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, matchLevel: 1, matchStars: {}, coffeeBest: 0, coffeeDay: '', coffeePlays: 0, sortBest: 0, sortDay: '', sortPlays: 0, cafe: { day: 1, tips: 0, up: {}, regulars: {}, relaxed: false } },
     shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy', 'basic'], ownedChurns: ['happy'] },
     pet: { id: null, name: '', treats: {}, fedDay: '', fed: 0, adopted: 0, fedTotal: 0 },
