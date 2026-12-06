@@ -1,6 +1,7 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612060100';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612060100';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612060255';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612060255';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612060255';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -23,6 +24,7 @@ export const PETS = [
   { id: 'cat-white', name: 'White cat', kind: 'cat', base: '#ffffff', light: '#ffffff', earC: '#ffffff', marks: [], eye: '#6fb2e6' },
   { id: 'cat-blue', name: 'Blue cat', kind: 'cat', base: '#9aa3b5', light: '#eef0f5', marks: ['mitts'], eye: '#e2b13c' },
   ...AXOLOTLS.map((a) => ({ ...a, kind: 'axolotl' })),
+  ...AMBULANCES.map((a) => ({ ...a, kind: 'ambulance' })),
 ];
 
 let uid = 0;
@@ -30,6 +32,7 @@ const DARKS = new Set(['#2f2a2c', '#3a3436', '#4a3631', '#4a3b3a', '#3f3a3c']);
 export function petSVG(p, { mood = 'happy' } = {}) {
   if (p.kind === 'dog') return dogSVG(p, { mood });
   if (p.kind === 'axolotl') return axolotlSVG(p, { mood });
+  if (p.kind === 'ambulance') return ambulanceSVG(p, { mood });
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;

@@ -1,15 +1,16 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060100';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060100';
-import { TV_ROOM } from './axolotl.js?v=202612060100';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060100';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612060100';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060100';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060100';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060100';
-import { BEDS } from './beds.js?v=202612060100';
-import { PET_BEDS } from './pets.js?v=202612060100';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060100';
-import { WINDOWS3 } from './windows3.js?v=202612060100';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060255';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060255';
+import { TV_ROOM } from './axolotl.js?v=202612060255';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060255';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612060255';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060255';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060255';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612060255';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060255';
+import { BEDS } from './beds.js?v=202612060255';
+import { PET_BEDS } from './pets.js?v=202612060255';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060255';
+import { WINDOWS3 } from './windows3.js?v=202612060255';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -46,6 +47,8 @@ export const COWS = [
     blurb: 'Smells faintly of green tea and clover.' },
   { id: 'katrina', name: 'Katrina Cow', base: '#3b4672', spot: '#8fa8e6', snout: '#ffd6e2', acc: 'spider-dangle', fav: 'spooky', shelf: 'spooky',
     blurb: 'Inky blue and fond of spooky stories. Her spider friend dangles along on a silver thread.' },
+  { id: 'weewoo', name: 'Wee-Woo Cow', base: '#ffffff', spot: '#ffb3c7', snout: '#ffd6e2', acc: 'siren', fav: 'mystery', shelf: 'mystery',
+    blurb: 'Zooms in with her siren hat flashing. First on the scene whenever a book needs rescuing.' },
 ];
 
 // Rare visitors: they turn up now and then and leave a few extra hearts.
@@ -207,6 +210,7 @@ export const FURNITURE = [
   ...CAFE_DECOR,
   ...KEEPSAKES,
   ...PLUSHIES,
+  ...CLINIC,
 ];
 
 export const SETS = [
@@ -220,6 +224,7 @@ export const SETS = [
   ...SETS_CAFE,
   ...SETS_KP,
   ...SETS_PL,
+  ...SETS_CLINIC,
 ];
 
 export const WALLPAPERS = [

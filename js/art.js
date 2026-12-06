@@ -1,16 +1,17 @@
-import { F2 } from './furniture2.js?v=202612060100';
-import { F3 } from './furniture3.js?v=202612060100';
-import { SG } from './stargaze.js?v=202612060100';
-import { BED_ART } from './beds.js?v=202612060100';
-import { PET_BED_ART } from './pets.js?v=202612060100';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612060100';
-import { WIN3_ART } from './windows3.js?v=202612060100';
-import { RB_ART } from './rainbow.js?v=202612060100';
-import { GD_ART } from './golden.js?v=202612060100';
-import { TV_ART } from './axolotl.js?v=202612060100';
-import { CAFE_ART } from './cafeprizes.js?v=202612060100';
-import { KP_ART } from './rarecows.js?v=202612060100';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612060100';
+import { F2 } from './furniture2.js?v=202612060255';
+import { F3 } from './furniture3.js?v=202612060255';
+import { SG } from './stargaze.js?v=202612060255';
+import { BED_ART } from './beds.js?v=202612060255';
+import { PET_BED_ART } from './pets.js?v=202612060255';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612060255';
+import { WIN3_ART } from './windows3.js?v=202612060255';
+import { RB_ART } from './rainbow.js?v=202612060255';
+import { GD_ART } from './golden.js?v=202612060255';
+import { TV_ART } from './axolotl.js?v=202612060255';
+import { CAFE_ART } from './cafeprizes.js?v=202612060255';
+import { KP_ART } from './rarecows.js?v=202612060255';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612060255';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612060255';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -51,6 +52,8 @@ function accessory(kind) {
         <ellipse cx="-3.6" cy="-1.6" rx="1.3" ry=".8" fill="#ff8fb1" opacity=".8"/><ellipse cx="3.6" cy="-1.6" rx="1.3" ry=".8" fill="#ff8fb1" opacity=".8"/>
         ${heart(0, 4.6, 6, '#7fa6e6')}
         ${kind === 'spider-bow' ? `<path d="M0 -9 L-5 -12 L-5 -6Z M0 -9 L5 -12 L5 -6Z" fill="#7fa6e6" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/><circle cy="-9" r="1.4" fill="#7fa6e6" stroke="${OUT}" stroke-width="1"/>` : ''}</g>`;
+    case 'siren':
+      return SIREN_HAT;
     case 'spider-dangle':
       return `<g transform="translate(80 6)"><path d="M0 -6 V14" stroke="#c9d6ee" stroke-width="1.2"/>
         <g transform="translate(0 20) scale(.85)">
@@ -266,7 +269,7 @@ export function furnitureSVG(id, cows) {
     return `<svg viewBox="0 0 70 80"><rect x="3" y="3" width="64" height="74" rx="6" fill="#d9a066" stroke="${OUT}" stroke-width="3"/><rect x="11" y="11" width="48" height="58" rx="4" fill="#c9e8ff"/>
       <g transform="translate(12 14) scale(.46)">${cowSVG(cows[0], 'happy').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`;
   }
-  return (F[id] || F2[id] || F3[id] || SG[id] || BED_ART[id] || PET_BED_ART[id] || PEDESTAL_ART[id] || WIN3_ART[id] || RB_ART[id] || GD_ART[id] || TV_ART[id] || CAFE_ART[id] || KP_ART[id] || PLUSH_ART[id] || F.crate)();
+  return (F[id] || F2[id] || F3[id] || SG[id] || BED_ART[id] || PET_BED_ART[id] || PEDESTAL_ART[id] || WIN3_ART[id] || RB_ART[id] || GD_ART[id] || TV_ART[id] || CAFE_ART[id] || KP_ART[id] || PLUSH_ART[id] || CLINIC_ART[id] || F.crate)();
 }
 
 export const ICONS = {

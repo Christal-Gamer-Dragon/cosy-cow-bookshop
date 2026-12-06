@@ -1,14 +1,14 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060100';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060100';
-import { furnitureSVG } from './art.js?v=202612060100';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612060100';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060100';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612060100';
-import { play } from './audio.js?v=202612060100';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060100';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060100';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060100';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060255';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060255';
+import { furnitureSVG } from './art.js?v=202612060255';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612060255';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060255';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612060255';
+import { play } from './audio.js?v=202612060255';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060255';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060255';
+import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060255';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -149,8 +149,8 @@ function openSpiritPicker() {
   $('#spDone').onclick = closeModal;
 }
 
-const NEW = ['pets', 'stargazer', 'katrina'];
-const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', cafe: 'cafe-golden', extras: 'sleigh-bed', windows: 'window-arch' };
+const NEW = ['clinic', 'pets', 'stargazer', 'katrina'];
+const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', clinic: 'clinic-bed', cafe: 'cafe-golden', extras: 'sleigh-bed', windows: 'window-arch' };
 let shopView = 'grid';
 
 function shopGroups() {

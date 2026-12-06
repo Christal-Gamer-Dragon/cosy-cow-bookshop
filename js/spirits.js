@@ -1,5 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
-import { MOVES } from './spiritmoves.js?v=202612060100';
+import { MOVES } from './spiritmoves.js?v=202612060255';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -95,6 +95,11 @@ const MARIGOLD = { id: 'marigold', name: 'Marigold', theme: 'Sugar skull', heart
   belly: () => beads(['#f59a2a', '#fff', '#e06b99']),
   fx: (id, still) => (still ? '' : [[10, 40, 0], [68, 30, 1.4], [64, 66, 0.7], [14, 70, 2.1]].map(([x, y, b]) => `<g opacity="0"><ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.6" fill="#f59a2a" ${st(0.6)}/><animate attributeName="opacity" values="0;1;1;0" dur="3.6s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 -4;0 6" dur="3.6s" begin="${b}s" repeatCount="indefinite"/></g>`).join('')) + `${blink(12, 28, 2.6, '#ffe08f', 2.4, 0)}${blink(68, 48, 2.2, '#fff', 2.8, 1)}` };
 SPIRITS.push(MARIGOLD);
+// A little ambulance spirit with a flashing siren hat and plush wheels.
+SPIRITS.push({ id: 'weewoo', name: 'Weewoo', theme: 'Little ambulance', hearts: 80, c1: '#ffffff', c2: '#ffc6d6', eye: '#4f7fc0', glow: '#ff9fbf', patch: '#fff',
+  top: () => `<rect x="28" y="16" width="24" height="10" rx="5" fill="#fff" ${st(1.6)}/><path class="amb-l" d="M32.5 16 H37 V26 H32.5 Q28 26 28 21 Q28 16 32.5 16Z" fill="#ff7f8f"/><path class="amb-r" d="M43 16 H47.5 Q52 16 52 21 Q52 26 47.5 26 H43Z" fill="#8cc4f2"/><rect x="28" y="16" width="24" height="10" rx="5" fill="none" ${st(1.6)}/><path d="M40 23.5 C34.5 19.5 37 15.5 40 18.2 C43 15.5 45.5 19.5 40 23.5Z" fill="#ff8fb1"/>`,
+  side: () => `<circle cx="19" cy="78" r="6" fill="#fff" ${st(1.6)}/><circle cx="19" cy="78" r="2.6" fill="#ffb3c7"/><circle cx="61" cy="78" r="6" fill="#fff" ${st(1.6)}/><circle cx="61" cy="78" r="2.6" fill="#ffb3c7"/>`,
+  deco: () => `<path d="M17 64 Q40 72 63 64" stroke="#ffb3c7" stroke-width="4.5" fill="none" stroke-linecap="round"/>` });
 
 export const SPECIAL = {
   honeydrop: { id: 'honeydrop', name: 'Honeydrop', theme: 'Honeycomb', hearts: 70, c1: '#ffeaa0', c2: '#f0a420', eye: '#a8743a', glow: '#ffc93c', patch: '#fff6d6',
@@ -156,6 +161,7 @@ export const LORE = {
   duskwing: ['legend', 'Mysterious', 'Flutters out at twilight from Katrina\'s window. Collects lost hair bows.'],
   puffscale: ['legend', 'Brave', 'A pocket-sized dragon who guards your bookshop and only breathes sparkles.'],
   marigold: ['legend', 'Glowing', 'Wears a crown of marigolds that never wilt. Lights the way home for anyone who is missing someone.'],
+  weewoo: ['rare', 'Helpful', 'Rides along with the Wee-Woo Cow. Its siren hat flashes pink and blue whenever someone needs a hug.'],
   hexie: ['legend', 'Mischievous', 'A tiny demon with a heart-tipped tail. Its pranks always end with a hug.'],
 };
 
@@ -172,6 +178,7 @@ export const SPIRIT_GOALS = {
   duskwing: { goal: 'Earn 10 stickers', prog: (s) => [Object.keys(s.stickers || {}).length, 10] },
   puffscale: { goal: 'Sell 2,000 books', prog: (s) => [n(s.totals.sales), 2000] },
   marigold: { goal: 'Meet the Marigold Cow', prog: (s) => [s.cowsMet && s.cowsMet.marigold ? 1 : 0, 1] },
+  weewoo: { goal: 'Meet the Wee-Woo Cow', prog: (s) => [s.cowsMet && s.cowsMet.weewoo ? 1 : 0, 1] },
   hexie: { goal: 'Serve 1,000 cows', prog: (s) => [n(s.totals.cows), 1000] },
 };
 export const spiritReady = (s, id) => { const g = SPIRIT_GOALS[id]; if (!g) return true; const [a, b] = g.prog(s); return a >= b; };

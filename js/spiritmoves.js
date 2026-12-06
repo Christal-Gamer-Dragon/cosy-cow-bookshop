@@ -70,4 +70,6 @@ export const MOVES = {
     + [[-8, -6], [8, -6], [-7, 7], [8, 6]].map(([dx, dy]) => floatUp(D, 2.25, 3.0, 62, 14, dx, dy, twinkle(0, 0, 2.4, '#ff84c4'))).join('') },
   // Grumbo: a grumpy stomp... that ends in a heart.
   grumbo: { D: 15, name: 'does a grumpy stomp', body: (D) => BODY.shake(D, 0.2), fx: (D) => `${floatUp(D, 0.2, 2.0, 60, 24, 2, -6, bubble('Hmph!', 24))}${[[22, 0.3], [58, 0.5]].map(([x, t]) => floatUp(D, t, t + 1, x, 84, (x - 40) / 3, -4, '<circle r="3.4" fill="#e7dccd" opacity=".9"/><circle cx="3" cy="1" r="2.2" fill="#efe6da"/>')).join('')}${floatUp(D, 2.0, 3.6, 40, 30, 0, -16, heart(5.4))}` },
+  // Weewoo: lights flash and it calls out "Wee woo!".
+  weewoo: { D: 15, name: 'sounds its siren', body: (D) => BODY.shake(D, 0.2), fx: (D) => `<circle cx="40" cy="22" r="26" fill="#ff7f8f" opacity="0"><animate attributeName="opacity" values="0;0;.35;0;.35;0;0" keyTimes="0;${kt([0.2, 0.6, 1.0, 1.4, 1.8], D)};1" ${rep(D)}/></circle><circle cx="40" cy="22" r="26" fill="#8cc4f2" opacity="0"><animate attributeName="opacity" values="0;0;.35;0;.35;0;0" keyTimes="0;${kt([0.4, 0.8, 1.2, 1.6, 2.0], D)};1" ${rep(D)}/></circle>${floatUp(D, 0.2, 2.4, 58, 18, 4, -8, bubble('Wee woo!', 34))}` },
 };

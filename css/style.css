@@ -1136,3 +1136,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wp-sp-marigold { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70'%3E%3Crect x='24' y='34' width='12' height='20' rx='2' fill='%23fffaf0'/%3E%3Cpath d='M30 20 q-6 8 0 14 q6-6 0-14Z' fill='%23ffb347'/%3E%3Ccircle cx='10' cy='12' r='3' fill='%23f39c33'/%3E%3Ccircle cx='50' cy='60' r='3' fill='%23f39c33'/%3E%3C/svg%3E") 0 0 / 60px 70px, radial-gradient(circle at 50% 40%, #ffdca0, #e88f3a 80%); }
 .wp-sp-hexie { background-color: #ffd9e2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M8 40 q10-4 12-16' stroke='%23e65a78' stroke-width='2' fill='none'/%3E%3Cpath d='M20 24 c-3-5 4-7 4-2 c0-5 7-3 4 2 l-4 4Z' fill='%23e65a78'/%3E%3Cpath d='M42 12 c-2-3 3-4 3-1 c0-3 5-2 3 1 l-3 3Z' fill='%23ff9fb5'/%3E%3C/svg%3E"); background-size: 56px 56px; }
 .sp-grid.picker { max-height: 50vh; overflow-y: auto; padding: 4px; }
+
+/* Cosy rescue theme: ambulance buddy and siren lights */
+@keyframes ambL { 0%, 49% { fill: #ff4f6a; filter: drop-shadow(0 0 3px #ff4f6a); } 50%, 100% { fill: #ffc2cb; filter: none; } }
+@keyframes ambR { 0%, 49% { fill: #cfe6fb; filter: none; } 50%, 100% { fill: #3f9cf0; filter: drop-shadow(0 0 3px #3f9cf0); } }
+.cow .amb-l, .amb-walker .amb-l, .sp-hero .amb-l { animation: ambL 1.6s steps(1) infinite; }
+.cow .amb-r, .amb-walker .amb-r, .sp-hero .amb-r { animation: ambR 1.6s steps(1) infinite; }
+.amb-walker { width: 15%; }
+.amb-walker.siren { transition: left .85s ease-in-out, top .85s ease-in-out; }
+.amb-walker.siren .amb-l { animation-duration: .4s; }
+.amb-walker.siren .amb-r { animation-duration: .4s; }
+.amb-walker.siren .pet-bob svg { animation: petHop .18s ease-in-out infinite alternate; }
+.weewoo { position: absolute; left: 50%; bottom: calc(100% + 18px); transform: translateX(-50%); white-space: nowrap; font: 800 12px var(--head); color: #e0325a; background: #fff; border: 2px solid var(--line); border-radius: 99px; padding: 2px 9px; animation: weewoo .45s ease-in-out infinite alternate; pointer-events: none; z-index: 3; }
+@keyframes weewoo { from { transform: translateX(-50%) rotate(-4deg) scale(1); } to { transform: translateX(-50%) rotate(4deg) scale(1.08); } }
