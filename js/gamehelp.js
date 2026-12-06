@@ -1,5 +1,5 @@
 // First-time directions for each mini game, shown automatically once and again from the "?" button.
-import { G, save } from './game.js?v=202612062044';
+import { G, save } from './game.js?v=202612062046';
 
 const HELP = {
   furniture: { title: 'How the furniture shop works', steps: [
@@ -8,6 +8,12 @@ const HELP = {
     ['📦', 'It goes to Storage', 'Things you buy wait in <b>Storage</b>. Tap one there to put it in your room.'],
     ['👆', 'Drag it into place', 'Drag furniture anywhere you like. Tap it to flip it or put it away.'],
     ['📈', 'Earn more', 'Every placed item adds <b>+1%</b> to shop earnings, and a full set adds <b>+5%</b> more!'],
+  ] },
+  design: { title: 'How to play Room Designer', steps: [
+    ['🐮', 'Meet the customer', 'A cow tells you two things she likes, like a colour and a kind of furniture.'],
+    ['🛋️', 'Fill the room', 'Tap furniture to put it in her room. Tap again to take it out.'],
+    ['⭐', 'Get a rating', 'Every piece that matches both wishes scores best. She rates the room 1 to 5 stars.'],
+    ['💰', 'Earn rewards', 'More stars means more coins and hearts, and 4 or 5 stars earn a tip. Low stars still pay a little.'],
   ] },
   match: { title: 'How to play Cake Match', steps: [
     ['👆', 'Swap two cakes', 'Drag a cake onto its neighbour (or tap one, then the other) to line up <b>3 or more</b> of the same treat.'],

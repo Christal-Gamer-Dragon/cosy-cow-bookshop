@@ -1,16 +1,17 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612062044';
-import { COWS, SHELVES, FURNITURE } from './data.js?v=202612062044';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062044';
-import { heart } from './cowstyles.js?v=202612062044';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612062044';
-import { play } from './audio.js?v=202612062044';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612062044';
-import { addHelp } from './gamehelp.js?v=202612062044';
-import { CAFE_MILESTONES } from './cafeprizes.js?v=202612062044';
-import { PROP_ICON } from './shopprops.js?v=202612062044';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612062044';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612062046';
+import { COWS, SHELVES, FURNITURE } from './data.js?v=202612062046';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062046';
+import { heart } from './cowstyles.js?v=202612062046';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612062046';
+import { play } from './audio.js?v=202612062046';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612062046';
+import { addHelp } from './gamehelp.js?v=202612062046';
+import { CAFE_MILESTONES } from './cafeprizes.js?v=202612062046';
+import { PROP_ICON } from './shopprops.js?v=202612062046';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612062046';
+import { openRoomDesigner } from './designer.js?v=202612062046';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -26,7 +27,7 @@ export function playsLeftFor(key) {
 }
 
 export function totalPlaysLeft() {
-  return stackPlaysLeft() + playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee');
+  return stackPlaysLeft() + playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee') + playsLeftFor('design');
 }
 
 // score is about 10 to 25 for a good game.
@@ -1320,6 +1321,7 @@ export function openGames(onClose) {
       ${row('gift', 'Gift Wrap', 'Solve a riddle, then pack and wrap the perfect gift.', boxSVG(5, null, PAPERS[0], BOWS[0]), (g.wrap && g.wrap.level) || 1, 'Level')}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
       ${row('coffee', 'Coffee Rush', 'Run a little café, day by day.', cupSVG(['espresso', 'milk'], 'heart'), (g.cafe && g.cafe.day) || 1, 'Day')}
+      ${row('design', 'Room Designer', 'Decorate a room just the way a cow likes it.', furnitureSVG('banana-couch', COWS), g.designBest, 'Best')}
     </div><div class="btns"><button class="pill" data-x>Close</button></div>`, { onClose });
   const root = m;
   root.querySelector('[data-x]').onclick = () => closeModal();
@@ -1330,6 +1332,7 @@ export function openGames(onClose) {
       if (k === 'stack') openBookStack(onClose);
       else if (k === 'gift') openGiftWrap(onClose);
       else if (k === 'match') openCakeMatch(onClose);
+      else if (k === 'design') openRoomDesigner(onClose);
       else openCoffeeRush(onClose);
     };
   });

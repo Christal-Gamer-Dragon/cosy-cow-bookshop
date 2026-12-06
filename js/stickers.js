@@ -1,16 +1,16 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612062044';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062044';
-import { KEEPSAKES } from './rarecows.js?v=202612062044';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062044';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062044';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062044';
-import { CAL_ART } from './calendar.js?v=202612062044';
-import { FAIR_ICON } from './shop.js?v=202612062044';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062044';
-import { play } from './audio.js?v=202612062044';
-import { flowerSVG } from './garden.js?v=202612062044';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062044';
+import { G, save, changed, addReview, E } from './game.js?v=202612062046';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062046';
+import { KEEPSAKES } from './rarecows.js?v=202612062046';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062046';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062046';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062046';
+import { CAL_ART } from './calendar.js?v=202612062046';
+import { FAIR_ICON } from './shop.js?v=202612062046';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062046';
+import { play } from './audio.js?v=202612062046';
+import { flowerSVG } from './garden.js?v=202612062046';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062046';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -22,6 +22,7 @@ const sticker = (bg, inner) => `<svg viewBox="0 0 60 60" class="sticker-svg"><ci
 
 const g = (s) => s.games || {};
 const cl = (s) => (s.fshop && s.fshop.clue) || { right: 0, best: 0, got: [] };
+const dz = (s) => (s.games && s.games.design) || { rooms: 0, fives: 0, stars: 0 };
 const fs = (s) => s.fshop || { sold: 0, earned: 0, favs: 0, met: {}, up: {} };
 const regularsDone = (s) => { const r = (g(s).cafe && g(s).cafe.regulars) || {}; return REGULARS.filter((x) => (r[x.cow] || 0) >= REGULAR_CARD_AT).length; };
 const allShelves = (s) => SHELVES.every((sh) => E.isUnlocked(s, sh.id)) || (s.fairs || 0) > 0;
@@ -76,6 +77,10 @@ export const STICKERS = [
   { id: 'clue50', name: 'Master detective', goal: 'Solve 50 Clue Cow riddles', bg: '#fff1c4', art: () => emb(cowSVG(CLUE_COW), 8, 8, 44, 44), prog: (s) => [cl(s).right, 50], hearts: 60 },
   { id: 'cluestreak', name: 'On a roll', goal: 'Solve 5 riddles in a row on the first try', bg: '#dff3e6', art: () => big(ICONS.star), prog: (s) => [cl(s).best, 5], hearts: 30 },
   { id: 'clueall', name: 'Case closed', goal: "Collect all 4 of Clue Cow's special gifts", bg: '#ffe1ec', art: () => big(ICONS.heart), prog: (s) => [(cl(s).got || []).length, 4], hearts: 40 },
+  { id: 'design1', name: 'First makeover', goal: 'Design a room in Room Designer', bg: '#ffe9d6', art: () => emb(furnitureSVG('banana-couch', COWS), 9, 12, 42, 36), prog: (s) => [dz(s).rooms, 1], hearts: 5 },
+  { id: 'design5', name: 'Dream room', goal: 'Get 5 stars in Room Designer', bg: '#fff1c4', art: () => big(ICONS.star), prog: (s) => [dz(s).fives, 1], hearts: 15 },
+  { id: 'design25', name: 'Interior designer', goal: 'Design 25 rooms', bg: '#dceaff', art: () => emb(furnitureSVG('teacup-chair', COWS), 9, 10, 42, 40), prog: (s) => [dz(s).rooms, 25], hearts: 25 },
+  { id: 'design100', name: 'Star decorator', goal: 'Earn 100 stars in Room Designer', bg: '#e6e0ff', art: () => big(ICONS.starSuper), prog: (s) => [dz(s).stars, 100], hearts: 40 },
   { id: 'rich', name: 'Cream of the crop', goal: 'Earn $100,000 in total', bg: '#fff1c4', art: () => big(ICONS.coin), prog: (s) => [Math.floor(s.totals.earned), 100000], hearts: 30 },
 ];
 const REVIEW_PER_STICKER = 25;
