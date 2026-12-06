@@ -1,14 +1,14 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060042';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060042';
-import { furnitureSVG } from './art.js?v=202612060042';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612060042';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060042';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612060042';
-import { play } from './audio.js?v=202612060042';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060042';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060042';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060042';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060100';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060100';
+import { furnitureSVG } from './art.js?v=202612060100';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612060100';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060100';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612060100';
+import { play } from './audio.js?v=202612060100';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060100';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060100';
+import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060100';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -197,7 +197,7 @@ function spiritsHTML() {
   const goal = SPIRIT_GOALS[pick.id];
   const [gHave, gNeed] = goal ? goal.prog(s) : [0, 0];
   const ready = !goal || gHave >= gNeed;
-  const gifts = `<div class="sp-gifts">Comes with: <b>${esc(pick.name)} plushie</b>${SPIRIT_WALLS[pick.id] ? ' and its own <b>wallpaper</b>' : ''}</div>`;
+  const gifts = `<div class="sp-gifts">Comes with: <b>${esc(pick.name)} plushie</b>${SPIRIT_WALLS[pick.id] ? ' and a <b>secret surprise</b>' : ''}</div>`;
   const goalLine = goal && !own ? `<div class="sp-goal ${ready ? 'ready' : ''}"><b>${ready ? 'Unlocked!' : 'To unlock:'}</b> ${esc(goal.goal)}${ready ? '' : ` <span>(${Math.min(gHave, gNeed).toLocaleString()} of ${gNeed.toLocaleString()})</span>`}<span class="bar"><i style="width:${Math.round(Math.min(1, gHave / gNeed) * 100)}%"></i></span></div>` : '';
   const action = !own ? (goal ? `${goalLine}<button class="pill go sp-act" data-spiritbuy="${pick.id}" ${ready ? '' : 'disabled'}>${ready ? 'Adopt for free!' : 'Locked'}</button>`
     : `<button class="pill go sp-act" data-spiritbuy="${pick.id}" ${s.hearts < pick.hearts ? 'disabled' : ''}>Adopt for ${ico('heart')} ${pick.hearts}</button>`)
@@ -384,6 +384,7 @@ export function renderAptPanel() {
     html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
+      if ((it.fair || it.rareCow || it.spirit) && !has) continue; // prize looks stay a surprise until won
       html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${(it.fair || it.rareCow || it.spirit) && !has ? 'locked' : ''}" data-surface="${it.id}">
         <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>
         <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : it.rareCow ? prizeLock(it.rareCow) : it.spirit ? `Adopt ${it.spirit}` : `${ico('heart')} ${it.hearts}`}</div></button>`;

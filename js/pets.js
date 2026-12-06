@@ -1,6 +1,6 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612060042';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612060042';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612060100';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612060100';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 

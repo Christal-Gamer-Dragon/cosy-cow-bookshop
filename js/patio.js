@@ -1,7 +1,7 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it once, and watch it bloom.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp, sellFlowers, fertilize } from './game.js?v=202612060042';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, sellPrice, SELL_MULT, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612060042';
-import { $, esc, money, ico, duration, toast } from './ui.js?v=202612060042';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp, sellFlowers, fertilize } from './game.js?v=202612060100';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, sellPrice, SELL_MULT, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612060100';
+import { $, esc, money, ico, duration, toast } from './ui.js?v=202612060100';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;

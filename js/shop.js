@@ -1,21 +1,21 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612060042';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612060042';
-import { furnitureSVG } from './art.js?v=202612060042';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612060042';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612060042';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612060042';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612060042';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612060100';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612060100';
+import { furnitureSVG } from './art.js?v=202612060100';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612060100';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612060100';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612060100';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612060100';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612060042';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612060042';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612060042';
-import { COUNTERS } from './counters.js?v=202612060042';
-import { CHURNS } from './churns.js?v=202612060042';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612060042';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612060042';
-import { play } from './audio.js?v=202612060042';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612060100';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612060100';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612060100';
+import { COUNTERS } from './counters.js?v=202612060100';
+import { CHURNS } from './churns.js?v=202612060100';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612060100';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612060100';
+import { play } from './audio.js?v=202612060100';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -73,6 +73,7 @@ function renderDecor() {
     html += `<div class="swatch-head">${label}</div><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
+      if ((it.fair || it.rareCow || it.spirit) && !has) continue; // prize looks stay a surprise until won
       html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${(it.fair || it.rareCow || it.spirit) && !has ? 'locked' : ''}" data-shopsurface="${kind}:${it.id}">
         <div class="sw ${kind === 'wall' ? 'wp-' : 'fl-'}${it.id}"></div>
         <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : it.rareCow ? prizeLock(it.rareCow) : it.spirit ? `Adopt ${it.spirit}` : E.shopLookHearts(it) ? `${ico('heart')} ${E.shopLookHearts(it)}` : 'Free'}</div></button>`;
@@ -525,7 +526,7 @@ function fairCard(s) {
   const prize = PRIZE_NAMES[n + 1];
   return `<div class="fair-card ${ready ? 'ready' : ''}">${FAIR_ICON}<div class="grow">
     <div class="name">Book Fair${n ? ` <span class="fair-count">${n} hosted</span>` : ''}</div>
-    <div class="sub">Host a big fair to sell everything off and start fresh (coins, shelves, upgrades and everyday Cowlection cows), with <b>+${bonus}% on every sale forever</b>${prize ? ` and the <b>${prize}</b>` : ''}.${n ? ` Your fairs give +${bonus * n}% right now.` : ''}</div>
+    <div class="sub">Host a big fair to sell everything off and start fresh (coins, shelves, upgrades and everyday Cowlection cows), with <b>+${bonus}% on every sale forever</b>${prize ? ` and a <b>surprise prize</b>` : ''}.${n ? ` Your fairs give +${bonus * n}% right now.` : ''}</div>
     ${days ? `<div class="lvl">Unlocks in ${days} day${days > 1 ? 's' : ''}.${need.length ? ` Then ${need.join(' and ')}.` : ''}</div>` : ready ? '' : `<div class="lvl">To host: ${need.join(' and ')}</div>`}</div>
     <button class="buy pink" data-fair="1" ${ready ? '' : 'disabled'}>Host</button></div>`;
 }
@@ -566,6 +567,7 @@ function renderCowlection() {
     html += `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div>
       <div class="sub">${n ? `${n} visits. ${esc(c.blurb)}` : `Comes when ${esc(sh.name)} opens`}</div></div>`;
   }
+  html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
   html += `</div><div class="swatch-head">Rare and Legendary cows</div><p class="hint">Rare cows visit about once every 40 customers. Legendary cows are much shyer, about once every 100 to 170. Pat them for bonus hearts and prizes!</p><div class="cow-grid">`;
   for (const r of RARE_COWS) {
     const n = s.cowsMet[r.id] || 0;
@@ -576,7 +578,7 @@ function renderCowlection() {
     const hasPrize = prize && (prize.kind === 'wall' ? s.apartment.ownedWalls : s.apartment.ownedFloors).includes(prize.id);
     const hasKp = kp && s.apartment.owned[kp.id];
     const odds = r.odds;
-    const prizes = `<div class="rc-prizes"><span class="${hasPrize ? 'got' : ''}">${hasPrize ? '✓' : '○'} ${esc(prize.name)}</span><span class="${hasKp ? 'got' : ''}">${hasKp ? '✓' : '○'} ${esc(kp.name)}</span></div>`;
+    const prizes = `<div class="rc-prizes"><span class="${hasPrize ? 'got' : ''}">${hasPrize ? `✓ ${esc(prize.name)}` : '○ Mystery prize'}</span><span class="${hasKp ? 'got' : ''}">${hasKp ? `✓ ${esc(kp.name)}` : '○ Mystery keepsake'}</span></div>`;
     html += `<div class="cow-card rare tier-${r.tier} ${n ? '' : 'unmet'}"><span class="tier-badge t-${r.tier}">${t.label}</span>${cowSVG(r)}<div class="name">${n ? esc(r.name) : '???'}</div>
       <div class="sub">${n ? `Visits: ${n} · Pats: ${p}. About 1 in ${odds} customers. Tips an extra ${moneyExact(rareTip(r.id))}. Every pat gives +${t.patHearts} bonus hearts. ${esc(r.blurb)}` : `A ${t.label.toLowerCase()} visitor, about 1 in ${odds} customers. Keep your shop open!`}</div>${prizes}</div>`;
   }
@@ -589,8 +591,6 @@ function renderCowlection() {
     html += `<div class="cow-card regular ${got ? '' : 'unmet'}"><div class="reg-art">${cowSVG(c)}<span class="reg-cup">${cupSVG(['espresso', 'milk'], r.art)}</span></div><div class="name">${got ? esc(c.name) : '???'}</div>
       <div class="sub">${got ? `Café regular! Served ${n} times.` : `${n} of ${REGULAR_CARD_AT} favourite drinks served`}</div></div>`;
   }
-  html += `</div><div class="cow-grid">`;
-  html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
   html += `</div><div class="stats">
     <div>Books sold: <b>${s.totals.sales.toLocaleString()}</b></div><div>Cows served: <b>${s.totals.cows.toLocaleString()}</b></div>
     <div>Pats given: <b>${s.totals.pats.toLocaleString()}</b></div><div>Perfect picks: <b>${s.totals.perfect}</b></div>
