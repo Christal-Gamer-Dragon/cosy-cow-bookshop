@@ -1,13 +1,14 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612052315';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612052315';
-import { furnitureSVG } from './art.js?v=202612052315';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612052315';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612052315';
-import { play } from './audio.js?v=202612052315';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612052315';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612052315';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612052315';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060014';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060014';
+import { furnitureSVG } from './art.js?v=202612060014';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612060014';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060014';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612060014';
+import { play } from './audio.js?v=202612060014';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060014';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612060014';
+import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060014';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -150,7 +151,7 @@ function itemRow(f) {
   const owned = s.apartment.owned[f.id] || 0;
   return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-    ${f.secret ? `<span class="secret-tag">${f.cafeDay ? `Café day ${f.cafeDay}` : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
+    ${f.secret ? `<span class="secret-tag">${f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
 }
 
 // The pedestal shows whichever spirit the player picked.
@@ -360,9 +361,9 @@ export function renderAptPanel() {
     html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
-      html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${it.fair && !has ? 'locked' : ''}" data-surface="${it.id}">
+      html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${(it.fair || it.rareCow) && !has ? 'locked' : ''}" data-surface="${it.id}">
         <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>
-        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : `${ico('heart')} ${it.hearts}`}</div></button>`;
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : it.rareCow ? prizeLock(it.rareCow) : `${ico('heart')} ${it.hearts}`}</div></button>`;
     }
     html += '</div>';
   }
@@ -413,7 +414,7 @@ export function bindApartment() {
     } else if (b.dataset.surface) {
       const kind = decorKind;
       const it = (kind === 'wall' ? WALLPAPERS : FLOORS).find((x) => x.id === b.dataset.surface);
-      if (!buySurface(kind, b.dataset.surface)) toast(it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in the shop's Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
+      if (!buySurface(kind, b.dataset.surface)) toast(it && it.rareCow ? prizeHint(it.rareCow) : it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in the shop's Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
     }
   });
   $('#flipBtn').addEventListener('click', () => {

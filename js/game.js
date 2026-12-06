@@ -1,10 +1,11 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612052315';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612052315';
-import { saveNow, safetyBackup } from './save.js?v=202612052315';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612052315';
-import { toast, confetti, money } from './ui.js?v=202612052315';
-import { play } from './audio.js?v=202612052315';
+import * as E from './economy.js?v=202612060014';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612060014';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612060014';
+import { saveNow, safetyBackup } from './save.js?v=202612060014';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612060014';
+import { toast, confetti, money } from './ui.js?v=202612060014';
+import { play } from './audio.js?v=202612060014';
 
 export const G = {
   state: null,
@@ -98,6 +99,37 @@ export function pat() {
   if (s.patsToday.count <= 30) addReview(E.REVIEW.pat);
   changed('hearts');
   return heart;
+}
+
+// Patting a Rare or Legendary cow: bonus hearts every time, her own wallpaper or floor the first time,
+// and her keepsake decoration (Legendary: right away; Rare: a 30% chance on later pats).
+export function patRare(id) {
+  const s = G.state;
+  const cow = RARE_COWS.find((r) => r.id === id);
+  if (!cow) return null;
+  const tier = TIERS[cow.tier] || TIERS.rare;
+  if (!s.rarePats) s.rarePats = {};
+  const first = !s.rarePats[id];
+  s.rarePats[id] = (s.rarePats[id] || 0) + 1;
+  s.hearts += tier.patHearts;
+  const out = { hearts: tier.patHearts, tier: cow.tier, surface: null, keepsake: null };
+  const prize = RARE_PRIZES[id];
+  if (prize) {
+    const key = prize.kind === 'wall' ? 'ownedWalls' : 'ownedFloors';
+    if (!s.apartment[key].includes(prize.id)) { s.apartment[key].push(prize.id); out.surface = prize; }
+  }
+  const kp = KEEPSAKES.find((k) => k.keepsake === id);
+  const legendary = cow.tier === 'legendary';
+  if (kp && !s.apartment.owned[kp.id] && (legendary || (!first && Math.random() < tier.keepsake))) {
+    s.apartment.owned[kp.id] = 1;
+    if (!s.secrets) s.secrets = {};
+    if (!s.secrets.keepsakes) s.secrets.keepsakes = Date.now();
+    out.keepsake = kp;
+  }
+  save();
+  changed('hearts');
+  changed('apartment');
+  return out;
 }
 
 export function unlockShelf(id) {
@@ -259,7 +291,7 @@ export function buySurface(kind, id, where = 'room') {
   const ownedKey = kind === 'wall' ? 'ownedWalls' : 'ownedFloors';
   const item = list.find((x) => x.id === id);
   if (!item) return false;
-  if (item.fair && !s.apartment[ownedKey].includes(id)) return false;
+  if ((item.fair || item.rareCow) && !s.apartment[ownedKey].includes(id)) return false;
   if (!s.apartment[ownedKey].includes(id)) {
     const cost = where === 'shop' ? E.shopLookHearts(item) : item.hearts;
     if (s.hearts < cost) return false;

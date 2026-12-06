@@ -1,14 +1,15 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612052315';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612052315';
-import { TV_ROOM } from './axolotl.js?v=202612052315';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612052315';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612052315';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612052315';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612052315';
-import { BEDS } from './beds.js?v=202612052315';
-import { PET_BEDS } from './pets.js?v=202612052315';
-import { PEDESTAL } from './spirits.js?v=202612052315';
-import { WINDOWS3 } from './windows3.js?v=202612052315';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060014';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060014';
+import { TV_ROOM } from './axolotl.js?v=202612060014';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060014';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612060014';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060014';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060014';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060014';
+import { BEDS } from './beds.js?v=202612060014';
+import { PET_BEDS } from './pets.js?v=202612060014';
+import { PEDESTAL } from './spirits.js?v=202612060014';
+import { WINDOWS3 } from './windows3.js?v=202612060014';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -48,16 +49,17 @@ export const COWS = [
 ];
 
 // Rare visitors: they turn up now and then and leave a few extra hearts.
+// tier: 'rare' (about 1 in 40 customers each) or 'legendary' (about 1 in 100 to 170).
 export const RARE_COWS = [
-  { id: 'highland', name: 'Highland Cow', rare: true, chance: 0.03, hearts: 5,
+  { id: 'highland', name: 'Highland Cow', rare: true, tier: 'rare', chance: 0.025, hearts: 2,
     blurb: 'Wandered down from the hills in a flower crown. Very fluffy, very polite.' },
-  { id: 'cloud', name: 'Cloud Cow', rare: true, chance: 0.025, hearts: 6,
+  { id: 'cloud', name: 'Cloud Cow', rare: true, tier: 'rare', chance: 0.025, hearts: 2,
     blurb: 'Floats in on a puff of cloud and leaves a tiny rainbow behind.' },
-  { id: 'bee', name: 'Bumble Cow', rare: true, chance: 0.025, hearts: 6,
+  { id: 'bee', name: 'Bumble Cow', rare: true, tier: 'rare', chance: 0.025, hearts: 2,
     blurb: 'Hums while she reads and always smells a little of honey.' },
-  { id: 'marigold', name: 'Marigold Cow', rare: true, chance: 0.02, hearts: 8,
+  { id: 'marigold', name: 'Marigold Cow', rare: true, tier: 'legendary', chance: 0.01, hearts: 5,
     blurb: 'Arrives in a crown of marigolds that never wilt, humming a soft song for someone she misses.' },
-  { id: 'golden', name: 'Golden Cow', rare: true, chance: 0.008, hearts: 20,
+  { id: 'golden', name: 'Golden Cow', rare: true, tier: 'legendary', chance: 0.006, hearts: 8,
     blurb: 'The rarest visitor of all. Some say she brings good luck to the whole shop.' },
 ];
 
@@ -203,6 +205,7 @@ export const FURNITURE = [
   ...GOLDEN,
   TV_ROOM,
   ...CAFE_DECOR,
+  ...KEEPSAKES,
 ];
 
 export const SETS = [
@@ -214,6 +217,7 @@ export const SETS = [
   ...SETS_RB,
   ...SETS_GD,
   ...SETS_CAFE,
+  ...SETS_KP,
 ];
 
 export const WALLPAPERS = [
@@ -237,6 +241,10 @@ export const WALLPAPERS = [
   // Book Fair prizes. You can't buy these, you win them by hosting fairs.
   { id: 'fair-bunting', name: 'Book Fair bunting', hearts: 0, fair: 1 },
   { id: 'fair-stars', name: 'Golden fair stars', hearts: 0, fair: 3 },
+  // Rare cow prizes. Pat the cow to win her wallpaper.
+  { id: 'rc-tartan', name: 'Highland tartan', hearts: 0, rareCow: 'highland' },
+  { id: 'rc-clouds', name: 'Cloud nine', hearts: 0, rareCow: 'cloud' },
+  { id: 'rc-marigold', name: 'Marigold garden', hearts: 0, rareCow: 'marigold' },
 ];
 
 export const FLOORS = [
@@ -255,6 +263,8 @@ export const FLOORS = [
   { id: 'katrina-ebony-blue', name: 'Katrina inkwood planks (blue-black)', hearts: 20 },
   { id: 'stardust', name: 'Stardust carpet', hearts: 25 },
   { id: 'fair-ribbon', name: 'Prize ribbon checker', hearts: 0, fair: 2 },
+  { id: 'rc-honeycomb', name: 'Honeycomb tiles', hearts: 0, rareCow: 'bee' },
+  { id: 'rc-goldleaf', name: 'Gold leaf parquet', hearts: 0, rareCow: 'golden' },
 ];
 
 // Words for cloud codes. Four of these plus four digits make a code that is hard to guess.

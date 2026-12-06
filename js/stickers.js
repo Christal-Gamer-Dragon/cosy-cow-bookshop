@@ -1,13 +1,14 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612052315';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612052315';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612052315';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612052315';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612052315';
-import { CAL_ART } from './calendar.js?v=202612052315';
-import { FAIR_ICON } from './shop.js?v=202612052315';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612052315';
-import { play } from './audio.js?v=202612052315';
+import { G, save, changed, addReview, E } from './game.js?v=202612060014';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612060014';
+import { KEEPSAKES } from './rarecows.js?v=202612060014';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612060014';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612060014';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612060014';
+import { CAL_ART } from './calendar.js?v=202612060014';
+import { FAIR_ICON } from './shop.js?v=202612060014';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612060014';
+import { play } from './audio.js?v=202612060014';
 
 const OUT = '#6b4a3f';
 // Put any svg inside the sticker at a given box.
@@ -27,7 +28,12 @@ export const STICKERS = [
   { id: 'pats', name: 'Gentle hooves', goal: 'Pat cows 500 times', bg: '#ffe1ec', art: () => big(ICONS.heart), prog: (s) => [s.totals.pats, 500], hearts: 15 },
   { id: 'allcows', name: 'Herd friends', goal: 'Meet every kind of shop cow', bg: '#dff3e6', art: () => emb(cowSVG(COWS[0]), 8, 8, 44, 44), prog: (s) => [COWS.filter((c) => s.cowsMet[c.id]).length, COWS.length], hearts: 25 },
   { id: 'rare', name: 'Lucky day', goal: 'Meet a rare cow', bg: '#e6e0ff', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'cloud') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => s.cowsMet[r.id]).length, 1], hearts: 10 },
-  { id: 'allrare', name: 'Rare collector', goal: 'Meet every rare cow', bg: '#fff1c4', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'golden') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => s.cowsMet[r.id]).length, RARE_COWS.length], hearts: 50 },
+  { id: 'allrare', name: 'Rare collector', goal: 'Meet every Rare and Legendary cow', bg: '#fff1c4', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'golden') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => s.cowsMet[r.id]).length, RARE_COWS.length], hearts: 50 },
+  { id: 'rarepat', name: 'Gentle with rares', goal: 'Pat a Rare cow', bg: '#e6e0ff', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'bee') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => r.tier === 'rare' && (s.rarePats || {})[r.id]).length, 1], hearts: 10 },
+  { id: 'legendpat', name: 'Touched a legend', goal: 'Pat a Legendary cow', bg: '#fff1c4', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'marigold') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => r.tier === 'legendary' && (s.rarePats || {})[r.id]).length, 1], hearts: 25 },
+  { id: 'allrarepat', name: 'Best of friends', goal: 'Pat every Rare and Legendary cow', bg: '#ffe1ec', art: () => emb(cowSVG(RARE_COWS.find((r) => r.id === 'highland') || RARE_COWS[0]), 8, 8, 44, 44), prog: (s) => [RARE_COWS.filter((r) => (s.rarePats || {})[r.id]).length, RARE_COWS.length], hearts: 50 },
+  { id: 'rarefan', name: 'Super fan', goal: 'Pat Rare or Legendary cows 25 times', bg: '#dff3e6', art: () => big(ICONS.heart), prog: (s) => [Object.values(s.rarePats || {}).reduce((a, b) => a + b, 0), 25], hearts: 30 },
+  { id: 'keepsakes', name: 'Treasure keeper', goal: 'Collect every rare cow keepsake', bg: '#fff1c4', art: () => emb(furnitureSVG('kp-golden'), 10, 8, 40, 44), prog: (s) => [KEEPSAKES.filter((k) => s.apartment.owned[k.id]).length, KEEPSAKES.length], hearts: 40 },
   { id: 'perfect', name: 'Book matchmaker', goal: 'Give 25 perfect recommendations', bg: '#dceaff', art: () => emb(cowSVG(CURIOUS), 8, 8, 44, 44), prog: (s) => [s.totals.perfect, 25], hearts: 20 },
   { id: 'shelves', name: 'Full house', goal: 'Unlock every shelf', bg: '#f3e6d6', art: () => big(ICONS.books), test: allShelves, prog: (s) => [SHELVES.filter((sh) => E.isUnlocked(s, sh.id)).length, SHELVES.length], hearts: 20 },
   { id: 'star5', name: 'Five-star shop', goal: 'Reach 5 stars', bg: '#fff1c4', art: () => big(ICONS.star), prog: (s) => [E.starInfo(s.reviewPoints).stars, 5], hearts: 20 },

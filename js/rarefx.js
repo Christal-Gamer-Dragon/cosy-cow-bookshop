@@ -16,9 +16,9 @@ export const RARE_FX = {
     html: `<div class="rfx-rainbow">${rainbow}</div><div class="rfx-trail">${[0, 1, 2].map((i) => `<i style="--i:${i}">${puff}</i>`).join('')}</div>` },
   bee: { tip: 1.5, burst: ['#ffd34d', '#ffffff', '#ffb36b'],
     html: `<div class="rfx-orbit bees">${[0, 1].map((i) => `<i style="--i:${i}">${bee}</i>`).join('')}</div>` },
-  marigold: { tip: 2, burst: ['#f59a2a', '#ffc44d', '#e06b99'],
+  marigold: { tip: 3, burst: ['#f59a2a', '#ffc44d', '#e06b99'],
     html: `<div class="rfx-fall">${[0, 1, 2, 3, 4].map((i) => `<i style="--i:${i}">${petal(i % 2 ? '#f59a2a' : '#ffc44d')}</i>`).join('')}</div><div class="rfx-glow marigold"></div>` },
-  golden: { tip: 3, burst: ['#ffe07a', '#fff3a6', '#f7c948', '#ffffff'], lucky: true,
+  golden: { tip: 5, burst: ['#ffe07a', '#fff3a6', '#f7c948', '#ffffff'], lucky: true,
     html: `<div class="rfx-beam"></div><div class="rfx-glow golden"></div><div class="rfx-orbit sparks">${[0, 1, 2, 3].map((i) => `<i style="--i:${i}">${star(i % 2 ? '#fff' : '#ffe07a')}</i>`).join('')}</div>` },
 };
 export const rareTip = (id) => (RARE_FX[id] ? RARE_FX[id].tip : 0);

@@ -1082,3 +1082,43 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes rfxBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(60px) scale(1.1); } }
 .rfx-burst i svg { width: 100%; height: 100%; display: block; }
 .floater.rare-tip { color: #c98a00; font-weight: 800; text-shadow: 0 1px 0 #fff, 0 0 6px #fff3a6; white-space: nowrap; }
+
+/* Rare and Legendary cows */
+.cow .tier-tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font: 800 9px/1 var(--head); padding: 2px 6px; border-radius: 99px; color: #fff; white-space: nowrap; pointer-events: none; z-index: 2; border: 1.5px solid var(--line); }
+.tier-tag.t-rare, .tier-badge.t-rare { background: #8f7ad8; }
+.tier-tag.t-legendary, .tier-badge.t-legendary { background: linear-gradient(90deg, #f7c948, #e08a2a, #f7c948); background-size: 200% 100%; animation: tierShine 2.4s linear infinite; }
+@keyframes tierShine { to { background-position: -200% 0; } }
+.cow.tier-legendary .body { filter: drop-shadow(0 0 6px #ffd36e); }
+.tier-badge { display: inline-block; font: 800 10px/1 var(--head); color: #fff; padding: 3px 8px; border-radius: 99px; margin-bottom: 2px; border: 1.5px solid var(--line); }
+.cow-card.rare.tier-rare { background: #f1edff; box-shadow: inset 0 0 0 2px #b9a3ec; }
+.cow-card.rare.tier-legendary { background: linear-gradient(160deg, #fff7d6, #ffe6b0); box-shadow: inset 0 0 0 2px #e0a93a, 0 0 10px rgba(247, 201, 72, .45); }
+.cow-card.unmet .tier-badge { filter: none; }
+.rc-prizes { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 10.5px; text-align: left; background: rgba(255, 255, 255, .7); border-radius: 8px; padding: 4px 6px; }
+.rc-prizes span { opacity: .65; }
+.rc-prizes span.got { opacity: 1; color: #2f7a4f; font-weight: 700; }
+.sw.big-sw { width: 120px; height: 90px; border-radius: 16px; border: 3px solid var(--line); margin: 0 auto; }
+.wp-rc-tartan {
+  background-color: #b7465a;
+  background-image: linear-gradient(90deg, rgba(47, 107, 79, .55) 0 10px, transparent 10px 30px, rgba(47, 107, 79, .55) 30px 34px, transparent 34px), linear-gradient(rgba(47, 107, 79, .55) 0 10px, transparent 10px 30px, rgba(47, 107, 79, .55) 30px 34px, transparent 34px), linear-gradient(90deg, transparent 19px, #ffd36e 19px 20px, transparent 20px), linear-gradient(transparent 19px, #ffd36e 19px 20px, transparent 20px);
+  background-size: 40px 40px;
+}
+.wp-rc-clouds {
+  background-color: #cfe6ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='70'%3E%3Cpath d='M8 30 q0-9 10-9 q4-7 12-5 q8-4 12 4 q9 0 9 9 q0 7-8 7 H15 q-7 0-7-6Z' fill='%23fff'/%3E%3Cpath d='M50 58 q0-6 7-6 q3-5 9-3 q6-2 8 3 q6 0 6 6 q0 5-6 5 H55 q-5 0-5-5Z' fill='%23fff' opacity='.9'/%3E%3Cpath d='M58 22 q8-10 16 0' stroke='%23ff8fb1' stroke-width='2' fill='none'/%3E%3Cpath d='M60 22 q6-7 12 0' stroke='%23ffd36e' stroke-width='2' fill='none'/%3E%3Cpath d='M62 22 q4-4 8 0' stroke='%239fd8c4' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-size: 80px 70px;
+}
+.wp-rc-marigold {
+  background-color: #fff3dc;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='%23f39c33'%3E%3Ccircle cx='15' cy='11' r='4'/%3E%3Ccircle cx='19' cy='15' r='4'/%3E%3Ccircle cx='15' cy='19' r='4'/%3E%3Ccircle cx='11' cy='15' r='4'/%3E%3C/g%3E%3Ccircle cx='15' cy='15' r='3.4' fill='%23e9741f'/%3E%3Cpath d='M15 21 q-2 8 2 14' stroke='%236fae6a' stroke-width='1.6' fill='none'/%3E%3Cg fill='%23ffc04d'%3E%3Ccircle cx='45' cy='38' r='3.4'/%3E%3Ccircle cx='48' cy='41' r='3.4'/%3E%3Ccircle cx='45' cy='44' r='3.4'/%3E%3Ccircle cx='42' cy='41' r='3.4'/%3E%3C/g%3E%3Ccircle cx='45' cy='41' r='2.8' fill='%23e9741f'/%3E%3Ccircle cx='40' cy='12' r='1.4' fill='%23f7c948'/%3E%3Ccircle cx='12' cy='48' r='1.4' fill='%23f7c948'/%3E%3C/svg%3E");
+  background-size: 60px 60px;
+}
+.fl-rc-honeycomb {
+  background-color: #f7c948;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='24'%3E%3Cpath d='M0 12 L7 0 H21 L28 12 L21 24 H7Z M28 12 H42' fill='%23ffd76a' stroke='%23d9962a' stroke-width='2'/%3E%3C/svg%3E");
+  background-size: 42px 24px;
+}
+.fl-rc-goldleaf {
+  background-color: #e8b64a;
+  background-image: linear-gradient(45deg, #f7d77a 25%, transparent 25%, transparent 75%, #f7d77a 75%), linear-gradient(-45deg, #d9962a 25%, transparent 25%, transparent 75%, #d9962a 75%), radial-gradient(#fff6 1px, transparent 1.6px);
+  background-size: 28px 28px, 28px 28px, 9px 9px;
+}
