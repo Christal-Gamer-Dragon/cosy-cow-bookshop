@@ -1,11 +1,11 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062128';
-import { COWS, FURNITURE } from './data.js?v=202612062128';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062128';
-import { money, esc, confetti } from './ui.js?v=202612062128';
-import { play } from './audio.js?v=202612062128';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062128';
+import { G, save, changed, earn, E } from './game.js?v=202612062140';
+import { COWS, FURNITURE } from './data.js?v=202612062140';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062140';
+import { money, esc, confetti } from './ui.js?v=202612062140';
+import { play } from './audio.js?v=202612062140';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062140';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -199,7 +199,7 @@ export function roomHTML(L, { cls = '', selCell = -1 } = {}) {
     const p = L.pieces.find((x) => x.r === r && x.c === c); const i = r * L.w + c;
     cells.push(`<button class="dz-cell ${p ? 'full' : ''} ${selCell === i ? 'sel' : ''}" data-cell="${i}">${p ? `<span class="${p.flip ? 'flip' : ''}">${furnitureSVG(p.id, COWS)}</span>` : ''}</button>`);
   }
-  return `<div class="dz-grid2 ${cls}" style="grid-template-columns:repeat(${L.w},1fr)"><div class="dz-bg"><div class="dz-wall wp-${L.wall}"></div><div class="dz-floor fl-${L.floor}"></div></div>${cells.join('')}</div>`;
+  return `<div class="dz-grid2 ${cls}" style="grid-template-columns:repeat(${L.w},1fr);grid-template-rows:repeat(${L.h},1fr);aspect-ratio:${L.w}/${L.h}"><div class="dz-bg"><div class="dz-wall wp-${L.wall}"></div><div class="dz-floor fl-${L.floor}"></div></div>${cells.join('')}</div>`;
 }
 
 function briefHTML(b, c) {
