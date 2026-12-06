@@ -1,9 +1,9 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612062046';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612062046';
-import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612062046';
-import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612062046';
-import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612062046';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612062056';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612062056';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612062056';
+import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612062056';
+import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612062056';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -114,10 +114,12 @@ export const TREATS = [
   { id: 'berry-milk', name: 'Strawberry milk', coins: 60, hearts: 3 },
   { id: 'honey-cookie', name: 'Honey paw cookie', coins: 90, hearts: 4 },
   { id: 'pupcake', name: 'Party pupcake', coins: 150, hearts: 6 },
+  { id: 'lifesaver', name: 'Lifesaver Candy', coins: 75, hearts: 3 },
 ];
 const T = '#6b4a3f';
 const ts = (w = 2) => `stroke="${T}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const TREAT_ART = {
+  lifesaver: () => `<svg viewBox="0 0 48 40"><circle cx="24" cy="21" r="14" fill="#fff" ${ts()}/>${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M24 21 L${(24 + 14 * Math.cos(k * Math.PI / 3)).toFixed(1)} ${(21 + 14 * Math.sin(k * Math.PI / 3)).toFixed(1)} A14 14 0 0 1 ${(24 + 14 * Math.cos((k + 0.5) * Math.PI / 3)).toFixed(1)} ${(21 + 14 * Math.sin((k + 0.5) * Math.PI / 3)).toFixed(1)}Z" fill="#ff5c7a"/>`).join('')}<circle cx="24" cy="21" r="14" fill="none" ${ts()}/><circle cx="24" cy="21" r="5.5" fill="#fff8f0" ${ts(1.8)}/><path d="M15 12 q3 -3 7 -3.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
   'bone-biscuit': () => `<svg viewBox="0 0 48 40"><path d="M10 14 a6 6 0 1 1 8 -4 H30 a6 6 0 1 1 8 4 a6 6 0 1 1 -8 8 H18 a6 6 0 1 1 -8 -8Z" transform="translate(0 6)" fill="#f2c27e" ${ts()}/><circle cx="20" cy="22" r="1.4" fill="#c98b56"/><circle cx="28" cy="20" r="1.4" fill="#c98b56"/><path d="M22 26 Q24 28 26 26" stroke="${T}" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`,
   'fish-cracker': () => `<svg viewBox="0 0 48 40"><path d="M6 20 Q18 6 32 14 L42 8 L40 20 L42 32 L32 26 Q18 34 6 20Z" fill="#ffb35c" ${ts()}/><circle cx="14" cy="18" r="2" fill="${T}"/><path d="M20 14 Q23 20 20 26 M25 15 Q28 20 25 25" stroke="#e08a3a" stroke-width="1.6" fill="none"/><ellipse cx="11" cy="23" rx="2.4" ry="1.4" fill="#ff8fab" opacity=".6"/></svg>`,
   'berry-milk': () => `<svg viewBox="0 0 48 40"><path d="M16 8 H32 V12 L35 18 V36 H13 V18 L16 12Z" fill="#ffd6e2" ${ts()}/><path d="M13 22 H35" stroke="#fff" stroke-width="2.4"/><path d="M22 28 a3 3 0 0 1 4 -3 a3 3 0 0 1 2 5 l-3 3 l-3 -3Z" fill="#ff6b8b"/><path d="M28 8 L32 1" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/><rect x="16" y="6" width="16" height="4" rx="1.5" fill="#ff8fb1" ${ts(1.6)}/></svg>`,
@@ -134,6 +136,7 @@ export const PET_BEDS = [
   { id: 'petbed-cloud', name: 'Cloud pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 35, w: 16 },
   { id: 'petbed-teacup', name: 'Teacup pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 40, w: 15 },
   { id: 'petbed-bowl', name: 'Bubble bowl axolotl bed', set: null, group: 'petbeds', kind: 'floor', hearts: 35, w: 15 },
+  { id: 'petbed-stretcher', name: 'ER stretcher pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 45, w: 17 },
   { id: 'petbed-gothic', name: 'Gothic bat-wing pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 45, w: 17 },
 ];
 const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3" fill="rgba(107,74,63,.16)"/>`;
@@ -144,6 +147,13 @@ export const PET_BED_ART = {
     <ellipse cx="40" cy="30" rx="30" ry="6" fill="#eaf8ff" ${st(2)}/><path d="M24 50 Q22 44 26 42 M30 52 Q30 46 33 44" stroke="#7cc47a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     <ellipse cx="44" cy="50" rx="7" ry="2.4" fill="#f2d9b0" ${st(1)}/>${[[50, 22, 2.4], [56, 14, 1.8], [46, 10, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".7" stroke="#7cc8f0" stroke-width="1"/>`).join('')}
     <path d="M18 34 Q20 46 28 50" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7" stroke-linecap="round"/></svg>`,
+  // Comfy between emergency calls: a little stretcher with a blanket, pillow and heart monitor.
+  'petbed-stretcher': () => `<svg viewBox="0 0 90 58">${sh(45, 54, 36)}
+    <path d="M14 40 L10 52 M76 40 L80 52 M30 40 L28 52 M60 40 L62 52" ${st(2)}/><circle cx="10" cy="53" r="2.6" fill="#9aa3b5" ${st(1.2)}/><circle cx="80" cy="53" r="2.6" fill="#9aa3b5" ${st(1.2)}/>
+    <rect x="8" y="34" width="74" height="8" rx="3" fill="#cfd6e2" ${st(2)}/><rect x="10" y="26" width="70" height="10" rx="4" fill="#fff" ${st(2)}/>
+    <path d="M30 26 Q52 22 78 26 V36 H30Z" fill="#ffc9d9" ${st(1.8)}/><path d="M42 26 V36 M54 25 V36 M66 25 V36" stroke="#ff9fbd" stroke-width="1.4"/>
+    <rect x="12" y="20" width="18" height="10" rx="5" fill="#fff" ${st(1.8)}/><path d="M52 31 h4 v-3 h3 v3 h4 v3 h-4 v3 h-3 v-3 h-4Z" fill="#ff5c7a"/>
+    <rect x="70" y="2" width="18" height="14" rx="3" fill="#3d4a5c" ${st(1.6)}/><path d="M72 10 h4 l2 -4 l2 7 l2 -3 h4" stroke="#8fe0a0" stroke-width="1.4" fill="none"/><path d="M79 16 V26" ${st(1.6)}/></svg>`,
   'petbed-gothic': () => `<svg viewBox="0 0 90 58">${sh(45, 54, 36)}
     <path d="M14 30 Q2 22 2 10 Q8 16 12 13 Q12 20 18 18 Q16 24 22 26Z M76 30 Q88 22 88 10 Q82 16 78 13 Q78 20 72 18 Q74 24 68 26Z" fill="#2e2236" ${ts(1.8)}/>
     <path d="M10 30 Q10 52 45 52 Q80 52 80 30 Q62 38 45 38 Q28 38 10 30Z" fill="#4a2a66" ${ts(2.4)}/>

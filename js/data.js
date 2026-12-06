@@ -1,18 +1,18 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612062046';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612062046';
-import { TV_ROOM } from './axolotl.js?v=202612062046';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612062046';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612062046';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612062046';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612062046';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612062046';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612062046';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612062046';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612062046';
-import { BEDS } from './beds.js?v=202612062046';
-import { PET_BEDS } from './pets.js?v=202612062046';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612062046';
-import { WINDOWS3 } from './windows3.js?v=202612062046';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612062056';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612062056';
+import { TV_ROOM } from './axolotl.js?v=202612062056';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612062056';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612062056';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612062056';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612062056';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612062056';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612062056';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612062056';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612062056';
+import { BEDS } from './beds.js?v=202612062056';
+import { PET_BEDS } from './pets.js?v=202612062056';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612062056';
+import { WINDOWS3 } from './windows3.js?v=202612062056';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
