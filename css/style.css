@@ -1374,3 +1374,22 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stack-card:has(.dz-review) { max-height: 82vh; overflow-y: auto; padding: 12px; }
 .stack-card:has(.dz-review) .dz-cow.big { width: 64px; }
 .dz-review { gap: 3px; } .dz-review small { font-size: 11px; }
+.wp-dzw-cosy { background: repeating-linear-gradient(90deg, #f6e3c8 0 18px, #f1d6b2 18px 36px); }
+.wp-dzw-floral { background: radial-gradient(circle at 12px 12px, #ffb3cf 4px, transparent 5px) 0 0 / 34px 34px, #fff3f6; }
+.wp-dzw-fruity { background: radial-gradient(circle, #ff9a7a 5px, transparent 6px) 0 0 / 30px 30px, #fff1dc; }
+.wp-dzw-cute { background: repeating-linear-gradient(45deg, #ffe1ec 0 12px, #fff 12px 24px); }
+.wp-dzw-dreamy { background: linear-gradient(#d9ccff, #ffd9ec); }
+.wp-dzw-fancy { background: repeating-linear-gradient(90deg, #f3e1b5 0 4px, #fff8e6 4px 26px); }
+.wp-dzw-starry { background: radial-gradient(circle, #fff6b0 1.5px, transparent 2.5px) 0 0 / 22px 22px, #2f3a6b; }
+.wp-dzw-spooky { background: repeating-linear-gradient(90deg, #4a3a5c 0 20px, #3d3050 20px 40px); }
+.fl-dzf-cosy { background: repeating-linear-gradient(90deg, rgba(107,74,63,.2) 0 2px, transparent 2px 30px), #c98a5a; }
+.fl-dzf-floral { background: repeating-conic-gradient(#d9f0d2 0 25%, #fff 0 50%) 0 0 / 28px 28px; }
+.fl-dzf-fruity { background: repeating-conic-gradient(#ffd6a8 0 25%, #fff3df 0 50%) 0 0 / 28px 28px; }
+.fl-dzf-cute { background: repeating-conic-gradient(#ffc9dc 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
+.fl-dzf-dreamy { background: linear-gradient(#e7ddff, #cdbdf5); }
+.fl-dzf-fancy { background: repeating-conic-gradient(#3d3050 0 25%, #f3ead6 0 50%) 0 0 / 30px 30px; }
+.fl-dzf-starry { background: linear-gradient(#26305a, #1b2244); }
+.fl-dzf-spooky { background: repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 2px, transparent 2px 28px), #5a4a42; }
+.dz-box.gold path { fill: #f6cf55; } .dz-gold { color: #b8860b; font-weight: 700; }
+.dz-coll .row { text-align: left; }
+.stack-card .btns.sub-row:has([data-coll]) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }

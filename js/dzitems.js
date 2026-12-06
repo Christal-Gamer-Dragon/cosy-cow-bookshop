@@ -15,3 +15,27 @@ export const DZ_ART = {
     <path d="M10 10 H34 Q34 32 22 34 Q10 32 10 10Z" fill="#f2c94c" ${st()}/><path d="M10 14 Q2 14 4 22 Q6 26 12 24 M34 14 Q42 14 40 22 Q38 26 32 24" fill="none" ${st(1.8)}/>
     <path d="M22 16 l2 4 4.4 .6 -3.2 3 .8 4.4 -4 -2.1 -4 2.1 .8 -4.4 -3.2 -3 4.4 -.6Z" fill="#fff8d6"/><path d="M22 34 V78" ${st(2.4)}/><rect x="12" y="78" width="20" height="7" rx="2" fill="#c98a5a" ${st(1.8)}/></svg>`,
 };
+
+// Client thank-you gifts: rare recoloured versions of home items, hidden until a client gives one.
+export const DZ_GIFTS = [
+  ['mabel', 'milk-bookcase', "Mabel's lavender bookcase", 250], ['mabel', 'cow-bed', "Mabel's quilted cow bed", 300],
+  ['pip', 'peach-armchair', "Pip's mint peach chair", 120], ['pip', 'strawberry-rug', "Pip's blueberry rug", 220],
+  ['bruno', 'cloud-bed', "Bruno's sunset cloud bed", 160], ['bruno', 'leaf-garland', "Bruno's autumn garland", 300],
+  ['clementine', 'pineapple-plant', "Clementine's golden pineapple", 30], ['clementine', 'muffin-table', "Clementine's tangerine table", 170],
+  ['barnaby', 'snowglobe-shelf', "Barnaby's ruby globe shelf", 150], ['barnaby', 'window-round', "Barnaby's reading window", 200],
+  ['rosalind', 'rb-arch', "Rosalind's pastel arch", 60], ['rosalind', 'fr-tree', "Rosalind's blossom tree", 280],
+  ['juniper', 'gd-lamp', "Juniper's rose lamp", 250], ['juniper', 'ct-teatable', "Juniper's plum tea table", 220],
+  ['nova', 'nebula-rug', "Nova's aurora rug", 120], ['nova', 'window-stargazer', "Nova's comet window", 180],
+  ['duchess', 'kp-cloud', "The Duchess's royal lamp", 230], ['duchess', 'rb-rug', "The Duchess's velvet rug", 90],
+].map(([gift, base, name, hue], i) => ({ id: `dzg-${gift}-${i % 2 + 1}`, gift, base, name, hue }));
+export function giftItems(FURN) {
+  return DZ_GIFTS.map((g) => { const b = FURN.find((f) => f.id === g.base) || {}; return { id: g.id, name: g.name, set: null, kind: b.kind || 'floor', w: b.w || 16, tags: b.tags, hearts: 0, once: true, hideUntil: 'dzgift', gift: g.gift }; });
+}
+export function giftArt(furnitureSVG) {
+  for (const g of DZ_GIFTS) DZ_ART[g.id] = () => furnitureSVG(g.base).replace(/(<svg[^>]*>)/, `$1<defs><filter id="f-${g.id}"><feColorMatrix type="hueRotate" values="${g.hue}"/></filter></defs><g filter="url(#f-${g.id})">`).replace(/<\/svg>\s*$/, '</g></svg>');
+}
+// Style collection rewards: a wallpaper and floor per style, hidden until the page is complete.
+export const DZ_STYLES = ['cosy', 'floral', 'fruity', 'cute', 'dreamy', 'fancy', 'starry', 'spooky'];
+const cap = (x) => x[0].toUpperCase() + x.slice(1);
+export const DZ_SWALLS = DZ_STYLES.map((s) => ({ id: 'dzw-' + s, name: cap(s) + ' studio wallpaper', hearts: 0, dzprize: true }));
+export const DZ_SFLOORS = DZ_STYLES.map((s) => ({ id: 'dzf-' + s, name: cap(s) + ' studio floor', hearts: 0, dzprize: true }));

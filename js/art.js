@@ -1,20 +1,20 @@
-import { F2 } from './furniture2.js?v=202612062257';
-import { F3 } from './furniture3.js?v=202612062257';
-import { SG } from './stargaze.js?v=202612062257';
-import { BED_ART } from './beds.js?v=202612062257';
-import { PET_BED_ART } from './pets.js?v=202612062257';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612062257';
-import { WIN3_ART } from './windows3.js?v=202612062257';
-import { RB_ART } from './rainbow.js?v=202612062257';
-import { GD_ART } from './golden.js?v=202612062257';
-import { TV_ART } from './axolotl.js?v=202612062257';
-import { CAFE_ART } from './cafeprizes.js?v=202612062257';
-import { KP_ART } from './rarecows.js?v=202612062257';
-import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612062257';
-import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612062257';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612062257';
-import { FL_ART } from './floral.js?v=202612062257';
-import { DZ_ART } from './dzitems.js?v=202612062257';
+import { F2 } from './furniture2.js?v=202612062326';
+import { F3 } from './furniture3.js?v=202612062326';
+import { SG } from './stargaze.js?v=202612062326';
+import { BED_ART } from './beds.js?v=202612062326';
+import { PET_BED_ART } from './pets.js?v=202612062326';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612062326';
+import { WIN3_ART } from './windows3.js?v=202612062326';
+import { RB_ART } from './rainbow.js?v=202612062326';
+import { GD_ART } from './golden.js?v=202612062326';
+import { TV_ART } from './axolotl.js?v=202612062326';
+import { CAFE_ART } from './cafeprizes.js?v=202612062326';
+import { KP_ART } from './rarecows.js?v=202612062326';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612062326';
+import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612062326';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612062326';
+import { FL_ART } from './floral.js?v=202612062326';
+import { DZ_ART, giftArt } from './dzitems.js?v=202612062326';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -296,3 +296,5 @@ export const ICONS = {
   gear: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5 a3.5 3.5 0 1 0 0.01 0Z" fill="none" stroke="${OUT}" stroke-width="2"/><path d="M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M4.9 4.9 l2.1 2.1 M17 17 l2.1 2.1 M4.9 19.1 l2.1 -2.1 M17 7 l2.1 -2.1" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   door: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V8 a6 6 0 0 1 12 0 V21Z" fill="#f7a8c4" stroke="${OUT}" stroke-width="2"/><circle cx="15" cy="14" r="1.2" fill="${OUT}"/></svg>`,
 };
+
+giftArt(furnitureSVG);

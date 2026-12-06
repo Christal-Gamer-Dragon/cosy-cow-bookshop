@@ -1,16 +1,16 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612062257';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062257';
-import { KEEPSAKES } from './rarecows.js?v=202612062257';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062257';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062257';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062257';
-import { CAL_ART } from './calendar.js?v=202612062257';
-import { FAIR_ICON } from './shop.js?v=202612062257';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062257';
-import { play } from './audio.js?v=202612062257';
-import { flowerSVG } from './garden.js?v=202612062257';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062257';
+import { G, save, changed, addReview, E } from './game.js?v=202612062326';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062326';
+import { KEEPSAKES } from './rarecows.js?v=202612062326';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062326';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062326';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062326';
+import { CAL_ART } from './calendar.js?v=202612062326';
+import { FAIR_ICON } from './shop.js?v=202612062326';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062326';
+import { play } from './audio.js?v=202612062326';
+import { flowerSVG } from './garden.js?v=202612062326';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062326';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -102,6 +102,12 @@ export const STICKERS = [
   { id: 'dzbonus10', name: 'Above and beyond', goal: 'Complete 10 bonus objectives', bg: '#ffe1ec', art: () => big(ICONS.star), prog: (s) => [dz(s).bonuses || 0, 10], hearts: 15 },
   { id: 'dz50', name: 'Busy studio', goal: 'Design 50 rooms', bg: '#dff3e6', art: () => emb(furnitureSVG('teacup-chair', COWS), 9, 10, 42, 40), prog: (s) => [dz(s).rooms, 50], hearts: 30 },
   { id: 'dzstars250', name: 'Design legend', goal: 'Earn 250 stars in Room Designer', bg: '#fff1c4', art: () => emb(furnitureSVG('dz-trophy', COWS), 9, 10, 42, 40), prog: (s) => [dz(s).stars, 250], hearts: 50 },
+  { id: 'dzminimal', name: 'Minimalist', goal: 'Get 5 stars using 4 or fewer pieces', bg: '#f3f0ea', art: () => big(ICONS.star), prog: (s) => [dz(s).minimal || 0, 1], hearts: 15 },
+  { id: 'dztoss100', name: 'Toss master', goal: 'Toss 100 items from the box', bg: '#dff3e6', art: () => big(ICONS.star), prog: (s) => [dz(s).tossed || 0, 100], hearts: 15 },
+  { id: 'dzmatchy', name: 'Matchy matchy', goal: 'Design a room where every piece shares a colour', bg: '#ffe1ec', art: () => big(ICONS.star), prog: (s) => [dz(s).matchy || 0, 1], hearts: 15 },
+  { id: 'dzgold', name: 'Golden touch', goal: 'Unpack a golden box', bg: '#fff1c4', art: () => big(ICONS.starSuper), prog: (s) => [dz(s).golds || 0, 1], hearts: 15 },
+  ...[['mabel', 'Granny Mabel'], ['pip', 'Pip'], ['bruno', 'Sleepy Bruno'], ['clementine', 'Clementine'], ['barnaby', 'Barnaby Bookworm'], ['rosalind', 'Rosalind'], ['juniper', 'Juniper'], ['nova', 'Nova'], ['duchess', 'Duchess Moolinda']].map(([c, n]) => (
+    { id: 'dzbff-' + c, name: 'Best friends: ' + n, goal: `Make ${n} very happy 5 times`, bg: '#e6e0ff', art: () => emb(furnitureSVG('dzg-' + c + '-2', COWS), 9, 10, 42, 40), prog: (s) => [(dz(s).happy || {})[c] || 0, 5], hearts: 20 })),
   { id: 'rich', name: 'Cream of the crop', goal: 'Earn $100,000 in total', bg: '#fff1c4', art: () => big(ICONS.coin), prog: (s) => [Math.floor(s.totals.earned), 100000], hearts: 30 },
 ];
 const REVIEW_PER_STICKER = 25;

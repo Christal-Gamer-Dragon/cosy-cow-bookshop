@@ -1,11 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062257';
-import { COWS, FURNITURE } from './data.js?v=202612062257';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062257';
-import { money, esc, confetti } from './ui.js?v=202612062257';
-import { play } from './audio.js?v=202612062257';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062257';
+import { G, save, changed, earn, E } from './game.js?v=202612062326';
+import { COWS, FURNITURE } from './data.js?v=202612062326';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062326';
+import { money, esc, confetti } from './ui.js?v=202612062326';
+import { play } from './audio.js?v=202612062326';
+import { DZ_STYLES } from './dzitems.js?v=202612062326';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062326';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -117,11 +118,12 @@ export function makeBrief(client, rnd = Math.random) {
   const must = [...(client.must || [])];
   while (must.length < (client.must ? client.must.length : nMust)) { const t = pk(MUST_TYPES); if (!must.includes(t)) must.push(t); }
   if (client.vip && must.length < 2) must.push(pk(MUST_TYPES.filter((t) => !must.includes(t))));
-  const like = { color: pk(COLORS), style: pk(client.styles) };
+  const like = { color: pk(COLORS), style: rnd() < 0.35 ? pk(DZ_STYLES) : pk(client.styles) };
+  if (!client.vip && must.length < 2 && rnd() < 0.35) must.push(pk(MUST_TYPES.filter((t) => !must.includes(t))));
   let dislike = null;
   if (client.clutter) dislike = { kind: 'clutter', v: 6, text: 'clutter (more than 6 pieces)' };
   else if (client.diff >= 2 && rnd() < 0.6) { const c = pk(COLORS.filter((x) => x !== like.color)); dislike = { kind: 'color', v: c, text: `anything ${c}` }; }
-  const bonus = rnd() < 0.45 ? pk(BONUS) : null;
+  const bonus = rnd() < 0.6 ? pk(BONUS) : null;
   return { client: client.id, must, like, dislike, bonus: bonus && bonus.id, min: 3 + client.diff, budget: client.budget };
 }
 // One special brief a day, the same for everyone, picked from the real date.
@@ -137,7 +139,7 @@ function catalogue(brief) {
   const all = POOL(); const n = 14 + 3 * lvl('choices');
   const own = (G.state.apartment && G.state.apartment.owned) || {};
   const mine = all.filter((f) => own[f.id] > 0);
-  const pool = mine.length >= n ? mine : all;
+  const pool = all;
   const take = [];
   const add = (list, k) => shuffle(list.filter((f) => !take.includes(f))).slice(0, k).forEach((f) => take.push(f));
   brief.must.forEach((t) => { add(mine.filter((f) => furnTags(f).type === t), 1); if (!take.some((f) => furnTags(f).type === t)) add(all.filter((f) => furnTags(f).type === t), 1); });
@@ -231,6 +233,12 @@ export function openRoomDesigner(onClose) {
     row.querySelector('[data-daily]').onclick = () => { api.msg.innerHTML = ''; start(dailyBrief()); };
     row.querySelector('[data-port]').onclick = () => portfolio();
     row.querySelector('[data-ups]').onclick = () => upgrades();
+    row.insertAdjacentHTML('beforeend', '<button class="pill" data-coll>Collections</button>');
+    row.querySelector('[data-coll]').onclick = () => {
+      const d2 = D();
+      api.msg.innerHTML = `<div class="stack-card dz-port dz-coll"><h2>Style collections</h2><p class="small">Use ${COLL_N} different pieces of a style in your rooms to unlock a secret wallpaper and floor.</p>${DZ_STYLES.map((st) => { const n = Math.min(COLL_N, ((d2.coll || {})[st] || []).length); return `<div class="row"><div class="grow"><div class="name">${st[0].toUpperCase() + st.slice(1)} ${n >= COLL_N ? '✓' : ''}</div><i class="dz-bar"><span style="width:${n / COLL_N * 100}%"></span></i></div><small>${n}/${COLL_N}</small></div>`; }).join('')}<button class="pill go big-go" data-back>Back</button></div>`;
+      api.msg.querySelector('[data-back]').onclick = () => home();
+    };
   };
   const upgrades = () => {
     const s = G.state;
@@ -255,6 +263,9 @@ export function openRoomDesigner(onClose) {
     const { w, h } = gridSize();
     const a = G.state.apartment;
     const L = { w, h, wall: a.wallpaper, floor: a.floor, pieces: [] };
+    const golden = !brief.daily && Math.random() < 0.1;
+    const rare = golden ? (() => { const gs = FURNITURE.filter((f) => f.gift); const un = gs.filter((f) => !G.state.apartment.owned[f.id]); return pick(un.length ? un : gs); })() : null;
+    if (rare) items.splice(Math.floor(Math.random() * items.length), 0, rare);
     const queue = items.slice(); let hand = null; let tossed = 0; let sel = -1; let pop = false;
     const perfect = new Set(lvl('hint') >= 2 ? items.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style).slice(0, 3).map((f) => f.id) : []);
     const draw = () => {
@@ -265,7 +276,7 @@ export function openRoomDesigner(onClose) {
         : hand ? `<span>Drag or tap the room to place <b>${esc(hand.name)}</b></span>` : queue.length ? '<span>Unpack an item. Keep it if it fits the vibe and budget, or toss it!</span>' : '<span>All unpacked! Submit when you are happy.</span>';
       api.field.innerHTML = `${briefHTML(brief, client)}${lvl('hint') ? `<p class="dz-hintline">💡 Secret taste: ${esc(client.name)} adores <b>${esc(client.styles.join(' and '))}</b> rooms.</p>` : ''}
         ${roomHTML(L, { sel })}
-        <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'}" data-box aria-label="Open the box">${BOX_SVG}<b>${queue.length} left${tossed ? ` · 🗑 ${tossed}` : ''}</b></button>
+        <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'} ${golden ? 'gold' : ''}" data-box aria-label="Open the box">${BOX_SVG}<b>${golden ? '✨ Golden box · ' : ''}${queue.length} left${tossed ? ` · 🗑 ${tossed}` : ''}</b></button>
         ${hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥</small><div class="dz-handbtns"><button class="pill small" data-putback>Later</button><button class="pill small" data-toss>🗑 Toss</button></div></div>` : ''}</div>
         <div class="dz-tools">${tip}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
         <div class="dz-submitbar"><button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>✔ Submit to ${esc(client.name)}</button></div>
@@ -310,7 +321,7 @@ export function openRoomDesigner(onClose) {
       }
       const b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.dataset.box !== undefined) { if (!hand && queue.length) { hand = queue.shift(); sel = -1; pop = true; play('bell'); } draw(); return; }
-      if (b.dataset.toss !== undefined && hand) { hand = null; tossed += 1; play('tap'); draw(); return; }
+      if (b.dataset.toss !== undefined && hand) { hand = null; tossed += 1; d.tossed = (d.tossed || 0) + 1; play('tap'); draw(); return; }
       if (b.dataset.putback !== undefined && hand) { queue.push(hand); hand = null; draw(); return; }
       const sp = L.pieces[sel];
       if (b.dataset.flip !== undefined && sp) { sp.flip = !sp.flip; draw(); return; }
@@ -328,7 +339,16 @@ export function openRoomDesigner(onClose) {
       if (brief.daily) { d.dailyDay = dayKey(); d.dailies += 1; }
       if (stars === 5) { d.portfolio.unshift({ ...L, pieces: L.pieces.map((p) => ({ ...p })), name: client.name, date: dayKey() }); d.portfolio = d.portfolio.slice(0, 12); }
       const size = (L.w * L.h) / 12;
-      const mult = (1 + 0.1 * lvl('mult')) * (client.vip ? 2 : 1) * (brief.daily ? 1.5 : 1) * (stars === 5 ? 1.25 : 1);
+      const got = []; const own = G.state.apartment.owned; const A = G.state.apartment;
+      const give = (id) => { const f = FURNITURE.find((x) => x.id === id); if (f && !own[id]) { own[id] = 1; got.push(f.name); } };
+      if (stars >= 4) { d.happy[client.id] = (d.happy[client.id] || 0) + 1; const hv = d.happy[client.id]; if (hv === 3 || hv === 5) give(`dzg-${client.id}-${hv === 3 ? 1 : 2}`); }
+      const PT = L.pieces.map((p) => furnTags(FDEF(p.id)));
+      if (stars === 5 && L.pieces.length <= 4) d.minimal += 1;
+      if (PT.length >= 3 && PT[0].colors.some((c) => PT.every((t) => t.colors.includes(c)))) d.matchy += 1;
+      for (const p of L.pieces) { const st2 = furnTags(FDEF(p.id)).style; if (!DZ_STYLES.includes(st2)) continue; const c2 = d.coll[st2] = d.coll[st2] || []; if (!c2.includes(p.id)) c2.push(p.id);
+        if (c2.length >= COLL_N && !A.ownedWalls.includes('dzw-' + st2)) { A.ownedWalls.push('dzw-' + st2); A.ownedFloors.push('dzf-' + st2); got.push(`${st2} studio wallpaper and floor`); } }
+      if (golden) { d.golds += 1; if (L.pieces.some((p) => p.id === rare.id)) give(rare.id); }
+      const mult = (golden ? 2 : 1) * (1 + 0.1 * lvl('mult')) * (client.vip ? 2 : 1) * (brief.daily ? 1.5 : 1) * (stars === 5 ? 1.25 : 1);
       const score = Math.round(STAR_SCORE[stars - 1] * size);
       const out = reward('design', score, mult);
       api.setBest(G.state.games.designBest || 0);
@@ -344,6 +364,7 @@ export function openRoomDesigner(onClose) {
       card(api, `<div class="dz-cow big">${cowSVG(client, stars >= 3 ? 'happy' : 'normal')}</div><h2>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</h2>
         <div class="dz-review">${R.rows.map((x) => `<div><b>${x.name}</b><i class="dz-bar"><span style="width:${Math.round(x.v * 100)}%"></span></i><small>"${esc(x.say)}"</small></div>`).join('')}</div>
         <p>"${esc(REACT[stars - 1])}"</p>${out.html}${extra ? `<p class="small">Tips${R.bonus ? ' and bonus goal' : ''}: <b>${money(extra)}</b>!</p>` : ''}${stars === 5 ? '<p class="small">Perfect! +25% bonus, and the room was added to your Portfolio.</p>' : ''}${client.vip ? '<p class="small">VIP client: double rewards!</p>' : ''}${brief.daily ? '<p class="small">Daily challenge: +50% rewards!</p>' : ''}
+        ${golden ? '<p class="small dz-gold">✨ Golden box: double rewards!</p>' : ''}${got.length ? `<p class="small dz-gold">🎁 New for your apartment: ${got.map(esc).join(', ')}</p>` : ''}
         ${newU.length ? `<p class="small"><b>Unlocked:</b> ${newU.map(esc).join(', ')}</p>` : ''}<p class="small">${playsLine('design')}</p>`, () => home(), 'Back');
     };
     draw();
@@ -351,4 +372,5 @@ export function openRoomDesigner(onClose) {
   home();
 }
 const STAR_SCORE = [4, 8, 12, 17, 22];
+const COLL_N = 10;
 const REACT = ['Hmm... it is a room!', 'A good start. Maybe next time?', 'Nice! I like some of this.', 'Ooh, I love it!', 'It is PERFECT! Moo-velous!'];
