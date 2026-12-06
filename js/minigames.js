@@ -1,17 +1,17 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612062124';
-import { COWS, SHELVES, FURNITURE } from './data.js?v=202612062124';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062124';
-import { heart } from './cowstyles.js?v=202612062124';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612062124';
-import { play } from './audio.js?v=202612062124';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612062124';
-import { addHelp } from './gamehelp.js?v=202612062124';
-import { CAFE_MILESTONES } from './cafeprizes.js?v=202612062124';
-import { PROP_ICON } from './shopprops.js?v=202612062124';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612062124';
-import { openRoomDesigner } from './designer.js?v=202612062124';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612062128';
+import { COWS, SHELVES, FURNITURE } from './data.js?v=202612062128';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062128';
+import { heart } from './cowstyles.js?v=202612062128';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612062128';
+import { play } from './audio.js?v=202612062128';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612062128';
+import { addHelp } from './gamehelp.js?v=202612062128';
+import { CAFE_MILESTONES } from './cafeprizes.js?v=202612062128';
+import { PROP_ICON } from './shopprops.js?v=202612062128';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612062128';
+import { openRoomDesigner, designCap } from './designer.js?v=202612062128';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -19,7 +19,7 @@ const OUT = '#6b4a3f';
 // ---------- daily plays ----------
 // Reward games per day. Cake Match has lots of levels, so it allows more (each pays less).
 const CAPS = { match: 15 };
-export const capFor = (key) => CAPS[key] || REWARDED_PLAYS;
+export const capFor = (key) => key === 'design' ? designCap(G.state) : CAPS[key] || REWARDED_PLAYS;
 export function playsLeftFor(key) {
   const g = G.state.games;
   const cap = capFor(key);

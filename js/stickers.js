@@ -1,16 +1,16 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612062124';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062124';
-import { KEEPSAKES } from './rarecows.js?v=202612062124';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062124';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062124';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062124';
-import { CAL_ART } from './calendar.js?v=202612062124';
-import { FAIR_ICON } from './shop.js?v=202612062124';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062124';
-import { play } from './audio.js?v=202612062124';
-import { flowerSVG } from './garden.js?v=202612062124';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062124';
+import { G, save, changed, addReview, E } from './game.js?v=202612062128';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062128';
+import { KEEPSAKES } from './rarecows.js?v=202612062128';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062128';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062128';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062128';
+import { CAL_ART } from './calendar.js?v=202612062128';
+import { FAIR_ICON } from './shop.js?v=202612062128';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062128';
+import { play } from './audio.js?v=202612062128';
+import { flowerSVG } from './garden.js?v=202612062128';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062128';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -94,6 +94,14 @@ export const STICKERS = [
   { id: 'design5', name: 'Dream room', goal: 'Get 5 stars in Room Designer', bg: '#fff1c4', art: () => big(ICONS.star), prog: (s) => [dz(s).fives, 1], hearts: 15 },
   { id: 'design25', name: 'Interior designer', goal: 'Design 25 rooms', bg: '#dceaff', art: () => emb(furnitureSVG('teacup-chair', COWS), 9, 10, 42, 40), prog: (s) => [dz(s).rooms, 25], hearts: 25 },
   { id: 'design100', name: 'Star decorator', goal: 'Earn 100 stars in Room Designer', bg: '#e6e0ff', art: () => big(ICONS.starSuper), prog: (s) => [dz(s).stars, 100], hearts: 40 },
+  { id: 'dzstreak3', name: 'On a roll', goal: 'Get 4+ stars in 3 designs in a row', bg: '#ffe9d6', art: () => big(ICONS.star), prog: (s) => [dz(s).bestStreak || 0, 3], hearts: 10 },
+  { id: 'dzclients', name: 'Whole herd', goal: 'Design for all 8 clients', bg: '#dff3e6', art: () => emb(furnitureSVG('banana-couch', COWS), 9, 12, 42, 36), prog: (s) => [Object.keys(dz(s).clients || {}).length, 8], hearts: 20 },
+  { id: 'dzport5', name: 'Proud portfolio', goal: 'Save 5 rooms to your portfolio', bg: '#fff1c4', art: () => emb(furnitureSVG('dz-easel', COWS), 9, 10, 42, 40), prog: (s) => [(dz(s).portfolio || []).length, 5], hearts: 20 },
+  { id: 'dzvip', name: 'Fit for a duchess', goal: 'Design a room for a VIP', bg: '#e6e0ff', art: () => big(ICONS.starSuper), prog: (s) => [dz(s).vips || 0, 1], hearts: 15 },
+  { id: 'dzdaily5', name: 'Daily decorator', goal: 'Finish 5 daily design challenges', bg: '#dceaff', art: () => big(ICONS.star), prog: (s) => [dz(s).dailies || 0, 5], hearts: 15 },
+  { id: 'dzbonus10', name: 'Above and beyond', goal: 'Complete 10 bonus objectives', bg: '#ffe1ec', art: () => big(ICONS.star), prog: (s) => [dz(s).bonuses || 0, 10], hearts: 15 },
+  { id: 'dz50', name: 'Busy studio', goal: 'Design 50 rooms', bg: '#dff3e6', art: () => emb(furnitureSVG('teacup-chair', COWS), 9, 10, 42, 40), prog: (s) => [dz(s).rooms, 50], hearts: 30 },
+  { id: 'dzstars250', name: 'Design legend', goal: 'Earn 250 stars in Room Designer', bg: '#fff1c4', art: () => emb(furnitureSVG('dz-trophy', COWS), 9, 10, 42, 40), prog: (s) => [dz(s).stars, 250], hearts: 50 },
   { id: 'rich', name: 'Cream of the crop', goal: 'Earn $100,000 in total', bg: '#fff1c4', art: () => big(ICONS.coin), prog: (s) => [Math.floor(s.totals.earned), 100000], hearts: 30 },
 ];
 const REVIEW_PER_STICKER = 25;

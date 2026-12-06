@@ -1,11 +1,11 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062124';
-import { COWS, FURNITURE } from './data.js?v=202612062124';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062124';
-import { money, esc, confetti } from './ui.js?v=202612062124';
-import { play } from './audio.js?v=202612062124';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062124';
+import { G, save, changed, earn, E } from './game.js?v=202612062128';
+import { COWS, FURNITURE } from './data.js?v=202612062128';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062128';
+import { money, esc, confetti } from './ui.js?v=202612062128';
+import { play } from './audio.js?v=202612062128';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062128';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -49,21 +49,25 @@ export function furnTags(f) {
   const type = t.type || (TYPE_RULES.find(([, r]) => hit(r, f)) || ['cute thing'])[0];
   const colors = t.colors || [...new Set([...COLOR_RULES.filter(([, r]) => r.test(f.name)).map(([c]) => c), ...(SET_COLORS[f.set] || [])])];
   const style = t.style || (STYLE_RULES.find(([, r]) => r.test(f.name)) || [SET_STYLE[f.set] || 'cosy'])[0];
-  const out = { type, colors: colors.length ? colors : ['brown'], style };
+  const cozy = t.cozy || ({ bed: 3, rug: 3, 'comfy seat': 3, lamp: 3, plant: 2, 'cute thing': 2, 'pet bed': 2, window: 2 }[type] || 1);
+  const out = { type, colors: colors.length ? colors : ['brown'], style, cozy };
   tagCache.set(f.id, out);
   return out;
 }
 
-// ---------- upgrades (bought with coins) ----------
+// ---------- upgrades (bought with coins; ids kept from the first version so levels carry over) ----------
 export const DESIGN_UPS = [
-  { id: 'room', name: 'Bigger room', what: (l) => `${3 + l} furniture spots (more spots, bigger rewards)`, max: 2, base: 1500, mult: 1.6 },
-  { id: 'hint', name: 'Designer eye', what: (l) => (l ? `${l} perfect pick${l === 1 ? '' : 's'} sparkle` : 'No hints yet'), max: 2, base: 1200, mult: 1.5 },
+  { id: 'room', name: 'Bigger room', what: (l) => `Room grid ${4 + Math.min(l, 1)} wide, ${3 + (l >= 2 ? 1 : 0)} tall (bigger rooms pay more)`, max: 2, base: 1500, mult: 1.6 },
+  { id: 'hint', name: 'Designer eye', what: (l) => (l >= 2 ? 'See secret tastes and sparkles on perfect picks' : l ? 'See each client\'s secret taste' : 'No hints yet'), max: 2, base: 1200, mult: 1.5 },
   { id: 'tips', name: 'Charm school', what: (l) => `4 and 5 star tips +${l * 10}%`, max: 3, base: 1000, mult: 1.5 },
   { id: 'mult', name: 'Famous designer', what: (l) => `Rewards +${l * 10}%`, max: 3, base: 2000, mult: 1.5 },
+  { id: 'choices', name: 'Bigger catalogue', what: (l) => `${12 + 3 * l} furniture choices`, max: 2, base: 1200, mult: 1.6 },
+  { id: 'extra', name: 'Busy studio', what: (l) => `${3 + l} designs a day`, max: 2, base: 5000, mult: 1.6 },
 ];
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
 const D = () => G.state.games.design;
 const lvl = (id) => D().up[id] || 0;
+export const designCap = (s) => 3 + Math.min(2, ((s.games.design && s.games.design.up) || {}).extra || 0);
 
 function buyUp(id) {
   const s = G.state; const u = DESIGN_UPS.find((x) => x.id === id); const l = lvl(id);
@@ -73,89 +77,234 @@ function buyUp(id) {
   return true;
 }
 
-// ---------- a round ----------
+// ---------- clients ----------
+// diff 1-3. styles: what they tend to like. budget: hearts value of the furniture. unlock: total stars.
+export const CLIENTS = [
+  { id: 'mabel', name: 'Granny Mabel', base: '#fffaf2', spot: '#c9b8a6', snout: '#ffd6c9', acc: 'glasses', diff: 1, styles: ['cosy', 'floral'], budget: 400, unlock: 0, voice: 'Oh, how lovely, dear.' },
+  { id: 'pip', name: 'Pip', base: '#ffffff', spot: '#f7a8c4', snout: '#ffc9d9', acc: 'strawberry', diff: 1, styles: ['fruity', 'cute'], budget: 350, unlock: 0, voice: 'Moo! Moo! Is it done yet?' },
+  { id: 'bruno', name: 'Sleepy Bruno', base: '#a98466', spot: '#6b4c38', snout: '#f2cfb8', acc: 'leaf', diff: 1, styles: ['cosy', 'dreamy'], budget: 450, unlock: 0, voice: '*yawn* ...is that a bed?', must: ['bed'] },
+  { id: 'clementine', name: 'Clementine', base: '#fff6ef', spot: '#ffb08a', snout: '#ffc9b5', acc: 'peach', diff: 2, styles: ['fruity', 'fancy'], budget: 350, unlock: 0, voice: 'Hmm. An artist has standards.' },
+  { id: 'barnaby', name: 'Barnaby Bookworm', base: '#f6f3fb', spot: '#8a6a4a', snout: '#f2cfd8', acc: 'cookie', diff: 2, styles: ['cosy', 'starry'], budget: 400, unlock: 10, voice: 'Chapter one: the perfect reading room.', must: ['storage'] },
+  { id: 'rosalind', name: 'Rosalind', base: '#fff0f6', spot: '#ff9fbd', snout: '#ffd6e4', acc: 'starclip', diff: 2, styles: ['floral', 'dreamy'], budget: 380, unlock: 20, voice: 'Make it swoon-worthy, darling.' },
+  { id: 'juniper', name: 'Juniper', base: '#f3f8ff', spot: '#a9c8f5', snout: '#ffd0dc', acc: 'blueberry', diff: 3, styles: ['cosy', 'fancy'], budget: 280, unlock: 35, voice: 'Less is more. Much more.', clutter: true },
+  { id: 'nova', name: 'Nova', base: '#3a3045', spot: '#1f1a26', snout: '#c9a7d8', acc: 'starclip', diff: 3, styles: ['starry', 'spooky'], budget: 360, unlock: 50, voice: 'I only design by moonlight.' },
+];
+export const VIP = { id: 'duchess', name: 'Duchess Moolinda', base: '#fffbea', spot: '#f2c94c', snout: '#ffd6c9', acc: 'starclip', diff: 3, styles: ['fancy', 'floral', 'dreamy'], budget: 600, unlock: 25, vip: true, voice: 'One expects nothing less than perfection.' };
+const VIP_CHANCE = 0.08;
+const openClients = (stars) => CLIENTS.filter((c) => stars >= c.unlock);
+
+// ---------- briefs ----------
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// Every regular furniture piece can show up (secret and locked prize items stay a surprise).
-const POOL = () => FURNITURE.filter((f) => !f.starter && !f.secret && !f.hideUntil && !f.flower);
-const PREF_WORD = { 'comfy seat': 'comfy seats', bed: 'beds', lamp: 'lamps', rug: 'rugs', table: 'tables', storage: 'bookshelves and cupboards', plant: 'plants and flowers', window: 'windows', 'cute thing': 'cute little things', 'wall art': 'things on the wall', 'pet bed': 'pet beds' };
-const matches = (f, p) => { const t = furnTags(f); return (p.kind === 'color' ? t.colors.includes(p.v) : p.kind === 'style' ? t.style === p.v : t.type === p.v) ? 1 : 0; };
-const prefText = (p) => (p.kind === 'color' ? p.v : p.kind === 'style' ? `${p.v} things` : PREF_WORD[p.v] || p.v);
+// Regular furniture plus the floral set; secret and prize pieces stay a surprise.
+const POOL = () => FURNITURE.filter((f) => !f.starter && ((!f.secret && !f.hideUntil && !f.designer) || f.set === 'floral' || f.group === 'petbeds' && f.flower));
+const PLURAL = { 'comfy seat': 'a comfy seat', bed: 'a bed', lamp: 'a lamp', rug: 'a rug', table: 'a table', storage: 'a bookshelf or cupboard', plant: 'a plant', window: 'a window', 'cute thing': 'something cute', 'wall art': 'something on the wall', 'pet bed': 'a pet bed' };
+const MUST_TYPES = ['comfy seat', 'bed', 'lamp', 'rug', 'table', 'storage', 'plant'];
+const COLORS = ['pink', 'yellow', 'red', 'green', 'blue', 'purple', 'brown', 'white'];
+const BONUS = [
+  { id: 'plants3', text: 'Use 3 plants', test: (ps) => ps.filter((f) => furnTags(f).type === 'plant').length >= 3 },
+  { id: 'lamps2', text: 'Use 2 lamps', test: (ps) => ps.filter((f) => furnTags(f).type === 'lamp').length >= 2 },
+  { id: 'rug', text: 'Include a rug', test: (ps) => ps.some((f) => furnTags(f).type === 'rug') },
+  { id: 'few', text: 'Keep it to 5 pieces or fewer', test: (ps) => ps.length > 0 && ps.length <= 5 },
+  { id: 'cozy', text: 'Every piece is extra cosy', test: (ps) => ps.length > 0 && ps.every((f) => furnTags(f).cozy >= 3) },
+];
+function seeded(seed) { let x = seed >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-function makeRound(spots) {
-  const pool = POOL();
-  for (let tries = 0; tries < 40; tries++) {
-    const a = pick(pool); const ta = furnTags(a);
-    const second = pick(pool.filter((f) => f !== a)); const tb = furnTags(second);
-    // Two different kinds of wish: colour + type, or style + type, or colour + style.
-    const combos = [[{ kind: 'color', v: pick(ta.colors) }, { kind: 'type', v: tb.type }], [{ kind: 'style', v: ta.style }, { kind: 'type', v: tb.type }], [{ kind: 'color', v: pick(ta.colors) }, { kind: 'style', v: tb.style }]];
-    const prefs = pick(combos);
-    const both = pool.filter((f) => matches(f, prefs[0]) && matches(f, prefs[1]));
-    const one = pool.filter((f) => matches(f, prefs[0]) + matches(f, prefs[1]) === 1);
-    if (both.length < 2 || one.length < spots) continue;
-    const take = [...shuffle(both).slice(0, Math.min(both.length, spots)), ...shuffle(one).slice(0, spots + 1)];
-    const rest = shuffle(pool.filter((f) => !take.includes(f))).slice(0, 12 - take.length);
-    return { prefs, items: shuffle([...take, ...rest]).slice(0, 12), cow: pick(COWS) };
+export function makeBrief(client, rnd = Math.random) {
+  const pk = (a) => a[Math.floor(rnd() * a.length)];
+  const nMust = client.must ? 0 : client.diff >= 3 ? 2 : 1;
+  const must = [...(client.must || [])];
+  while (must.length < (client.must ? client.must.length : nMust)) { const t = pk(MUST_TYPES); if (!must.includes(t)) must.push(t); }
+  if (client.vip && must.length < 2) must.push(pk(MUST_TYPES.filter((t) => !must.includes(t))));
+  const like = { color: pk(COLORS), style: pk(client.styles) };
+  let dislike = null;
+  if (client.clutter) dislike = { kind: 'clutter', v: 6, text: 'clutter (more than 6 pieces)' };
+  else if (client.diff >= 2 && rnd() < 0.6) { const c = pk(COLORS.filter((x) => x !== like.color)); dislike = { kind: 'color', v: c, text: `anything ${c}` }; }
+  const bonus = rnd() < 0.45 ? pk(BONUS) : null;
+  return { client: client.id, must, like, dislike, bonus: bonus && bonus.id, min: 3 + client.diff, budget: client.budget };
+}
+// One special brief a day, the same for everyone, picked from the real date.
+export function dailyBrief() {
+  let h = 5; for (const ch of 'dz' + dayKey()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = seeded(h);
+  const c = CLIENTS[Math.floor(rnd() * CLIENTS.length)];
+  return { ...makeBrief(c, rnd), daily: true };
+}
+const clientOf = (b) => (b.client === VIP.id ? VIP : CLIENTS.find((c) => c.id === b.client));
+
+function catalogue(brief) {
+  const pool = POOL(); const n = 12 + 3 * lvl('choices');
+  const take = [];
+  const add = (list, k) => shuffle(list.filter((f) => !take.includes(f))).slice(0, k).forEach((f) => take.push(f));
+  brief.must.forEach((t) => add(pool.filter((f) => furnTags(f).type === t), 2));
+  add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style), 2);
+  add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color)), 2);
+  add(pool.filter((f) => furnTags(f).style === brief.like.style), 2);
+  if (brief.bonus === 'plants3') add(pool.filter((f) => furnTags(f).type === 'plant'), 3);
+  if (brief.bonus === 'lamps2') add(pool.filter((f) => furnTags(f).type === 'lamp'), 2);
+  if (brief.bonus === 'rug') add(pool.filter((f) => furnTags(f).type === 'rug'), 1);
+  add(pool, n - take.length);
+  return shuffle(take.slice(0, n));
+}
+
+// ---------- the review ----------
+// Six categories, each 0 to 1, with a comment. Weighted into 1-5 stars.
+const CATS = [['must', 'Must-haves', 0.25], ['color', 'Colour', 0.15], ['style', 'Style', 0.15], ['cozy', 'Coziness', 0.15], ['layout', 'Layout', 0.15], ['dislike', 'Dislikes', 0.15]];
+const SAY = {
+  must: ['I asked for {x}... where is it?', 'Some of what I needed is here.', 'Everything I needed! Wonderful.'],
+  color: ['Not really my colours.', 'A splash of {x}. Nice!', 'So much lovely {x}!'],
+  style: ['Hmm, not quite my style.', 'A little bit {x}. I like it.', 'Perfectly {x}!'],
+  cozy: ['It feels a bit chilly in here.', 'Quite snug!', 'I could nap here forever.'],
+  layout: ['It feels empty, or a bit jumbled.', 'Nicely arranged.', 'Everything is in just the right place!'],
+  dislike: ['Oh no, {x}! I did say...', 'Hmm, a little over budget.', 'Nothing I dislike. Thank you!'],
+};
+const tier = (v) => (v >= 0.85 ? 2 : v >= 0.45 ? 1 : 0);
+export function review(brief, layout) {
+  const ps = layout.pieces.map((p) => FURNITURE.find((f) => f.id === p.id)).filter(Boolean);
+  const n = Math.max(1, ps.length); const T = ps.map(furnTags);
+  const sc = {};
+  sc.must = brief.must.length ? brief.must.filter((t) => T.some((x) => x.type === t)).length / brief.must.length : 1;
+  sc.color = Math.min(1, T.filter((x) => x.colors.includes(brief.like.color)).length / Math.max(2, n * 0.5));
+  sc.style = Math.min(1, T.filter((x) => x.style === brief.like.style).length / Math.max(2, n * 0.5));
+  sc.cozy = Math.min(1, (T.reduce((a, x) => a + x.cozy, 0) / n) / 2.4 * 0.8 + (T.some((x) => x.type === 'rug') ? 0.1 : 0) + (T.some((x) => x.type === 'lamp') ? 0.1 : 0));
+  // Layout: enough pieces, wall things up high, floor things lower down, and spread over the room.
+  const rows = new Set(layout.pieces.map((p) => p.r)).size; const cols = new Set(layout.pieces.map((p) => p.c)).size;
+  const right = layout.pieces.filter((p) => { const f = FURNITURE.find((x) => x.id === p.id); return f && (f.kind === 'wall' || furnTags(f).type === 'window' ? p.r === 0 : p.r > 0 || layout.h <= 1); }).length;
+  sc.layout = ps.length ? Math.min(1, ps.length / brief.min) * 0.5 + (right / n) * 0.3 + Math.min(1, (rows + cols) / Math.min(6, layout.w + layout.h - 1)) * 0.2 : 0;
+  const cost = ps.reduce((a, f) => a + (f.hearts || 0), 0);
+  let bad = null;
+  if (brief.dislike && brief.dislike.kind === 'clutter' && ps.length > brief.dislike.v) bad = 'clutter';
+  if (brief.dislike && brief.dislike.kind === 'color' && T.some((x) => x.colors.includes(brief.dislike.v))) bad = brief.dislike.v;
+  sc.dislike = bad ? 0 : cost > brief.budget ? 0.6 : 1;
+  const total = CATS.reduce((a, [k, , w]) => a + sc[k] * w, 0);
+  const stars = total >= 0.9 ? 5 : total >= 0.74 ? 4 : total >= 0.55 ? 3 : total >= 0.35 ? 2 : 1;
+  const xs = { must: brief.must.map((t) => PLURAL[t]).join(' and '), color: brief.like.color, style: brief.like.style, dislike: bad || '' };
+  const rows2 = CATS.map(([k, name]) => ({ k, name, v: sc[k], say: SAY[k][k === 'dislike' ? (bad ? 0 : cost > brief.budget ? 1 : 2) : tier(sc[k])].replace('{x}', xs[k] || '') }));
+  const b = BONUS.find((x) => x.id === brief.bonus);
+  return { stars, total, rows: rows2, bonus: !!(b && b.test(ps)), cost };
+}
+
+// ---------- star unlocks ----------
+export const STAR_UNLOCKS = [[10, 'New client: Barnaby Bookworm'], [15, 'Roomier studio: +1 column'], [20, 'New client: Rosalind'], [25, 'VIP visits: Duchess Moolinda'], [30, "Designer's sketch easel (home item)"], [35, 'New client: Juniper'], [45, 'Blueprint grid wallpaper and herringbone floor'], [50, 'New client: Nova'], [60, 'Golden design award lamp and +1 row']];
+export function gridSize(s = G.state) {
+  const st = D().stars; const l = lvl('room');
+  return { w: 4 + Math.min(l, 1) + (st >= 15 ? 1 : 0), h: 3 + (l >= 2 ? 1 : 0) + (st >= 60 ? 1 : 0) };
+}
+
+// ---------- drawing a room (editor and portfolio share this) ----------
+export function roomHTML(L, { cls = '', selCell = -1 } = {}) {
+  const cells = [];
+  for (let r = 0; r < L.h; r++) for (let c = 0; c < L.w; c++) {
+    const p = L.pieces.find((x) => x.r === r && x.c === c); const i = r * L.w + c;
+    cells.push(`<button class="dz-cell ${p ? 'full' : ''} ${selCell === i ? 'sel' : ''}" data-cell="${i}">${p ? `<span class="${p.flip ? 'flip' : ''}">${furnitureSVG(p.id, COWS)}</span>` : ''}</button>`);
   }
-  return null;
+  return `<div class="dz-grid2 ${cls}" style="grid-template-columns:repeat(${L.w},1fr)"><div class="dz-bg"><div class="dz-wall wp-${L.wall}"></div><div class="dz-floor fl-${L.floor}"></div></div>${cells.join('')}</div>`;
 }
 
-// Stars: each spot can earn 2 points (one per wish it matches). Empty spots earn nothing.
-export function rate(items, prefs, spots) {
-  const pts = items.reduce((a, f) => a + matches(f, prefs[0]) + matches(f, prefs[1]), 0);
-  return Math.max(1, Math.min(5, 1 + Math.floor((4 * pts) / (2 * spots) + 0.25)));
+function briefHTML(b, c) {
+  const bonus = BONUS.find((x) => x.id === b.bonus);
+  return `<div class="dz-top"><div class="dz-cow">${cowSVG(c, 'happy')}</div><div class="dz-say"><b>${esc(c.name)}</b>${c.vip ? ' <i class="dz-vip">VIP</i>' : ''}${b.daily ? ' <i class="dz-daily">Daily</i>' : ''}<small>"${esc(c.voice)}"</small>
+    <div class="dz-brief"><span>✔ Must have: <b>${b.must.map((t) => esc(PLURAL[t])).join(', ')}</b></span><span>♥ Likes: <b>${esc(b.like.color)}</b> and <b>${esc(b.like.style)}</b> things</span>
+    ${b.dislike ? `<span>✖ Dislikes: <b>${esc(b.dislike.text)}</b></span>` : lvl('hint') ? '<span>✖ Dislikes: nothing!</span>' : ''}<span>Budget: ${b.budget} ${'♥'} · At least ${b.min} pieces</span>${bonus ? `<span>★ Bonus: ${esc(bonus.text)}</span>` : ''}</div></div></div>`;
 }
-const STAR_SCORE = [4, 8, 12, 17, 22];
-const REACT = ['Hmm... it is a room!', 'A good start. Maybe next time?', 'Nice! I like some of this.', 'Ooh, I love it!', 'It is PERFECT! Moo-velous!'];
 
 export function openRoomDesigner(onClose) {
-  const api = shell('Room Designer', 'in room', 'designBest', onClose);
+  const api = shell('Room Designer', 'pieces', 'designBest', onClose);
+  api.field.classList.add('dz-field');
   const home = () => {
     const s = G.state; const d = D();
+    const daily = d.dailyDay !== dayKey();
     const ups = DESIGN_UPS.map((u) => { const l = lvl(u.id); const c = upCost(u, l);
       return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}</div></div>${l >= u.max ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-dup="${u.id}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
-    card(api, `<h2>Room Designer</h2><p>A cow tells you what she likes. Fill her room with matching furniture and she rates it from 1 to 5 stars. More stars, more coins and tips!</p>
-      <p class="small">Rooms designed: <b>${d.rooms}</b> &middot; Five-star rooms: <b>${d.fives}</b></p><div class="dz-ups">${ups}</div><p class="small">${playsLine('design')}</p>`, () => start(), 'Meet a customer');
+    const nextU = STAR_UNLOCKS.find(([n]) => d.stars < n);
+    card(api, `<h2>Room Designer</h2><p>Read the client's brief, design a whole room, then submit it for a review. More stars, more coins and tips!</p>
+      <p class="small">Stars earned: <b>${d.stars}</b> · Rooms: <b>${d.rooms}</b> · Five-star rooms: <b>${d.fives}</b>${nextU ? `<br>Next unlock at ${nextU[0]} stars: ${esc(nextU[1])}` : ''}</p>
+      <div class="dz-ups">${ups}</div><p class="small">${playsLine('design')}</p>`, () => start(null), 'Meet a client');
+    const row = api.msg.querySelector('.sub-row');
+    row.innerHTML = `<button class="pill" data-daily ${daily ? '' : 'disabled'}>${daily ? '⭐ Daily challenge' : 'Daily done ✓'}</button><button class="pill" data-port>Portfolio (${d.portfolio.length})</button>`;
+    row.querySelector('[data-daily]').onclick = () => { api.msg.innerHTML = ''; start(dailyBrief()); };
+    row.querySelector('[data-port]').onclick = () => portfolio();
     api.msg.querySelector('.dz-ups').onclick = (e) => { const b = e.target.closest('[data-dup]'); if (b && !b.disabled && buyUp(b.dataset.dup)) home(); };
   };
-  const start = () => {
+  const portfolio = () => {
+    const d = D();
+    api.msg.innerHTML = `<div class="stack-card dz-port"><h2>Portfolio</h2><p class="small">Your best five-star rooms.</p>${d.portfolio.length ? d.portfolio.map((L) => `<div class="dz-port-item">${roomHTML(L, { cls: 'mini' })}<small>${esc(L.name)} · ${'★'.repeat(5)} · ${esc(L.date)}</small></div>`).join('') : '<p>No five-star rooms yet. You can do it!</p>'}<button class="pill go big-go" data-back>Back</button></div>`;
+    api.msg.querySelector('[data-back]').onclick = home;
+  };
+  const start = (fixed) => {
     if (!usePlay(api, 'design')) return;
-    const spots = 3 + lvl('room');
-    const r = makeRound(spots);
-    if (!r) { home(); return; }
-    const chosen = [];
-    const hints = new Set(r.items.filter((f) => matches(f, r.prefs[0]) && matches(f, r.prefs[1])).slice(0, lvl('hint')).map((f) => f.id));
+    const d = D();
+    const stars = d.stars;
+    const client = fixed ? clientOf(fixed) : (stars >= VIP.unlock && Math.random() < VIP_CHANCE ? VIP : pick(openClients(stars)));
+    const brief = fixed || makeBrief(client);
+    const items = catalogue(brief);
+    const { w, h } = gridSize();
+    const a = G.state.apartment;
+    const L = { w, h, wall: a.wallpaper, floor: a.floor, pieces: [] };
+    let selItem = null; let selCell = -1;
+    const perfect = new Set(lvl('hint') >= 2 ? items.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style).slice(0, 3).map((f) => f.id) : []);
     const draw = () => {
-      api.setScore(chosen.length + '/' + spots);
-      api.field.innerHTML = `<div class="dz-top"><div class="dz-cow">${cowSVG(r.cow, 'happy')}</div><div class="dz-say">"I like <b>${esc(prefText(r.prefs[0]))}</b> and <b>${esc(prefText(r.prefs[1]))}</b>!"<small>${esc(r.cow.name)}</small></div></div>
-        <div class="dz-room">${Array.from({ length: spots }, (_, i) => chosen[i] ? `<button class="dz-spot full" data-un="${i}">${furnitureSVG(chosen[i].id, COWS)}</button>` : '<div class="dz-spot"></div>').join('')}</div>
-        <div class="dz-grid">${r.items.map((f) => `<button class="dz-item ${chosen.includes(f) ? 'on' : ''}" data-it="${f.id}" ${!chosen.includes(f) && chosen.length >= spots ? 'disabled' : ''}>${hints.has(f.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(f.id, COWS)}<span>${esc(f.name)}</span></button>`).join('')}</div>
-        <button class="pill go dz-done" ${chosen.length ? '' : 'disabled'}>Show ${esc(r.cow.name)} the room!</button>`;
+      api.setScore(L.pieces.length);
+      const cost = L.pieces.reduce((s2, p) => s2 + ((FURNITURE.find((f) => f.id === p.id) || {}).hearts || 0), 0);
+      const selP = L.pieces.find((p) => p.r * L.w + p.c === selCell);
+      api.field.innerHTML = `${briefHTML(brief, client)}${lvl('hint') ? `<p class="dz-hintline">💡 Secret taste: ${esc(client.name)} adores <b>${esc(client.styles.join(' and '))}</b> rooms.</p>` : ''}
+        ${roomHTML(L, { selCell })}
+        <div class="dz-tools">${selP ? `<button class="pill small" data-flip>Flip</button><button class="pill small" data-remove>Remove</button><span>Tap an empty square to move it</span>` : selItem ? `<span>Tap a square to place <b>${esc(selItem.name)}</b></span>` : '<span>Pick furniture below, then tap a square</span>'}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
+        <div class="dz-looks"><select data-wall aria-label="Wallpaper">${a.ownedWalls.map((id) => `<option value="${id}" ${id === L.wall ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select><select data-floor aria-label="Floor">${a.ownedFloors.map((id) => `<option value="${id}" ${id === L.floor ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select></div>
+        <div class="dz-grid">${items.map((f) => `<button class="dz-item ${selItem === f ? 'on' : ''}" data-it="${f.id}">${perfect.has(f.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(f.id, COWS)}<span>${esc(f.name)}</span><small>${f.hearts || 0} ♥</small></button>`).join('')}</div>
+        <button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>Submit to ${esc(client.name)}</button>`;
     };
+    api.field.onchange = (e) => { if (e.target.dataset.wall !== undefined) L.wall = e.target.value; if (e.target.dataset.floor !== undefined) L.floor = e.target.value; draw(); };
     api.field.onclick = (e) => {
       const b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (b.dataset.it) { const f = r.items.find((x) => x.id === b.dataset.it); const k = chosen.indexOf(f); if (k >= 0) chosen.splice(k, 1); else if (chosen.length < spots) chosen.push(f); play('tap'); draw(); }
-      else if (b.dataset.un) { chosen.splice(+b.dataset.un, 1); draw(); }
-      else if (b.classList.contains('dz-done')) finish();
+      if (b.dataset.it) { selItem = items.find((x) => x.id === b.dataset.it); selCell = -1; play('tap'); draw(); return; }
+      if (b.dataset.cell !== undefined) {
+        const i = +b.dataset.cell; const c = i % L.w; const r = Math.floor(i / L.w);
+        const here = L.pieces.find((p) => p.r === r && p.c === c);
+        const moving = L.pieces.find((p) => p.r * L.w + p.c === selCell);
+        if (here) { selCell = selCell === i ? -1 : i; selItem = null; }
+        else if (moving) { moving.r = r; moving.c = c; selCell = -1; play('pat'); }
+        else if (selItem) { L.pieces.push({ id: selItem.id, r, c, flip: false }); play('pat'); }
+        draw(); return;
+      }
+      const sp = L.pieces.find((p) => p.r * L.w + p.c === selCell);
+      if (b.dataset.flip !== undefined && sp) { sp.flip = !sp.flip; draw(); return; }
+      if (b.dataset.remove !== undefined && sp) { L.pieces.splice(L.pieces.indexOf(sp), 1); selCell = -1; draw(); return; }
+      if (b.classList.contains('dz-done')) finish();
     };
     const finish = () => {
-      api.field.onclick = null;
-      const stars = rate(chosen, r.prefs, spots);
-      const d = D(); d.rooms += 1; d.stars += stars; if (stars === 5) d.fives += 1;
-      const score = Math.round(STAR_SCORE[stars - 1] * (spots / 3));
-      const out = reward('design', score, 1 + 0.1 * lvl('mult'));
+      api.field.onclick = null; api.field.onchange = null;
+      const R = review(brief, L); const stars = R.stars;
+      d.rooms += 1; d.stars += stars;
+      if (stars === 5) { d.fives += 1; d.streak += 1; d.bestStreak = Math.max(d.bestStreak, d.streak); } else d.streak = 0;
+      d.clients[client.id] = (d.clients[client.id] || 0) + 1;
+      if (client.vip && stars >= 4) d.vips += 1;
+      if (R.bonus) d.bonuses += 1;
+      if (brief.daily) { d.dailyDay = dayKey(); d.dailies += 1; }
+      if (stars === 5) { d.portfolio.unshift({ ...L, pieces: L.pieces.map((p) => ({ ...p })), name: client.name, date: dayKey() }); d.portfolio = d.portfolio.slice(0, 12); }
+      const size = (L.w * L.h) / 12;
+      const mult = (1 + 0.1 * lvl('mult')) * (client.vip ? 2 : 1) * (brief.daily ? 1.5 : 1) * (stars === 5 ? 1.25 : 1);
+      const score = Math.round(STAR_SCORE[stars - 1] * size);
+      const out = reward('design', score, mult);
       api.setBest(G.state.games.designBest || 0);
-      let tipHTML = '';
-      if (stars >= 4) {
-        const tip = Math.round(score * E.activeMoneyPerMinute(G.state) * 0.5 * (stars === 5 ? 0.2 : 0.1) * (1 + 0.1 * lvl('tips')));
-        if (tip > 0) { earn(tip); tipHTML = `<p class="small">${esc(r.cow.name)} left a tip: <b>${money(tip)}</b>!</p>`; }
-      }
+      let extra = 0;
+      const base = score * E.activeMoneyPerMinute(G.state) * 0.5;
+      if (stars >= 4) extra += base * (stars === 5 ? 0.2 : 0.1) * (1 + 0.1 * lvl('tips'));
+      if (R.bonus) extra += base * 0.15;
+      extra = Math.round(extra);
+      if (extra > 0) earn(extra);
+      const before = d.stars - stars; const newU = STAR_UNLOCKS.filter(([n]) => before < n && d.stars >= n).map(([, t]) => t);
       if (stars >= 4) { play('yay'); confetti(stars === 5 ? 70 : 35); }
       save(); changed('money');
-      card(api, `<div class="dz-cow big">${cowSVG(r.cow, stars >= 3 ? 'happy' : 'normal')}</div><h2>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</h2>
-        <p>"${esc(REACT[stars - 1])}"</p>${out.html}${tipHTML}<p class="small">${playsLine('design')}</p>`, () => home(), 'Back');
+      card(api, `<div class="dz-cow big">${cowSVG(client, stars >= 3 ? 'happy' : 'normal')}</div><h2>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</h2>
+        <div class="dz-review">${R.rows.map((x) => `<div><b>${x.name}</b><i class="dz-bar"><span style="width:${Math.round(x.v * 100)}%"></span></i><small>"${esc(x.say)}"</small></div>`).join('')}</div>
+        <p>"${esc(REACT[stars - 1])}"</p>${out.html}${extra ? `<p class="small">Tips${R.bonus ? ' and bonus goal' : ''}: <b>${money(extra)}</b>!</p>` : ''}${stars === 5 ? '<p class="small">Perfect! +25% bonus, and the room was added to your Portfolio.</p>' : ''}${client.vip ? '<p class="small">VIP client: double rewards!</p>' : ''}${brief.daily ? '<p class="small">Daily challenge: +50% rewards!</p>' : ''}
+        ${newU.length ? `<p class="small"><b>Unlocked:</b> ${newU.map(esc).join(', ')}</p>` : ''}<p class="small">${playsLine('design')}</p>`, () => home(), 'Back');
     };
     draw();
   };
   home();
 }
+const STAR_SCORE = [4, 8, 12, 17, 22];
+const REACT = ['Hmm... it is a room!', 'A good start. Maybe next time?', 'Nice! I like some of this.', 'Ooh, I love it!', 'It is PERFECT! Moo-velous!'];

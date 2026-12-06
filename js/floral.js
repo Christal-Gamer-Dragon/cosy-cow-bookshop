@@ -24,7 +24,7 @@ export const FLOWER_PETS = [
 ];
 
 // Locked until its sticker is earned.
-export const floralOpen = (s, it) => !it.flower || !!(s.stickers && s.stickers[it.flower]);
+export const floralOpen = (s, it) => (!it.flower || !!(s.stickers && s.stickers[it.flower])) && (!it.designer || ((s.games && s.games.design && s.games.design.stars) || 0) >= it.designer);
 
 export function flowerPetSVG(p, { mood = 'happy' } = {}) {
   const eyes = mood === 'sleepy'
