@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612060322';
+import { heart } from './cowstyles.js?v=202612062027';
 
-import { bluify } from './midnight.js?v=202612060322';
+import { bluify } from './midnight.js?v=202612062027';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -19,33 +19,51 @@ export const POTS = [
   { id: 'k-moon-blue', name: 'Moonlit urn (blue-black)', price: 1500, set: 'katrina' },
 ];
 
+// rarity: common, uncommon, rare, legendary. value: what one harvested flower is worth (for flower sales later).
+// unlock: { up: [upgradeId, level] } or { sticker: id }. Seeds without one are always plantable.
 export const SEEDS = [
-  { id: 'daisy', name: 'Daisies', price: 20, hours: 1 },
-  { id: 'tulip', name: 'Tulips', price: 40, hours: 2 },
-  { id: 'lavender', name: 'Lavender', price: 60, hours: 3 },
-  { id: 'sunflower', name: 'Sunflower', price: 80, hours: 4 },
-  { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5 },
-  { id: 'rose', name: 'Pink roses', price: 150, hours: 6 },
-  { id: 'peony', name: 'Peonies', price: 250, hours: 8 },
-  { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina' },
-  { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina' },
+  { id: 'daisy', name: 'Daisies', price: 20, hours: 1, rarity: 'common', value: 55 },
+  { id: 'tulip', name: 'Tulips', price: 40, hours: 2, rarity: 'common', value: 110 },
+  { id: 'lavender', name: 'Lavender', price: 60, hours: 3, rarity: 'common', value: 165 },
+  { id: 'sunflower', name: 'Sunflower', price: 80, hours: 4, rarity: 'uncommon', value: 230 },
+  { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5, rarity: 'uncommon', value: 340 },
+  { id: 'rose', name: 'Pink roses', price: 150, hours: 6, rarity: 'uncommon', value: 430 },
+  { id: 'peony', name: 'Peonies', price: 250, hours: 8, rarity: 'rare', value: 720 },
+  { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
+  { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
+  { id: 'starlily', name: 'Starlilies', price: 450, hours: 10, rarity: 'rare', value: 1300, unlock: { up: ['lucky', 1], text: 'Lucky Clover upgrade' } },
+  { id: 'moonbloom', name: 'Moonbloom', price: 700, hours: 14, rarity: 'legendary', value: 2200, unlock: { sticker: 'moongarden', text: 'Moon gardener sticker' } },
 ];
+export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c' };
+export function seedUnlocked(s, seed) {
+  const u = seed.unlock;
+  if (!u) return true;
+  if (u.up) return ((s.garden && s.garden.up[u.up[0]]) || 0) >= u.up[1];
+  return !!(s.stickers && s.stickers[u.sticker]);
+}
 
-// Eight pot spots. The first four are free; the rest open for money.
-export const SLOT_COSTS = [0, 0, 0, 0, 1000, 2500, 5000, 10000];
+// Eight pot spots. The first four are free; the rest open for money (the "More plots" upgrade).
+export const SLOT_COSTS = [0, 0, 0, 0, 1500, 2250, 3400, 5100];
 export const BLOOM_REWARD = { hearts: 2, points: 5 };
-// Fully grown flowers can be sold for 3 times what the seeds cost (or kept as decor for +1% sales).
-export const SELL_MULT = 3;
-export const sellPrice = (seedId, boosted = false) => (SEEDS.find((x) => x.id === seedId)?.price || 0) * SELL_MULT * (boosted ? 2 : 1);
+
+// Garden upgrades bought with money. cost(l) is the price of going from level l to l+1.
+export const GARDEN_UPS = [
+  { id: 'sunny', name: 'Sunny patio', what: (l) => `Flowers grow ${l * 8}% faster`, max: 5, base: 800, mult: 1.5 },
+  { id: 'bumper', name: 'Bumper crop', what: (l) => `+${l} flower${l === 1 ? '' : 's'} every harvest`, max: 3, base: 2500, mult: 1.6 },
+  { id: 'lucky', name: 'Lucky clover', what: (l) => `${l * 4}% chance of a bonus rare flower`, max: 5, base: 1500, mult: 1.45 },
+];
+export const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
+export const gardenLvl = (s, id) => (s.garden && s.garden.up[id]) || 0;
 
 // Cheap fertilizers for a growing plant (one of each per planting).
 export const FERTILIZERS = [
   { id: 'speed', name: 'Grow-fast fertilizer', price: 10, what: 'Grows twice as fast' },
-  { id: 'boost', name: 'Bloom-boost fertilizer', price: 15, what: 'Sells for double' },
+  { id: 'boost', name: 'Bloom-boost fertilizer', price: 15, what: '+1 flower at harvest' },
 ];
+// slot.gs is the Sunny patio speed when it was planted (older plantings have none, so 1).
 export function growMs(slot) {
   const seed = SEEDS.find((x) => x.id === slot.seed);
-  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1);
+  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1) * (slot.gs || 1);
 }
 export function growth(slot, now = Date.now()) {
   if (!slot || !slot.seed) return 0;
@@ -135,10 +153,21 @@ function bloomSVG(seed) {
         ${rose(22, 38, 7)}${rose(38, 28, 8)}${rose(30, 46, 5.5)}
         <path d="M46 36 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M12 30 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#d8b8ff"/>`;
     }
+    case 'starlily':
+      return stem(26, 22) + stem(34, 38) + leafPair(58) + [[22, 38, 7], [38, 30, 8.5]].map(([x, y, r]) => `<path d="${Array.from({ length: 10 }, (_, k) => { const a = (Math.PI / 5) * k - Math.PI / 2; const d = k % 2 ? r * 0.45 : r; return `${k ? 'L' : 'M'}${(x + d * Math.cos(a)).toFixed(1)} ${(y + d * Math.sin(a)).toFixed(1)}`; }).join(' ')}Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r * 0.28}" fill="#ff9fbd"/>`).join('') +
+        `<path d="M47 22 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M10 30 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#ffd86b"/>`;
+    case 'moonbloom':
+      return `<circle cx="30" cy="26" r="17" fill="#e8f0ff" opacity=".55"/>` + stem(36) + leafPair(58) + leafPair(48) +
+        `<g transform="translate(30 26)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="6" ry="10" transform="rotate(${a}) translate(0 -7)" fill="#dfe8ff" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
+        <path d="M-2 -5 A5.5 5.5 0 1 0 4 4 A4.2 4.2 0 1 1 -2 -5Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.2"/></g>
+        <path d="M48 14 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M11 20 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z M46 40 l.7 1.4 1.4 .7 -1.4 .7 -.7 1.4 -.7 -1.4 -1.4 -.7 1.4 -.7Z" fill="#b79ad6"/>`;
     default:
       return '';
   }
 }
+
+// A flower on its own, for the Flower Inventory.
+export function flowerSVG(id) { return `<svg viewBox="0 6 60 62">${bloomSVG(id)}</svg>`; }
 
 function growingSVG(stage) {
   if (stage === 0) return `<path d="M30 66 V58" stroke="#6cbf5c" stroke-width="3" stroke-linecap="round"/><path d="M30 60 C26 56 22 58 22 54 C26 52 29 55 30 60Z M30 60 C34 56 38 58 38 54 C34 52 31 55 30 60Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.4"/>`;

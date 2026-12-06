@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612060322';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612062027';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -70,8 +70,9 @@ export function completedSets(s) {
   return SETS.filter((set) => FURNITURE.filter((f) => f.set === set.id).every((f) => placedIds.has(f.id)));
 }
 
+// Harvested flowers brighten the shop: +1% sales each, up to 8 (as when blooms stayed in their pots).
 export function bloomedFlowers(s) {
-  return ((s.patio && s.patio.slots) || []).filter((x) => x && x.rewarded).length;
+  return Math.min(8, (s.garden && s.garden.harvested) || 0);
 }
 
 // Each Book Fair hosted adds 15% to every sale, forever.

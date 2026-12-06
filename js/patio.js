@@ -1,7 +1,8 @@
-// The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it once, and watch it bloom.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, collectBloom, digUp, sellFlowers, fertilize } from './game.js?v=202612060322';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, sellPrice, SELL_MULT, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG } from './garden.js?v=202612060322';
-import { $, esc, money, ico, duration, toast } from './ui.js?v=202612060322';
+// The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
+// blooms into the Flower Inventory.
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp } from './game.js?v=202612062027';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl } from './garden.js?v=202612062027';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062027';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
@@ -21,7 +22,7 @@ export function renderPatio() {
     const slot = p.slots[i];
     const g = growth(slot);
     const locked = i >= p.unlocked;
-    const ready = slot && slot.seed && g >= 1 && !slot.rewarded;
+    const ready = slot && slot.seed && g >= 1;
     html += `<button class="pslot ${i === sel ? 'sel' : ''} ${locked ? 'locked' : ''} ${ready ? 'ready' : ''}" data-slot="${i}" style="left:${x}%;top:${y}%">
       ${slotSVG(locked ? null : slot, g)}${locked ? `<span class="lockt">${i === p.unlocked ? money(SLOT_COSTS[i]) : 'Locked'}</span>` : ''}${ready ? '<span class="sparkle">!</span>' : ''}</button>`;
   });
@@ -30,7 +31,7 @@ export function renderPatio() {
 }
 
 function sig() {
-  return G.state.patio.slots.map((s) => (s && s.seed ? stageOf(growth(s)) + (s.rewarded ? 'r' : '') : '-')).join('');
+  return G.state.patio.slots.map((s) => (s && s.seed ? stageOf(growth(s)) : '-')).join('');
 }
 
 export function renderPatioPanel() {
@@ -38,7 +39,9 @@ export function renderPatioPanel() {
   const p = s.patio;
   const slot = p.slots[sel];
   const n = sel + 1;
-  let html = `<p class="hint">Tap a spot on the patio. Flowers grow in real time, even when the game is closed. Grown flowers sell for 3x the seed price, or stay as decor and add 1% to sales.</p>`;
+  const total = Object.values(s.garden.inv).reduce((a, b) => a + b, 0);
+  let html = `<div class="btns garden-btns"><button class="pill" data-inv="1">${ico('flower')} Flower Inventory (${total})</button><button class="pill" data-gups="1">${ico('star')} Garden upgrades</button></div>
+    <p class="hint">Tap a spot on the patio. Flowers grow in real time, even when the game is closed. Tap a bloom to harvest it into your Flower Inventory.</p>`;
   if (sel >= p.unlocked) {
     html += sel === p.unlocked
       ? `<div class="row"><div class="grow"><div class="name">Spot ${n}</div><div class="sub">Clear this spot for more pots.</div></div>
@@ -47,7 +50,8 @@ export function renderPatioPanel() {
   } else if (!slot || !slot.pot) {
     html += `<div class="swatch-head">Pick a pot for spot ${n}</div><div class="cat-grid">${POTS.map((pt) => `<button class="cat" data-pot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
   } else if (!slot.seed) {
-    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.map((sd) => `<button class="cat" data-seed="${sd.id}" data-cost="${sd.price}" ${s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br><b>${money(sd.price)}</b> &middot; ${sd.hours}h</button>`).join('')}</div>`;
+    const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
+    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>`;
   } else {
     const seed = SEEDS.find((x) => x.id === slot.seed);
     const g = growth(slot);
@@ -57,15 +61,12 @@ export function renderPatioPanel() {
         <div class="sub" id="growLeft">Blooms in ${duration(timeLeft(slot))}</div></div>
         <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.watered ? 'Watered' : 'Water'}</button></div>
         <p class="hint">Watering once makes it grow 25% faster.</p>
-        ${FERTILIZERS.map((f) => { const on = slot[f.id === 'speed' ? 'fertSpeed' : 'fertBoost']; return `<div class="row"><div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.what)}${f.id === 'boost' ? `: ${money(sellPrice(slot.seed, true))} instead of ${money(sellPrice(slot.seed))}` : ''}</div></div>
+        ${FERTILIZERS.map((f) => { const on = slot[f.id === 'speed' ? 'fertSpeed' : 'fertBoost']; return `<div class="row"><div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.what)}</div></div>
           <button class="buy ${on ? '' : 'pink'}" data-fert="${f.id}" data-cost="${f.price}" ${on || s.money < f.price ? 'disabled' : ''}>${on ? 'Added' : money(f.price)}</button></div>`; }).join('')}`;
-    } else if (!slot.rewarded) {
-      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)} bloomed!</div><div class="sub">Collect ${BLOOM_REWARD.hearts} hearts and review points.</div></div>
-        <button class="buy pink" data-bloom="${sel}">Collect ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>`;
     } else {
-      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)}</div><div class="sub">In full bloom! Sell it for ${slot.fertBoost ? SELL_MULT * 2 : SELL_MULT}x what you paid, or keep it as decor (+1% sales).</div></div>
-        <button class="buy pink" data-sell="${sel}">Sell ${money(sellPrice(slot.seed, slot.fertBoost))}</button></div>
-        <div class="row"><div class="grow"><div class="sub">Rather plant something new? Clearing the pot gives no money back.</div></div><button class="buy" data-dig="${sel}">Plant again</button></div>`;
+      const n2 = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
+      html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)} bloomed!</div><div class="sub">Harvest ${n2} into your Flower Inventory, plus ${BLOOM_REWARD.hearts} hearts.</div></div>
+        <button class="buy pink" data-harvest="${sel}">Harvest ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>`;
     }
   }
   $('#patioPanel').innerHTML = html;
@@ -84,7 +85,43 @@ export function tickPatio() {
 }
 
 export function readyBlooms() {
-  return G.state.patio.slots.filter((s) => s && s.seed && !s.rewarded && growth(s) >= 1).length;
+  return G.state.patio.slots.filter((s) => s && s.seed && growth(s) >= 1).length;
+}
+
+const rarTag = (sd) => `<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>`;
+
+function doHarvest(i) {
+  const r = harvest(i);
+  if (!r) return;
+  const nm = (id) => esc(SEEDS.find((x) => x.id === id).name);
+  toast(`Harvested! +${r.n} ${nm(r.id)}${r.bonus ? ` Lucky! A bonus <b>${nm(r.bonus)}</b> too!` : ''}`);
+}
+
+// The Flower Inventory: a count for every flower type. Exported so the shop can open it too.
+export function openFlowerInventory(onClose) {
+  const inv = G.state.garden.inv;
+  const cells = SEEDS.map((sd) => { const c = inv[sd.id] || 0; const seen = c > 0 || seedUnlocked(G.state, sd);
+    return `<div class="cat inv-cell ${c ? '' : 'inv-empty'}">${seen ? flowerSVG(sd.id) : '<b class="inv-q">?</b>'}${rarTag(sd)}${seen ? esc(sd.name) : 'Undiscovered'}<br><b class="inv-n">x${c}</b><small>Worth ${money(sd.value)} each</small></div>`; }).join('');
+  openModal(`<h2>Flower Inventory</h2><p class="hint" style="text-align:center">Every flower you harvest is kept here. Harvested flowers also add 1% to sales (up to 8%).</p>
+    <div class="cat-grid inv-grid">${cells}</div><div class="btns"><button class="pill" id="invClose">Close</button></div>`, { onClose });
+  $('#modal').classList.add('wide');
+  $('#invClose').onclick = closeModal;
+}
+
+function openGardenUps() {
+  const s = G.state;
+  const rows = [`<div class="row"><div class="grow"><div class="name">More plots</div><div class="sub">${s.patio.unlocked} of ${SLOT_COSTS.length} pot spots open</div></div>
+    ${s.patio.unlocked >= SLOT_COSTS.length ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-plot="1" ${s.money < SLOT_COSTS[s.patio.unlocked] ? 'disabled' : ''}>${money(SLOT_COSTS[s.patio.unlocked])}</button>`}</div>`]
+    .concat(GARDEN_UPS.map((u) => { const l = gardenLvl(s, u.id); const c = upCost(u, l);
+      return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${l ? esc(u.what(l)) : 'Not yet'}${l < u.max ? ` &rarr; ${esc(u.what(l + 1))}` : ''}</div></div>
+        ${l >= u.max ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-gup="${u.id}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }));
+  openModal(`<h2>Garden upgrades</h2><div class="gup-list">${rows.join('')}</div><p class="hint">Sunny patio speeds up new plantings. Lucky clover level 1 unlocks Starlily seeds.</p><div class="btns"><button class="pill" id="gupClose">Close</button></div>`);
+  $('#gupClose').onclick = closeModal;
+  $('#modal .gup-list').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.plot ? unlockSlot(s.patio.unlocked) : buyGardenUp(b.dataset.gup)) { toast('Upgraded!'); openGardenUps(); renderPatio(); renderPatioPanel(); }
+  };
 }
 
 export function bindPatio() {
@@ -93,21 +130,21 @@ export function bindPatio() {
     if (!b) return;
     sel = +b.dataset.slot;
     const slot = G.state.patio.slots[sel];
-    if (slot && slot.seed && !slot.rewarded && growth(slot) >= 1) collectBloom(sel);
+    if (slot && slot.seed && growth(slot) >= 1) doHarvest(sel);
     renderPatio(); renderPatioPanel();
   });
   $('#patioPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;
+    if (d.inv) { openFlowerInventory(); return; }
+    if (d.gups) { openGardenUps(); return; }
     if (d.unlockslot) unlockSlot(+d.unlockslot);
     else if (d.pot) buyPot(sel, d.pot);
     else if (d.seed) { if (plantSeed(sel, d.seed)) toast('Planted! Check back later to see it grow.'); }
     else if (d.water) waterPlant(+d.water);
-    else if (d.fert) { if (fertilize(sel, d.fert)) toast(d.fert === 'speed' ? 'Fertilized! It will grow twice as fast now.' : 'Fertilized! This one will sell for double.'); }
-    else if (d.bloom) collectBloom(+d.bloom);
-    else if (d.dig) digUp(+d.dig);
-    else if (d.sell) { const got = sellFlowers(+d.sell); if (got) toast(`Sold for ${money(got)}! The pot is ready to plant again.`); }
+    else if (d.fert) { if (fertilize(sel, d.fert)) toast(d.fert === 'speed' ? 'Fertilized! It will grow twice as fast now.' : 'Fertilized! One extra flower at harvest.'); }
+    else if (d.harvest) doHarvest(+d.harvest);
     renderPatio(); renderPatioPanel();
   });
 }
