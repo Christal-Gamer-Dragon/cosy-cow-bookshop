@@ -1,24 +1,24 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612062341';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612062341';
-import { furnitureSVG } from './art.js?v=202612062341';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612062341';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612062341';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612062341';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612062341';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612062341';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612062348';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612062348';
+import { furnitureSVG } from './art.js?v=202612062348';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612062348';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612062348';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612062348';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612062348';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612062348';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612062341';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612062341';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612062341';
-import { COUNTERS } from './counters.js?v=202612062341';
-import { CHURNS } from './churns.js?v=202612062341';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612062341';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612062341';
-import { play } from './audio.js?v=202612062341';
-import { bookHTML } from './garden.js?v=202612062341';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612062341';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612062348';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612062348';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612062348';
+import { COUNTERS } from './counters.js?v=202612062348';
+import { CHURNS } from './churns.js?v=202612062348';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612062348';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612062348';
+import { play } from './audio.js?v=202612062348';
+import { bookHTML } from './garden.js?v=202612062348';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612062348';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -76,7 +76,7 @@ function renderDecor() {
     html += `<div class="swatch-head">${label}</div><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
-      if ((it.fair || it.rareCow || it.spirit) && !has) continue; // prize looks stay a surprise until won
+      if ((it.fair || it.rareCow || it.spirit || it.dzprize || it.designer) && !has) continue; // prize looks stay a surprise until won
       html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${(it.fair || it.rareCow || it.spirit) && !has ? 'locked' : ''}" data-shopsurface="${kind}:${it.id}">
         <div class="sw ${kind === 'wall' ? 'wp-' : 'fl-'}${it.id}"></div>
         <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : it.rareCow ? prizeLock(it.rareCow) : it.spirit ? `Adopt ${it.spirit}` : E.shopLookHearts(it) ? `${ico('heart')} ${E.shopLookHearts(it)}` : 'Free'}</div></button>`;

@@ -1,12 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612062341';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062341';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062341';
-import { saveNow, safetyBackup } from './save.js?v=202612062341';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612062341';
-import { toast, confetti, money } from './ui.js?v=202612062341';
-import { play } from './audio.js?v=202612062341';
-import { floralOpen } from './floral.js?v=202612062341';
+import * as E from './economy.js?v=202612062348';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062348';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062348';
+import { saveNow, safetyBackup } from './save.js?v=202612062348';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612062348';
+import { toast, confetti, money } from './ui.js?v=202612062348';
+import { play } from './audio.js?v=202612062348';
+import { floralOpen } from './floral.js?v=202612062348';
 
 export const G = {
   state: null,

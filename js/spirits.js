@@ -1,5 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
-import { MOVES } from './spiritmoves.js?v=202612062341';
+import { MOVES } from './spiritmoves.js?v=202612062348';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
