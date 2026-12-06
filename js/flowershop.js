@@ -1,9 +1,9 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview } from './game.js?v=202612062056';
+import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612062056';
 import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612062056';
 import { cowSVG } from './art.js?v=202612062056';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti } from './ui.js?v=202612062056';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612062056';
 import { play } from './audio.js?v=202612062056';
 
 // ---------- data ----------
@@ -28,6 +28,9 @@ export const FS_UPS = [
   { id: 'jar', name: 'Tip jar', what: (l) => `Every sale tips ${l * 5}%`, max: 5, base: 700, mult: 1.5 },
   { id: 'sign', name: 'Favourites sign', what: (l) => `Favourite flowers tip ${25 + l * 15}%`, max: 4, base: 1000, mult: 1.5 },
   { id: 'mister', name: 'Misting bottle', what: (l) => `Flowers sold within 30 min of display: +${l * 8}%`, max: 4, base: 800, mult: 1.5 },
+  { id: 'fridge', name: 'Flower fridge', what: (l) => `Flowers wilt ${l * 25}% slower`, max: 3, base: 900, mult: 1.5 },
+  { id: 'register', name: 'Bigger register', what: (l) => `Register holds ${money(tillCapAt(l))}`, max: 5, base: 800, mult: 1.5 },
+  { id: 'cashier', name: 'Cashier calf', what: (l) => (l ? 'Collects the register for you, every sale' : 'You collect the register by tapping it'), max: 1, base: 12000, mult: 1, needs: ['register', 3] },
   { id: 'helper', name: 'Helper calf', what: (l) => (l >= 2 ? 'Fills every empty spot with your best flowers' : l ? 'Refills a sold spot with the same flower' : 'No helper yet'), max: 2, base: 2500, mult: 1.6 },
 ];
 export const fsCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
@@ -39,6 +42,7 @@ export const FS_WALLS = [
   { id: 'sage', name: 'Sage stripes', price: 1500 },
   { id: 'lilac', name: 'Lilac gingham', price: 3000 },
   { id: 'buttercup', name: 'Buttercup meadow', sticker: 'fs100' },
+  { id: 'midnight', name: 'Midnight Blue', price: 2500 },
   { id: 'clue-plaid', name: 'Detective plaid', clue: true },
 ];
 export const FS_FLOORS = [
@@ -46,6 +50,7 @@ export const FS_FLOORS = [
   { id: 'terracotta', name: 'Terracotta tiles', price: 1200 },
   { id: 'mint', name: 'Mint checker', price: 2500 },
   { id: 'mosaic', name: 'Petal mosaic', sticker: 'fe25k' },
+  { id: 'midnight-tiles', name: 'Midnight Blue tiles', price: 2000 },
   { id: 'clue-parquet', name: 'Riddle parquet', clue: true },
 ];
 
@@ -91,23 +96,104 @@ function ensureSlots(s) {
   while (f.slots.length < slotCount(s)) f.slots.push(null);
 }
 
-export function salePrice(s, slot, kind, now = Date.now()) {
-  const v = seed(slot.id).value;
+// ---------- register ----------
+// Sales pile up in the register until you tap it. When it is full, customers wait for you to empty it.
+export const tillCapAt = (l) => Math.round(2000 * Math.pow(1.6, l) / 50) * 50;
+export const tillCap = (s) => tillCapAt(fsLvl(s, 'register'));
+const tillFull = (s) => !fsLvl(s, 'cashier') && s.fshop.till >= tillCap(s);
+export function collectTill() {
+  const f = G.state.fshop;
+  if (f.till < 0.5) return 0;
+  const amt = f.till;
+  earn(amt); f.till = 0; f.collects += 1;
+  play('coin'); save(); changed('fshop'); changed('money');
+  return amt;
+}
+
+// ---------- bouquets, freshness, seasons, requests, friendship ----------
+export const BQ_BONUS = { 2: 0.10, 3: 0.15 };
+const BQ_MAX = 12;
+export const isBq = (sl) => !!sl && sl.id === 'bouquet';
+const partsOf = (sl) => (isBq(sl) ? sl.parts : [sl.id]);
+export function bouquetSVG(parts) {
+  const pos = parts.length === 2 ? [[22, 4, -10], [38, 4, 10]] : [[16, 4, -14], [30, 0, 0], [44, 4, 14]];
+  return `<svg viewBox="0 0 60 70">${parts.map((id, k) => `<svg x="${pos[k][0] - 16}" y="${pos[k][1]}" width="32" height="34" viewBox="0 6 60 62"><g transform="rotate(${pos[k][2]} 30 60)">${flowerSVG(id).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`).join('')}
+    <path d="M14 36 L46 36 L34 66 L26 66Z" fill="#fff3f6" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M20 44 L40 44" stroke="#ffc9d9" stroke-width="2"/>
+    <path d="M30 52 q-8 -6 -10 2 q4 2 10 -2 q8 -6 10 2 q-4 2 -10 -2Z" fill="#ff8fb1" stroke="${O}" stroke-width="1.3"/></svg>`;
+}
+export const slotArt = (sl) => (isBq(sl) ? bouquetSVG(sl.parts) : flowerSVG(sl.id));
+const slotName = (sl) => (isBq(sl) ? 'Bouquet' : seed(sl.id).name);
+function toInv(s, sl) { if (isBq(sl)) s.fshop.bqInv.push(sl.parts); else s.garden.inv[sl.id] = (s.garden.inv[sl.id] || 0) + 1; }
+
+// Freshness: displayed flowers lose 4% an hour, but never below 85%. The Flower fridge slows it.
+export function freshness(s, sl, now = Date.now()) {
+  const hrs = Math.max(0, now - (sl.t || now)) / 3600000;
+  return Math.max(0.85, 1 - 0.04 * hrs * (1 - 0.25 * fsLvl(s, 'fridge')));
+}
+// Daily demand: one flower is in season each day (same for everyone, picked from the real date).
+export const SEASON_BONUS = 0.25;
+export function inSeason(day = dayKey()) {
+  const pool = SEEDS.filter((x) => !x.mutant && x.id !== 'riddlebloom' && !x.id.endsWith('-blue'));
+  let h = 7; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return pool[h % pool.length].id;
+}
+export const FLOWER_COLORS = { daisy: ['white', 'yellow'], tulip: ['pink', 'yellow'], lavender: ['purple'], sunflower: ['yellow'], strawberry: ['red', 'white'], rose: ['pink'], peony: ['pink'], blackrose: ['black'], 'blackrose-blue': ['blue'], starlily: ['yellow'], moonbloom: ['white', 'blue'], riddlebloom: ['purple', 'pink'], rainbow: ['pink', 'yellow', 'blue', 'purple', 'red', 'white'], ruby: ['red'] };
+const REQ_CHANCE = 0.3;
+const REQ_TIP = 0.3;
+const reqMatch = (req, sl) => !!req && !!sl && partsOf(sl).some((id) => (req.kind === 'flower' ? id === req.v : (FLOWER_COLORS[id] || []).includes(req.v)));
+const reqText = (req) => (req.kind === 'flower' ? seed(req.v).name : `something ${req.v}`);
+// Some customers ask for a flower or a colour. Usually something you have, so it can be filled.
+function rollRequest(s) {
+  if (Math.random() >= REQ_CHANCE) return null;
+  const have = [...s.fshop.slots.filter(Boolean).flatMap(partsOf), ...SEEDS.filter((x) => s.garden.inv[x.id] > 0).map((x) => x.id)];
+  const id = have.length && Math.random() < 0.7 ? have[Math.floor(Math.random() * have.length)] : SEEDS.filter((x) => !x.mutant && seedUnlocked(s, x))[Math.floor(Math.random() * 8)].id;
+  if (Math.random() < 0.5) return { kind: 'flower', v: id };
+  const cs = FLOWER_COLORS[id] || ['pink'];
+  return { kind: 'color', v: cs[Math.floor(Math.random() * cs.length)] };
+}
+// Friendship: regular visits raise a customer's level. Each level adds 4% tips and gives a little gift once.
+export const FRIEND_AT = [5, 15, 30, 60, 100];
+export const FRIEND_NAMES = ['New face', 'Friendly', 'Good friend', 'Close friend', 'Dear friend', 'Best friend'];
+export const friendLvl = (s, id) => FRIEND_AT.filter((n) => (s.fshop.met[id] || 0) >= n).length;
+function friendGift(s, kind) {
+  const l = friendLvl(s, kind.id); const got = s.fshop.friendGot[kind.id] || 0;
+  if (l <= got) return;
+  s.fshop.friendGot[kind.id] = l;
+  let what;
+  if (l === 3) { const id = kind.favs.find((x) => !seed(x).unlock || seedUnlocked(s, seed(x))) || kind.favs[0]; s.garden.seeds[id] = (s.garden.seeds[id] || 0) + 1; what = `a free packet of ${seed(id).name} seeds`; }
+  else if (l === 5) { s.garden.supply.pollen = (s.garden.supply.pollen || 0) + 2; s.hearts += 30; what = '30 hearts and 2 Pollinator mix'; }
+  else { const h = [0, 5, 10, 0, 20][l]; s.hearts += h; what = `${h} hearts`; }
+  toast(`<b>${esc(kind.name)}</b> is now your ${FRIEND_NAMES[l]}! She gave you ${what}.`, 4200);
+  changed('hearts');
+}
+
+export function salePrice(s, slot, kind, now = Date.now(), req = null) {
+  const parts = partsOf(slot);
+  let base = parts.reduce((a, id) => a + seed(id).value * (1 + themeBonus(s, id) + (id === inSeason() ? SEASON_BONUS : 0)), 0);
+  if (isBq(slot)) base *= 1 + (BQ_BONUS[parts.length] || 0);
   const fresh = fsLvl(s, 'mister') && now - slot.t < FRESH_MS ? 0.08 * fsLvl(s, 'mister') : 0;
-  const price = v * (1 + 0.06 * fsLvl(s, 'ribbons') + themeBonus(s, slot.id) + fresh);
-  const fav = !!kind && kind.favs.includes(slot.id);
-  const tip = price * (0.05 * fsLvl(s, 'jar') + (fav ? 0.25 + 0.15 * fsLvl(s, 'sign') : 0));
-  return { price, tip, fav };
+  const price = base * (1 + 0.06 * fsLvl(s, 'ribbons') + fresh) * freshness(s, slot, now);
+  const fav = !!kind && !!kind.favs && parts.some((id) => kind.favs.includes(id));
+  const asked = reqMatch(req, slot);
+  const tip = price * (0.05 * fsLvl(s, 'jar') + (fav ? 0.25 + 0.15 * fsLvl(s, 'sign') : 0) + (asked ? REQ_TIP : 0) + (kind && kind.favs ? 0.04 * friendLvl(s, kind.id) : 0));
+  return { price, tip, fav, asked };
+}
+
+// Which display spot a customer goes for: what she asked for, then a favourite, then anything.
+function chooseSlot(s, kind, req, spots) {
+  const sl = s.fshop.slots;
+  return spots.find((k) => reqMatch(req, sl[k])) ?? spots.find((k) => partsOf(sl[k]).some((id) => kind.favs.includes(id))) ?? spots[Math.floor(Math.random() * spots.length)];
 }
 
 // ---------- actions ----------
-export function placeFlower(id) {
+export function placeFlower(id, at = null) {
   const s = G.state; const f = s.fshop;
   ensureSlots(s);
-  const i = f.slots.findIndex((x) => !x);
-  if (i < 0 || !(s.garden.inv[id] > 0)) return false;
-  s.garden.inv[id] -= 1;
-  f.slots[i] = { id, t: Date.now() };
+  const i = at != null && !f.slots[at] ? at : f.slots.findIndex((x) => !x);
+  if (i < 0) return false;
+  if (id === 'bouquet') return false;
+  if (typeof id === 'number') { if (!f.bqInv[id]) return false; f.slots[i] = { id: 'bouquet', parts: f.bqInv.splice(id, 1)[0], t: Date.now() }; }
+  else { if (!(s.garden.inv[id] > 0)) return false; s.garden.inv[id] -= 1; f.slots[i] = { id, t: Date.now() }; }
   play('pat');
   save(); changed('fshop');
   return true;
@@ -116,7 +202,7 @@ export function placeFlower(id) {
 export function takeBack(i) {
   const s = G.state; const sl = s.fshop.slots[i];
   if (!sl || reserved.has(i)) return false;
-  s.garden.inv[sl.id] = (s.garden.inv[sl.id] || 0) + 1;
+  toInv(s, sl);
   s.fshop.slots[i] = null;
   save(); changed('fshop');
   return true;
@@ -128,26 +214,48 @@ function restock(s, i, lastId) {
   if (!lv) return;
   const inv = s.garden.inv;
   const fill = (k, id) => { if (id && inv[id] > 0) { inv[id] -= 1; s.fshop.slots[k] = { id, t: Date.now() }; } };
-  if (i != null && lastId) fill(i, lastId);
+  if (i != null && lastId && lastId !== 'bouquet') fill(i, lastId);
   if (lv >= 2) {
     s.fshop.slots.forEach((x, k) => {
       if (x) return;
-      const best = SEEDS.filter((sd) => inv[sd.id] > 0).sort((a, b) => b.value - a.value)[0];
+      const best = SEEDS.filter((sd) => inv[sd.id] > 0 && !s.fshop.slots[k]).sort((a, b) => b.value - a.value)[0];
       if (best) fill(k, best.id);
     });
   }
 }
 
 // One sale: money, counters, achievements data. Returns the sale info.
-function sell(i, kind) {
+// Make a bouquet from 2 or 3 flowers in the inventory.
+export function makeBouquet(parts) {
+  const s = G.state; const inv = s.garden.inv; const f = s.fshop;
+  if (parts.length < 2 || parts.length > 3 || f.bqInv.length >= BQ_MAX) return false;
+  const need = {}; parts.forEach((id) => { need[id] = (need[id] || 0) + 1; });
+  if (Object.entries(need).some(([id, n]) => !(inv[id] >= n))) return false;
+  Object.entries(need).forEach(([id, n]) => { inv[id] -= n; });
+  f.bqInv.push([...parts]); f.bqMade += 1;
+  play('yay'); save(); changed('fshop');
+  return true;
+}
+export function untieBouquet(k) {
+  const s = G.state; const parts = s.fshop.bqInv[k];
+  if (!parts) return false;
+  s.fshop.bqInv.splice(k, 1);
+  parts.forEach((id) => { s.garden.inv[id] = (s.garden.inv[id] || 0) + 1; });
+  save(); changed('fshop');
+  return true;
+}
+
+function sell(i, kind, req = null) {
   const s = G.state; const f = s.fshop; const sl = f.slots[i];
-  if (!sl) return null;
-  const r = salePrice(s, sl, kind);
+  if (!sl || tillFull(s)) return null;
+  const r = salePrice(s, sl, kind, Date.now(), req);
   const total = r.price + r.tip;
-  earn(total);
-  f.sold += 1; f.earned += total; f.served += 1;
+  if (fsLvl(s, 'cashier')) earn(total); else f.till += total;
+  f.sold += partsOf(sl).length; f.earned += total; f.served += 1;
   if (r.fav) f.favs += 1;
+  if (r.asked) f.reqs += 1;
   f.met[kind.id] = (f.met[kind.id] || 0) + 1;
+  friendGift(s, kind);
   f.slots[i] = null;
   restock(s, i, sl.id);
   addReview(1);
@@ -157,9 +265,10 @@ function sell(i, kind) {
 export function buyFsUp(id) {
   const s = G.state;
   const u = FS_UPS.find((x) => x.id === id); const l = fsLvl(s, id);
-  if (!u || l >= u.max || s.money < fsCost(u, l)) return false;
+  if (!u || l >= u.max || s.money < fsCost(u, l) || (u.needs && fsLvl(s, u.needs[0]) < u.needs[1])) return false;
   s.money -= fsCost(u, l);
   s.fshop.up[id] = l + 1;
+  if (id === 'cashier' && s.fshop.till > 0) { earn(s.fshop.till); s.fshop.till = 0; }
   ensureSlots(s);
   if (id === 'helper') restock(s, null, null);
   play('yay');
@@ -190,17 +299,17 @@ export function buyLook(kind, id) {
 // While you are elsewhere, customers still come, a little slower (every 1.5x the usual time).
 export function fshopIdle(dt) {
   const s = G.state; const f = s.fshop;
-  if (!f.slots.some(Boolean)) { f.acc = 0; return { n: 0, money: 0 }; }
+  if (!f.slots.some(Boolean) || tillFull(s)) { f.acc = 0; return { n: 0, money: 0 }; }
   f.acc += dt;
   const every = arrival(s) * 1.5;
   let n = 0; let got = 0;
   while (f.acc >= every) {
     f.acc -= every;
     const filled = f.slots.map((x, k) => (x ? k : -1)).filter((k) => k >= 0);
-    if (!filled.length) { f.acc = 0; break; }
+    if (!filled.length || tillFull(s)) { f.acc = 0; break; }
     const kind = FLOWER_COWS[Math.floor(Math.random() * FLOWER_COWS.length)];
-    const fav = filled.find((k) => kind.favs.includes(f.slots[k].id));
-    const r = sell(fav ?? filled[Math.floor(Math.random() * filled.length)], kind);
+    const req = rollRequest(s);
+    const r = sell(chooseSlot(s, kind, req, filled), kind, req);
     if (r) { n += 1; got += r.total; }
   }
   if (n) changed('money');
@@ -239,8 +348,16 @@ export function renderFlowerRoom() {
   $('#fscene').className = `scene fscene fw-${f.wall} ff-${f.floor} th-${th.id}`;
   $('#fsDeco').textContent = th.deco;
   const n = f.slots.length;
-  $('#fsSlots').innerHTML = f.slots.map((sl, i) => `<button class="fs-slot ${sl ? 'full' : ''}" data-fslot="${i}" style="left:${slotX(i, n)}%;top:${SLOT_Y}%" aria-label="${sl ? esc(seed(sl.id).name) + ', tap to take back' : 'Empty display spot'}">
-    ${sl ? `<span class="fs-flower">${flowerSVG(sl.id)}</span>` : '<span class="fs-empty">+</span>'}${vaseSVG(th.id)}</button>`).join('') + clueDecoHTML(s);
+  const now = Date.now();
+  $('#fsSlots').innerHTML = f.slots.map((sl, i) => { const fr = sl ? freshness(s, sl, now) : 1;
+    return `<button class="fs-slot ${sl ? 'full' : ''} ${fr < 0.9 ? 'wilt2' : fr < 0.96 ? 'wilt1' : ''}" data-fslot="${i}" style="left:${slotX(i, n)}%;top:${SLOT_Y}%" aria-label="${sl ? `${esc(slotName(sl))}, ${Math.round(fr * 100)}% fresh, tap to take back` : 'Empty display spot, tap to place a flower'}">
+    ${sl ? `<span class="fs-flower">${slotArt(sl)}</span>` : '<span class="fs-empty">Place a flower here</span>'}${vaseSVG(th.id)}</button>`; }).join('') + clueDecoHTML(s);
+  const sd = seed(inSeason());
+  $('#fsSeason').innerHTML = `In season: <b>${esc(sd.name)}</b> +${Math.round(SEASON_BONUS * 100)}%`;
+  const cap = tillCap(s);
+  $('#fsReg').innerHTML = fsLvl(s, 'cashier') ? `<span class="reg-art">🐮💰</span><small>Auto</small>` : `<span class="reg-art">💰</span><b>${money(f.till)}</b><i class="reg-bar"><span style="width:${Math.min(100, Math.round((100 * f.till) / cap))}%"></span></i>`;
+  $('#fsReg').classList.toggle('full', tillFull(s));
+  $('#fsReg').classList.toggle('has', f.till >= 0.5);
 }
 
 function fFloat(x, y, html, cls = '') {
@@ -254,20 +371,31 @@ function spawn() {
   const s = G.state;
   if (!cows.some((c) => c.clue) && Math.random() < CLUE_CHANCE && SEEDS.some((sd) => s.garden.inv[sd.id] > 0)) { spawnClue(); return; }
   const free = s.fshop.slots.map((x, k) => (x && !reserved.has(k) ? k : -1)).filter((k) => k >= 0);
-  if (!free.length) return;
   const kind = FLOWER_COWS[Math.floor(Math.random() * FLOWER_COWS.length)];
-  const fav = free.find((k) => kind.favs.includes(s.fshop.slots[k].id));
-  const target = fav ?? free[Math.floor(Math.random() * free.length)];
+  // Nothing to buy (or the register is full): now and then a cow pops in, looks around and leaves politely.
+  if (!free.length || tillFull(s)) { if (Math.random() < 0.5) spawnBrowser(kind, tillFull(s) && free.length ? 'full' : 'empty'); return; }
+  const req = rollRequest(s);
+  const target = chooseSlot(s, kind, req, free);
   reserved.add(target);
   const el = document.createElement('div');
   el.className = 'cow walking';
   el.innerHTML = `<div class="body">${cowSVG(kind)}</div>`;
   $('#fcows').appendChild(el);
   const n = s.fshop.slots.length;
-  const cow = { id: ++seq, kind, el, slot: target, x: DOOR.x, y: DOOR.y, tx: slotX(target, n), ty: SLOT_Y + 22, state: 'toSlot', wait: 0, speed: 18 };
+  const cow = { id: ++seq, kind, el, slot: target, req, x: DOOR.x, y: DOOR.y, tx: slotX(target, n), ty: SLOT_Y + 22, state: 'toSlot', wait: 0, speed: 18 };
   cows.push(cow);
+  if (req) { bubble(cow, req.kind === 'flower' ? flowerSVG(req.v) : `<span class="req-dot c-${req.v}"></span>`); cow.el.querySelector('.bubble').classList.add('req'); fFloat(DOOR.x - 6, DOOR.y - 40, `"Do you have ${esc(reqText(req))}?"`, 'req-say'); }
   if (!s.fshop.met[kind.id]) toast(`New flower friend! <b>${esc(kind.name)}</b> came to the Flower Shop.`);
   place(cow);
+}
+
+function spawnBrowser(kind, why) {
+  const el = document.createElement('div');
+  el.className = 'cow walking';
+  el.innerHTML = `<div class="body">${cowSVG(kind)}</div>`;
+  $('#fcows').appendChild(el);
+  const c = { id: ++seq, kind, el, browser: why, x: DOOR.x, y: DOOR.y, tx: 40 + Math.random() * 20, ty: 86, state: 'toLook', wait: 0, speed: 18 };
+  cows.push(c); place(c);
 }
 
 function place(c) { c.el.style.left = c.x + '%'; c.el.style.top = c.y + '%'; c.el.style.zIndex = String(Math.round(c.y * 2)); }
@@ -305,25 +433,33 @@ export function tickFlowerShop(dt) {
       place(c);
       continue;
     }
+    if (c.browser) {
+      if (c.state === 'toLook' && step(c, dt)) { c.state = 'look'; c.wait = 2.5; c.el.classList.remove('walking'); c.el.classList.add('browsing'); bubble(c, c.browser === 'full' ? '💰' : '🌷'); c.el.querySelector('.bubble').classList.add('ask'); }
+      else if (c.state === 'look') { c.wait -= dt; if (c.wait <= 0) { bubble(c, null); fFloat(c.x, c.y - 30, c.browser === 'full' ? 'The register is full! Bye!' : 'Maybe next time! Moo!', 'req-say'); c.state = 'leaving'; c.tx = DOOR.x; c.ty = DOOR.y; c.el.classList.remove('browsing'); c.el.classList.add('walking'); setTimeout(() => c.el.classList.add('leaving'), 1400); } }
+      else if (c.state === 'leaving' && step(c, dt)) remove(c);
+      place(c);
+      continue;
+    }
     if (c.state === 'toSlot' && step(c, dt)) {
-      if (!s.fshop.slots[c.slot]) { reserved.delete(c.slot); c.state = 'leaving'; c.tx = DOOR.x; c.ty = DOOR.y; }
-      else { c.state = 'pick'; c.wait = 1.6; c.el.classList.remove('walking'); c.el.classList.add('browsing'); bubble(c, flowerSVG(s.fshop.slots[c.slot].id)); }
+      if (!s.fshop.slots[c.slot]) { reserved.delete(c.slot); c.state = 'leaving'; c.tx = DOOR.x; c.ty = DOOR.y; bubble(c, null); }
+      else { c.state = 'pick'; c.wait = 1.6; c.el.classList.remove('walking'); c.el.classList.add('browsing'); bubble(c, slotArt(s.fshop.slots[c.slot])); c.el.querySelector('.bubble').classList.remove('req'); }
     } else if (c.state === 'pick') {
       c.wait -= dt;
       if (c.wait <= 0) {
         c.flower = s.fshop.slots[c.slot];
         c.state = 'toCounter'; c.tx = COUNTER.x + 6; c.ty = COUNTER.y; c.el.classList.remove('browsing'); c.el.classList.add('walking');
-        if (c.flower) { c.fav = c.kind.favs.includes(c.flower.id); c.el.querySelector('.bubble').classList.add('carry'); }
+        if (c.flower) c.el.querySelector('.bubble').classList.add('carry');
         renderFlowerRoomSlotsHeld(c.slot);
       }
     } else if (c.state === 'toCounter' && step(c, dt)) {
       reserved.delete(c.slot);
-      const r = s.fshop.slots[c.slot] ? sell(c.slot, c.kind) : null;
+      const r = s.fshop.slots[c.slot] ? sell(c.slot, c.kind, c.req) : null;
       bubble(c, null);
+      if (!r && s.fshop.slots[c.slot]) { fFloat(c.x, c.y - 30, 'The register is full! Bye!', 'req-say'); renderFlowerRoom(); }
       if (r) {
         play('coin');
         fFloat(c.x, c.y - 26, `+${moneyExact(Math.round(r.price * 100) / 100)}`);
-        if (r.tip >= 0.01) setTimeout(() => fFloat(c.x + 8, c.y - 46, `${r.fav ? 'My favourite! ' : 'Tip '}+${moneyExact(Math.round(r.tip * 100) / 100)}`, r.fav ? 'rare-tip' : ''), 450);
+        if (r.tip >= 0.01) setTimeout(() => fFloat(c.x + 8, c.y - 46, `${r.asked ? 'Just what I asked for! ' : r.fav ? 'My favourite! ' : 'Tip '}+${moneyExact(Math.round(r.tip * 100) / 100)}`, r.fav || r.asked ? 'rare-tip' : ''), 450);
         save(); changed('fshop'); changed('money');
       }
       c.state = 'leaving'; c.tx = DOOR.x; c.ty = DOOR.y;
@@ -347,6 +483,25 @@ export function clearFlowerCows() {
 
 // ---------- panel ----------
 let tab = 'display';
+let bqPick = [];
+const patioBtn = '<button class="pill go" data-gopatio="1">🌱 Go to the patio</button>';
+const emptyShopHTML = `<div class="fs-emptybox"><div class="fs-empty-emoji">🌷🐮🌼</div><b>The flower buckets are empty!</b><p>Grow flowers on the back patio and harvest them. They will be waiting here for your customers.</p>${patioBtn}</div>`;
+
+// Tapping an empty display spot: pick a flower or bouquet for it.
+function openPicker(i) {
+  const s = G.state; const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0); const bqs = s.fshop.bqInv;
+  if (!inv.length && !bqs.length) {
+    openModal(`<h2>Nothing to display yet</h2>${emptyShopHTML}<div class="btns"><button class="pill" id="pkClose">Close</button></div>`);
+  } else {
+    openModal(`<h2>Place a flower here</h2><div class="cat-grid">${bqs.map((p, k) => `<button class="cat fs-inv" data-pickbq="${k}">${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}${inv.map((sd) => `<button class="cat fs-inv" data-pick="${sd.id}">${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${money(salePrice(s, { id: sd.id, t: Date.now() }, null).price)}</button>`).join('')}</div><div class="btns"><button class="pill" id="pkClose">Close</button></div>`);
+  }
+  $('#pkClose').onclick = closeModal;
+  $('#modal').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.gopatio) { closeModal(); $('#toPatio').click(); return; }
+    if (b.dataset.pick || b.dataset.pickbq) { placeFlower(b.dataset.pick || +b.dataset.pickbq, i); closeModal(); }
+  };
+}
 export function renderFlowerPanel() {
   const s = G.state; const f = s.fshop;
   document.querySelectorAll('#fsTabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.fstab === tab));
@@ -354,15 +509,33 @@ export function renderFlowerPanel() {
   if (tab === 'display') {
     const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
     const empty = f.slots.filter((x) => !x).length;
-    html += `<p class="hint">Tap a flower to put it on display (${empty} empty spot${empty === 1 ? '' : 's'}). Tap a displayed flower in the room to take it back. Cows tip extra for their favourites!</p>`;
-    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-place="${sd.id}" ${empty ? '' : 'disabled'}>${flowerSVG(sd.id)}<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${money(salePrice(s, { id: sd.id, t: 0 }, null).price)}</button>`).join('')}</div>`
-      : `<p class="hint"><b>Your Flower Inventory is empty.</b> Grow and harvest flowers on the back patio, then come back to sell them.</p>`;
+    html += `<div class="fs-today"><span>Today in season: <b>${esc(seed(inSeason()).name)}</b> +${Math.round(SEASON_BONUS * 100)}%</span><span>Register: <b>${fsLvl(s, 'cashier') ? 'auto' : `${money(f.till)} / ${money(tillCap(s))}`}</b></span></div>`;
+    html += `<p class="hint">Tap a flower to put it on display (${empty} empty spot${empty === 1 ? '' : 's'}). Tap a displayed flower in the room to take it back. Flowers sell best fresh! Cows tip extra for favourites and requests.</p>`;
+    if (f.bqInv.length) html += `<div class="swatch-head">Bouquets</div><div class="cat-grid">${f.bqInv.map((p, k) => `<button class="cat fs-inv" data-placebq="${k}" ${empty ? '' : 'disabled'}>${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}</div>`;
+    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-place="${sd.id}" ${empty ? '' : 'disabled'}>${flowerSVG(sd.id)}<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${money(salePrice(s, { id: sd.id, t: Date.now() }, null).price)}</button>`).join('')}</div>`
+      : f.bqInv.length ? '' : emptyShopHTML;
     const cl = f.clue;
     html += `<div class="stats"><div>Clue Cow riddles: <b>${cl.right}</b></div><div>Clue points: <b>${cl.points}</b>${cl.points < 10 ? ' of 10 for Riddlebloom' : ''}</div><div>Flowers sold: <b>${f.sold.toLocaleString()}</b></div><div>Flower money: <b>${money(f.earned)}</b></div><div>Customers: <b>${f.served.toLocaleString()}</b></div><div>Favourites: <b>${f.favs.toLocaleString()}</b></div></div>`;
+  } else if (tab === 'bouquets') {
+    const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
+    const left = (id) => s.garden.inv[id] - bqPick.filter((x) => x === id).length;
+    const preview = bqPick.length >= 2 ? salePrice(s, { id: 'bouquet', parts: bqPick, t: Date.now() }, null).price : 0;
+    const parts = bqPick.reduce((a, id) => a + salePrice(s, { id, t: Date.now() }, null).price, 0);
+    html += `<p class="hint">Tie 2 or 3 flowers into a bouquet. It takes one display spot and sells for a little more than the flowers alone (+${BQ_BONUS[2] * 100}% for 2, +${BQ_BONUS[3] * 100}% for 3). You can hold ${BQ_MAX} bouquets.</p>
+      <div class="bq-make"><div class="bq-prev">${bqPick.length === 1 ? flowerSVG(bqPick[0]) : bqPick.length ? bouquetSVG(bqPick) : '<span>Pick flowers below</span>'}</div>
+      <div class="grow"><b>${bqPick.length}/3 flowers</b><br><small>${bqPick.map((id) => esc(seed(id).name)).join(', ') || '&nbsp;'}</small>${preview ? `<br><small>Sells for about <b>${money(preview)}</b> (flowers alone ${money(parts)})</small>` : ''}</div>
+      <div class="bq-btns"><button class="buy pink" data-tie="1" ${bqPick.length >= 2 && f.bqInv.length < BQ_MAX ? '' : 'disabled'}>Tie it!</button><button class="buy" data-clearbq="1" ${bqPick.length ? '' : 'disabled'}>Clear</button></div></div>`;
+    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-bqadd="${sd.id}" ${left(sd.id) > 0 && bqPick.length < 3 ? '' : 'disabled'}>${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${left(sd.id)}</b></button>`).join('')}</div>` : emptyShopHTML;
+    if (f.bqInv.length) html += `<div class="swatch-head">Your bouquets (${f.bqInv.length}/${BQ_MAX})</div>${f.bqInv.map((p, k) => `<div class="row"><div class="thumb">${bouquetSVG(p)}</div><div class="grow"><div class="name">${p.map((id) => esc(seed(id).name)).join(' + ')}</div></div><button class="buy" data-untie="${k}">Untie</button></div>`).join('')}`;
+  } else if (tab === 'regulars') {
+    html += `<p class="hint">Cows who keep coming back become friends. Each friendship level adds 4% to their tips, and they bring a small gift when they level up.</p>`;
+    html += FLOWER_COWS.map((c) => { const n = f.met[c.id] || 0; const l = friendLvl(s, c.id); const nx = FRIEND_AT[l];
+      return `<div class="row ${n ? '' : 'unmet'}"><div class="thumb">${cowSVG(c)}</div><div class="grow"><div class="name">${n ? esc(c.name) : '???'} <small>${FRIEND_NAMES[l]}</small></div>
+        <div class="sub friend-hearts">${'♥'.repeat(l)}${'♡'.repeat(5 - l)} · ${n} visits${nx ? ` · ${nx - n} more to level ${l + 1}` : ' · Max!'}${l ? ` · +${l * 4}% tips` : ''}</div></div></div>`; }).join('');
   } else if (tab === 'upgrades') {
-    html += FS_UPS.map((u) => { const l = fsLvl(s, u.id); const c = fsCost(u, l);
-      return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}${l < u.max ? ` &rarr; ${esc(u.what(l + 1))}` : ''}</div></div>
-        ${l >= u.max ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-fsup="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
+    html += FS_UPS.map((u) => { const l = fsLvl(s, u.id); const c = fsCost(u, l); const locked = u.needs && fsLvl(s, u.needs[0]) < u.needs[1];
+      return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}${l < u.max ? ` &rarr; ${esc(u.what(l + 1))}` : ''}${locked ? ` <b>(needs ${esc(FS_UPS.find((x) => x.id === u.needs[0]).name)} Lv ${u.needs[1]})</b>` : ''}</div></div>
+        ${l >= u.max ? '<button class="buy" disabled>Max</button>' : locked ? '<button class="buy" disabled>Locked</button>' : `<button class="buy pink" data-fsup="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
   } else {
     const grid = (kind, list, owned, cur) => `<div class="cat-grid">${list.map((it) => { const has = owned.includes(it.id);
       return `<button class="cat fs-look ${cur === it.id ? 'sel' : ''}" data-look="${kind}" data-id="${it.id}" ${!has && !it.sticker && !it.clue ? `data-cost="${it.price}"` : ''} ${(!has && it.price && s.money < it.price) || (!has && it.sticker && !lookOpen(s, it)) || (!has && it.clue) ? 'disabled' : ''}>
@@ -380,14 +553,28 @@ export function renderFlowerPanel() {
 export function bindFlowerShop() {
   $('#fsSlots').addEventListener('click', (e) => {
     const b = e.target.closest('[data-fslot]');
-    if (b && takeBack(+b.dataset.fslot)) toast('Back in your Flower Inventory.');
+    if (!b) return;
+    if (!G.state.fshop.slots[+b.dataset.fslot]) { openPicker(+b.dataset.fslot); return; }
+    if (takeBack(+b.dataset.fslot)) toast('Back in your Flower Inventory.');
+  });
+  $('#fsReg').addEventListener('click', () => {
+    const amt = collectTill();
+    if (!amt) { toast(fsLvl(G.state, 'cashier') ? 'Your Cashier calf collects for you!' : 'The register is empty. Sell some flowers!'); return; }
+    for (let k = 0; k < 6; k++) setTimeout(() => fFloat(14 + Math.random() * 16, 72 - Math.random() * 10, ico('coin'), 'coin-pop'), k * 70);
+    fFloat(24, 62, `+${money(amt)}`);
   });
   $('#fsTabs').addEventListener('click', (e) => { const t = e.target.closest('[data-fstab]'); if (t) { tab = t.dataset.fstab; renderFlowerPanel(); } });
   $('#fsPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;
+    if (d.gopatio) { $('#toPatio').click(); return; }
     if (d.place) placeFlower(d.place);
+    else if (d.placebq) placeFlower(+d.placebq);
+    else if (d.bqadd) { if (bqPick.length < 3) bqPick.push(d.bqadd); renderFlowerPanel(); }
+    else if (d.clearbq) { bqPick = []; renderFlowerPanel(); }
+    else if (d.tie) { if (makeBouquet(bqPick)) { bqPick = []; toast('Bouquet tied with a pink bow!'); } }
+    else if (d.untie) untieBouquet(+d.untie);
     else if (d.fsup) { if (buyFsUp(d.fsup)) toast('Upgraded!'); }
     else if (d.look) buyLook(d.look, d.id);
     else if (d.theme) setTheme(d.theme);
@@ -547,6 +734,6 @@ export function flowerCowlectionHTML(s) {
   const met = s.fshop.met;
   return `<div class="swatch-head">Flower Shop customers</div><p class="hint">Put a customer's favourite flower on display and she tips extra.</p><div class="cow-grid">${FLOWER_COWS.map((c) => { const n = met[c.id] || 0;
     const favs = c.favs.map((id) => esc(seed(id).name)).join(' or ');
-    return `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div><div class="sub">${n ? `${n} visits. Loves ${favs}. ${esc(c.blurb)}` : `Loves ${favs}`}</div></div>`; }).join('')}</div>`;
+    return `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div><div class="sub">${n ? `${n} visits · ${FRIEND_NAMES[friendLvl(s, c.id)]}. Loves ${favs}. ${esc(c.blurb)}` : `Loves ${favs}`}</div></div>`; }).join('')}</div>`;
 }
 

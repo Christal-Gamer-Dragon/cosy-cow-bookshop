@@ -131,7 +131,7 @@ async function boot() {
   if (!fresh) catchUp(awaySecs);
   // The Flower Shop keeps selling while you are away (up to 8 hours' worth).
   const fsAway = fresh ? { n: 0 } : fshopIdle(Math.min(OFFLINE_CAP, awaySecs));
-  if (fsAway.n) setTimeout(() => toast(`While you were away, your Flower Shop sold <b>${fsAway.n}</b> flower${fsAway.n === 1 ? '' : 's'} for <b>${money(fsAway.money)}</b>!`, 4200), 1500);
+  if (fsAway.n) setTimeout(() => toast(`While you were away, your Flower Shop made <b>${fsAway.n}</b> sale${fsAway.n === 1 ? '' : 's'} for <b>${money(fsAway.money)}</b>!${state.fshop.till >= 0.5 ? ' Tap the register to collect.' : ''}`, 4200), 1500);
   if (awaySecs > 30 * 60) state.curious.waiting = true;
   state.lastSeen = Date.now();
   save();

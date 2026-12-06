@@ -66,10 +66,11 @@
       <section id="flowerView" class="view hidden">
         <div id="fscene" class="scene fscene">
           <div class="wall"></div><div class="floor"></div>
-          <div class="fs-sign">Flower Shop</div><div class="fs-deco" id="fsDeco"></div>
+          <div class="fs-sign">Flower Shop</div><div class="fs-deco" id="fsDeco"></div><div class="fs-season" id="fsSeason"></div>
           <div class="fs-table"></div>
           <div class="fs-slots" id="fsSlots"></div>
           <div class="fs-counter"></div>
+          <button class="fs-register" id="fsReg" aria-label="Cash register, tap to collect"></button>
           <div class="door" aria-hidden="true"><div class="door-window"></div><div class="door-knob"></div><div class="door-sign">OPEN</div></div>
           <div class="cows" id="fcows"></div>
           <div class="floaters" id="ffloaters"></div>
@@ -77,6 +78,8 @@
         </div>
         <nav class="tabs" id="fsTabs" role="tablist">
           <button class="tab active" data-fstab="display" role="tab">Display</button>
+          <button class="tab" data-fstab="bouquets" role="tab">Bouquets</button>
+          <button class="tab" data-fstab="regulars" role="tab">Regulars</button>
           <button class="tab" data-fstab="upgrades" role="tab">Upgrades</button>
           <button class="tab" data-fstab="decor" role="tab">Decor</button>
         </nav>
