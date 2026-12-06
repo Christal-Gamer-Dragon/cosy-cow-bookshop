@@ -1,14 +1,14 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060014';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060014';
-import { furnitureSVG } from './art.js?v=202612060014';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612060014';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060014';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612060014';
-import { play } from './audio.js?v=202612060014';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060014';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY } from './spirits.js?v=202612060014';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060014';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060038';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060038';
+import { furnitureSVG } from './art.js?v=202612060038';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612060038';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060038';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612060038';
+import { play } from './audio.js?v=202612060038';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060038';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060038';
+import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060038';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -133,7 +133,20 @@ function onUp() {
   drag.el.style.top = drag.p.y + '%';
   drag.el.classList.remove('dragging');
   if (drag.moved) save();
+  else if (drag.p.id === 'spirit-pedestal') setTimeout(openSpiritPicker, 0);
   drag = null;
+}
+
+// Tap the pedestal to pick which of your spirits sits on it.
+function openSpiritPicker() {
+  const sp = spiritState();
+  const mine = SPIRITS.filter((x) => sp.owned.includes(x.id));
+  const cards = mine.map((x) => `<button class="sp-card own ${sp.shown === x.id ? 'shown sel' : ''}" data-pickshow="${x.id}" style="--a:${x.glow || x.c2};--b:${x.c1}"><div class="sp-card-art">${spiritSVG(x, { still: true })}</div><b>${esc(x.name)}</b>${sp.shown === x.id ? '<span class="sp-price"><span class="sp-flag">On display ✓</span></span>' : ''}</button>`).join('');
+  openModal(`<h2>Show off a spirit</h2>${mine.length ? `<p style="text-align:center">Tap a spirit to put it on your pedestal.</p><div class="sp-grid picker">${cards}</div>` : '<p style="text-align:center">You have no spirits yet. Find one in the Spirits collection!</p>'}
+    <div class="btns"><button class="pill" id="spMore">Find more spirits</button><button class="pill go" id="spDone">Done</button></div>`);
+  $('#modal').querySelectorAll('[data-pickshow]').forEach((b) => { b.onclick = () => { sp.shown = b.dataset.pickshow; play('yay'); save(); changed('apartment'); renderRoom(); closeModal(); }; });
+  $('#spMore').onclick = () => { closeModal(); openFurnitureShop('spirits'); };
+  $('#spDone').onclick = closeModal;
 }
 
 const NEW = ['pets', 'stargazer', 'katrina'];
@@ -151,7 +164,7 @@ function itemRow(f) {
   const owned = s.apartment.owned[f.id] || 0;
   return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-    ${f.secret ? `<span class="secret-tag">${f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
+    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : f.secret ? `<span class="secret-tag">${f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
 }
 
 // The pedestal shows whichever spirit the player picked.
@@ -168,6 +181,7 @@ const spiritState = () => {
     sp.owned = [...new Set(sp.owned.map((x) => SPIRIT_RENAMES[x] || x))];
     if (SPIRIT_RENAMES[sp.shown]) sp.shown = SPIRIT_RENAMES[sp.shown];
   }
+  if (!sp.gifted) { for (const id of sp.owned) giveSpiritGifts(s, id); if (sp.owned.length) sp.gifted = 1; }
   return sp;
 };
 
@@ -180,20 +194,26 @@ function spiritsHTML() {
   const [rar, mood, story] = LORE[pick.id] || ['common', '', ''];
   const R = RARITY[rar];
   const own = sp.owned.includes(pick.id);
-  const action = !own ? `<button class="pill go sp-act" data-spiritbuy="${pick.id}" ${s.hearts < pick.hearts ? 'disabled' : ''}>Adopt for ${ico('heart')} ${pick.hearts}</button>`
+  const goal = SPIRIT_GOALS[pick.id];
+  const [gHave, gNeed] = goal ? goal.prog(s) : [0, 0];
+  const ready = !goal || gHave >= gNeed;
+  const gifts = `<div class="sp-gifts">Comes with: <b>${esc(pick.name)} plushie</b>${SPIRIT_WALLS[pick.id] ? ' and its own <b>wallpaper</b>' : ''}</div>`;
+  const goalLine = goal && !own ? `<div class="sp-goal ${ready ? 'ready' : ''}"><b>${ready ? 'Unlocked!' : 'To unlock:'}</b> ${esc(goal.goal)}${ready ? '' : ` <span>(${Math.min(gHave, gNeed).toLocaleString()} of ${gNeed.toLocaleString()})</span>`}<span class="bar"><i style="width:${Math.round(Math.min(1, gHave / gNeed) * 100)}%"></i></span></div>` : '';
+  const action = !own ? (goal ? `${goalLine}<button class="pill go sp-act" data-spiritbuy="${pick.id}" ${ready ? '' : 'disabled'}>${ready ? 'Adopt for free!' : 'Locked'}</button>`
+    : `<button class="pill go sp-act" data-spiritbuy="${pick.id}" ${s.hearts < pick.hearts ? 'disabled' : ''}>Adopt for ${ico('heart')} ${pick.hearts}</button>`)
     : sp.shown === pick.id ? `<button class="pill sp-act on" data-spiritshow="">On display ✓</button>`
       : `<button class="pill go sp-act" data-spiritshow="${pick.id}">Put on display</button>`;
   let html = `<button class="pill small back-btn" data-view="grid">‹ All collections</button>`;
   html += `<div class="sp-hero" style="--a:${pick.glow || pick.c2};--b:${pick.c1}">
     <div class="sp-hero-art">${hasPed && own ? furnitureSVG('spirit-pedestal', COWS).replace(/<svg[^>]*>/, '<svg viewBox="0 0 80 130">') : spiritSVG(pick)}</div>
-    <div class="sp-hero-info"><span class="sp-rar" style="background:${R.c}">${R.label}</span><h3>${esc(pick.name)}</h3><div class="sp-mood">${esc(pick.theme)} spirit · ${esc(mood)}</div><p>${esc(story)}</p>${action}</div></div>`;
+    <div class="sp-hero-info"><span class="sp-rar" style="background:${R.c}">${R.label}</span><h3>${esc(pick.name)}</h3><div class="sp-mood">${esc(pick.theme)} spirit · ${esc(mood)}</div><p>${esc(story)}</p>${gifts}${action}</div></div>`;
   html += `<div class="section-title">Your collection <span class="coin-note">(${sp.owned.length} of ${SPIRITS.length} found)</span></div><div class="sp-grid">`;
   html += SPIRITS.map((x) => {
     const o = sp.owned.includes(x.id);
     const r = RARITY[(LORE[x.id] || ['common'])[0]];
     return `<button class="sp-card ${o ? 'own' : ''} ${x.id === pick.id ? 'sel' : ''} ${sp.shown === x.id ? 'shown' : ''}" data-spiritpick="${x.id}" style="--a:${x.glow || x.c2};--b:${x.c1}">
       <span class="sp-rar small" style="background:${r.c}">${r.label}</span>
-      <div class="sp-card-art">${spiritSVG(x, { still: x.id !== pick.id })}</div><b>${esc(x.name)}</b><span class="sp-price">${sp.shown === x.id ? '<span class="sp-flag">On display ✓</span>' : o ? 'Yours ♥' : `${ico('heart')} ${x.hearts}`}</span></button>`;
+      <div class="sp-card-art">${spiritSVG(x, { still: x.id !== pick.id })}</div><b>${esc(x.name)}</b><span class="sp-price">${sp.shown === x.id ? '<span class="sp-flag">On display ✓</span>' : o ? 'Yours ♥' : SPIRIT_GOALS[x.id] ? (spiritReady(s, x.id) ? '<span class="sp-flag">Ready! ✨</span>' : '🔒 Goal') : `${ico('heart')} ${x.hearts}`}</span></button>`;
   }).join('');
   html += `</div><div class="section-title">Display pedestal</div><p class="hint">Your spirit sits on this pedestal in your room. You can show one spirit at a time.</p>`;
   html += groupItems({ id: 'spirits', group: true }).map(itemRow).join('');
@@ -209,7 +229,7 @@ function gridHTML() {
   let html = `<p class="hint">Pick a collection to shop. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p><div class="set-grid">`;
   html += `<button class="set-card pets" data-view="pets"><span class="badge-new">New!</span><div class="set-thumb">${petSVG(pet || PETS.find((p) => p.id === 'cat-calico'))}</div><b>Pets</b><span class="set-prog">${pets.length ? pets.map((x) => `${esc(x.st.name)} ${fedToday(x.kind)}/${FEEDS_PER_DAY}`).join(' · ') + ' treats' : 'Adopt a friend'}</span></button>`;
   { const sp = spiritState(); const sh = SPIRITS.find((x) => x.id === sp.shown) || SPIRITS.find((x) => x.id === 'puffscale');
-    html += `<button class="set-card spirits" data-view="spirits"><span class="badge-new">New!</span><div class="set-thumb">${spiritSVG(sh)}</div><b>Spirits</b><span class="set-prog">${sp.owned.length} of ${SPIRITS.length} collected</span></button>`; }
+    html += `<button class="set-card spirits" data-view="spirits"><span class="badge-new">New!</span><div class="set-thumb">${spiritSVG(sh)}</div><b>Spirits</b><span class="set-prog">${sp.owned.length} of ${SPIRITS.length} collected${(() => { const r = SPIRITS.filter((x) => SPIRIT_GOALS[x.id] && !sp.owned.includes(x.id) && spiritReady(s, x.id)).length; return r ? ` · ${r} ready!` : ''; })()}</span></button>`; }
   for (const g of shopGroups()) {
     const items = groupItems(g);
     if (!items.length) continue;
@@ -286,9 +306,12 @@ export function openFurnitureShop(view) {
     if (b.dataset.spiritbuy) {
       const x = SPIRITS.find((q) => q.id === b.dataset.spiritbuy);
       const sp = spiritState();
-      if (!x || sp.owned.includes(x.id) || G.state.hearts < x.hearts) return;
-      G.state.hearts -= x.hearts;
+      const free = !!SPIRIT_GOALS[x.id];
+      if (!x || sp.owned.includes(x.id) || (free ? !spiritReady(G.state, x.id) : G.state.hearts < x.hearts)) return;
+      if (!free) G.state.hearts -= x.hearts;
       sp.owned.push(x.id);
+      const gifts = giveSpiritGifts(G.state, x.id);
+      if (gifts.length) setTimeout(() => toast(`${esc(x.name)} brought you ${gifts.map(esc).join(' and ')}! Find them in Storage and Decor.`), 1800);
       if (!sp.shown) sp.shown = x.id;
       play('yay'); save(); changed('hearts'); changed('apartment');
       toast(`${esc(x.name)} joined your collection!${(G.state.apartment.owned['spirit-pedestal'] || 0) ? '' : ' Get a pedestal to show it off.'}`);
@@ -361,9 +384,9 @@ export function renderAptPanel() {
     html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
-      html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${(it.fair || it.rareCow) && !has ? 'locked' : ''}" data-surface="${it.id}">
+      html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${(it.fair || it.rareCow || it.spirit) && !has ? 'locked' : ''}" data-surface="${it.id}">
         <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>
-        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : it.rareCow ? prizeLock(it.rareCow) : `${ico('heart')} ${it.hearts}`}</div></button>`;
+        <div class="lbl">${esc(it.name)}<br>${has ? (cur === it.id ? 'On' : 'Owned') : it.fair ? `Book Fair ${it.fair} prize` : it.rareCow ? prizeLock(it.rareCow) : it.spirit ? `Adopt ${it.spirit}` : `${ico('heart')} ${it.hearts}`}</div></button>`;
     }
     html += '</div>';
   }
@@ -414,14 +437,14 @@ export function bindApartment() {
     } else if (b.dataset.surface) {
       const kind = decorKind;
       const it = (kind === 'wall' ? WALLPAPERS : FLOORS).find((x) => x.id === b.dataset.surface);
-      if (!buySurface(kind, b.dataset.surface)) toast(it && it.rareCow ? prizeHint(it.rareCow) : it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in the shop's Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
+      if (!buySurface(kind, b.dataset.surface)) toast(it && it.spirit ? `A gift from the ${it.spirit} spirit. Adopt it in Spirits!` : it && it.rareCow ? prizeHint(it.rareCow) : it && it.fair ? `Win this by hosting Book Fair ${it.fair}. Look in the shop's Upgrades.` : 'Not enough hearts yet. Pat cows and help Curious Cows to earn more.');
     }
   });
   $('#flipBtn').addEventListener('click', () => {
     const p = G.state.apartment.placed.find((x) => x.uid === selected);
     if (p) { p.flip = !p.flip; save(); renderRoom(); }
   });
-  $('#spiritBtn').addEventListener('click', () => openFurnitureShop('spirits'));
+  $('#spiritBtn').addEventListener('click', () => openSpiritPicker());
   $('#storeBtn').addEventListener('click', () => {
     if (selected) { storeItem(selected); selected = null; }
   });

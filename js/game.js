@@ -1,11 +1,11 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612060014';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612060014';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612060014';
-import { saveNow, safetyBackup } from './save.js?v=202612060014';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612060014';
-import { toast, confetti, money } from './ui.js?v=202612060014';
-import { play } from './audio.js?v=202612060014';
+import * as E from './economy.js?v=202612060038';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612060038';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612060038';
+import { saveNow, safetyBackup } from './save.js?v=202612060038';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, sellPrice, FERTILIZERS, growMs } from './garden.js?v=202612060038';
+import { toast, confetti, money } from './ui.js?v=202612060038';
+import { play } from './audio.js?v=202612060038';
 
 export const G = {
   state: null,
@@ -225,6 +225,7 @@ export function buyFurniture(id) {
   const s = G.state;
   const f = FURNITURE.find((x) => x.id === id);
   if (!f || s.hearts < f.hearts) return false;
+  if (f.once && s.apartment.owned[id]) return false;
   s.hearts -= f.hearts;
   s.apartment.owned[id] = (s.apartment.owned[id] || 0) + 1;
   play('coin');
@@ -291,7 +292,7 @@ export function buySurface(kind, id, where = 'room') {
   const ownedKey = kind === 'wall' ? 'ownedWalls' : 'ownedFloors';
   const item = list.find((x) => x.id === id);
   if (!item) return false;
-  if ((item.fair || item.rareCow) && !s.apartment[ownedKey].includes(id)) return false;
+  if ((item.fair || item.rareCow || item.spirit) && !s.apartment[ownedKey].includes(id)) return false;
   if (!s.apartment[ownedKey].includes(id)) {
     const cost = where === 'shop' ? E.shopLookHearts(item) : item.hearts;
     if (s.hearts < cost) return false;

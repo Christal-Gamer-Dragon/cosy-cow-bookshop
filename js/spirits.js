@@ -1,5 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
-import { MOVES } from './spiritmoves.js?v=202612060014';
+import { MOVES } from './spiritmoves.js?v=202612060038';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -137,7 +137,7 @@ export function pedestalSVG(inner = '') {
 // ---------- the display pedestal (furniture) ----------
 // The apartment sets get() so the pedestal always shows the spirit picked in the save.
 export const SPIRIT_VIEW = { get: () => null };
-export const PEDESTAL = { id: 'spirit-pedestal', name: 'Spirit display pedestal', set: null, group: 'spirits', kind: 'floor', hearts: 30, w: 14 };
+export const PEDESTAL = { id: 'spirit-pedestal', name: 'Spirit display pedestal', set: null, group: 'spirits', kind: 'floor', hearts: 30, w: 20, once: true };
 export const PEDESTAL_ART = {
   'spirit-pedestal': () => { const sp = SPIRITS.find((x) => x.id === SPIRIT_VIEW.get()); return pedestalSVG(sp ? spiritSVG(sp) : ''); },
 };
@@ -158,3 +158,40 @@ export const LORE = {
   marigold: ['legend', 'Glowing', 'Wears a crown of marigolds that never wilt. Lights the way home for anyone who is missing someone.'],
   hexie: ['legend', 'Mischievous', 'A tiny demon with a heart-tipped tail. Its pranks always end with a hug.'],
 };
+
+// ---------- how each spirit is found, and what it brings with it ----------
+// Sweet spirits are adopted with hearts. Rare and Legendary spirits come to you for free once you reach their goal.
+const n = (v) => v || 0;
+export const SPIRIT_GOALS = {
+  honeydrop: { goal: 'Sell 500 books', prog: (s) => [n(s.totals.sales), 500] },
+  moochi: { goal: 'Serve 300 cows', prog: (s) => [n(s.totals.cows), 300] },
+  snowpuff: { goal: 'Pat cows 200 times', prog: (s) => [n(s.totals.pats), 200] },
+  bubblepop: { goal: 'Help Curious Cows 15 times', prog: (s) => [n(s.totals.recs), 15] },
+  grumbo: { goal: 'Make 20 perfect book picks', prog: (s) => [n(s.totals.perfect), 20] },
+  moonmilk: { goal: 'Reach day 10 in Coffee Rush', prog: (s) => [Math.max(0, n(s.games && s.games.cafe && s.games.cafe.day) - 1), 9] },
+  duskwing: { goal: 'Earn 10 stickers', prog: (s) => [Object.keys(s.stickers || {}).length, 10] },
+  puffscale: { goal: 'Sell 2,000 books', prog: (s) => [n(s.totals.sales), 2000] },
+  marigold: { goal: 'Meet the Marigold Cow', prog: (s) => [s.cowsMet && s.cowsMet.marigold ? 1 : 0, 1] },
+  hexie: { goal: 'Serve 1,000 cows', prog: (s) => [n(s.totals.cows), 1000] },
+};
+export const spiritReady = (s, id) => { const g = SPIRIT_GOALS[id]; if (!g) return true; const [a, b] = g.prog(s); return a >= b; };
+
+// Every spirit brings a plushie of itself. Legendary spirits also bring their own wallpaper.
+export const PLUSHIES = SPIRITS.map((sp) => ({ id: 'plush-' + sp.id, name: `${sp.name} plushie`, set: 'plushies', kind: 'floor', secret: true, plush: sp.id, w: 8 }));
+export const SETS_PL = [{ id: 'plushies', name: 'Spirit plushies', secret: true }];
+export const PLUSH_ART = Object.fromEntries(SPIRITS.map((sp) => ['plush-' + sp.id, () => spiritSVG(SPIRITS.find((x) => x.id === sp.id), { still: true }).replace('viewBox="0 0 80 90"', 'viewBox="-4 4 88 92"')]));
+export const SPIRIT_WALLS = { moonmilk: 'sp-moonmilk', duskwing: 'sp-duskwing', puffscale: 'sp-puffscale', marigold: 'sp-marigold', hexie: 'sp-hexie' };
+
+// Give a spirit's gifts (safe to call again: it only adds what is missing).
+export function giveSpiritGifts(s, id) {
+  const got = [];
+  const pid = 'plush-' + id;
+  if (!s.apartment.owned[pid]) { s.apartment.owned[pid] = 1; got.push(`a ${(SPIRITS.find((x) => x.id === id) || {}).name} plushie`); }
+  if (!s.secrets) s.secrets = {};
+  if (!s.secrets.plushies) s.secrets.plushies = Date.now();
+  // The display pedestal comes free with your first spirit.
+  if (!s.apartment.owned['spirit-pedestal']) { s.apartment.owned['spirit-pedestal'] = 1; got.push('a display pedestal'); }
+  const w = SPIRIT_WALLS[id];
+  if (w && !s.apartment.ownedWalls.includes(w)) { s.apartment.ownedWalls.push(w); got.push('a wallpaper'); }
+  return got;
+}

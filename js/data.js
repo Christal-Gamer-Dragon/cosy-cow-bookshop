@@ -1,15 +1,15 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060014';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060014';
-import { TV_ROOM } from './axolotl.js?v=202612060014';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060014';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612060014';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060014';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060014';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060014';
-import { BEDS } from './beds.js?v=202612060014';
-import { PET_BEDS } from './pets.js?v=202612060014';
-import { PEDESTAL } from './spirits.js?v=202612060014';
-import { WINDOWS3 } from './windows3.js?v=202612060014';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060038';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060038';
+import { TV_ROOM } from './axolotl.js?v=202612060038';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060038';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612060038';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060038';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060038';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060038';
+import { BEDS } from './beds.js?v=202612060038';
+import { PET_BEDS } from './pets.js?v=202612060038';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060038';
+import { WINDOWS3 } from './windows3.js?v=202612060038';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -206,6 +206,7 @@ export const FURNITURE = [
   TV_ROOM,
   ...CAFE_DECOR,
   ...KEEPSAKES,
+  ...PLUSHIES,
 ];
 
 export const SETS = [
@@ -218,6 +219,7 @@ export const SETS = [
   ...SETS_GD,
   ...SETS_CAFE,
   ...SETS_KP,
+  ...SETS_PL,
 ];
 
 export const WALLPAPERS = [
@@ -245,6 +247,12 @@ export const WALLPAPERS = [
   { id: 'rc-tartan', name: 'Highland tartan', hearts: 0, rareCow: 'highland' },
   { id: 'rc-clouds', name: 'Cloud nine', hearts: 0, rareCow: 'cloud' },
   { id: 'rc-marigold', name: 'Marigold garden', hearts: 0, rareCow: 'marigold' },
+  // Legendary spirit gifts. Adopt the spirit to get its wallpaper.
+  { id: 'sp-moonmilk', name: 'Moonmilk galaxy swirl', hearts: 0, spirit: 'Moonmilk' },
+  { id: 'sp-duskwing', name: 'Duskwing twilight', hearts: 0, spirit: 'Duskwing' },
+  { id: 'sp-puffscale', name: 'Puffscale dragon scales', hearts: 0, spirit: 'Puffscale' },
+  { id: 'sp-marigold', name: 'Marigold candle glow', hearts: 0, spirit: 'Marigold' },
+  { id: 'sp-hexie', name: 'Hexie heart tails', hearts: 0, spirit: 'Hexie' },
 ];
 
 export const FLOORS = [
