@@ -1,12 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062326';
-import { COWS, FURNITURE } from './data.js?v=202612062326';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062326';
-import { money, esc, confetti } from './ui.js?v=202612062326';
-import { play } from './audio.js?v=202612062326';
-import { DZ_STYLES } from './dzitems.js?v=202612062326';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062326';
+import { G, save, changed, earn, E } from './game.js?v=202612062335';
+import { COWS, FURNITURE } from './data.js?v=202612062335';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062335';
+import { money, esc, confetti } from './ui.js?v=202612062335';
+import { play } from './audio.js?v=202612062335';
+import { DZ_STYLES } from './dzitems.js?v=202612062335';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062335';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -278,11 +278,13 @@ export function openRoomDesigner(onClose) {
         ${roomHTML(L, { sel })}
         <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'} ${golden ? 'gold' : ''}" data-box aria-label="Open the box">${BOX_SVG}<b>${golden ? '✨ Golden box · ' : ''}${queue.length} left${tossed ? ` · 🗑 ${tossed}` : ''}</b></button>
         ${hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥</small><div class="dz-handbtns"><button class="pill small" data-putback>Later</button><button class="pill small" data-toss>🗑 Toss</button></div></div>` : ''}</div>
-        <div class="dz-tools">${tip}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
-        <div class="dz-submitbar"><button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>✔ Submit to ${esc(client.name)}</button></div>
+        <div class="dz-tools">${tip}</div>
         <div class="dz-looks"><select data-wall aria-label="Wallpaper">${a.ownedWalls.map((id) => `<option value="${id}" ${id === L.wall ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select><select data-floor aria-label="Floor">${a.ownedFloors.map((id) => `<option value="${id}" ${id === L.floor ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select></div>`;
       pop = false;
+      bar.innerHTML = `<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">Spent<b>${cost} / ${brief.budget} ♥</b></span><button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>✔ Submit</button>`;
     };
+    const bar = document.createElement('div'); bar.className = 'dz-bar2'; api.wrap.insertBefore(bar, api.msg);
+    bar.onclick = (e) => { const b = e.target.closest('.dz-done'); if (b && !b.disabled) finish(); };
     const place = (p, e) => {
       const r = api.field.querySelector('.dz-room2').getBoundingClientRect(); const f = FDEF(p.id);
       p.x = Math.round(Math.min(100 - f.w / 2, Math.max(f.w / 2, ((e.clientX - r.left) / r.width) * 100)));
@@ -329,7 +331,7 @@ export function openRoomDesigner(onClose) {
       if (b.classList.contains('dz-done')) finish();
     };
     const finish = () => {
-      api.field.onclick = null; api.field.onchange = null; api.field.onpointerdown = api.field.onpointermove = api.field.onpointerup = api.field.onpointercancel = null;
+      bar.remove(); api.field.onclick = null; api.field.onchange = null; api.field.onpointerdown = api.field.onpointermove = api.field.onpointerup = api.field.onpointercancel = null;
       const R = review(brief, L); const stars = R.stars;
       d.rooms += 1; d.stars += stars;
       if (stars === 5) { d.fives += 1; d.streak += 1; d.bestStreak = Math.max(d.bestStreak, d.streak); } else d.streak = 0;
