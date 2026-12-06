@@ -1,11 +1,11 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062240';
-import { COWS, FURNITURE } from './data.js?v=202612062240';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062240';
-import { money, esc, confetti } from './ui.js?v=202612062240';
-import { play } from './audio.js?v=202612062240';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062240';
+import { G, save, changed, earn, E } from './game.js?v=202612062257';
+import { COWS, FURNITURE } from './data.js?v=202612062257';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062257';
+import { money, esc, confetti } from './ui.js?v=202612062257';
+import { play } from './audio.js?v=202612062257';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062257';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -61,7 +61,7 @@ export const DESIGN_UPS = [
   { id: 'hint', name: 'Designer eye', what: (l) => (l >= 2 ? 'See secret tastes and sparkles on perfect picks' : l ? 'See each client\'s secret taste' : 'No hints yet'), max: 2, base: 1200, mult: 1.5 },
   { id: 'tips', name: 'Charm school', what: (l) => `4 and 5 star tips +${l * 10}%`, max: 3, base: 1000, mult: 1.5 },
   { id: 'mult', name: 'Famous designer', what: (l) => `Rewards +${l * 10}%`, max: 3, base: 2000, mult: 1.5 },
-  { id: 'choices', name: 'Bigger box', what: (l) => `${8 + 2 * l} items in the box`, max: 2, base: 1200, mult: 1.6 },
+  { id: 'choices', name: 'Bigger box', what: (l) => `${14 + 3 * l} items in the box`, max: 2, base: 1200, mult: 1.6 },
   { id: 'extra', name: 'Busy studio', what: (l) => `${3 + l} designs a day`, max: 2, base: 5000, mult: 1.6 },
 ];
 const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
@@ -134,7 +134,7 @@ export function dailyBrief() {
 const clientOf = (b) => (b.client === VIP.id ? VIP : CLIENTS.find((c) => c.id === b.client));
 
 function catalogue(brief) {
-  const all = POOL(); const n = 8 + 2 * lvl('choices');
+  const all = POOL(); const n = 14 + 3 * lvl('choices');
   const own = (G.state.apartment && G.state.apartment.owned) || {};
   const mine = all.filter((f) => own[f.id] > 0);
   const pool = mine.length >= n ? mine : all;
@@ -255,18 +255,18 @@ export function openRoomDesigner(onClose) {
     const { w, h } = gridSize();
     const a = G.state.apartment;
     const L = { w, h, wall: a.wallpaper, floor: a.floor, pieces: [] };
-    const queue = items.slice(); let hand = null; let sel = -1; let pop = false;
+    const queue = items.slice(); let hand = null; let tossed = 0; let sel = -1; let pop = false;
     const perfect = new Set(lvl('hint') >= 2 ? items.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style).slice(0, 3).map((f) => f.id) : []);
     const draw = () => {
       api.setScore(L.pieces.length);
       const cost = L.pieces.reduce((s2, p) => s2 + (FDEF(p.id).hearts || 0), 0);
       const sp = L.pieces[sel];
       const tip = sp ? `<button class="pill small" data-flip>Flip</button><button class="pill small" data-remove>Back in box</button><span>Drag it, or tap the room to move it</span>`
-        : hand ? `<span>Drag or tap the room to place <b>${esc(hand.name)}</b></span>` : queue.length ? '<span>Tap the box to unpack the next item</span>' : '<span>All unpacked! Submit when you are happy.</span>';
+        : hand ? `<span>Drag or tap the room to place <b>${esc(hand.name)}</b></span>` : queue.length ? '<span>Unpack an item. Keep it if it fits the vibe and budget, or toss it!</span>' : '<span>All unpacked! Submit when you are happy.</span>';
       api.field.innerHTML = `${briefHTML(brief, client)}${lvl('hint') ? `<p class="dz-hintline">💡 Secret taste: ${esc(client.name)} adores <b>${esc(client.styles.join(' and '))}</b> rooms.</p>` : ''}
         ${roomHTML(L, { sel })}
-        <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'}" data-box aria-label="Open the box">${BOX_SVG}<b>${queue.length} left</b></button>
-        ${hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥</small><button class="pill small" data-putback>Put back</button></div>` : ''}</div>
+        <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'}" data-box aria-label="Open the box">${BOX_SVG}<b>${queue.length} left${tossed ? ` · 🗑 ${tossed}` : ''}</b></button>
+        ${hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥</small><div class="dz-handbtns"><button class="pill small" data-putback>Later</button><button class="pill small" data-toss>🗑 Toss</button></div></div>` : ''}</div>
         <div class="dz-tools">${tip}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
         <div class="dz-submitbar"><button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>✔ Submit to ${esc(client.name)}</button></div>
         <div class="dz-looks"><select data-wall aria-label="Wallpaper">${a.ownedWalls.map((id) => `<option value="${id}" ${id === L.wall ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select><select data-floor aria-label="Floor">${a.ownedFloors.map((id) => `<option value="${id}" ${id === L.floor ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select></div>`;
@@ -310,6 +310,7 @@ export function openRoomDesigner(onClose) {
       }
       const b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.dataset.box !== undefined) { if (!hand && queue.length) { hand = queue.shift(); sel = -1; pop = true; play('bell'); } draw(); return; }
+      if (b.dataset.toss !== undefined && hand) { hand = null; tossed += 1; play('tap'); draw(); return; }
       if (b.dataset.putback !== undefined && hand) { queue.push(hand); hand = null; draw(); return; }
       const sp = L.pieces[sel];
       if (b.dataset.flip !== undefined && sp) { sp.flip = !sp.flip; draw(); return; }

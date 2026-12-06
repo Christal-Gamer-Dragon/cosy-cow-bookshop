@@ -1368,3 +1368,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dz-field .dz-say small { display: none; }
 .dz-ghost { position: fixed; z-index: 9999; transform: translate(-50%, -80%); pointer-events: none; opacity: .85; filter: drop-shadow(0 6px 6px rgba(107,74,63,.3)); }
 .dz-ghost svg { width: 100%; height: auto; display: block; }
+.dz-room2 { isolation: isolate; }
+.dz-handbtns { display: flex; gap: 4px; }
+.dz-handbtns .pill { min-height: 40px; padding: 4px 8px; }
+.stack-card:has(.dz-review) { max-height: 82vh; overflow-y: auto; padding: 12px; }
+.stack-card:has(.dz-review) .dz-cow.big { width: 64px; }
+.dz-review { gap: 3px; } .dz-review small { font-size: 11px; }
