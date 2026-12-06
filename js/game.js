@@ -1,12 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612062056';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062056';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062056';
-import { saveNow, safetyBackup } from './save.js?v=202612062056';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062056';
-import { toast, confetti, money } from './ui.js?v=202612062056';
-import { play } from './audio.js?v=202612062056';
-import { floralOpen } from './floral.js?v=202612062056';
+import * as E from './economy.js?v=202612062124';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062124';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062124';
+import { saveNow, safetyBackup } from './save.js?v=202612062124';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612062124';
+import { toast, confetti, money } from './ui.js?v=202612062124';
+import { play } from './audio.js?v=202612062124';
+import { floralOpen } from './floral.js?v=202612062124';
 
 export const G = {
   state: null,
@@ -367,6 +367,7 @@ export function unlockSlot(i) {
 export function buyPot(i, potId) {
   const p = G.state.patio;
   const pot = POTS.find((x) => x.id === potId);
+  if (pot && pot.book && !G.state.garden.book.all) return false;
   if (!pot || i >= p.unlocked || (p.slots[i] && p.slots[i].pot) || !spend(pot.price)) return false;
   p.slots[i] = { pot: potId, seed: null, planted: 0, watered: false };
   play('coin');
@@ -381,7 +382,7 @@ export function plantSeed(i, seedId) {
   const free = (G.state.garden.seeds || {})[seedId] > 0;
   if (!seed || !slot || slot.seed || !seedUnlocked(G.state, seed) || (!free && !spend(seed.price))) return false;
   if (free) G.state.garden.seeds[seedId] -= 1;
-  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1 - 0.08 * gardenLvl(G.state, 'sunny') });
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, tended: 0, rain: weatherToday() === 'rainy', gs: 1 - 0.08 * gardenLvl(G.state, 'sunny') });
   play('pat');
   save(); changed('patio');
   return true;
@@ -447,8 +448,12 @@ export function harvest(i) {
   const s = G.state;
   const slot = s.patio.slots[i];
   if (!slot || !slot.seed || growth(slot) < 1) return null;
-  const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
+  const sun = weatherToday() === 'sunny' && SUN_LOVERS.includes(slot.seed) && Math.random() < 0.35 ? 1 : 0;
+  const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
   settleMutations();
+  const g = s.garden;
+  g.grown[slot.mut || slot.seed] = (g.grown[slot.mut || slot.seed] || 0) + 1;
+  g.weathers[weatherToday()] = (g.weathers[weatherToday()] || 0) + 1;
   const id = slot.seed;
   const inv = s.garden.inv;
   // A cross-pollinated pot gives one mutated flower; any extra flowers are the normal kind.
@@ -464,9 +469,70 @@ export function harvest(i) {
   s.garden.harvested += n + (bonus ? 1 : 0);
   if (!slot.rewarded) { s.hearts += BLOOM_REWARD.hearts; addReview(BLOOM_REWARD.points); }
   Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1 });
+  Object.assign(slot, { fertDust: false, tended: 0, rain: false });
+  const book = checkBook(s);
   play('yay'); confetti(bonus || mut ? 70 : 25);
   save(); changed('patio'); changed('hearts');
-  return { n, id, bonus, mut };
+  return { n, id, bonus, mut, sun, book };
+}
+
+// Tap a growing plant: it jumps ahead a little, then needs a rest before the next tend.
+export function tend(i) {
+  const s = G.state; const slot = s.patio.slots[i];
+  if (!canTend(s, slot)) return false;
+  const g = growth(slot);
+  slot.planted = Date.now() - Math.min(1, g + tendBoost(s)) * growMs(slot);
+  slot.tended = Date.now();
+  s.garden.tends += 1;
+  play('tap'); save(); changed('patio');
+  return true;
+}
+
+export function buyPacket(id) {
+  const p = PACKETS.find((x) => x.id === id);
+  if (!p || !spend(p.price)) return false;
+  G.state.garden.packets[id] = (G.state.garden.packets[id] || 0) + 1;
+  play('coin'); save(); changed('patio'); changed('money');
+  return true;
+}
+// A mystery packet becomes a free seed of a rare or legendary flower you can grow.
+export function openMystery() {
+  const s = G.state; const pk = s.garden.packets;
+  if (!(pk.mystery > 0)) return null;
+  const pool = SEEDS.filter((x) => !x.mutant && (x.rarity === 'rare' || x.rarity === 'legendary') && seedUnlocked(s, x));
+  const sd = pool[Math.floor(Math.random() * pool.length)];
+  pk.mystery -= 1; s.garden.opened += 1;
+  s.garden.seeds[sd.id] = (s.garden.seeds[sd.id] || 0) + 1;
+  play('yay'); save(); changed('patio');
+  return sd;
+}
+export function dustPlant(i) {
+  const s = G.state; const slot = s.patio.slots[i]; const pk = s.garden.packets;
+  if (!slot || !slot.seed || slot.fertDust || growth(slot) >= 1 || !(pk.dust > 0)) return false;
+  pk.dust -= 1; slot.fertDust = true;
+  play('pat'); save(); changed('patio');
+  return true;
+}
+// Garden critters: a visit gives +1% cross-pollination for 10 minutes; tapping one gives a small treat.
+export function critterArrives() { G.state.garden.critterUntil = Date.now() + 10 * 60000; save(); }
+export function critterTap() {
+  const s = G.state;
+  s.garden.critters += 1;
+  const coins = Math.max(15, Math.round(E.activeMoneyPerMinute(s)));
+  earn(coins); s.hearts += 2;
+  play('yay'); save(); changed('money'); changed('hearts');
+  return coins;
+}
+// Collection Book: finishing a section gives hearts and a mystery packet; the whole book gives the golden pot.
+export function checkBook(s) {
+  const b = s.garden.book; const out = [];
+  for (const [r, name] of BOOK_SECTIONS) {
+    if (b[r]) continue;
+    const list = SEEDS.filter((x) => x.rarity === r);
+    if (list.length && list.every((x) => bookSeen(s, x.id))) { b[r] = Date.now(); s.hearts += 20; s.garden.packets.mystery = (s.garden.packets.mystery || 0) + 1; out.push(`${name} page complete! +20 hearts and a Mystery seed packet`); }
+  }
+  if (!b.all && BOOK_SECTIONS.every(([r]) => b[r])) { b.all = Date.now(); s.hearts += 100; s.garden.packets.dust = (s.garden.packets.dust || 0) + 3; out.push("The whole book is complete! +100 hearts, 3 Pollen-dusted packets and the Golden collector's pot"); }
+  return out;
 }
 
 export function buyGardenUp(id) {

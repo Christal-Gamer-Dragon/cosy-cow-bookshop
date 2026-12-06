@@ -1,8 +1,8 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations } from './game.js?v=202612062056';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062056';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062056';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap } from './game.js?v=202612062124';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS } from './garden.js?v=202612062124';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062124';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
@@ -21,6 +21,9 @@ function mutLine(s, i) {
 }
 
 export function renderPatio() {
+  const w = WEATHER[weatherToday()];
+  $('#patioWeather').innerHTML = `${w.icon} <b>${w.name}</b>${(G.state.garden.critterUntil || 0) > Date.now() ? ' · 🐝 +1%' : ''}`;
+  $('#patioWeather').title = w.what;
   for (const m of settleMutations()) toast(`Sparkle! A pot cross-pollinated into a <b>${m.id === 'ruby' ? 'Ruby Gem Flower' : 'Rainbow Flower'}</b>!`, 4000);
   const p = G.state.patio;
   $('#patio .patio-fence').innerHTML ||= fenceSVG();
@@ -55,8 +58,9 @@ export function renderPatioPanel() {
          <button class="buy pink" data-unlockslot="${sel}" data-cost="${SLOT_COSTS[sel]}" ${s.money < SLOT_COSTS[sel] ? 'disabled' : ''}>Open ${money(SLOT_COSTS[sel])}</button></div>`
       : `<p class="hint"><b>Spot ${n}</b> opens after the spots before it.</p>`;
   } else if (!slot || !slot.pot) {
-    html += `<div class="swatch-head">Pick a pot for spot ${n}</div><div class="cat-grid">${POTS.map((pt) => `<button class="cat" data-pot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
+    html += `<div class="swatch-head">Pick a pot for spot ${n}</div><div class="cat-grid">${POTS.filter((pt) => !pt.book || s.garden.book.all).map((pt) => `<button class="cat" data-pot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
   } else if (!slot.seed) {
+    html += packetRows(s, 'mystery');
     const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
     html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.filter((sd) => !sd.mutant).map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || (s.money < sd.price && !(s.garden.seeds[sd.id] > 0)) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${s.garden.seeds[sd.id] > 0 ? `Free x${s.garden.seeds[sd.id]}` : money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>`;
   } else {
@@ -68,7 +72,9 @@ export function renderPatioPanel() {
         <div class="sub" id="growLeft">Blooms in ${duration(timeLeft(slot))}</div></div>
         <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.watered ? 'Watered' : 'Water'}</button></div>
         <p class="hint">Watering once makes it grow 25% faster.</p>
-        <div class="mut-line">${mutLine(s, sel)}</div>
+        <div class="row"><div class="grow"><div class="name">💧 Tend</div><div class="sub">Tap the plant on the patio for +${Math.round(tendBoost(s) * 100)}% growth. ${canTend(s, slot) ? '<b>Ready!</b>' : `Rested again in ${duration((slot.tended + tendCooldownMs(s) - Date.now()) / 1000)}`}</div></div>
+          <button class="buy pink" data-tend="${sel}" ${canTend(s, slot) ? '' : 'disabled'}>Tend</button></div>
+        <div class="mut-line">${mutLine(s, sel)}</div>${packetRows(s, 'dust', slot)}
         <div class="swatch-head">Fertilizers <small>(one of each per plant)</small></div>
         ${FERTILIZERS.map((f) => { const on = slot[fertKey(f.id)]; const have = s.garden.supply[f.id] || 0; return `<div class="row"><div class="grow"><div class="name">${esc(f.name)} <small>x${have}</small></div><div class="sub">${esc(f.what)}</div></div>
           <button class="buy" data-buyfert="${f.id}" data-cost="${f.price}" ${s.money < f.price ? 'disabled' : ''}>+1 ${money(f.price)}</button>
@@ -85,6 +91,7 @@ export function renderPatioPanel() {
 
 // Called every second while the patio is open: redraw only when a plant changes stage.
 export function tickPatio() {
+  critterTick();
   if (sig() !== lastSig) { renderPatio(); renderPatioPanel(); return; }
   const slot = G.state.patio.slots[sel];
   const el = document.getElementById('growLeft');
@@ -101,12 +108,41 @@ export function readyBlooms() {
 
 const rarTag = (sd) => `<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>`;
 
+// Seed packet rows: buy, then open (mystery) or sprinkle on a growing plant (dust).
+function packetRows(s, id, slot) {
+  const p = PACKETS.find((x) => x.id === id); const have = s.garden.packets[id] || 0;
+  const use = id === 'mystery' ? `<button class="buy pink" data-openpk="1" ${have ? '' : 'disabled'}>Open</button>` : `<button class="buy ${slot.fertDust ? '' : 'pink'}" data-dust="${sel}" ${!have || slot.fertDust ? 'disabled' : ''}>${slot.fertDust ? 'Added' : 'Sprinkle'}</button>`;
+  return `<div class="row pk-row"><div class="grow"><div class="name">🎁 ${esc(p.name)} <small>x${have}</small></div><div class="sub">${esc(p.what)}</div></div>
+    <button class="buy" data-buypk="${id}" data-cost="${p.price}" ${s.money < p.price ? 'disabled' : ''}>+1 ${money(p.price)}</button>${use}</div>`;
+}
+
+// Garden critters: while the patio is open, a bee or butterfly drops by now and then.
+let critterIn = 60 + Math.random() * 90;
+function critterTick() {
+  if (document.querySelector('#patio .critter')) return;
+  critterIn -= 1;
+  if (critterIn > 0) return;
+  critterIn = (180 + Math.random() * 180) / (1 + 0.2 * gardenLvl(G.state, 'border'));
+  critterArrives();
+  const b = document.createElement('button');
+  const bee = Math.random() < 0.5;
+  b.className = 'critter ' + (bee ? 'bee' : 'fly');
+  b.setAttribute('aria-label', bee ? 'A bee! Tap it' : 'A butterfly! Tap it');
+  b.textContent = bee ? '🐝' : '🦋';
+  b.style.top = (35 + Math.random() * 35) + '%';
+  b.onclick = (e) => { e.stopPropagation(); const c = critterTap(); toast(`${bee ? 'Bzz' : 'Flutter'}! +${money(c)} and +2 ${ico('heart')}. Cross-pollination +1% for 10 minutes.`); b.remove(); renderPatioPanel(); };
+  $('#patio').appendChild(b);
+  setTimeout(() => b.remove(), 20000);
+  renderPatio(); renderPatioPanel();
+}
+
 function doHarvest(i) {
   const r = harvest(i);
   if (!r) return;
+  if (r.book && r.book.length) setTimeout(() => r.book.forEach((t, k) => setTimeout(() => toast(`📖 ${t}`, 4500), k * 4600)), 2700);
   const nm = (id) => esc(SEEDS.find((x) => x.id === id).name);
   if (r.mut) { toast(`Harvested a <b>${nm(r.mut)}</b>!${r.n > 1 ? ` Plus ${r.n - 1} ${nm(r.id)}.` : ''}`); return; }
-  toast(`Harvested! +${r.n} ${nm(r.id)}${r.bonus ? ` Lucky! A bonus <b>${nm(r.bonus)}</b> too!` : ''}`);
+  toast(`Harvested! +${r.n} ${nm(r.id)}${r.sun ? ' (+1 from the sunshine!)' : ''}${r.bonus ? ` Lucky! A bonus <b>${nm(r.bonus)}</b> too!` : ''}`);
 }
 
 // The Flower Inventory: a count for every flower type. Exported so the shop can open it too.
@@ -137,12 +173,14 @@ function openGardenUps() {
 }
 
 export function bindPatio() {
+  $('#patioWeather').addEventListener('click', () => { const w = WEATHER[weatherToday()]; toast(`${w.icon} <b>${w.name} today:</b> ${esc(w.what)}.`, 4000); });
   $('#patioSlots').addEventListener('click', (e) => {
     const b = e.target.closest('[data-slot]');
     if (!b) return;
     sel = +b.dataset.slot;
     const slot = G.state.patio.slots[sel];
     if (slot && slot.seed && growth(slot) >= 1) doHarvest(sel);
+    else if (canTend(G.state, slot) && tend(sel)) { const k = sel; setTimeout(() => { const el = document.querySelector(`[data-slot="${k}"]`); if (el) el.classList.add('tended'); }, 0); toast(`💧 Tended! +${Math.round(tendBoost(G.state) * 100)}% growth.`, 1600); }
     renderPatio(); renderPatioPanel();
   });
   $('#patioPanel').addEventListener('click', (e) => {
@@ -156,6 +194,10 @@ export function bindPatio() {
     else if (d.seed) { if (plantSeed(sel, d.seed)) toast('Planted! Check back later to see it grow.'); }
     else if (d.water) waterPlant(+d.water);
     else if (d.buyfert) buyFert(d.buyfert);
+    else if (d.tend) tend(+d.tend);
+    else if (d.buypk) buyPacket(d.buypk);
+    else if (d.dust) { if (dustPlant(+d.dust)) toast('Sprinkled! Cross-pollination +3% for this plant.'); }
+    else if (d.openpk) { const sd = openMystery(); if (sd) toast(`The packet held <b>${esc(sd.name)}</b> seeds! Plant them for free.`); }
     else if (d.fert) { if (fertilize(sel, d.fert)) toast(`Fertilized with ${FERTILIZERS.find((x) => x.id === d.fert).name}!`); }
     else if (d.harvest) doHarvest(+d.harvest);
     renderPatio(); renderPatioPanel();

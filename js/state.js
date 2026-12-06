@@ -26,7 +26,7 @@ export function newState(now = Date.now()) {
     fairs: 0,
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
-    garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {} },
+    garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0 },
     fshop: { slots: [], up: {}, sold: 0, earned: 0, served: 0, favs: 0, met: {}, acc: 0, wall: 'petal', floor: 'oak', walls: ['petal'], floors: ['oak'], theme: 'classic', themes: ['classic'], till: 0, collects: 0, bqInv: [], bqMade: 0, reqs: 0, friendGot: {}, clue: { right: 0, wrong: 0, streak: 0, best: 0, points: 0, got: [] } },
     games: { stackBest: 0, stackDay: '', stackPlays: 0, giftBest: 0, giftDay: '', giftPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, matchLevel: 1, matchStars: {}, coffeeBest: 0, coffeeDay: '', coffeePlays: 0, designBest: 0, designDay: '', designPlays: 0, design: { up: {}, rooms: 0, stars: 0, fives: 0 }, sortBest: 0, sortDay: '', sortPlays: 0, cafe: { day: 1, tips: 0, up: {}, regulars: {}, relaxed: false } },
     shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy', 'basic'], ownedChurns: ['happy'] },

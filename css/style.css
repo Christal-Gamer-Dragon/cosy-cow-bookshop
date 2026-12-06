@@ -1303,3 +1303,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* Midnight Blue room */
 .fw-midnight .wall, .fs-swatch.fw-midnight { background: #1f2747; background-image: linear-gradient(90deg, rgba(10,12,24,.55) 50%, transparent 50%); background-size: 28px 28px; }
 .ff-midnight-tiles .floor, .fs-swatch.ff-midnight-tiles { background: conic-gradient(#141a33 25%, #2e4a8a 0 50%, #141a33 0 75%, #2e4a8a 0) 0 0 / 34px 34px; }
+
+/* Patio: weather, tending, critters, collection book */
+.patio-weather { position: absolute; left: 8px; top: 8px; z-index: 20; min-height: 36px; padding: 4px 10px; border: 2.5px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.92); font: 600 13px var(--body); color: var(--ink); }
+.pslot.tended::after { content: '💧'; position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 18px; animation: floatUp 1.2s ease-out forwards; }
+.critter { position: absolute; left: -10%; z-index: 30; font-size: 30px; min-width: 48px; min-height: 48px; background: none; border: 0; padding: 0; animation: critterFly 20s linear forwards; }
+.critter.fly { animation-duration: 18s; }
+@keyframes critterFly { 0% { left: -10%; transform: translateY(0); } 25% { transform: translateY(-14px); } 50% { transform: translateY(8px); } 75% { transform: translateY(-10px); } 100% { left: 105%; transform: translateY(0); } }
+.pk-row .buy { min-width: 64px; }
+.book-page { margin-bottom: 8px; }
+.book-card svg { width: 70%; height: auto; display: block; margin: 0 auto; }

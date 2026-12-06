@@ -1,12 +1,13 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612062056';
+import { heart } from './cowstyles.js?v=202612062124';
 
-import { bluify } from './midnight.js?v=202612062056';
+import { bluify } from './midnight.js?v=202612062124';
 const OUT = '#6b4a3f';
 
 export const POTS = [
   { id: 'terracotta', name: 'Terracotta pot', price: 60 },
+  { id: 'golden', name: "Golden collector's pot", price: 0, book: true },
   { id: 'gingham', name: 'Pink gingham pot', price: 150 },
   { id: 'teacup', name: 'Teacup planter', price: 300 },
   { id: 'milk', name: 'Milk bottle planter', price: 450 },
@@ -59,6 +60,8 @@ export const GARDEN_UPS = [
   { id: 'hive', name: 'Bee hive', what: (l) => `+${(l * 0.5).toFixed(1)}% cross-pollination`, max: 3, base: 3000, mult: 1.5 },
   { id: 'dome', name: 'Greenhouse dome', what: (l) => `+${(l * 0.4).toFixed(1)}% cross-pollination`, max: 3, base: 5000, mult: 1.5 },
   { id: 'pgarden', name: 'Pollinator garden', what: (l) => `Mixed neighbours give +${(0.5 + l * 0.25).toFixed(2)}% each`, max: 2, base: 4000, mult: 1.6 },
+  { id: 'can', name: 'Copper watering can', what: (l) => `Tending gives +${3 + l}% growth, every ${10 - 2 * l} min`, max: 3, base: 600, mult: 1.5 },
+  { id: 'border', name: 'Wildflower border', what: (l) => `Bees and butterflies visit ${l * 20}% more often`, max: 3, base: 1500, mult: 1.5 },
   { id: 'lucky', name: 'Lucky clover', what: (l) => `${l * 4}% chance of a bonus rare flower`, max: 5, base: 1500, mult: 1.45 },
 ];
 export const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
@@ -77,6 +80,60 @@ export const fertKey = (id) => 'fert' + id[0].toUpperCase() + id.slice(1);
 // Cross-pollination. Chance is for an 8-hour flower; quicker flowers get a share (a 1-hour daisy gets 1/8),
 // so mutations stay a rare treat and never beat growing big flowers.
 export const MUT_BASE = 0.015;
+export const MUT_CAP = 0.15;
+
+// ---------- weather: one per day, picked from the real date ----------
+export const WEATHER = {
+  sunny: { icon: '☀️', name: 'Sunny', what: 'Sun-loving flowers (daisy, tulip, lavender, sunflower, strawberry) have a 35% chance of +1 flower at harvest' },
+  rainy: { icon: '🌧️', name: 'Rainy', what: 'Flowers planted today grow 10% faster' },
+  breezy: { icon: '🍃', name: 'Breezy', what: '+0.5% cross-pollination' },
+};
+export const SUN_LOVERS = ['daisy', 'tulip', 'lavender', 'sunflower', 'strawberry'];
+const localDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+export function weatherToday(t = Date.now()) {
+  let h = 11; for (const ch of 'wx' + localDay(t)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  return ['sunny', 'rainy', 'breezy'][h % 3];
+}
+
+// ---------- tending: tap a growing plant for a little boost, then it rests a while ----------
+export const tendCooldownMs = (s) => (10 - 2 * ((s.garden.up.can) || 0)) * 60000;
+export const tendBoost = (s) => 0.03 + 0.01 * ((s.garden.up.can) || 0);
+export const canTend = (s, slot, now = Date.now()) => !!slot && !!slot.seed && growth(slot, now) < 1 && now - (slot.tended || 0) >= tendCooldownMs(s);
+
+// ---------- seed packets ----------
+export const PACKETS = [
+  { id: 'mystery', name: 'Mystery seed packet', price: 400, what: 'Open it for a free rare or legendary seed' },
+  { id: 'dust', name: 'Pollen-dusted packet', price: 250, what: 'Sprinkle on a growing plant: +3% cross-pollination' },
+];
+
+// ---------- Flower Collection Book ----------
+export const BOOK_BLURBS = {
+  daisy: 'The friendliest flower. Says hello to every bee by name.',
+  tulip: 'Shaped like a teacup, so of course cows try to sip from it.',
+  lavender: 'Smells like a nap. Three sniffs and you are yawning.',
+  sunflower: 'Follows the sun all day, then gets a stiff neck at night.',
+  strawberry: 'A flower AND a snack. Very efficient.',
+  rose: 'Classic, romantic, and a tiny bit prickly about it.',
+  peony: 'A big fluffy hug in petal form.',
+  blackrose: 'Dramatic. Wears black. Writes poetry. Katrina approves.',
+  'blackrose-blue': 'The blackrose cousin who moved to the ocean.',
+  starlily: 'A star that fell into the garden and decided to stay.',
+  moonbloom: 'Glows softly at night so nobody trips over the watering can.',
+  riddlebloom: 'Clue Cow\'s pride. Nobody knows how it grows, which is the point.',
+  rainbow: 'Two flowers fell in love and made every colour at once.',
+  ruby: 'Sparkles like a gem. Do not try to put it in a ring.',
+};
+export const BOOK_SECTIONS = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['legendary', 'Legendary'], ['mutant', 'Mutations']];
+// The Flower Collection Book, shown in the Cowlection.
+export function bookHTML(s) {
+  const b = s.garden.book || {};
+  const seen = SEEDS.filter((x) => bookSeen(s, x.id)).length;
+  return `<div class="swatch-head">Flower Collection Book</div><p class="hint">${seen} of ${SEEDS.length} flowers grown. Finish a page for 20 hearts and a Mystery seed packet. Finish the whole book for a special prize!${b.all ? ' <b>Book complete! 🏆</b>' : ''}</p>` +
+    BOOK_SECTIONS.map(([r, name]) => { const list = SEEDS.filter((x) => x.rarity === r); return `<div class="book-page"><b>${name} ${b[r] ? '✓' : `(${list.filter((x) => bookSeen(s, x.id)).length}/${list.length})`}</b><div class="cow-grid">${list.map((x) => bookSeen(s, x.id)
+      ? `<div class="cow-card book-card">${flowerSVG(x.id)}<div class="name">${x.name}</div><div class="sub">${BOOK_BLURBS[x.id] || ''}</div></div>`
+      : `<div class="cow-card book-card unmet"><div class="mystery-q">?</div><div class="name">???</div><div class="sub">${x.mutant ? 'Made by cross-pollination' : 'Not grown yet'}</div></div>`).join('')}</div></div>`; }).join('');
+}
+export const bookSeen = (s, id) => ((s.garden.grown || {})[id] || 0) > 0 || (s.garden.inv[id] || 0) > 0;
 export function mutationChance(s, i) {
   const slots = s.patio.slots; const slot = slots[i];
   const col = i % 4; const row = Math.floor(i / 4);
@@ -87,6 +144,10 @@ export function mutationChance(s, i) {
   if (slot && slot.fertPollen) c += 0.02;
   if (slot && slot.fertRainbow) c += 0.015;
   if (slot && slot.fertRuby) c += 0.01;
+  if (slot && slot.fertDust) c += 0.03;
+  if (weatherToday() === 'breezy') c += 0.005;
+  if ((s.garden.critterUntil || 0) > Date.now()) c += 0.01;
+  c = Math.min(MUT_CAP, c);
   const sd = slot && slot.seed && SEEDS.find((x) => x.id === slot.seed);
   const scale = sd ? Math.min(1, sd.hours / 8) : 1;
   return { chance: c * scale, full: c, neighbours: nb, ruby: slot && slot.fertRuby ? 0.5 : slot && slot.fertRainbow ? 0 : 0.2 };
@@ -94,7 +155,7 @@ export function mutationChance(s, i) {
 // slot.gs is the Sunny patio speed when it was planted (older plantings have none, so 1).
 export function growMs(slot) {
   const seed = SEEDS.find((x) => x.id === slot.seed);
-  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1) * (slot.gs || 1);
+  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1) * (slot.gs || 1) * (slot.rain ? 0.9 : 1);
 }
 export function growth(slot, now = Date.now()) {
   if (!slot || !slot.seed) return 0;
@@ -113,6 +174,9 @@ export function timeLeft(slot, now = Date.now()) {
 function potSVG(id) {
   if (id.endsWith('-blue')) return bluify(potSVG(id.slice(0, -5)));
   switch (id) {
+    case 'golden':
+      return `<path d="M14 70 H46 L42 96 H18Z" fill="#f2c94c" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/><rect x="11" y="65" width="38" height="8" rx="3" fill="#ffe08a" stroke="${OUT}" stroke-width="2.2"/>
+        <path d="M30 76 l2 4 4.5 .6 -3.3 3.1 .8 4.5 -4 -2.2 -4 2.2 .8 -4.5 -3.3 -3.1 4.5 -.6Z" fill="#fff8d6" stroke="${OUT}" stroke-width="1.1"/><path d="M19 74 L21 92" stroke="#fff3b0" stroke-width="2"/>`;
     case 'gingham':
       return `<defs><pattern id="pg" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#ff8fb1" opacity=".55"/><rect width="6" height="3" fill="#ff8fb1" opacity=".55"/></pattern></defs>
         <path d="M14 70 H46 L42 96 H18Z" fill="url(#pg)" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/><rect x="11" y="65" width="38" height="8" rx="3" fill="#ff8fb1" stroke="${OUT}" stroke-width="2.2"/>`;

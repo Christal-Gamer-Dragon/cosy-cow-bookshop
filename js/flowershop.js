@@ -1,10 +1,10 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612062056';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612062056';
-import { cowSVG } from './art.js?v=202612062056';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612062056';
-import { play } from './audio.js?v=202612062056';
+import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612062124';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612062124';
+import { cowSVG } from './art.js?v=202612062124';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612062124';
+import { play } from './audio.js?v=202612062124';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -665,6 +665,7 @@ function roll(s) {
     if (left.length) { const t = left[Math.floor(Math.random() * left.length)]; s.fshop.themes.push(t.id); return `a whole shop theme: <b>${esc(t.name)}</b>! Switch to it in Decor.`; }
     kind = 'coins';
   }
+  if (kind === 'seed' && Math.random() < 0.5) { s.garden.packets.mystery = (s.garden.packets.mystery || 0) + 1; return 'a <b>Mystery seed packet</b> for the patio!'; }
   if (kind === 'seed') {
     const pool = SEEDS.filter((sd) => (sd.rarity === 'rare' || sd.rarity === 'legendary') && seedUnlocked(s, sd));
     const sd = pool[Math.floor(Math.random() * pool.length)];
