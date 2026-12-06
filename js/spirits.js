@@ -1,5 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
-import { MOVES } from './spiritmoves.js?v=202612060038';
+import { MOVES } from './spiritmoves.js?v=202612060042';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -189,8 +189,6 @@ export function giveSpiritGifts(s, id) {
   if (!s.apartment.owned[pid]) { s.apartment.owned[pid] = 1; got.push(`a ${(SPIRITS.find((x) => x.id === id) || {}).name} plushie`); }
   if (!s.secrets) s.secrets = {};
   if (!s.secrets.plushies) s.secrets.plushies = Date.now();
-  // The display pedestal comes free with your first spirit.
-  if (!s.apartment.owned['spirit-pedestal']) { s.apartment.owned['spirit-pedestal'] = 1; got.push('a display pedestal'); }
   const w = SPIRIT_WALLS[id];
   if (w && !s.apartment.ownedWalls.includes(w)) { s.apartment.ownedWalls.push(w); got.push('a wallpaper'); }
   return got;
