@@ -1,8 +1,8 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp } from './game.js?v=202612062032';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl } from './garden.js?v=202612062032';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062032';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp } from './game.js?v=202612062036';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl } from './garden.js?v=202612062036';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062036';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
@@ -51,7 +51,7 @@ export function renderPatioPanel() {
     html += `<div class="swatch-head">Pick a pot for spot ${n}</div><div class="cat-grid">${POTS.map((pt) => `<button class="cat" data-pot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
   } else if (!slot.seed) {
     const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
-    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>`;
+    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || (s.money < sd.price && !(s.garden.seeds[sd.id] > 0)) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${s.garden.seeds[sd.id] > 0 ? `Free x${s.garden.seeds[sd.id]}` : money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>`;
   } else {
     const seed = SEEDS.find((x) => x.id === slot.seed);
     const g = growth(slot);
@@ -62,7 +62,7 @@ export function renderPatioPanel() {
         <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.watered ? 'Watered' : 'Water'}</button></div>
         <p class="hint">Watering once makes it grow 25% faster.</p>
         ${FERTILIZERS.map((f) => { const on = slot[f.id === 'speed' ? 'fertSpeed' : 'fertBoost']; return `<div class="row"><div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${esc(f.what)}</div></div>
-          <button class="buy ${on ? '' : 'pink'}" data-fert="${f.id}" data-cost="${f.price}" ${on || s.money < f.price ? 'disabled' : ''}>${on ? 'Added' : money(f.price)}</button></div>`; }).join('')}`;
+          <button class="buy ${on ? '' : 'pink'}" data-fert="${f.id}" data-cost="${f.price}" ${on || (s.money < f.price && !(s.garden.supply[f.id] > 0)) ? 'disabled' : ''}>${on ? 'Added' : s.garden.supply[f.id] > 0 ? `Use (${s.garden.supply[f.id]})` : money(f.price)}</button></div>`; }).join('')}`;
     } else {
       const n2 = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
       html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)} bloomed!</div><div class="sub">Harvest ${n2} into your Flower Inventory, plus ${BLOOM_REWARD.hearts} hearts.</div></div>

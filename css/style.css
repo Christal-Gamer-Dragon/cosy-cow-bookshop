@@ -1208,3 +1208,34 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ff-terracotta .floor, .fs-swatch.ff-terracotta { background: #e49a72; background-image: linear-gradient(90deg, rgba(107,74,63,.25) 2px, transparent 2px), linear-gradient(rgba(107,74,63,.25) 2px, transparent 2px); background-size: 34px 34px; }
 .ff-mint .floor, .fs-swatch.ff-mint { background: conic-gradient(#bfe8d6 25%, #fff 0 50%, #bfe8d6 0 75%, #fff 0) 0 0 / 36px 36px; }
 .ff-mosaic .floor, .fs-swatch.ff-mosaic { background: #ffe1ec radial-gradient(circle, #ff9fbd 5px, transparent 5.5px) 0 0 / 20px 20px, radial-gradient(circle, #b9a3ec 4px, transparent 4.5px) 10px 10px / 20px 20px; }
+
+/* Flower Shop themes (they override the wallpaper and floor while in use) */
+.fs-deco { position: absolute; right: 26%; top: 36%; font-size: 22px; letter-spacing: 4px; z-index: 110; pointer-events: none; }
+.th-sw { display: grid; place-items: center; }
+.th-sw svg { width: 46%; }
+.th-cottage .wall, .th-sw.th-cottage { background: #fff8ec radial-gradient(circle, #f7a8c4 3px, transparent 3.5px) 0 0 / 26px 26px, radial-gradient(circle, #9fd8a8 2.5px, transparent 3px) 13px 13px / 26px 26px; }
+.th-cottage .floor { background: repeating-linear-gradient(90deg, rgba(107,74,63,.18) 0 2px, transparent 2px 30px), #d9b48a; }
+.th-barn .wall, .th-sw.th-barn { background: repeating-linear-gradient(90deg, #c4573f 0 26px, #a9442f 26px 28px); }
+.th-barn .floor { background: #e7c873 repeating-linear-gradient(80deg, rgba(160,120,40,.35) 0 2px, transparent 2px 9px); }
+.th-zen .wall, .th-sw.th-zen { background: #f5efe1; background-image: linear-gradient(90deg, rgba(107,74,63,.35) 3px, transparent 3px), linear-gradient(rgba(107,74,63,.35) 3px, transparent 3px); background-size: 48px 40px; }
+.th-zen .floor { background: #cfe0b0 repeating-linear-gradient(90deg, rgba(90,110,60,.25) 0 2px, transparent 2px 60px); }
+.th-zen .fs-table { background: #3d3230; }
+.th-greenhouse .wall, .th-sw.th-greenhouse { background: #e6f6f6; background-image: linear-gradient(90deg, #9fc8b8 3px, transparent 3px), linear-gradient(#9fc8b8 3px, transparent 3px); background-size: 40px 52px; }
+.th-greenhouse .floor { background: #b9b2a6 radial-gradient(circle, #a39c90 6px, transparent 7px) 0 0 / 24px 24px; }
+.th-fairy .wall, .th-sw.th-fairy { background: linear-gradient(#d8f0d0, #b8e0c0); }
+.th-fairy .wall::after { content: '✨  ·  ✨  ·  ✨'; position: absolute; left: 6%; top: 30%; color: #fff; font-size: 14px; letter-spacing: 6px; }
+.th-fairy .floor { background: #8fc77a radial-gradient(circle, #ffe9a8 2px, transparent 2.5px) 0 0 / 18px 18px; }
+.th-fairy .fs-table { background: #a9805a; border-radius: 40px; }
+.th-starlit .wall, .th-sw.th-starlit { background: #2d2a55 radial-gradient(circle, #fff3b0 1.5px, transparent 2px) 0 0 / 30px 26px; }
+.th-starlit .floor { background: #3d3a6b repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 40px); }
+.th-starlit .fs-table { background: #5b4a8a; }
+.th-starlit .fs-sign { background: #fff8d6; }
+/* Clue Cow */
+.clue-cow .tier-tag { background: #8a5a3a; }
+.clue-cow-art { width: 90px; margin: 0 auto; }
+.clue-q { text-align: center; font: 600 17px var(--body); margin: 6px 4px 10px; }
+.clue-hint { background: #fff8d6; border-radius: 10px; padding: 6px 8px; }
+.fs-mag { position: absolute; left: 7%; top: 50%; font-size: 22px; z-index: 125; transform: rotate(-20deg); pointer-events: none; }
+.fs-qbunt { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font: 400 15px var(--head); color: #8a5a3a; letter-spacing: 8px; pointer-events: none; }
+.fw-clue-plaid .wall, .fs-swatch.fw-clue-plaid { background: #e9d9c2; background-image: linear-gradient(90deg, rgba(138,90,58,.28) 50%, transparent 50%), linear-gradient(rgba(138,90,58,.28) 50%, transparent 50%), linear-gradient(90deg, transparent 47%, rgba(200,60,60,.35) 47% 53%, transparent 53%); background-size: 36px 36px, 36px 36px, 36px 36px; }
+.ff-clue-parquet .floor, .fs-swatch.ff-clue-parquet { background: #c99566; background-image: linear-gradient(45deg, rgba(107,74,63,.25) 25%, transparent 25% 75%, rgba(107,74,63,.25) 75%); background-size: 28px 28px; }

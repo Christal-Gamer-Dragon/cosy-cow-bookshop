@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612062032';
+import { heart } from './cowstyles.js?v=202612062036';
 
-import { bluify } from './midnight.js?v=202612062032';
+import { bluify } from './midnight.js?v=202612062036';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -33,12 +33,15 @@ export const SEEDS = [
   { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
   { id: 'starlily', name: 'Starlilies', price: 450, hours: 10, rarity: 'rare', value: 1300, unlock: { up: ['lucky', 1], text: 'Lucky Clover upgrade' } },
   { id: 'moonbloom', name: 'Moonbloom', price: 700, hours: 14, rarity: 'legendary', value: 2200, unlock: { sticker: 'moongarden', text: 'Moon gardener sticker' } },
+  // Only Clue Cow can unlock this one: solve his riddles to earn clue points.
+  { id: 'riddlebloom', name: 'Riddlebloom', price: 900, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
 ];
 export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c' };
 export function seedUnlocked(s, seed) {
   const u = seed.unlock;
   if (!u) return true;
   if (u.up) return ((s.garden && s.garden.up[u.up[0]]) || 0) >= u.up[1];
+  if (u.clue) return ((s.fshop && s.fshop.clue && s.fshop.clue.points) || 0) >= u.clue;
   return !!(s.stickers && s.stickers[u.sticker]);
 }
 
@@ -161,6 +164,12 @@ function bloomSVG(seed) {
         `<g transform="translate(30 26)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="6" ry="10" transform="rotate(${a}) translate(0 -7)" fill="#dfe8ff" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
         <path d="M-2 -5 A5.5 5.5 0 1 0 4 4 A4.2 4.2 0 1 1 -2 -5Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.2"/></g>
         <path d="M48 14 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M11 20 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z M46 40 l.7 1.4 1.4 .7 -1.4 .7 -.7 1.4 -.7 -1.4 -1.4 -.7 1.4 -.7Z" fill="#b79ad6"/>`;
+    case 'riddlebloom':
+      return stem(34) + leafPair(58) + leafPair(46) +
+        `<g transform="translate(30 26)">${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-9 -6 -9 -16 0 -17 C9 -16 9 -6 0 0Z" transform="rotate(${a + 45})" fill="#c6b3f0" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
+        ${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-5 -4 -5 -10 0 -11 C5 -10 5 -4 0 0Z" transform="rotate(${a})" fill="#ff9fbd" stroke="${OUT}" stroke-width="1.2"/>`).join('')}
+        <circle r="4.2" fill="#ffd86b" stroke="${OUT}" stroke-width="1.2"/><path d="M-1.6 -1.4 Q-1.6 -3 0 -3 Q1.7 -3 1.7 -1.5 Q1.7 -.4 0 .2 V1" stroke="${OUT}" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cy="2.3" r=".6" fill="${OUT}"/></g>
+        <path d="M47 20 q3 -4 6 0 q-3 4 -6 0Z M9 34 q2.5 -3 5 0 q-2.5 3 -5 0Z" fill="#b79ad6"/>`;
     default:
       return '';
   }

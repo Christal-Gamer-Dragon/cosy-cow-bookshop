@@ -1,11 +1,11 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612062032';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062032';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062032';
-import { saveNow, safetyBackup } from './save.js?v=202612062032';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl } from './garden.js?v=202612062032';
-import { toast, confetti, money } from './ui.js?v=202612062032';
-import { play } from './audio.js?v=202612062032';
+import * as E from './economy.js?v=202612062036';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062036';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062036';
+import { saveNow, safetyBackup } from './save.js?v=202612062036';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl } from './garden.js?v=202612062036';
+import { toast, confetti, money } from './ui.js?v=202612062036';
+import { play } from './audio.js?v=202612062036';
 
 export const G = {
   state: null,
@@ -377,7 +377,9 @@ export function buyPot(i, potId) {
 export function plantSeed(i, seedId) {
   const slot = G.state.patio.slots[i];
   const seed = SEEDS.find((x) => x.id === seedId);
-  if (!seed || !slot || slot.seed || !seedUnlocked(G.state, seed) || !spend(seed.price)) return false;
+  const free = (G.state.garden.seeds || {})[seedId] > 0;
+  if (!seed || !slot || slot.seed || !seedUnlocked(G.state, seed) || (!free && !spend(seed.price))) return false;
+  if (free) G.state.garden.seeds[seedId] -= 1;
   Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, gs: 1 - 0.08 * gardenLvl(G.state, 'sunny') });
   play('pat');
   save(); changed('patio');
@@ -403,7 +405,9 @@ export function fertilize(i, id) {
   const f = FERTILIZERS.find((x) => x.id === id);
   if (!f || !slot || !slot.seed || growth(slot) >= 1) return false;
   const key = id === 'speed' ? 'fertSpeed' : 'fertBoost';
-  if (slot[key] || !spend(f.price)) return false;
+  const sup = s.garden.supply || {};
+  if (slot[key] || (!(sup[id] > 0) && !spend(f.price))) return false;
+  if (sup[id] > 0) sup[id] -= 1;
   const g = growth(slot);
   slot[key] = true;
   if (id === 'speed') slot.planted = Date.now() - g * growMs(slot);

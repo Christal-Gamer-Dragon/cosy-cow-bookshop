@@ -1,16 +1,16 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612062032';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062032';
-import { KEEPSAKES } from './rarecows.js?v=202612062032';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062032';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062032';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062032';
-import { CAL_ART } from './calendar.js?v=202612062032';
-import { FAIR_ICON } from './shop.js?v=202612062032';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062032';
-import { play } from './audio.js?v=202612062032';
-import { flowerSVG } from './garden.js?v=202612062032';
-import { FLOWER_COWS } from './flowershop.js?v=202612062032';
+import { G, save, changed, addReview, E } from './game.js?v=202612062036';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062036';
+import { KEEPSAKES } from './rarecows.js?v=202612062036';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062036';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062036';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062036';
+import { CAL_ART } from './calendar.js?v=202612062036';
+import { FAIR_ICON } from './shop.js?v=202612062036';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062036';
+import { play } from './audio.js?v=202612062036';
+import { flowerSVG } from './garden.js?v=202612062036';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062036';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -21,6 +21,7 @@ const big = (svg) => emb(svg, 10, 10, 40, 40);
 const sticker = (bg, inner) => `<svg viewBox="0 0 60 60" class="sticker-svg"><circle cx="30" cy="31" r="28" fill="rgba(107,74,63,.18)"/><circle cx="30" cy="30" r="28" fill="#fff" stroke="${OUT}" stroke-width="1.6"/><circle cx="30" cy="30" r="23.5" fill="${bg}"/>${inner}</svg>`;
 
 const g = (s) => s.games || {};
+const cl = (s) => (s.fshop && s.fshop.clue) || { right: 0, best: 0, got: [] };
 const fs = (s) => s.fshop || { sold: 0, earned: 0, favs: 0, met: {}, up: {} };
 const regularsDone = (s) => { const r = (g(s).cafe && g(s).cafe.regulars) || {}; return REGULARS.filter((x) => (r[x.cow] || 0) >= REGULAR_CARD_AT).length; };
 const allShelves = (s) => SHELVES.every((sh) => E.isUnlocked(s, sh.id)) || (s.fairs || 0) > 0;
@@ -70,6 +71,11 @@ export const STICKERS = [
   { id: 'ffav10', name: 'Just what I wanted', goal: 'Sell 10 favourite flowers', bg: '#dceaff', art: () => emb(cowSVG(FLOWER_COWS[3]), 8, 8, 44, 44), prog: (s) => [fs(s).favs, 10], hearts: 10 },
   { id: 'ffav100', name: 'Meadow matchmaker', goal: 'Sell 100 favourite flowers', bg: '#e6e0ff', art: () => emb(cowSVG(FLOWER_COWS[7]), 8, 8, 44, 44), prog: (s) => [fs(s).favs, 100], hearts: 30, apt: true },
   { id: 'fslots', name: 'Full display', goal: 'Have 8 display spots in the Flower Shop', bg: '#f0ffd6', art: () => big(flowerSVG('moonbloom')), prog: (s) => [3 + ((fs(s).up || {}).stands || 0), 8], hearts: 20 },
+  { id: 'clue1', name: 'Elementary!', goal: "Solve a Clue Cow riddle", bg: '#f3e6d6', art: () => emb(cowSVG(CLUE_COW), 8, 8, 44, 44), prog: (s) => [cl(s).right, 1], hearts: 10 },
+  { id: 'clue10', name: 'Riddle me this', goal: 'Solve 10 Clue Cow riddles', bg: '#e6e0ff', art: () => big(flowerSVG('riddlebloom')), prog: (s) => [cl(s).right, 10], hearts: 25 },
+  { id: 'clue50', name: 'Master detective', goal: 'Solve 50 Clue Cow riddles', bg: '#fff1c4', art: () => emb(cowSVG(CLUE_COW), 8, 8, 44, 44), prog: (s) => [cl(s).right, 50], hearts: 60 },
+  { id: 'cluestreak', name: 'On a roll', goal: 'Solve 5 riddles in a row on the first try', bg: '#dff3e6', art: () => big(ICONS.star), prog: (s) => [cl(s).best, 5], hearts: 30 },
+  { id: 'clueall', name: 'Case closed', goal: "Collect all 4 of Clue Cow's special gifts", bg: '#ffe1ec', art: () => big(ICONS.heart), prog: (s) => [(cl(s).got || []).length, 4], hearts: 40 },
   { id: 'rich', name: 'Cream of the crop', goal: 'Earn $100,000 in total', bg: '#fff1c4', art: () => big(ICONS.coin), prog: (s) => [Math.floor(s.totals.earned), 100000], hearts: 30 },
 ];
 const REVIEW_PER_STICKER = 25;
