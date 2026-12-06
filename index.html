@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="fonts/cherry-bomb-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sour-gummy-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=202612060322">
+  <link rel="stylesheet" href="css/style.css?v=202612062056">
 </head>
 <body>
   <div id="app">
@@ -45,6 +45,7 @@
           <button class="churn" id="churnScene" aria-label="Milk Churn"><span class="churn-art" id="churnArt"></span></button>
           <div class="cows" id="cows"></div>
           <div class="floaters" id="floaters"></div>
+          <button class="fs-arrow right" id="toFlowers" aria-label="Go to the Flower Shop"><span class="ico" data-icon="flower"></span><b>&rsaquo;</b></button>
         </div>
 
         <div class="actionbar">
@@ -60,6 +61,26 @@
           <button class="tab" data-tab="decor" role="tab">Decor</button>
         </nav>
         <div class="panel" id="panel"></div>
+      </section>
+
+      <section id="flowerView" class="view hidden">
+        <div id="fscene" class="scene fscene">
+          <div class="wall"></div><div class="floor"></div>
+          <div class="fs-sign">Flower Shop</div><div class="fs-deco" id="fsDeco"></div>
+          <div class="fs-table"></div>
+          <div class="fs-slots" id="fsSlots"></div>
+          <div class="fs-counter"></div>
+          <div class="door" aria-hidden="true"><div class="door-window"></div><div class="door-knob"></div><div class="door-sign">OPEN</div></div>
+          <div class="cows" id="fcows"></div>
+          <div class="floaters" id="ffloaters"></div>
+          <button class="fs-arrow left" id="fromFlowers" aria-label="Back to the bookshop"><b>&lsaquo;</b><span class="ico" data-icon="books"></span></button>
+        </div>
+        <nav class="tabs" id="fsTabs" role="tablist">
+          <button class="tab active" data-fstab="display" role="tab">Display</button>
+          <button class="tab" data-fstab="upgrades" role="tab">Upgrades</button>
+          <button class="tab" data-fstab="decor" role="tab">Decor</button>
+        </nav>
+        <div class="panel" id="fsPanel"></div>
       </section>
 
       <section id="patioView" class="view hidden">
@@ -107,6 +128,6 @@
     <div class="toast hidden" id="toast"></div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </div>
-  <script type="module" src="js/main.js?v=202612060322"></script>
+  <script type="module" src="js/main.js?v=202612062056"></script>
 </body>
 </html>

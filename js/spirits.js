@@ -1,5 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
-import { MOVES } from './spiritmoves.js?v=202612060322';
+import { MOVES } from './spiritmoves.js?v=202612062056';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -41,6 +41,10 @@ export const SPIRITS = [
     side: () => { const w = `<path d="M18 48 Q4 47 3 33 Q8 38 11 34 Q12 40 16 38 Q16 43 21 43Z" fill="#5a2a3a" ${st(1.4)}/>`; return `${w}<g transform="translate(80 0) scale(-1 1)">${w}</g><path d="M58 76 Q72 80 71 66" fill="none" stroke="${OUT}" stroke-width="4.6" stroke-linecap="round"/><path d="M58 76 Q72 80 71 66" fill="none" stroke="#e65a78" stroke-width="2.2" stroke-linecap="round"/><path d="M71 67 Q66 62 68 59 Q70 57 71 60 Q72 57 74 59 Q76 62 71 67Z" fill="#e65a78" ${st(1.2)}/>`; },
     face: () => `<path d="M41.2 58.8 L42.2 61.4 L43.2 58.6Z" fill="#fff" ${st(0.8)}/>`,
     deco: () => `${twinkle(27, 66, 2, '#fff')}${twinkle(53, 64, 1.6, '#fff')}` },
+  { id: 'petalbelle', name: 'Petalbelle', theme: 'Flower shop', hearts: 0, c1: '#fff0f6', c2: '#ff9fbd', eye: '#c2456e',
+    top: () => `<g transform="translate(40 15)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="4" ry="7" transform="rotate(${a}) translate(0 -6)" fill="#ffd6e5" ${st(1.3)}/>`).join('')}<circle r="3.6" fill="#ffd86b" ${st(1.2)}/></g>`,
+    side: () => `<path d="M16 50 Q6 44 8 36 Q14 40 18 44Z M64 50 Q74 44 72 36 Q66 40 62 44Z" fill="#9fe0a8" ${st(1.4)}/>`,
+    deco: () => `${twinkle(27, 62, 2, '#fff')}<circle cx="52" cy="64" r="2.6" fill="#fff" opacity=".8"/><circle cx="52" cy="64" r="1" fill="#ffd86b"/>` },
   { id: 'grumbo', name: 'Grumbo', theme: 'Little ogre', hearts: 80, c1: '#eef6cf', c2: '#9dbf5c', eye: '#5a6a2a', patch: '#f6e8c8',
     top: () => `<path d="M35 27 Q36 17 39 23 Q40 15 42 23 Q45 17 45 27Z" fill="#7a5a3a" ${st(1.4)}/>`,
     side: () => { const e = `<ellipse cx="13" cy="44" rx="7" ry="5" fill="#9dbf5c" ${st(1.6)}/><ellipse cx="12" cy="44" rx="3.4" ry="2.2" fill="#ffb3c4"/>`; return `${e}<g transform="translate(80 0) scale(-1 1)">${e}</g>`; },
@@ -162,6 +166,7 @@ export const LORE = {
   puffscale: ['legend', 'Brave', 'A pocket-sized dragon who guards your bookshop and only breathes sparkles.'],
   marigold: ['legend', 'Glowing', 'Wears a crown of marigolds that never wilt. Lights the way home for anyone who is missing someone.'],
   weewoo: ['rare', 'Helpful', 'Rides along with the Wee-Woo Cow. Its siren hat flashes pink and blue whenever someone needs a hug.'],
+  petalbelle: ['legend', 'Blooming', 'Sprouted from the very first flower sold in the Flower Shop. Leaves a petal on the counter for every happy customer.'],
   hexie: ['legend', 'Mischievous', 'A tiny demon with a heart-tipped tail. Its pranks always end with a hug.'],
 };
 
@@ -179,6 +184,7 @@ export const SPIRIT_GOALS = {
   puffscale: { goal: 'Sell 2,000 books', prog: (s) => [n(s.totals.sales), 2000] },
   marigold: { goal: 'Meet the Marigold Cow', prog: (s) => [s.cowsMet && s.cowsMet.marigold ? 1 : 0, 1] },
   weewoo: { goal: 'Meet the Wee-Woo Cow', prog: (s) => [s.cowsMet && s.cowsMet.weewoo ? 1 : 0, 1] },
+  petalbelle: { goal: 'Earn the Bloom tycoon sticker (sell 2,000 flowers)', prog: (s) => [n(s.fshop && s.fshop.sold), 2000] },
   hexie: { goal: 'Serve 1,000 cows', prog: (s) => [n(s.totals.cows), 1000] },
 };
 export const spiritReady = (s, id) => { const g = SPIRIT_GOALS[id]; if (!g) return true; const [a, b] = g.prog(s); return a >= b; };

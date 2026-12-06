@@ -1,17 +1,18 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060322';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060322';
-import { TV_ROOM } from './axolotl.js?v=202612060322';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060322';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612060322';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060322';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060322';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612060322';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612060322';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060322';
-import { BEDS } from './beds.js?v=202612060322';
-import { PET_BEDS } from './pets.js?v=202612060322';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060322';
-import { WINDOWS3 } from './windows3.js?v=202612060322';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612062056';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612062056';
+import { TV_ROOM } from './axolotl.js?v=202612062056';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612062056';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612062056';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612062056';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612062056';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612062056';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612062056';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612062056';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612062056';
+import { BEDS } from './beds.js?v=202612062056';
+import { PET_BEDS } from './pets.js?v=202612062056';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612062056';
+import { WINDOWS3 } from './windows3.js?v=202612062056';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -220,6 +221,7 @@ export const FURNITURE = [
   ...CLINIC,
   ...FROST,
   ...COTTAGE,
+  ...FLORAL,
 ];
 
 export const SETS = [
@@ -236,6 +238,7 @@ export const SETS = [
   ...SETS_CLINIC,
   ...SETS_FROST,
   ...SETS_COTTAGE,
+  ...SETS_FLORAL,
 ];
 
 export const WALLPAPERS = [
@@ -269,6 +272,7 @@ export const WALLPAPERS = [
   { id: 'sp-puffscale', name: 'Puffscale dragon scales', hearts: 0, spirit: 'Puffscale' },
   { id: 'sp-marigold', name: 'Marigold candle glow', hearts: 0, spirit: 'Marigold' },
   { id: 'sp-hexie', name: 'Hexie heart tails', hearts: 0, spirit: 'Hexie' },
+  FL_WALL,
 ];
 
 export const FLOORS = [
@@ -289,6 +293,7 @@ export const FLOORS = [
   { id: 'fair-ribbon', name: 'Prize ribbon checker', hearts: 0, fair: 2 },
   { id: 'rc-honeycomb', name: 'Honeycomb tiles', hearts: 0, rareCow: 'bee' },
   { id: 'rc-goldleaf', name: 'Gold leaf parquet', hearts: 0, rareCow: 'golden' },
+  FL_FLOOR,
 ];
 
 // Words for cloud codes. Four of these plus four digits make a code that is hard to guess.

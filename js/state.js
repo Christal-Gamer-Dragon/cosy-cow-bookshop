@@ -1,5 +1,5 @@
 // The shape of a saved shop, and how old saves are upgraded to the current shape.
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export function newState(now = Date.now()) {
   return {
@@ -26,7 +26,9 @@ export function newState(now = Date.now()) {
     fairs: 0,
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
-    games: { stackBest: 0, stackDay: '', stackPlays: 0, giftBest: 0, giftDay: '', giftPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, matchLevel: 1, matchStars: {}, coffeeBest: 0, coffeeDay: '', coffeePlays: 0, sortBest: 0, sortDay: '', sortPlays: 0, cafe: { day: 1, tips: 0, up: {}, regulars: {}, relaxed: false } },
+    garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {} },
+    fshop: { slots: [], up: {}, sold: 0, earned: 0, served: 0, favs: 0, met: {}, acc: 0, wall: 'petal', floor: 'oak', walls: ['petal'], floors: ['oak'], theme: 'classic', themes: ['classic'], clue: { right: 0, wrong: 0, streak: 0, best: 0, points: 0, got: [] } },
+    games: { stackBest: 0, stackDay: '', stackPlays: 0, giftBest: 0, giftDay: '', giftPlays: 0, matchBest: 0, matchDay: '', matchPlays: 0, matchLevel: 1, matchStars: {}, coffeeBest: 0, coffeeDay: '', coffeePlays: 0, designBest: 0, designDay: '', designPlays: 0, design: { up: {}, rooms: 0, stars: 0, fives: 0 }, sortBest: 0, sortDay: '', sortPlays: 0, cafe: { day: 1, tips: 0, up: {}, regulars: {}, relaxed: false } },
     shopLook: { wall: 'mint-gingham', floor: 'honey', counter: 'cozy', churn: 'happy', ownedCounters: ['cozy', 'basic'], ownedChurns: ['happy'] },
     pet: { id: null, name: '', treats: {}, fedDay: '', fed: 0, adopted: 0, fedTotal: 0 },
     spirits: { owned: [], shown: null },
@@ -94,6 +96,20 @@ const MIGRATIONS = {
   4: (s) => {
     const l = s.shopLook;
     if (l) l.ownedCounters = [...new Set(['cozy', 'basic', ...(l.ownedCounters || []), l.counter || 'basic'])];
+    return s;
+  },
+  // 5 -> 6: flowers are harvested into a Flower Inventory instead of sold. Blooms kept in pots move
+  // into the inventory (bloom-boosted ones count double) and their pots are ready to plant again.
+  5: (s) => {
+    const g = s.garden || (s.garden = { inv: {}, up: {}, harvested: 0 });
+    g.inv = g.inv || {}; g.up = g.up || {}; g.harvested = g.harvested || 0;
+    for (const slot of (s.patio && s.patio.slots) || []) {
+      if (!slot || !slot.seed || !slot.rewarded) continue;
+      const n = slot.fertBoost ? 2 : 1;
+      g.inv[slot.seed] = (g.inv[slot.seed] || 0) + n;
+      g.harvested += n;
+      Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false });
+    }
     return s;
   },
 };

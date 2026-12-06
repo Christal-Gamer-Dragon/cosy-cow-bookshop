@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612060322';
+import { heart } from './cowstyles.js?v=202612062056';
 
-import { bluify } from './midnight.js?v=202612060322';
+import { bluify } from './midnight.js?v=202612062056';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -19,33 +19,82 @@ export const POTS = [
   { id: 'k-moon-blue', name: 'Moonlit urn (blue-black)', price: 1500, set: 'katrina' },
 ];
 
+// rarity: common, uncommon, rare, legendary. value: what one harvested flower is worth (for flower sales later).
+// unlock: { up: [upgradeId, level] } or { sticker: id }. Seeds without one are always plantable.
 export const SEEDS = [
-  { id: 'daisy', name: 'Daisies', price: 20, hours: 1 },
-  { id: 'tulip', name: 'Tulips', price: 40, hours: 2 },
-  { id: 'lavender', name: 'Lavender', price: 60, hours: 3 },
-  { id: 'sunflower', name: 'Sunflower', price: 80, hours: 4 },
-  { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5 },
-  { id: 'rose', name: 'Pink roses', price: 150, hours: 6 },
-  { id: 'peony', name: 'Peonies', price: 250, hours: 8 },
-  { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina' },
-  { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina' },
+  { id: 'daisy', name: 'Daisies', price: 20, hours: 1, rarity: 'common', value: 55 },
+  { id: 'tulip', name: 'Tulips', price: 40, hours: 2, rarity: 'common', value: 110 },
+  { id: 'lavender', name: 'Lavender', price: 60, hours: 3, rarity: 'common', value: 165 },
+  { id: 'sunflower', name: 'Sunflower', price: 80, hours: 4, rarity: 'uncommon', value: 230 },
+  { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5, rarity: 'uncommon', value: 340 },
+  { id: 'rose', name: 'Pink roses', price: 150, hours: 6, rarity: 'uncommon', value: 430 },
+  { id: 'peony', name: 'Peonies', price: 250, hours: 8, rarity: 'rare', value: 720 },
+  { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
+  { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
+  { id: 'starlily', name: 'Starlilies', price: 450, hours: 10, rarity: 'rare', value: 1300, unlock: { up: ['lucky', 1], text: 'Lucky Clover upgrade' } },
+  { id: 'moonbloom', name: 'Moonbloom', price: 700, hours: 14, rarity: 'legendary', value: 2200, unlock: { sticker: 'moongarden', text: 'Moon gardener sticker' } },
+  // Only Clue Cow can unlock this one: solve his riddles to earn clue points.
+  // Mutations: never planted, only made by cross-pollination when a flower finishes growing.
+  { id: 'rainbow', name: 'Rainbow Flower', price: 0, hours: 8, rarity: 'mutant', value: 3000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
+  { id: 'ruby', name: 'Ruby Gem Flower', price: 0, hours: 8, rarity: 'mutant', value: 6000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
+  { id: 'riddlebloom', name: 'Riddlebloom', price: 900, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
 ];
+export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c', mutant: '#ff9e7a' };
+export function seedUnlocked(s, seed) {
+  const u = seed.unlock;
+  if (!u) return true;
+  if (u.up) return ((s.garden && s.garden.up[u.up[0]]) || 0) >= u.up[1];
+  if (u.clue) return ((s.fshop && s.fshop.clue && s.fshop.clue.points) || 0) >= u.clue;
+  return !!(s.stickers && s.stickers[u.sticker]);
+}
 
-// Eight pot spots. The first four are free; the rest open for money.
-export const SLOT_COSTS = [0, 0, 0, 0, 1000, 2500, 5000, 10000];
+// Eight pot spots. The first four are free; the rest open for money (the "More plots" upgrade).
+export const SLOT_COSTS = [0, 0, 0, 0, 1500, 2250, 3400, 5100];
 export const BLOOM_REWARD = { hearts: 2, points: 5 };
-// Fully grown flowers can be sold for 3 times what the seeds cost (or kept as decor for +1% sales).
-export const SELL_MULT = 3;
-export const sellPrice = (seedId, boosted = false) => (SEEDS.find((x) => x.id === seedId)?.price || 0) * SELL_MULT * (boosted ? 2 : 1);
 
-// Cheap fertilizers for a growing plant (one of each per planting).
+// Garden upgrades bought with money. cost(l) is the price of going from level l to l+1.
+export const GARDEN_UPS = [
+  { id: 'sunny', name: 'Sunny patio', what: (l) => `Flowers grow ${l * 8}% faster`, max: 5, base: 800, mult: 1.5 },
+  { id: 'bumper', name: 'Bumper crop', what: (l) => `+${l} flower${l === 1 ? '' : 's'} every harvest`, max: 3, base: 2500, mult: 1.6 },
+  { id: 'hive', name: 'Bee hive', what: (l) => `+${(l * 0.5).toFixed(1)}% cross-pollination`, max: 3, base: 3000, mult: 1.5 },
+  { id: 'dome', name: 'Greenhouse dome', what: (l) => `+${(l * 0.4).toFixed(1)}% cross-pollination`, max: 3, base: 5000, mult: 1.5 },
+  { id: 'pgarden', name: 'Pollinator garden', what: (l) => `Mixed neighbours give +${(0.5 + l * 0.25).toFixed(2)}% each`, max: 2, base: 4000, mult: 1.6 },
+  { id: 'lucky', name: 'Lucky clover', what: (l) => `${l * 4}% chance of a bonus rare flower`, max: 5, base: 1500, mult: 1.45 },
+];
+export const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
+export const gardenLvl = (s, id) => (s.garden && s.garden.up[id]) || 0;
+
+// Fertilizers: buy them into your supply, then use one on a growing plant (one of each kind per planting).
 export const FERTILIZERS = [
   { id: 'speed', name: 'Grow-fast fertilizer', price: 10, what: 'Grows twice as fast' },
-  { id: 'boost', name: 'Bloom-boost fertilizer', price: 15, what: 'Sells for double' },
+  { id: 'boost', name: 'Bloom-boost fertilizer', price: 15, what: '+1 flower at harvest' },
+  { id: 'pollen', name: 'Pollinator mix', price: 40, what: '+2% cross-pollination' },
+  { id: 'rainbow', name: 'Rainbow dust', price: 60, what: '+1.5% cross-pollination, always a Rainbow Flower' },
+  { id: 'ruby', name: 'Ruby powder', price: 120, what: '+1% cross-pollination, Ruby odds 20% to 50%' },
 ];
+export const fertKey = (id) => 'fert' + id[0].toUpperCase() + id.slice(1);
+
+// Cross-pollination. Chance is for an 8-hour flower; quicker flowers get a share (a 1-hour daisy gets 1/8),
+// so mutations stay a rare treat and never beat growing big flowers.
+export const MUT_BASE = 0.015;
+export function mutationChance(s, i) {
+  const slots = s.patio.slots; const slot = slots[i];
+  const col = i % 4; const row = Math.floor(i / 4);
+  const nb = [[col - 1, row], [col + 1, row], [col, row - 1], [col, row + 1]].filter(([c, r]) => c >= 0 && c < 4 && r >= 0 && r < 2)
+    .map(([c, r]) => slots[r * 4 + c]).filter((x) => x && x.seed && slot && x.seed !== slot.seed).length;
+  const lv = (id) => (s.garden.up[id] || 0);
+  let c = MUT_BASE + nb * (0.005 + 0.0025 * lv('pgarden')) + 0.005 * lv('hive') + 0.004 * lv('dome');
+  if (slot && slot.fertPollen) c += 0.02;
+  if (slot && slot.fertRainbow) c += 0.015;
+  if (slot && slot.fertRuby) c += 0.01;
+  const sd = slot && slot.seed && SEEDS.find((x) => x.id === slot.seed);
+  const scale = sd ? Math.min(1, sd.hours / 8) : 1;
+  return { chance: c * scale, full: c, neighbours: nb, ruby: slot && slot.fertRuby ? 0.5 : slot && slot.fertRainbow ? 0 : 0.2 };
+}
+// slot.gs is the Sunny patio speed when it was planted (older plantings have none, so 1).
 export function growMs(slot) {
   const seed = SEEDS.find((x) => x.id === slot.seed);
-  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1);
+  return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1) * (slot.gs || 1);
 }
 export function growth(slot, now = Date.now()) {
   if (!slot || !slot.seed) return 0;
@@ -135,10 +184,35 @@ function bloomSVG(seed) {
         ${rose(22, 38, 7)}${rose(38, 28, 8)}${rose(30, 46, 5.5)}
         <path d="M46 36 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M12 30 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#d8b8ff"/>`;
     }
+    case 'starlily':
+      return stem(26, 22) + stem(34, 38) + leafPair(58) + [[22, 38, 7], [38, 30, 8.5]].map(([x, y, r]) => `<path d="${Array.from({ length: 10 }, (_, k) => { const a = (Math.PI / 5) * k - Math.PI / 2; const d = k % 2 ? r * 0.45 : r; return `${k ? 'L' : 'M'}${(x + d * Math.cos(a)).toFixed(1)} ${(y + d * Math.sin(a)).toFixed(1)}`; }).join(' ')}Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r * 0.28}" fill="#ff9fbd"/>`).join('') +
+        `<path d="M47 22 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M10 30 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#ffd86b"/>`;
+    case 'moonbloom':
+      return `<circle cx="30" cy="26" r="17" fill="#e8f0ff" opacity=".55"/>` + stem(36) + leafPair(58) + leafPair(48) +
+        `<g transform="translate(30 26)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="6" ry="10" transform="rotate(${a}) translate(0 -7)" fill="#dfe8ff" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
+        <path d="M-2 -5 A5.5 5.5 0 1 0 4 4 A4.2 4.2 0 1 1 -2 -5Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.2"/></g>
+        <path d="M48 14 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M11 20 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z M46 40 l.7 1.4 1.4 .7 -1.4 .7 -.7 1.4 -.7 -1.4 -1.4 -.7 1.4 -.7Z" fill="#b79ad6"/>`;
+    case 'rainbow':
+      return stem(34) + leafPair(58) + leafPair(46) + `<g transform="translate(30 26)">${['#ff6f7f', '#ffa45c', '#ffd86b', '#8fd16f', '#6fb8e8', '#b79ad6'].map((c, k) => `<ellipse rx="5.5" ry="10" transform="rotate(${k * 60}) translate(0 -8)" fill="${c}" stroke="${OUT}" stroke-width="1.4"/>`).join('')}<circle r="5" fill="#fff" stroke="${OUT}" stroke-width="1.3"/></g>
+        <path d="M48 12 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M10 22 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z" fill="#ffd86b"/>`;
+    case 'ruby':
+      return stem(34) + leafPair(58) + leafPair(46) + `<g transform="translate(30 26)">${[0, 72, 144, 216, 288].map((a) => `<path d="M0 -4 L-6 -12 L0 -20 L6 -12Z" transform="rotate(${a})" fill="#e0304f" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><path d="M0 -6 L-3 -12 L0 -17Z" transform="rotate(${a})" fill="#ff8fa3"/>`).join('')}
+        <path d="M0 -6 L5 -2 L3 5 L-3 5 L-5 -2Z" fill="#ff5c7a" stroke="${OUT}" stroke-width="1.3"/><path d="M-1.5 -3 L1 -1" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>
+        <path d="M47 16 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M11 30 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#fff"/>`;
+    case 'riddlebloom':
+      return stem(34) + leafPair(58) + leafPair(46) +
+        `<g transform="translate(30 26)">${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-9 -6 -9 -16 0 -17 C9 -16 9 -6 0 0Z" transform="rotate(${a + 45})" fill="#c6b3f0" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
+        ${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-5 -4 -5 -10 0 -11 C5 -10 5 -4 0 0Z" transform="rotate(${a})" fill="#ff9fbd" stroke="${OUT}" stroke-width="1.2"/>`).join('')}
+        <circle r="4.2" fill="#ffd86b" stroke="${OUT}" stroke-width="1.2"/><path d="M-1.6 -1.4 Q-1.6 -3 0 -3 Q1.7 -3 1.7 -1.5 Q1.7 -.4 0 .2 V1" stroke="${OUT}" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cy="2.3" r=".6" fill="${OUT}"/></g>
+        <path d="M47 20 q3 -4 6 0 q-3 4 -6 0Z M9 34 q2.5 -3 5 0 q-2.5 3 -5 0Z" fill="#b79ad6"/>`;
     default:
       return '';
   }
 }
+
+// A flower on its own, for the Flower Inventory.
+export function flowerSVG(id) {
+  if (id === 'rainbow' || id === 'ruby') return `<svg viewBox="0 6 60 62" class="mut-${id}">${bloomSVG(id)}</svg>`; return `<svg viewBox="0 6 60 62">${bloomSVG(id)}</svg>`; }
 
 function growingSVG(stage) {
   if (stage === 0) return `<path d="M30 66 V58" stroke="#6cbf5c" stroke-width="3" stroke-linecap="round"/><path d="M30 60 C26 56 22 58 22 54 C26 52 29 55 30 60Z M30 60 C34 56 38 58 38 54 C34 52 31 55 30 60Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.4"/>`;
@@ -152,7 +226,7 @@ export function slotSVG(slot, g) {
       <text x="30" y="80" text-anchor="middle" font-size="20" font-weight="800" fill="${OUT}" opacity=".45" font-family="Cherry Bomb One, sans-serif">+</text></svg>`;
   }
   const stage = stageOf(g);
-  const plant = !slot.seed ? '' : stage === 3 ? bloomSVG(slot.seed) : growingSVG(stage);
+  const plant = !slot.seed ? '' : stage === 3 ? bloomSVG(slot.mut || slot.seed) : growingSVG(stage);
   const soil = slot.seed ? `<ellipse cx="30" cy="68" rx="16" ry="3" fill="#8a5a3a"/>` : '';
   return `<svg viewBox="0 0 60 100"><ellipse cx="30" cy="97" rx="18" ry="3" fill="rgba(107,74,63,.2)"/>${plant}${potSVG(slot.pot)}${soil}</svg>`;
 }
