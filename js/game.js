@@ -1,11 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612062038';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062038';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062038';
-import { saveNow, safetyBackup } from './save.js?v=202612062038';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062038';
-import { toast, confetti, money } from './ui.js?v=202612062038';
-import { play } from './audio.js?v=202612062038';
+import * as E from './economy.js?v=202612062044';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062044';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062044';
+import { saveNow, safetyBackup } from './save.js?v=202612062044';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062044';
+import { toast, confetti, money } from './ui.js?v=202612062044';
+import { play } from './audio.js?v=202612062044';
+import { floralOpen } from './floral.js?v=202612062044';
 
 export const G = {
   state: null,
@@ -224,7 +225,7 @@ export function meetCow(id) {
 export function buyFurniture(id) {
   const s = G.state;
   const f = FURNITURE.find((x) => x.id === id);
-  if (!f || s.hearts < f.hearts) return false;
+  if (!f || s.hearts < f.hearts || !floralOpen(s, f)) return false;
   if (f.once && s.apartment.owned[id]) return false;
   s.hearts -= f.hearts;
   s.apartment.owned[id] = (s.apartment.owned[id] || 0) + 1;
@@ -292,7 +293,7 @@ export function buySurface(kind, id, where = 'room') {
   const ownedKey = kind === 'wall' ? 'ownedWalls' : 'ownedFloors';
   const item = list.find((x) => x.id === id);
   if (!item) return false;
-  if ((item.fair || item.rareCow || item.spirit) && !s.apartment[ownedKey].includes(id)) return false;
+  if ((item.fair || item.rareCow || item.spirit || !floralOpen(s, item)) && !s.apartment[ownedKey].includes(id)) return false;
   if (!s.apartment[ownedKey].includes(id)) {
     const cost = where === 'shop' ? E.shopLookHearts(item) : item.hearts;
     if (s.hearts < cost) return false;

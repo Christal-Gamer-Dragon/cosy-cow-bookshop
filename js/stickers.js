@@ -1,16 +1,16 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612062038';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062038';
-import { KEEPSAKES } from './rarecows.js?v=202612062038';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062038';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062038';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062038';
-import { CAL_ART } from './calendar.js?v=202612062038';
-import { FAIR_ICON } from './shop.js?v=202612062038';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062038';
-import { play } from './audio.js?v=202612062038';
-import { flowerSVG } from './garden.js?v=202612062038';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062038';
+import { G, save, changed, addReview, E } from './game.js?v=202612062044';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612062044';
+import { KEEPSAKES } from './rarecows.js?v=202612062044';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612062044';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612062044';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612062044';
+import { CAL_ART } from './calendar.js?v=202612062044';
+import { FAIR_ICON } from './shop.js?v=202612062044';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612062044';
+import { play } from './audio.js?v=202612062044';
+import { flowerSVG } from './garden.js?v=202612062044';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612062044';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -111,7 +111,7 @@ export function openStickerBook(onClose) {
     const has = !!s.stickers[st.id];
     let line = '';
     if (!has) { const [a, b] = st.prog(s); line = `<i class="stk-prog"><span style="width:${Math.min(100, Math.round((100 * a) / b))}%"></span></i>`; }
-    return `<div class="stk ${has ? 'got' : 'locked'}">${sticker(has ? st.bg : '#eee6dc', st.art())}<b>${esc(st.name)}</b><small>${esc(st.goal)}</small>${st.apt ? '<i class="stk-apt">Unlocks a home item soon</i>' : ''}${line}</div>`;
+    return `<div class="stk ${has ? 'got' : 'locked'}">${sticker(has ? st.bg : '#eee6dc', st.art())}<b>${esc(st.name)}</b><small>${esc(st.goal)}</small>${st.apt ? '<i class="stk-apt">Unlocks a home item</i>' : ''}${line}</div>`;
   }).join('');
   openModal(`<h2>Sticker Book</h2><p class="hint" style="text-align:center">${got} of ${STICKERS.length} stickers. Each one gives hearts and review points.</p>
     <div class="stk-grid">${cells}</div><div class="btns"><button class="pill" id="stkClose">Close</button></div>`, { onClose });

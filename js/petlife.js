@@ -1,8 +1,8 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612062038';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612062038';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612062038';
-import { play } from './audio.js?v=202612062038';
+import { G, save, changed, dayKey } from './game.js?v=202612062044';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612062044';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612062044';
+import { play } from './audio.js?v=202612062044';
 
 export const FEEDS_PER_DAY = 3;
 // Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
@@ -13,10 +13,11 @@ const NAMES = ['Mochi', 'Biscuit', 'Pudding', 'Bean', 'Muffin', 'Peaches', 'Dump
 const BED_IDS = new Set(PET_BEDS.map((b) => b.id).concat(['katrina-catbed', 'katrina-catbed-blue']));
 
 // One dog, one cat and one axolotl can live together. Each has its own name, bed naps and 3 treats a day.
-export const KINDS = ['dog', 'cat', 'axolotl', 'ambulance', 'pig'];
+export const KINDS = ['dog', 'cat', 'axolotl', 'ambulance', 'pig', 'flower'];
 // The pig slot only opens once Puddle the Pig has visited the bookshop.
-export const openKinds = () => KINDS.filter((k) => k !== 'pig' || (G.state.secrets && G.state.secrets.pig));
-const PLURAL = { dog: 'Dogs', cat: 'Cats', axolotl: 'Axolotls', ambulance: 'Rescue buddies (little ambulances)', pig: 'Piglets' };
+// The flower sprite slot opens with the Flower friends sticker (meet every Flower Shop customer).
+export const openKinds = () => KINDS.filter((k) => (k !== 'pig' || (G.state.secrets && G.state.secrets.pig)) && (k !== 'flower' || (G.state.stickers && G.state.stickers.fcust)));
+const PLURAL = { dog: 'Dogs', cat: 'Cats', axolotl: 'Axolotls', ambulance: 'Rescue buddies (little ambulances)', pig: 'Piglets', flower: 'Flower sprites' };
 export const an = (k) => (k === 'axolotl' ? 'an axolotl' : k === 'ambulance' ? 'an ambulance buddy' : `a ${k}`);
 const blank = () => ({ id: null, name: '', fedDay: '', fed: 0, adopted: 0, fedTotal: 0 });
 export function petSlots() {
@@ -157,7 +158,7 @@ export function openAdopt(onDone) {
   const section = (k) => `<div class="section-title">${PLURAL[k]}</div><div class="pet-grid">${PETS.filter((p) => p.kind === k).map(card).join('')}</div>`;
   const draw = () => `<h2>Adopt ${open.length > 1 ? 'a pet' : an(open[0])}</h2>
     <p style="text-align:center">You can have <b>one of each kind of pet</b>. ${open.length === openKinds().length ? 'Pick your first friend!' : `Pick a new friend to join ${myPets().map((x) => esc(x.st.name)).join(' and ')}!`}</p>
-    ${open.map(section).join('')}
+    ${open.map(section).join('')}${openKinds().includes('flower') ? '' : '<p class="hint" style="text-align:center">🔒 <b>Flower sprites</b> move in when you earn the Flower friends sticker (meet all 8 Flower Shop customers).</p>'}
     <div class="btns sticky-btns"><button class="pill" id="adoptCancel">Not yet</button><button class="pill go" id="adoptNext" ${pick ? '' : 'disabled'}>${pick ? `Adopt the ${esc(PETS.find((p) => p.id === pick).name)}` : 'Tap a pet'}</button></div>`;
   const card = (p) => `<button class="pet-card ${pick === p.id ? 'on' : ''}" data-pet="${p.id}">${petSVG(p)}<span>${esc(p.name)}</span></button>`;
   const m = openModal(draw());
@@ -247,7 +248,7 @@ export function renderPet(box, openShop) {
   myPets().forEach(({ kind, p, st }, i) => {
     const el = document.createElement('div');
     el.className = 'pet-walker';
-    el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo', ambulance: 'petWalkerAmb', pig: 'petWalkerPig' }[kind];
+    el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo', ambulance: 'petWalkerAmb', pig: 'petWalkerPig', flower: 'petWalkerFlower' }[kind];
     if (kind === 'ambulance') el.classList.add('amb-walker');
     el.dataset.kind = kind;
     el.innerHTML = `<span class="pet-name">${esc(st.name)}</span>${st.lovedDay === dayKey() ? '' : '<span class="pet-need">♥</span>'}<div class="pet-bob">${petSVG(p)}</div>`;

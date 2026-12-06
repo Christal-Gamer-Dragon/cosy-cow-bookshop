@@ -1,8 +1,9 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612062038';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612062038';
-import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612062038';
-import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612062038';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612062044';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612062044';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612062044';
+import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612062044';
+import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612062044';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -27,6 +28,7 @@ export const PETS = [
   ...AXOLOTLS.map((a) => ({ ...a, kind: 'axolotl' })),
   ...AMBULANCES.map((a) => ({ ...a, kind: 'ambulance' })),
   ...PIGS.map((a) => ({ ...a, kind: 'pig' })),
+  ...FLOWER_PETS.map((a) => ({ ...a, kind: 'flower' })),
 ];
 
 let uid = 0;
@@ -36,6 +38,7 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   if (p.kind === 'axolotl') return axolotlSVG(p, { mood });
   if (p.kind === 'ambulance') return ambulanceSVG(p, { mood });
   if (p.kind === 'pig') return pigPetSVG(p, { mood });
+  if (p.kind === 'flower') return flowerPetSVG(p, { mood });
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;
@@ -134,7 +137,7 @@ export const PET_BEDS = [
   { id: 'petbed-gothic', name: 'Gothic bat-wing pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 45, w: 17 },
 ];
 const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3" fill="rgba(107,74,63,.16)"/>`;
-PET_BEDS.push(HAY_BED);
+PET_BEDS.push(HAY_BED, FL_PET_BED);
 export const PET_BED_ART = {
   ...HAY_BED_ART,
   'petbed-bowl': () => `<svg viewBox="0 0 80 60">${sh(40, 56, 30)}<path d="M10 30 Q10 54 40 54 Q70 54 70 30 Z" fill="#cdeeff" fill-opacity=".85" ${st(2)}/><path d="M12 36 Q40 42 68 36" stroke="#7cc8f0" stroke-width="2" fill="none"/>

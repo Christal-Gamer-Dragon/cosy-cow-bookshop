@@ -1,8 +1,8 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations } from './game.js?v=202612062038';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062038';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062038';
+import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations } from './game.js?v=202612062044';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062044';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612062044';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 let sel = 0;
