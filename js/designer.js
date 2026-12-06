@@ -1,11 +1,11 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062206';
-import { COWS, FURNITURE } from './data.js?v=202612062206';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062206';
-import { money, esc, confetti } from './ui.js?v=202612062206';
-import { play } from './audio.js?v=202612062206';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062206';
+import { G, save, changed, earn, E } from './game.js?v=202612062225';
+import { COWS, FURNITURE } from './data.js?v=202612062225';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062225';
+import { money, esc, confetti } from './ui.js?v=202612062225';
+import { play } from './audio.js?v=202612062225';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062225';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -197,14 +197,17 @@ export function gridSize(s = G.state) {
 }
 
 // ---------- drawing a room (editor and portfolio share this) ----------
-export function roomHTML(L, { cls = '', selCell = -1 } = {}) {
-  const cells = [];
-  for (let r = 0; r < L.h; r++) for (let c = 0; c < L.w; c++) {
-    const p = L.pieces.find((x) => x.r === r && x.c === c); const i = r * L.w + c;
-    cells.push(`<button class="dz-cell ${p ? 'full' : ''} ${selCell === i ? 'sel' : ''}" data-cell="${i}">${p ? `<span class="${p.flip ? 'flip' : ''}">${furnitureSVG(p.id, COWS)}</span>` : ''}</button>`);
+const FDEF = (id) => FURNITURE.find((f) => f.id === id) || { w: 18, kind: 'floor' };
+const zOf = (f, p) => f.kind === 'rug' ? 5 : f.kind === 'wall' ? 8 : 20 + Math.round(p.y * 2);
+export function roomHTML(L, { cls = '', sel = -1 } = {}) {
+  if (L.pieces.some((p) => p.x === undefined)) { // old portfolio rooms saved on the grid
+    L = { ...L, pieces: L.pieces.map((p) => ({ ...p, x: ((p.c + 0.5) / L.w) * 100, y: p.r === 0 ? 45 : 62 + (p.r / L.h) * 38 })) };
   }
-  return `<div class="dz-grid2 ${cls}" style="grid-template-columns:repeat(${L.w},1fr);grid-template-rows:repeat(${L.h},1fr);aspect-ratio:${L.w}/${L.h}"><div class="dz-bg"><div class="dz-wall wp-${L.wall}"></div><div class="dz-floor fl-${L.floor}"></div></div>${cells.join('')}</div>`;
+  const items = L.pieces.map((p, i) => { const f = FDEF(p.id);
+    return `<div class="ritem${f.kind === 'rug' ? ' rug' : ''}${p.flip ? ' flip' : ''}${sel === i ? ' selected' : ''}" data-pi="${i}" style="left:${p.x}%;top:${p.y}%;width:${f.w}%;z-index:${zOf(f, p)}">${furnitureSVG(p.id, COWS)}</div>`; }).join('');
+  return `<div class="dz-room2 ${cls}"><div class="room-wall wp-${L.wall}"></div><div class="room-floor fl-${L.floor}"></div><div class="room-items">${items}</div></div>`;
 }
+const BOX_SVG = `<svg viewBox="0 0 120 90"><ellipse cx="62" cy="84" rx="50" ry="6" fill="rgba(107,74,63,.18)"/><path d="M18 34h84v46H18z" fill="#e0a368" stroke="#6b4a3f" stroke-width="3" stroke-linejoin="round"/><path d="M18 34L6 18h46l8 16zM102 34l12-16H68l-8 16z" fill="#f0bb82" stroke="#6b4a3f" stroke-width="3" stroke-linejoin="round"/><path d="M48 34h24v20H48z" fill="#f7d9b0" stroke="#6b4a3f" stroke-width="2"/></svg>`;
 
 function briefHTML(b, c) {
   const bonus = BONUS.find((x) => x.id === b.bonus);
@@ -252,36 +255,44 @@ export function openRoomDesigner(onClose) {
     const { w, h } = gridSize();
     const a = G.state.apartment;
     const L = { w, h, wall: a.wallpaper, floor: a.floor, pieces: [] };
-    let selItem = null; let selCell = -1;
+    const queue = items.slice(); let hand = null; let sel = -1; let pop = false;
     const perfect = new Set(lvl('hint') >= 2 ? items.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style).slice(0, 3).map((f) => f.id) : []);
     const draw = () => {
       api.setScore(L.pieces.length);
-      const cost = L.pieces.reduce((s2, p) => s2 + ((FURNITURE.find((f) => f.id === p.id) || {}).hearts || 0), 0);
-      const selP = L.pieces.find((p) => p.r * L.w + p.c === selCell);
+      const cost = L.pieces.reduce((s2, p) => s2 + (FDEF(p.id).hearts || 0), 0);
+      const sp = L.pieces[sel];
+      const tip = sp ? `<button class="pill small" data-flip>Flip</button><button class="pill small" data-remove>Back in box</button><span>Tap the room to move it</span>`
+        : hand ? `<span>Tap the room to place <b>${esc(hand.name)}</b></span>` : queue.length ? '<span>Tap the box to unpack the next item</span>' : '<span>All unpacked! Submit when you are happy.</span>';
       api.field.innerHTML = `${briefHTML(brief, client)}${lvl('hint') ? `<p class="dz-hintline">💡 Secret taste: ${esc(client.name)} adores <b>${esc(client.styles.join(' and '))}</b> rooms.</p>` : ''}
-        ${roomHTML(L, { selCell })}
-        <div class="dz-tools">${selP ? `<button class="pill small" data-flip>Flip</button><button class="pill small" data-remove>Remove</button><span>Tap an empty square to move it</span>` : selItem ? `<span>Tap a square to place <b>${esc(selItem.name)}</b></span>` : '<span>Pull an item from the box, then tap a spot</span>'}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
+        ${roomHTML(L, { sel })}
+        <div class="dz-tools">${tip}<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">${cost}/${brief.budget} ♥</span></div>
+        <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'}" data-box aria-label="Open the box">${BOX_SVG}<b>${queue.length} left</b></button>
+        ${hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥</small><button class="pill small" data-putback>Put back</button></div>` : ''}</div>
         <div class="dz-looks"><select data-wall aria-label="Wallpaper">${a.ownedWalls.map((id) => `<option value="${id}" ${id === L.wall ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select><select data-floor aria-label="Floor">${a.ownedFloors.map((id) => `<option value="${id}" ${id === L.floor ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select></div>
-        <p class="dz-hintline">📦 Unpack the box: ${items.length - L.pieces.length} left</p>
-        <div class="dz-grid">${items.filter((f) => !L.pieces.some((p) => p.id === f.id)).map((f) => `<button class="dz-item ${selItem === f ? 'on' : ''}" data-it="${f.id}">${perfect.has(f.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(f.id, COWS)}<span>${esc(f.name)}</span><small>${f.hearts || 0} ♥</small></button>`).join('')}</div>
-        <button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>Submit to ${esc(client.name)}</button>`;
+        <div class="dz-submitbar"><button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>✔ Submit to ${esc(client.name)}</button></div>`;
+      pop = false;
+    };
+    const place = (p, e) => {
+      const r = api.field.querySelector('.dz-room2').getBoundingClientRect(); const f = FDEF(p.id);
+      p.x = Math.round(Math.min(100 - f.w / 2, Math.max(f.w / 2, ((e.clientX - r.left) / r.width) * 100)));
+      p.y = Math.round(Math.min(98, Math.max(f.kind === 'rug' ? 66 : 12, ((e.clientY - r.top) / r.height) * 100)));
+      p.c = Math.min(L.w - 1, Math.floor((p.x / 100) * L.w)); p.r = p.y < 60 ? 0 : Math.min(L.h - 1, 1 + Math.floor(((p.y - 60) / 40) * (L.h - 1)));
     };
     api.field.onchange = (e) => { if (e.target.dataset.wall !== undefined) L.wall = e.target.value; if (e.target.dataset.floor !== undefined) L.floor = e.target.value; draw(); };
     api.field.onclick = (e) => {
-      const b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (b.dataset.it) { selItem = items.find((x) => x.id === b.dataset.it); selCell = -1; play('tap'); draw(); return; }
-      if (b.dataset.cell !== undefined) {
-        const i = +b.dataset.cell; const c = i % L.w; const r = Math.floor(i / L.w);
-        const here = L.pieces.find((p) => p.r === r && p.c === c);
-        const moving = L.pieces.find((p) => p.r * L.w + p.c === selCell);
-        if (here) { selCell = selCell === i ? -1 : i; selItem = null; }
-        else if (moving) { moving.r = r; moving.c = c; selCell = -1; play('pat'); }
-        else if (selItem) { L.pieces.push({ id: selItem.id, r, c, flip: false }); selItem = null; play('pat'); }
+      const it = e.target.closest('[data-pi]');
+      if (it) { sel = sel === +it.dataset.pi ? -1 : +it.dataset.pi; play('tap'); draw(); return; }
+      if (e.target.closest('.dz-room2')) {
+        if (L.pieces[sel]) { place(L.pieces[sel], e); sel = -1; play('pat'); }
+        else if (hand) { const p = { id: hand.id, flip: false }; place(p, e); L.pieces.push(p); hand = null; play('pat'); }
         draw(); return;
       }
-      const sp = L.pieces.find((p) => p.r * L.w + p.c === selCell);
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.box !== undefined) { if (!hand && queue.length) { hand = queue.shift(); sel = -1; pop = true; play('bell'); } draw(); return; }
+      if (b.dataset.putback !== undefined && hand) { queue.push(hand); hand = null; draw(); return; }
+      const sp = L.pieces[sel];
       if (b.dataset.flip !== undefined && sp) { sp.flip = !sp.flip; draw(); return; }
-      if (b.dataset.remove !== undefined && sp) { L.pieces.splice(L.pieces.indexOf(sp), 1); selCell = -1; draw(); return; }
+      if (b.dataset.remove !== undefined && sp) { L.pieces.splice(sel, 1); queue.unshift(FDEF(sp.id)); sel = -1; draw(); return; }
       if (b.classList.contains('dz-done')) finish();
     };
     const finish = () => {
