@@ -1,10 +1,10 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview } from './game.js?v=202612062036';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612062036';
-import { cowSVG } from './art.js?v=202612062036';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti } from './ui.js?v=202612062036';
-import { play } from './audio.js?v=202612062036';
+import { G, save, changed, earn, addReview } from './game.js?v=202612062038';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612062038';
+import { cowSVG } from './art.js?v=202612062038';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti } from './ui.js?v=202612062038';
+import { play } from './audio.js?v=202612062038';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.

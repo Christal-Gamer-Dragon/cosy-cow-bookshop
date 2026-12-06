@@ -1,17 +1,17 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612062036';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612062036';
-import { TV_ROOM } from './axolotl.js?v=202612062036';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612062036';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612062036';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612062036';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612062036';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612062036';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612062036';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612062036';
-import { BEDS } from './beds.js?v=202612062036';
-import { PET_BEDS } from './pets.js?v=202612062036';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612062036';
-import { WINDOWS3 } from './windows3.js?v=202612062036';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612062038';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612062038';
+import { TV_ROOM } from './axolotl.js?v=202612062038';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612062038';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612062038';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612062038';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612062038';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612062038';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612062038';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612062038';
+import { BEDS } from './beds.js?v=202612062038';
+import { PET_BEDS } from './pets.js?v=202612062038';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612062038';
+import { WINDOWS3 } from './windows3.js?v=202612062038';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [

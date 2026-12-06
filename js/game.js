@@ -1,11 +1,11 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612062036';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062036';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062036';
-import { saveNow, safetyBackup } from './save.js?v=202612062036';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl } from './garden.js?v=202612062036';
-import { toast, confetti, money } from './ui.js?v=202612062036';
-import { play } from './audio.js?v=202612062036';
+import * as E from './economy.js?v=202612062038';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612062038';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612062038';
+import { saveNow, safetyBackup } from './save.js?v=202612062038';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance } from './garden.js?v=202612062038';
+import { toast, confetti, money } from './ui.js?v=202612062038';
+import { play } from './audio.js?v=202612062038';
 
 export const G = {
   state: null,
@@ -380,7 +380,7 @@ export function plantSeed(i, seedId) {
   const free = (G.state.garden.seeds || {})[seedId] > 0;
   if (!seed || !slot || slot.seed || !seedUnlocked(G.state, seed) || (!free && !spend(seed.price))) return false;
   if (free) G.state.garden.seeds[seedId] -= 1;
-  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, gs: 1 - 0.08 * gardenLvl(G.state, 'sunny') });
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1 - 0.08 * gardenLvl(G.state, 'sunny') });
   play('pat');
   save(); changed('patio');
   return true;
@@ -404,16 +404,40 @@ export function fertilize(i, id) {
   const slot = s.patio.slots[i];
   const f = FERTILIZERS.find((x) => x.id === id);
   if (!f || !slot || !slot.seed || growth(slot) >= 1) return false;
-  const key = id === 'speed' ? 'fertSpeed' : 'fertBoost';
-  const sup = s.garden.supply || {};
-  if (slot[key] || (!(sup[id] > 0) && !spend(f.price))) return false;
-  if (sup[id] > 0) sup[id] -= 1;
+  const key = fertKey(id);
+  const sup = s.garden.supply;
+  if (slot[key] || !(sup[id] > 0)) return false;
+  sup[id] -= 1;
   const g = growth(slot);
   slot[key] = true;
   if (id === 'speed') slot.planted = Date.now() - g * growMs(slot);
   play('pat');
   save(); changed('patio');
   return true;
+}
+
+// Buy one fertilizer into the supply.
+export function buyFert(id) {
+  const s = G.state;
+  const f = FERTILIZERS.find((x) => x.id === id);
+  if (!f || !spend(f.price)) return false;
+  s.garden.supply[id] = (s.garden.supply[id] || 0) + 1;
+  play('coin');
+  save(); changed('patio'); changed('money');
+  return true;
+}
+
+// Cross-pollination is rolled once, the first time a grown flower is seen. Returns new mutations.
+export function settleMutations() {
+  const s = G.state; const out = [];
+  s.patio.slots.forEach((slot, i) => {
+    if (!slot || !slot.seed || slot.rolled || growth(slot) < 1) return;
+    const m = mutationChance(s, i);
+    slot.rolled = true;
+    if (Math.random() < m.chance) { slot.mut = Math.random() < m.ruby ? 'ruby' : 'rainbow'; s.garden.mutations = (s.garden.mutations || 0) + 1; out.push({ i, id: slot.mut }); }
+  });
+  if (out.length) save();
+  return out;
 }
 
 // Harvest a grown pot into the Flower Inventory. The pot empties, ready to plant again.
@@ -423,9 +447,13 @@ export function harvest(i) {
   const slot = s.patio.slots[i];
   if (!slot || !slot.seed || growth(slot) < 1) return null;
   const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
+  settleMutations();
   const id = slot.seed;
   const inv = s.garden.inv;
-  inv[id] = (inv[id] || 0) + n;
+  // A cross-pollinated pot gives one mutated flower; any extra flowers are the normal kind.
+  if (slot.mut) { inv[slot.mut] = (inv[slot.mut] || 0) + 1; if (n > 1) inv[id] = (inv[id] || 0) + n - 1; }
+  else inv[id] = (inv[id] || 0) + n;
+  const mut = slot.mut || null;
   let bonus = null;
   if (Math.random() < 0.04 * gardenLvl(s, 'lucky')) {
     const pool = SEEDS.filter((x) => x.rarity === 'rare' && seedUnlocked(s, x));
@@ -434,10 +462,10 @@ export function harvest(i) {
   }
   s.garden.harvested += n + (bonus ? 1 : 0);
   if (!slot.rewarded) { s.hearts += BLOOM_REWARD.hearts; addReview(BLOOM_REWARD.points); }
-  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, gs: 1 });
-  play('yay'); confetti(bonus ? 50 : 25);
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1 });
+  play('yay'); confetti(bonus || mut ? 70 : 25);
   save(); changed('patio'); changed('hearts');
-  return { n, id, bonus };
+  return { n, id, bonus, mut };
 }
 
 export function buyGardenUp(id) {

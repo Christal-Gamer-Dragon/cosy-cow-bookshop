@@ -1239,3 +1239,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .fs-qbunt { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font: 400 15px var(--head); color: #8a5a3a; letter-spacing: 8px; pointer-events: none; }
 .fw-clue-plaid .wall, .fs-swatch.fw-clue-plaid { background: #e9d9c2; background-image: linear-gradient(90deg, rgba(138,90,58,.28) 50%, transparent 50%), linear-gradient(rgba(138,90,58,.28) 50%, transparent 50%), linear-gradient(90deg, transparent 47%, rgba(200,60,60,.35) 47% 53%, transparent 53%); background-size: 36px 36px, 36px 36px, 36px 36px; }
 .ff-clue-parquet .floor, .fs-swatch.ff-clue-parquet { background: #c99566; background-image: linear-gradient(45deg, rgba(107,74,63,.25) 25%, transparent 25% 75%, rgba(107,74,63,.25) 75%); background-size: 28px 28px; }
+
+/* Cross-pollination */
+.pslot.mut::before { content: '✦ ✧ ✦'; position: absolute; left: 50%; top: -6%; transform: translateX(-50%); font-size: 14px; color: #ffd86b; text-shadow: 0 0 4px #fff; animation: bob 1s ease-in-out infinite; white-space: nowrap; }
+.pslot.mut-rainbow svg { filter: drop-shadow(0 0 5px rgba(255, 216, 107, .9)); }
+.pslot.mut-ruby svg { filter: drop-shadow(0 0 6px rgba(224, 48, 79, .85)); }
+.pslot.mut-ruby::before { color: #ff5c7a; }
+.mut-row { background: linear-gradient(90deg, #ffe1ec, #fff1c4, #dff3e6, #dceaff); border-radius: 12px; }
+.mut-line { font: 600 13px var(--body); background: #fff8ec; border: 2px dashed #e3b77a; border-radius: 10px; padding: 6px 8px; margin: 6px 0; }
+.mut-line .ico { width: 14px; height: 14px; vertical-align: -2px; }
+.mut-ruby, .mut-rainbow { filter: drop-shadow(0 0 3px rgba(255, 216, 107, .8)); }
