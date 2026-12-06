@@ -1,14 +1,14 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060255';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060255';
-import { furnitureSVG } from './art.js?v=202612060255';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612060255';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060255';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612060255';
-import { play } from './audio.js?v=202612060255';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060255';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060255';
-import { KINDS, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060255';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060311';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060311';
+import { furnitureSVG } from './art.js?v=202612060311';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612060311';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060311';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612060311';
+import { play } from './audio.js?v=202612060311';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060311';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060311';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060311';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -150,14 +150,14 @@ function openSpiritPicker() {
 }
 
 const NEW = ['clinic', 'pets', 'stargazer', 'katrina'];
-const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', clinic: 'clinic-bed', cafe: 'cafe-golden', extras: 'sleigh-bed', windows: 'window-arch' };
+const THUMB = { banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', clinic: 'clinic-bed', frost: 'fr-bed', cottage: 'ct-armchair', cafe: 'cafe-golden', extras: 'sleigh-bed', windows: 'window-arch' };
 let shopView = 'grid';
 
 function shopGroups() {
   const sets = [...SETS].filter((st) => !st.secret || G.state.secrets?.[st.id]).sort((x, y) => NEW.includes(y.id) - NEW.includes(x.id));
   return [...sets.map((st) => ({ id: st.id, name: st.name })), { id: null, key: 'extras', name: 'Little extras' }, { id: 'windows', name: 'Windows', group: true }];
 }
-const groupItems = (g) => FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter);
+const groupItems = (g) => FURNITURE.filter((f) => (g.group ? f.group === g.id : f.set === g.id && !f.group) && !f.starter && (!f.hideUntil || (G.state.secrets && G.state.secrets[f.hideUntil])));
 
 function itemRow(f) {
   const s = G.state;
@@ -264,8 +264,8 @@ function petsHTML() {
     const left = feedsLeft(kind);
     html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(p)}</div><div><h3>${esc(st.name)} the ${esc(p.name.toLowerCase())} <button class="pill small rename-btn" data-rename="${kind}">Rename</button></h3><div class="sub">${left ? `Can have ${left} more treat${left > 1 ? 's' : ''} today.` : 'Full tummy today. More treats tomorrow!'} Tap ${esc(st.name)} in the room to feed.</div></div></div>`;
   }
-  if (pets.length < KINDS.length) {
-    const need = pets.length ? KINDS.find((k) => !pets.some((x) => x.kind === k)) : null;
+  if (pets.length < openKinds().length) {
+    const need = pets.length ? openKinds().find((k) => !pets.some((x) => x.kind === k)) : null;
     html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(PETS.find((p) => p.kind === (need || 'dog')))}</div><div><h3>Adopt ${need === 'axolotl' ? 'an axolotl' : `a ${need || 'pet'}`}</h3><div class="sub">You can have one dog, one cat and one axolotl. Adopting is free in the <b>Pets</b> tab of your apartment.</div></div></div>
       <button class="pill go wide-btn" data-gopets="1">Go to the Pets tab</button>`;
   }
@@ -340,7 +340,7 @@ function petPanelHTML() {
   const s = G.state;
   const pets = myPets();
   let html = '<div class="pet-panel">';
-  for (const k of KINDS) {
+  for (const k of openKinds()) {
     const x = pets.find((q) => q.kind === k);
     if (x) {
       const done = fedToday(k);
@@ -348,8 +348,8 @@ function petPanelHTML() {
         <div class="pet-meals small">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < done ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div></div>
         <div class="pet-slot-btns"><button class="pill small go" data-petfeed="${k}" ${feedsLeft(k) ? '' : 'disabled'}>${feedsLeft(k) ? 'Feed' : 'Full'}</button><button class="pill small" data-petrename="${k}">Rename</button></div></div>`;
     } else {
-      html += `<div class="pet-slot empty"><div class="pet-slot-art">${petSVG(PETS.find((p) => p.kind === k))}</div><div class="grow"><b>No ${k} yet</b><div class="sub">You can have one dog, one cat and one axolotl.</div></div>
-        <div class="pet-slot-btns"><button class="pill small go" data-adoptcta="1">Adopt ${k === 'axolotl' ? 'an' : 'a'} ${k}</button></div></div>`;
+      html += `<div class="pet-slot empty"><div class="pet-slot-art">${petSVG(PETS.find((p) => p.kind === k))}</div><div class="grow"><b>No ${k === 'ambulance' ? 'ambulance buddy' : k} yet</b><div class="sub">You can have one dog, one cat and one axolotl.</div></div>
+        <div class="pet-slot-btns"><button class="pill small go" data-adoptcta="1">Adopt ${an(k)}</button></div></div>`;
     }
   }
   html += `<div class="section-title">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div><div class="treat-shop">`;

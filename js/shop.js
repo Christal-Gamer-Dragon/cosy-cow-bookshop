@@ -1,21 +1,22 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612060255';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612060255';
-import { furnitureSVG } from './art.js?v=202612060255';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612060255';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612060255';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612060255';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612060255';
-const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden') };
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612060311';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612060311';
+import { furnitureSVG } from './art.js?v=202612060311';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612060311';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612060311';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612060311';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612060311';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612060311';
+const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612060255';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612060255';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612060255';
-import { COUNTERS } from './counters.js?v=202612060255';
-import { CHURNS } from './churns.js?v=202612060255';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612060255';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612060255';
-import { play } from './audio.js?v=202612060255';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612060311';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612060311';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612060311';
+import { COUNTERS } from './counters.js?v=202612060311';
+import { CHURNS } from './churns.js?v=202612060311';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612060311';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612060311';
+import { play } from './audio.js?v=202612060311';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -119,8 +120,11 @@ function spawnCow({ curious = false } = {}) {
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); onCowTap(cow); });
   $('#cows').appendChild(el);
   cows.push(cow);
-  if (!curious && meetCow(kind.id)) toast(`New friend! <b>${esc(kind.name)}</b> visited for the first time.`);
-  else if (kind.rare) toast(kind.id === 'golden' ? `The <b>Legendary Golden Cow</b> is here! Lucky minute: every cow tips an extra $1. Pat her!` : `A ${kind.tier === 'legendary' ? '<b>Legendary</b>' : 'Rare'} <b>${esc(kind.name)}</b> is visiting! Pat her for a prize.`);
+  const firstVisit = !curious && meetCow(kind.id);
+  if (firstVisit && kind.tier === 'ultra') unlockUltra(kind);
+  else if (firstVisit) toast(`New friend! <b>${esc(kind.name)}</b> visited for the first time.`);
+  else if (kind.tier === 'ultra') toast(`The <b>Ultra Rare</b> ${esc(kind.name)} is back! Pat her for hearts.`);
+  else if (kind.rare && kind.tier !== 'ultra') toast(kind.id === 'golden' ? `The <b>Legendary Golden Cow</b> is here! Lucky minute: every cow tips an extra $1. Pat her!` : `A ${kind.tier === 'legendary' ? '<b>Legendary</b>' : 'Rare'} <b>${esc(kind.name)}</b> is visiting! Pat her for a prize.`);
   place(cow);
   if (fx) {
     arrivalBurst($('#cows'), DOOR.x, DOOR.y - 8, fx.burst);
@@ -186,6 +190,32 @@ function tryUnlockGolden() {
     $('#gdOk').onclick = closeModal;
   }, 900);
   return true;
+}
+
+// Ultra Rare visitors bring a whole secret furniture set the first time they come. Puddle the Pig also brings a pet pig and its hay bed.
+function unlockUltra(kind) {
+  const s = G.state;
+  if (!s.secrets) s.secrets = {};
+  const setId = ULTRA_SET[kind.id];
+  const first = !s.secrets[setId];
+  s.secrets[setId] = s.secrets[setId] || Date.now();
+  for (const f of FURNITURE.filter((x) => x.set === setId)) s.apartment.owned[f.id] = Math.max(1, s.apartment.owned[f.id] || 0);
+  let extra = '';
+  if (kind.id === 'pig') {
+    s.secrets.pig = s.secrets.pig || Date.now();
+    s.apartment.owned['petbed-hay'] = Math.max(1, s.apartment.owned['petbed-hay'] || 0);
+    extra = ' You can now <b>adopt a pet pig</b> in the Pets tab upstairs, and her <b>hay bale bed</b> is in your Storage.';
+  }
+  save(); changed('apartment');
+  if (!first && kind.id !== 'pig') return;
+  const setName = kind.id === 'pig' ? 'Secret Cosy cottage set' : 'Secret Snow crystal set';
+  setTimeout(() => {
+    confetti(140); play('yay');
+    openModal(`<div class="rb-unlock">${cowSVG(kind, 'happy')}</div><h2>Ultra Rare visitor!</h2>
+      <p style="text-align:center"><b>${esc(kind.name)}</b> came to your bookshop! Only about 1 in 500 customers is this special. She brought you the whole <b>${setName}</b>, waiting in your Storage upstairs.${extra}</p>
+      <div class="btns"><button class="pill go" id="ulOk">Amazing!</button></div>`);
+    $('#ulOk').onclick = closeModal;
+  }, 900);
 }
 
 // A prize from patting a Rare or Legendary cow: her wallpaper or floor, or her keepsake.
@@ -568,7 +598,7 @@ function renderCowlection() {
       <div class="sub">${n ? `${n} visits. ${esc(c.blurb)}` : `Comes when ${esc(sh.name)} opens`}</div></div>`;
   }
   html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
-  html += `</div><div class="swatch-head">Rare and Legendary cows</div><p class="hint">Rare cows visit about once every 40 customers. Legendary cows are much shyer, about once every 100 to 170. Pat them for bonus hearts and prizes!</p><div class="cow-grid">`;
+  html += `</div><div class="swatch-head">Rare and Legendary cows</div><p class="hint">Rare cows visit about once every 40 customers. Legendary cows are much shyer, about once every 100 to 170. Ultra Rare visitors come about once every 500 customers. Pat them for bonus hearts and prizes!</p><div class="cow-grid">`;
   for (const r of RARE_COWS) {
     const n = s.cowsMet[r.id] || 0;
     const t = TIERS[r.tier] || TIERS.rare;
@@ -578,6 +608,8 @@ function renderCowlection() {
     const hasPrize = prize && (prize.kind === 'wall' ? s.apartment.ownedWalls : s.apartment.ownedFloors).includes(prize.id);
     const hasKp = kp && s.apartment.owned[kp.id];
     const odds = r.odds;
+    if (r.tier === 'ultra' && !n) { html += `<div class="cow-card rare tier-ultra unmet mystery"><span class="tier-badge t-ultra">Ultra Rare</span><div class="mystery-q">?</div><div class="name">???</div><div class="sub">A secret visitor, about 1 in 500 customers. Who could it be?</div></div>`; continue; }
+    if (r.tier === 'ultra') { html += `<div class="cow-card rare tier-ultra"><span class="tier-badge t-ultra">Ultra Rare</span>${cowSVG(r)}<div class="name">${esc(r.name)}</div><div class="sub">Visits: ${n} · Pats: ${p}. About 1 in ${odds} customers. Tips an extra ${moneyExact(rareTip(r.id))}. Every pat gives +${t.patHearts} bonus hearts. ${esc(r.blurb)}</div><div class="rc-prizes"><span class="got">✓ ${r.id === 'pig' ? 'Cosy cottage set, pet pig and hay bed' : 'Snow crystal set'}</span></div></div>`; continue; }
     const prizes = `<div class="rc-prizes"><span class="${hasPrize ? 'got' : ''}">${hasPrize ? `✓ ${esc(prize.name)}` : '○ Mystery prize'}</span><span class="${hasKp ? 'got' : ''}">${hasKp ? `✓ ${esc(kp.name)}` : '○ Mystery keepsake'}</span></div>`;
     html += `<div class="cow-card rare tier-${r.tier} ${n ? '' : 'unmet'}"><span class="tier-badge t-${r.tier}">${t.label}</span>${cowSVG(r)}<div class="name">${n ? esc(r.name) : '???'}</div>
       <div class="sub">${n ? `Visits: ${n} · Pats: ${p}. About 1 in ${odds} customers. Tips an extra ${moneyExact(rareTip(r.id))}. Every pat gives +${t.patHearts} bonus hearts. ${esc(r.blurb)}` : `A ${t.label.toLowerCase()} visitor, about 1 in ${odds} customers. Keep your shop open!`}</div>${prizes}</div>`;

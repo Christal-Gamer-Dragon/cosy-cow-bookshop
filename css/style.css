@@ -1149,3 +1149,11 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .amb-walker.siren .pet-bob svg { animation: petHop .18s ease-in-out infinite alternate; }
 .weewoo { position: absolute; left: 50%; bottom: calc(100% + 18px); transform: translateX(-50%); white-space: nowrap; font: 800 12px var(--head); color: #e0325a; background: #fff; border: 2px solid var(--line); border-radius: 99px; padding: 2px 9px; animation: weewoo .45s ease-in-out infinite alternate; pointer-events: none; z-index: 3; }
 @keyframes weewoo { from { transform: translateX(-50%) rotate(-4deg) scale(1); } to { transform: translateX(-50%) rotate(4deg) scale(1.08); } }
+
+/* Ultra Rare visitors */
+.tier-tag.t-ultra, .tier-badge.t-ultra { background: linear-gradient(90deg, #ff8fb1, #b49af0, #7cc8f0, #9fdc8a, #ffd36e, #ff8fb1); background-size: 300% 100%; animation: tierShine 3s linear infinite; }
+.cow.tier-ultra .body { filter: drop-shadow(0 0 7px #ffc4e6); }
+.cow-card.rare.tier-ultra { background: linear-gradient(160deg, #fff0f7, #eef4ff); box-shadow: inset 0 0 0 2px #e6a6d6, 0 0 10px rgba(180, 154, 240, .45); }
+.cow-card.mystery .mystery-q { font: 800 48px/72px var(--head); color: #c9b2e6; height: 72px; }
+.rfx-glow.ultra-pig { background: radial-gradient(circle, rgba(255, 196, 207, .55), transparent 65%); }
+.rfx-glow.ultra-penguin { background: radial-gradient(circle, rgba(185, 220, 247, .6), transparent 65%); }

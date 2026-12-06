@@ -10,6 +10,7 @@ const twinkle = (x, y, r = 2, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y}
 export const TIERS = {
   rare: { label: 'Rare', patHearts: 1, keepsake: 0.3, color: '#8f7ad8' },
   legendary: { label: 'Legendary', patHearts: 3, keepsake: 1, color: '#d9962a' },
+  ultra: { label: 'Ultra Rare', patHearts: 5, keepsake: 0, color: '#e06b99' },
 };
 
 // The first pat of each special cow gives her own wallpaper or floor.

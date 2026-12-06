@@ -21,6 +21,10 @@ export const RARE_FX = {
   golden: { tip: 5, burst: ['#ffe07a', '#fff3a6', '#f7c948', '#ffffff'], lucky: true,
     html: `<div class="rfx-beam"></div><div class="rfx-glow golden"></div><div class="rfx-orbit sparks">${[0, 1, 2, 3].map((i) => `<i style="--i:${i}">${star(i % 2 ? '#fff' : '#ffe07a')}</i>`).join('')}</div>` },
 };
+RARE_FX.pig = { tip: 5, burst: ['#ffc4cf', '#ff8fb1', '#fff3a6', '#ffffff'],
+  html: `<div class="rfx-orbit">${[0, 1, 2].map((i) => `<i style="--i:${i}"><svg viewBox="0 0 20 20"><path d="M10 17 C0 10 4 2 10 7 C16 2 20 10 10 17Z" fill="${['#ff8fb1', '#ffc4cf', '#ffd36e'][i]}" stroke="${O}" stroke-width="1"/></svg></i>`).join('')}</div><div class="rfx-glow ultra-pig"></div>` };
+RARE_FX.penguin = { tip: 5, burst: ['#ffffff', '#b9dcf7', '#d9ccff', '#8cc4f2'],
+  html: `<div class="rfx-fall">${[0, 1, 2, 3, 4].map((i) => `<i style="--i:${i}"><svg viewBox="0 0 20 20" stroke="${i % 2 ? '#8cc4f2' : '#d9ccff'}" stroke-width="2" stroke-linecap="round"><path d="M10 1 V19 M2 5.5 L18 14.5 M2 14.5 L18 5.5"/></svg></i>`).join('')}</div><div class="rfx-glow ultra-penguin"></div>` };
 export const rareTip = (id) => (RARE_FX[id] ? RARE_FX[id].tip : 0);
 
 // A ring of sparkles at (x, y)% of the scene, in the cow's colours.

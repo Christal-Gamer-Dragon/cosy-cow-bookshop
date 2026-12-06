@@ -1,7 +1,8 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612060255';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612060255';
-import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612060255';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612060311';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612060311';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612060311';
+import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612060311';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -25,6 +26,7 @@ export const PETS = [
   { id: 'cat-blue', name: 'Blue cat', kind: 'cat', base: '#9aa3b5', light: '#eef0f5', marks: ['mitts'], eye: '#e2b13c' },
   ...AXOLOTLS.map((a) => ({ ...a, kind: 'axolotl' })),
   ...AMBULANCES.map((a) => ({ ...a, kind: 'ambulance' })),
+  ...PIGS.map((a) => ({ ...a, kind: 'pig' })),
 ];
 
 let uid = 0;
@@ -33,6 +35,7 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   if (p.kind === 'dog') return dogSVG(p, { mood });
   if (p.kind === 'axolotl') return axolotlSVG(p, { mood });
   if (p.kind === 'ambulance') return ambulanceSVG(p, { mood });
+  if (p.kind === 'pig') return pigPetSVG(p, { mood });
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;
@@ -131,7 +134,9 @@ export const PET_BEDS = [
   { id: 'petbed-gothic', name: 'Gothic bat-wing pet bed', set: null, group: 'petbeds', kind: 'floor', hearts: 45, w: 17 },
 ];
 const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3" fill="rgba(107,74,63,.16)"/>`;
+PET_BEDS.push(HAY_BED);
 export const PET_BED_ART = {
+  ...HAY_BED_ART,
   'petbed-bowl': () => `<svg viewBox="0 0 80 60">${sh(40, 56, 30)}<path d="M10 30 Q10 54 40 54 Q70 54 70 30 Z" fill="#cdeeff" fill-opacity=".85" ${st(2)}/><path d="M12 36 Q40 42 68 36" stroke="#7cc8f0" stroke-width="2" fill="none"/>
     <ellipse cx="40" cy="30" rx="30" ry="6" fill="#eaf8ff" ${st(2)}/><path d="M24 50 Q22 44 26 42 M30 52 Q30 46 33 44" stroke="#7cc47a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     <ellipse cx="44" cy="50" rx="7" ry="2.4" fill="#f2d9b0" ${st(1)}/>${[[50, 22, 2.4], [56, 14, 1.8], [46, 10, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".7" stroke="#7cc8f0" stroke-width="1"/>`).join('')}

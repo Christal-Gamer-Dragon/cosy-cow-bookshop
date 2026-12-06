@@ -1,17 +1,18 @@
-import { F2 } from './furniture2.js?v=202612060255';
-import { F3 } from './furniture3.js?v=202612060255';
-import { SG } from './stargaze.js?v=202612060255';
-import { BED_ART } from './beds.js?v=202612060255';
-import { PET_BED_ART } from './pets.js?v=202612060255';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612060255';
-import { WIN3_ART } from './windows3.js?v=202612060255';
-import { RB_ART } from './rainbow.js?v=202612060255';
-import { GD_ART } from './golden.js?v=202612060255';
-import { TV_ART } from './axolotl.js?v=202612060255';
-import { CAFE_ART } from './cafeprizes.js?v=202612060255';
-import { KP_ART } from './rarecows.js?v=202612060255';
-import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612060255';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612060255';
+import { F2 } from './furniture2.js?v=202612060311';
+import { F3 } from './furniture3.js?v=202612060311';
+import { SG } from './stargaze.js?v=202612060311';
+import { BED_ART } from './beds.js?v=202612060311';
+import { PET_BED_ART } from './pets.js?v=202612060311';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612060311';
+import { WIN3_ART } from './windows3.js?v=202612060311';
+import { RB_ART } from './rainbow.js?v=202612060311';
+import { GD_ART } from './golden.js?v=202612060311';
+import { TV_ART } from './axolotl.js?v=202612060311';
+import { CAFE_ART } from './cafeprizes.js?v=202612060311';
+import { KP_ART } from './rarecows.js?v=202612060311';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612060311';
+import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612060311';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612060311';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -269,7 +270,7 @@ export function furnitureSVG(id, cows) {
     return `<svg viewBox="0 0 70 80"><rect x="3" y="3" width="64" height="74" rx="6" fill="#d9a066" stroke="${OUT}" stroke-width="3"/><rect x="11" y="11" width="48" height="58" rx="4" fill="#c9e8ff"/>
       <g transform="translate(12 14) scale(.46)">${cowSVG(cows[0], 'happy').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`;
   }
-  return (F[id] || F2[id] || F3[id] || SG[id] || BED_ART[id] || PET_BED_ART[id] || PEDESTAL_ART[id] || WIN3_ART[id] || RB_ART[id] || GD_ART[id] || TV_ART[id] || CAFE_ART[id] || KP_ART[id] || PLUSH_ART[id] || CLINIC_ART[id] || F.crate)();
+  return (F[id] || F2[id] || F3[id] || SG[id] || BED_ART[id] || PET_BED_ART[id] || PEDESTAL_ART[id] || WIN3_ART[id] || RB_ART[id] || GD_ART[id] || TV_ART[id] || CAFE_ART[id] || KP_ART[id] || PLUSH_ART[id] || CLINIC_ART[id] || FROST_ART[id] || COTTAGE_ART[id] || F.crate)();
 }
 
 export const ICONS = {

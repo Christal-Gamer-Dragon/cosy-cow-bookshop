@@ -1,16 +1,17 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060255';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060255';
-import { TV_ROOM } from './axolotl.js?v=202612060255';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060255';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612060255';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060255';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060255';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612060255';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060255';
-import { BEDS } from './beds.js?v=202612060255';
-import { PET_BEDS } from './pets.js?v=202612060255';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060255';
-import { WINDOWS3 } from './windows3.js?v=202612060255';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060311';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060311';
+import { TV_ROOM } from './axolotl.js?v=202612060311';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060311';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612060311';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060311';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060311';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612060311';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612060311';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060311';
+import { BEDS } from './beds.js?v=202612060311';
+import { PET_BEDS } from './pets.js?v=202612060311';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060311';
+import { WINDOWS3 } from './windows3.js?v=202612060311';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -64,6 +65,11 @@ export const RARE_COWS = [
     blurb: 'Arrives in a crown of marigolds that never wilt, humming a soft song for someone she misses.' },
   { id: 'golden', name: 'Golden Cow', rare: true, tier: 'legendary', chance: 0.006, hearts: 8,
     blurb: 'The rarest visitor of all. Some say she brings good luck to the whole shop.' },
+  // Ultra Rare: about 1 in 500 customers each. Each brings a whole secret furniture set on her first visit.
+  { id: 'pig', name: 'Puddle the Pig', rare: true, tier: 'ultra', chance: 0.002, hearts: 10,
+    blurb: 'A round, squishy piglet who naps through every story and still somehow knows how they end. She brought you a whole cosy cottage!' },
+  { id: 'penguin', name: 'Frosty the Penguin', rare: true, tier: 'ultra', chance: 0.002, hearts: 10,
+    blurb: 'Waddles in from the snow in her fluffiest hoodie, sprinkling tiny crystals wherever she goes.' },
 ];
 
 export const CURIOUS = { id: 'curious', name: 'Curious Cow', base: '#ffffff', spot: '#9fb8e8', snout: '#ffc9d9', acc: 'glasses' };
@@ -211,6 +217,8 @@ export const FURNITURE = [
   ...KEEPSAKES,
   ...PLUSHIES,
   ...CLINIC,
+  ...FROST,
+  ...COTTAGE,
 ];
 
 export const SETS = [
@@ -225,6 +233,8 @@ export const SETS = [
   ...SETS_KP,
   ...SETS_PL,
   ...SETS_CLINIC,
+  ...SETS_FROST,
+  ...SETS_COTTAGE,
 ];
 
 export const WALLPAPERS = [
