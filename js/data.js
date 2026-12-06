@@ -1,17 +1,17 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060311';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060311';
-import { TV_ROOM } from './axolotl.js?v=202612060311';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060311';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612060311';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060311';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060311';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612060311';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612060311';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060311';
-import { BEDS } from './beds.js?v=202612060311';
-import { PET_BEDS } from './pets.js?v=202612060311';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060311';
-import { WINDOWS3 } from './windows3.js?v=202612060311';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612060322';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612060322';
+import { TV_ROOM } from './axolotl.js?v=202612060322';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612060322';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612060322';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612060322';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612060322';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612060322';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612060322';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612060322';
+import { BEDS } from './beds.js?v=202612060322';
+import { PET_BEDS } from './pets.js?v=202612060322';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612060322';
+import { WINDOWS3 } from './windows3.js?v=202612060322';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -53,17 +53,18 @@ export const COWS = [
 ];
 
 // Rare visitors: they turn up now and then and leave a few extra hearts.
-// tier: 'rare' (about 1 in 40 customers each) or 'legendary' (about 1 in 100 to 170).
+// tier: 'rare' (about 1 in 125 customers each, roughly once every 45 minutes of play), 'legendary' (1 in 250 to 333)
+// or 'ultra' (1 in 500).
 export const RARE_COWS = [
-  { id: 'highland', name: 'Highland Cow', rare: true, tier: 'rare', chance: 0.025, hearts: 2,
+  { id: 'highland', name: 'Highland Cow', rare: true, tier: 'rare', chance: 0.008, hearts: 2,
     blurb: 'Wandered down from the hills in a flower crown. Very fluffy, very polite.' },
-  { id: 'cloud', name: 'Cloud Cow', rare: true, tier: 'rare', chance: 0.025, hearts: 2,
+  { id: 'cloud', name: 'Cloud Cow', rare: true, tier: 'rare', chance: 0.008, hearts: 2,
     blurb: 'Floats in on a puff of cloud and leaves a tiny rainbow behind.' },
-  { id: 'bee', name: 'Bumble Cow', rare: true, tier: 'rare', chance: 0.025, hearts: 2,
+  { id: 'bee', name: 'Bumble Cow', rare: true, tier: 'rare', chance: 0.008, hearts: 2,
     blurb: 'Hums while she reads and always smells a little of honey.' },
-  { id: 'marigold', name: 'Marigold Cow', rare: true, tier: 'legendary', chance: 0.01, hearts: 5,
+  { id: 'marigold', name: 'Marigold Cow', rare: true, tier: 'legendary', chance: 0.004, hearts: 5,
     blurb: 'Arrives in a crown of marigolds that never wilt, humming a soft song for someone she misses.' },
-  { id: 'golden', name: 'Golden Cow', rare: true, tier: 'legendary', chance: 0.006, hearts: 8,
+  { id: 'golden', name: 'Golden Cow', rare: true, tier: 'legendary', chance: 0.003, hearts: 8,
     blurb: 'The rarest visitor of all. Some say she brings good luck to the whole shop.' },
   // Ultra Rare: about 1 in 500 customers each. Each brings a whole secret furniture set on her first visit.
   { id: 'pig', name: 'Puddle the Pig', rare: true, tier: 'ultra', chance: 0.002, hearts: 10,

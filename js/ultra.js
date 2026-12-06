@@ -123,12 +123,14 @@ const TEAL = '#5cb8b2';
 const NIGHT = '#8c7fd6';
 export const COTTAGE = [
   { id: 'ct-curtains', name: 'Starry night curtains', set: 'cottage', kind: 'wall', secret: true, w: 18 },
-  { id: 'ct-bunting', name: 'Cottage bunting', set: 'cottage', kind: 'wall', secret: true, w: 30 },
+  { id: 'ct-chandelier', name: 'Candle chandelier with vines', set: 'cottage', kind: 'wall', secret: true, w: 20 },
+  { id: 'ct-mirror', name: 'Glowing oval mirror', set: 'cottage', kind: 'wall', secret: true, w: 11 },
   { id: 'ct-lamp', name: 'Sunflower glass lamp', set: 'cottage', kind: 'wall', secret: true, w: 11 },
   { id: 'ct-bookcase', name: 'Cottage bookcase', set: 'cottage', kind: 'floor', secret: true, w: 16 },
   { id: 'ct-teatable', name: 'Round tea table', set: 'cottage', kind: 'floor', secret: true, w: 19 },
   { id: 'ct-armchair', name: 'Mossy armchair', set: 'cottage', kind: 'floor', secret: true, w: 15 },
-  { id: 'ct-fern', name: 'Potted fern', set: 'cottage', kind: 'floor', secret: true, w: 10 },
+  { id: 'ct-teddies', name: 'Teddy bear pair', set: 'cottage', kind: 'floor', secret: true, w: 13 },
+  { id: 'ct-honeytable', name: 'Gingham side table with honey jars', set: 'cottage', kind: 'floor', secret: true, w: 14 },
   { id: 'ct-star', name: 'Star night light', set: 'cottage', kind: 'floor', secret: true, w: 8 },
   { id: 'ct-rug', name: 'Teal cottage rug', set: 'cottage', kind: 'rug', secret: true, w: 30 },
 ];
@@ -138,8 +140,6 @@ export const COTTAGE_ART = {
     <path d="M6 8 Q18 14 30 8 M40 8 Q52 14 64 8" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
     ${[[14, 26], [22, 50], [12, 66], [50, 30], [56, 54], [48, 70]].map(([x, y]) => twinkle(x, y, 2.6, '#ffe08f')).join('')}
     <path d="M10 46 Q18 50 26 46 M44 46 Q52 50 60 46" stroke="#9fe0d8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
-  'ct-bunting': () => `<svg viewBox="0 0 150 40"><path d="M2 6 Q75 20 148 6" ${st(1.8)} fill="none"/>
-    ${Array.from({ length: 8 }, (_, i) => { const x = 12 + i * 18; const y = 7 + Math.sin(((i + 0.5) / 8) * Math.PI) * 7; const c = ['#ffb3c7', '#ffe08f', '#9fe0d8', '#cdb8f2'][i % 4]; return `<path d="M${x - 7} ${y} H${x + 7} L${x} ${y + 15}Z" fill="${c}" ${st(1.3)}/><circle cx="${x}" cy="${y + 5}" r="1.4" fill="#fff"/>`; }).join('')}</svg>`,
   'ct-lamp': () => `<svg viewBox="0 0 50 70"><path d="M25 0 V20" ${st(1.8)}/>
     <path d="M6 44 Q6 20 25 20 Q44 20 44 44Z" fill="#ffd36e" ${st()}/>
     ${[12, 20, 30, 38].map((x) => `<path d="M${x} 44 Q${x + 1} 30 25 22" stroke="#e0a03a" stroke-width="1.4" fill="none"/>`).join('')}
@@ -159,9 +159,22 @@ export const COTTAGE_ART = {
     <rect x="6" y="36" width="14" height="22" rx="6" fill="${MOSS}" ${st()}/><rect x="50" y="36" width="14" height="22" rx="6" fill="${MOSS}" ${st()}/>
     <rect x="16" y="40" width="38" height="14" rx="5" fill="#8fbf78" ${st()}/><rect x="26" y="26" width="18" height="14" rx="6" fill="#ffd36e" ${st(1.6)}/>
     <path d="M12 58 V64 M58 58 V64" ${st(3)}/></svg>`,
-  'ct-fern': () => `<svg viewBox="0 0 50 80">${shadow(25, 76, 16)}
-    ${[-50, -25, 0, 25, 50].map((a) => `<path d="M25 46 Q${25 + a * 0.4} 20 ${25 + a * 0.6} 6" transform="rotate(${a * 0.2} 25 46)" stroke="${MOSS}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M25 46 Q${25 + a * 0.4} 20 ${25 + a * 0.6} 6" transform="rotate(${a * 0.2} 25 46)" stroke="#9fd08a" stroke-width="2" fill="none" stroke-dasharray="3 3"/>`).join('')}
-    <path d="M12 46 H38 L34 74 H16Z" fill="#e3a073" ${st()}/><path d="M12 52 H38" ${st(1.4)}/></svg>`,
+  'ct-teddies': () => { const bear = (x, c, c2) => `<g transform="translate(${x} 0)"><circle cx="0" cy="16" r="5" fill="${c}" ${st(1.6)}/><circle cx="20" cy="16" r="5" fill="${c}" ${st(1.6)}/><circle cx="0" cy="16" r="2.2" fill="${c2}"/><circle cx="20" cy="16" r="2.2" fill="${c2}"/>
+    <ellipse cx="10" cy="46" rx="13" ry="12" fill="${c}" ${st()}/><ellipse cx="10" cy="48" rx="7" ry="6" fill="${c2}"/><ellipse cx="0" cy="56" rx="5" ry="4" fill="${c}" ${st(1.6)}/><ellipse cx="20" cy="56" rx="5" ry="4" fill="${c}" ${st(1.6)}/>
+    <circle cx="10" cy="24" r="12" fill="${c}" ${st()}/><ellipse cx="10" cy="28" rx="5" ry="4" fill="${c2}" ${st(1.2)}/><ellipse cx="10" cy="26.5" rx="1.8" ry="1.3" fill="${OUT}"/><circle cx="5.5" cy="22" r="1.5" fill="${OUT}"/><circle cx="14.5" cy="22" r="1.5" fill="${OUT}"/><path d="M4 35 Q10 39 16 35" stroke="#ff8fb1" stroke-width="3" fill="none"/></g>`;
+    return `<svg viewBox="0 0 70 70">${shadow(35, 64, 30)}${bear(4, '#c98a5a', '#f2d2b0')}${bear(36, '#6b4a3f', '#d9b48f')}</svg>`; },
+  'ct-honeytable': () => `<svg viewBox="0 0 60 80">${shadow(30, 76, 24)}
+    <path d="M14 46 L10 74 M46 46 L50 74 M30 48 V76" ${st(3)}/>
+    <path d="M6 40 Q30 34 54 40 L56 52 Q30 46 4 52Z" fill="#fff" ${st()}/><path d="M10 41 V51 M18 39 V49 M26 38 V48 M34 38 V48 M42 39 V49 M50 41 V51 M6 45 Q30 39 54 45" stroke="#e8a04a" stroke-width="2" opacity=".75"/>
+    ${[[18, '#d98a2a'], [32, '#b86a2a'], [44, '#e0a03a']].map(([x, c], i) => `<rect x="${x - 6}" y="${22 - i % 2 * 3}" width="12" height="${16 + i % 2 * 3}" rx="3" fill="${c}" ${st(1.4)}/><path d="M${x - 7} ${22 - i % 2 * 3} h14 l-2 -4 h-10Z" fill="#fff" ${st(1.2)}/><path d="M${x - 6} ${24 - i % 2 * 3} h12" stroke="#e8a04a" stroke-width="2" stroke-dasharray="2 2"/><rect x="${x - 3.5}" y="${28 - i % 2 * 2}" width="7" height="5" rx="1" fill="#fff3d6"/>`).join('')}</svg>`,
+  'ct-chandelier': () => `<svg viewBox="0 0 100 70"><path d="M50 0 V16" ${st(2)}/>
+    <path d="M14 34 Q50 50 86 34" fill="none" stroke="${WOOD2}" stroke-width="4" stroke-linecap="round"/><path d="M14 34 Q50 50 86 34" fill="none" ${st(1.2)}/>
+    <path d="M50 16 Q30 22 14 34 M50 16 Q70 22 86 34 M50 16 V42" stroke="${WOOD2}" stroke-width="2.4" fill="none"/>
+    ${[14, 32, 50, 68, 86].map((x, i) => { const y = [34, 40, 42, 40, 34][i]; return `<rect x="${x - 3}" y="${y - 12}" width="6" height="10" rx="1.5" fill="#fff8e6" ${st(1.2)}/><path d="M${x} ${y - 13} q-3 -5 0 -9 q3 4 0 9Z" fill="#ffc94a" ${st(1)}/><circle cx="${x}" cy="${y - 17}" r="6" fill="#ffe08f" opacity=".35"/>`; }).join('')}
+    ${[[20, 40], [36, 46], [64, 46], [80, 40]].map(([x, y]) => `<path d="M${x} ${y} q-3 8 1 14 q3 6 -1 12" stroke="${MOSS}" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="${x - 2}" cy="${y + 8}" rx="3" ry="1.8" fill="#8fbf78" transform="rotate(-30 ${x - 2} ${y + 8})"/><ellipse cx="${x + 2}" cy="${y + 16}" rx="3" ry="1.8" fill="#8fbf78" transform="rotate(30 ${x + 2} ${y + 16})"/>`).join('')}</svg>`,
+  'ct-mirror': () => `<svg viewBox="0 0 50 80"><ellipse cx="25" cy="40" rx="24" ry="38" fill="#fff6d6" opacity=".55"/>
+    <ellipse cx="25" cy="40" rx="19" ry="33" fill="${WOOD}" ${st()}/><ellipse cx="25" cy="40" rx="15" ry="28" fill="#fffdf6" stroke="#ffe8a8" stroke-width="3"/>
+    <ellipse cx="25" cy="40" rx="12" ry="24" fill="#e8f2ff"/><path d="M18 26 Q20 18 26 16" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>${twinkle(32, 50, 2.4, '#fff')}</svg>`,
   'ct-star': () => `<svg viewBox="0 0 40 50">${shadow(20, 46, 12)}<rect x="12" y="36" width="16" height="9" rx="2" fill="${WOOD}" ${st(1.6)}/>
     <circle cx="20" cy="22" r="16" fill="#ffe08f" opacity=".35"/><path d="M20 6 L24 16 L35 17 L27 24 L29 35 L20 29 L11 35 L13 24 L5 17 L16 16Z" fill="#ffd36e" ${st(1.6)}/>
     <circle cx="17" cy="21" r="1.2" fill="${OUT}"/><circle cx="23" cy="21" r="1.2" fill="${OUT}"/><path d="M18 25 Q20 27 22 25" ${st(1)} fill="none"/></svg>`,

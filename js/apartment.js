@@ -1,26 +1,29 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060311';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060311';
-import { furnitureSVG } from './art.js?v=202612060311';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612060311';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060311';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612060311';
-import { play } from './audio.js?v=202612060311';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060311';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060311';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060311';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612060322';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612060322';
+import { furnitureSVG } from './art.js?v=202612060322';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612060322';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612060322';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612060322';
+import { play } from './audio.js?v=202612060322';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612060322';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612060322';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612060322';
 
 let mode = 'storage';
 let decorKind = 'wall';
 let selected = null;
 let drag = null;
 
+// Items can go almost anywhere: floor things can sit up on tables and shelves, wall things anywhere on the wall.
 const LIMITS = {
-  wall: { y0: 14, y1: 56 },
-  floor: { y0: 68, y1: 99 },
-  rug: { y0: 70, y1: 93 },
+  wall: { y0: 8, y1: 66 },
+  floor: { y0: 34, y1: 99 },
+  rug: { y0: 60, y1: 97 },
 };
-const snap = (v) => Math.round(v / 1.5) * 1.5;
+const snap = (v) => Math.round(v / 0.5) * 0.5;
+// Stacking order: further down the room is in front, and Forward / Back moves an item up or down the stack.
+const zFor = (f, p) => Math.max(1, (f.kind === 'rug' ? 5 : f.id.startsWith('window-') ? 6 : f.kind === 'wall' ? 8 : 20 + Math.round(p.y * 2)) + (p.z || 0) * 25);
 const def = (id) => FURNITURE.find((f) => f.id === id);
 
 // Pets only scratch floor furniture: not rugs, wall things, windows or their own beds.
@@ -66,7 +69,7 @@ export function renderRoom() {
     el.style.left = p.x + '%';
     el.style.top = p.y + '%';
     el.style.width = f.w + '%';
-    el.style.zIndex = f.kind === 'rug' ? 5 : f.id.startsWith('window-') ? 6 : f.kind === 'wall' ? 8 : String(20 + Math.round(p.y * 2));
+    el.style.zIndex = String(zFor(f, p));
     el.dataset.uid = p.uid;
     el.innerHTML = furnitureSVG(p.id, COWS);
     if (p.scratch) {
@@ -122,7 +125,7 @@ function applyMove() {
   const tx = ((p.x - drag.ox) / 100) * rect.width;
   const ty = ((p.y - drag.oy) / 100) * rect.height;
   el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
-  if (f.kind === 'floor') el.style.zIndex = String(20 + Math.round(p.y * 2));
+  el.style.zIndex = String(zFor(f, p));
 }
 
 function onUp() {
@@ -365,7 +368,7 @@ export function renderAptPanel() {
   let html = '';
   if (mode === 'storage') {
     const inStore = FURNITURE.filter((f) => storageCount(f.id) > 0);
-    html += `<p class="hint">Tap an item to put it in the room, then drag it where you like. Tap a placed item to flip it or put it away.</p>`;
+    html += `<p class="hint">Tap an item to put it in the room, then drag it where you like. Tap a placed item to flip it, move it forward or back, or put it away. Small things can sit on tables and shelves.</p>`;
     if (!inStore.length) html += `<p class="hint"><b>Storage is empty.</b> Tap Shop to buy something cute.</p>`;
     html += '<div class="cat-grid tray">';
     for (const f of inStore) {
@@ -446,6 +449,9 @@ export function bindApartment() {
     if (p) { p.flip = !p.flip; save(); renderRoom(); }
   });
   $('#spiritBtn').addEventListener('click', () => openSpiritPicker());
+  const layer = (d) => { const p = G.state.apartment.placed.find((x) => x.uid === selected); if (p) { p.z = Math.max(-8, Math.min(8, (p.z || 0) + d)); save(); renderRoom(); } };
+  $('#fwdBtn').addEventListener('click', () => layer(1));
+  $('#backBtn').addEventListener('click', () => layer(-1));
   $('#storeBtn').addEventListener('click', () => {
     if (selected) { storeItem(selected); selected = null; }
   });

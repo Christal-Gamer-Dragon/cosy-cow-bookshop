@@ -1,22 +1,22 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612060311';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612060311';
-import { furnitureSVG } from './art.js?v=202612060311';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612060311';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612060311';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612060311';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612060311';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612060311';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612060322';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612060322';
+import { furnitureSVG } from './art.js?v=202612060322';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612060322';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612060322';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612060322';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612060322';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612060322';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612060311';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612060311';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612060311';
-import { COUNTERS } from './counters.js?v=202612060311';
-import { CHURNS } from './churns.js?v=202612060311';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612060311';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612060311';
-import { play } from './audio.js?v=202612060311';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612060322';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612060322';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612060322';
+import { COUNTERS } from './counters.js?v=202612060322';
+import { CHURNS } from './churns.js?v=202612060322';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612060322';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612060322';
+import { play } from './audio.js?v=202612060322';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -598,7 +598,7 @@ function renderCowlection() {
       <div class="sub">${n ? `${n} visits. ${esc(c.blurb)}` : `Comes when ${esc(sh.name)} opens`}</div></div>`;
   }
   html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
-  html += `</div><div class="swatch-head">Rare and Legendary cows</div><p class="hint">Rare cows visit about once every 40 customers. Legendary cows are much shyer, about once every 100 to 170. Ultra Rare visitors come about once every 500 customers. Pat them for bonus hearts and prizes!</p><div class="cow-grid">`;
+  html += `</div><div class="swatch-head">Rare and Legendary cows</div><p class="hint">Each Rare cow visits about once every 125 customers (roughly every 45 minutes of play). Legendary cows are shyer, about once every 250 to 333. Ultra Rare visitors come about once every 500 customers. Pat them for bonus hearts and prizes!</p><div class="cow-grid">`;
   for (const r of RARE_COWS) {
     const n = s.cowsMet[r.id] || 0;
     const t = TIERS[r.tier] || TIERS.rare;
