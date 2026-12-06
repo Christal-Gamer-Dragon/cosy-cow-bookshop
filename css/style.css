@@ -1359,5 +1359,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dz-hand svg { width: 100%; height: 60px; }
 .dz-hand.pop { animation: dzpop .35s ease-out; }
 @keyframes dzpop { from { transform: translateY(40px) scale(.3); opacity: 0; } }
-.dz-submitbar { position: sticky; bottom: 0; z-index: 30; padding: 10px 0 4px; background: linear-gradient(rgba(255,238,244,0), #ffeef4 35%); }
+.dz-submitbar { padding: 4px 0 12px; }
 .dz-submitbar .dz-done { width: 100%; }
+.dz-field .dz-room2:not(.mini) { width: auto; max-width: 100%; height: min(32vh, 70vw); margin: 0 auto; }
+.dz-field .dz-unpack { min-height: 96px; }
+.dz-field .dz-box { width: 96px; }
+.dz-hand, .dz-room2 .ritem { touch-action: none; }
+.dz-field .dz-say small { display: none; }
+.dz-ghost { position: fixed; z-index: 9999; transform: translate(-50%, -80%); pointer-events: none; opacity: .85; filter: drop-shadow(0 6px 6px rgba(107,74,63,.3)); }
+.dz-ghost svg { width: 100%; height: auto; display: block; }
