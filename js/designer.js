@@ -1,12 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062335';
-import { COWS, FURNITURE } from './data.js?v=202612062335';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062335';
-import { money, esc, confetti } from './ui.js?v=202612062335';
-import { play } from './audio.js?v=202612062335';
-import { DZ_STYLES } from './dzitems.js?v=202612062335';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062335';
+import { G, save, changed, earn, E } from './game.js?v=202612062341';
+import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612062341';
+import { cowSVG, furnitureSVG } from './art.js?v=202612062341';
+import { money, esc, confetti } from './ui.js?v=202612062341';
+import { play } from './audio.js?v=202612062341';
+import { DZ_STYLES } from './dzitems.js?v=202612062341';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062341';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -146,7 +146,7 @@ function catalogue(brief) {
   add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style), 2);
   add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color)), 2);
   add(pool.filter((f) => furnTags(f).style === brief.like.style), 2);
-  if (brief.bonus === 'plants3') add(pool.filter((f) => furnTags(f).type === 'plant'), 3);
+  if (brief.bonus === 'plants3') add(all.filter((f) => furnTags(f).type === 'plant'), 4);
   if (brief.bonus === 'lamps2') add(pool.filter((f) => furnTags(f).type === 'lamp'), 2);
   if (brief.bonus === 'rug') add(pool.filter((f) => furnTags(f).type === 'rug'), 1);
   add(pool, n - take.length);
@@ -173,6 +173,8 @@ export function review(brief, layout) {
   sc.must = brief.must.length ? brief.must.filter((t) => T.some((x) => x.type === t)).length / brief.must.length : 1;
   sc.color = Math.min(1, T.filter((x) => x.colors.includes(brief.like.color)).length / Math.max(2, n * 0.5));
   sc.style = Math.min(1, T.filter((x) => x.style === brief.like.style).length / Math.max(2, n * 0.5));
+  const lk = (k) => [layout.wall, layout.floor].filter((id) => hasWord(id, (k === 'c' ? LOOK_C[brief.like.color] : LOOK_S[brief.like.style]) || '')).length / 2;
+  sc.color = Math.min(1, sc.color * 0.8 + lk('c') * 0.25); sc.style = Math.min(1, sc.style * 0.8 + lk('s') * 0.25);
   sc.cozy = Math.min(1, (T.reduce((a, x) => a + x.cozy, 0) / n) / 2.4 * 0.8 + (T.some((x) => x.type === 'rug') ? 0.1 : 0) + (T.some((x) => x.type === 'lamp') ? 0.1 : 0));
   // Layout: enough pieces, wall things up high, floor things lower down, and spread over the room.
   const rows = new Set(layout.pieces.map((p) => p.r)).size; const cols = new Set(layout.pieces.map((p) => p.c)).size;
@@ -279,7 +281,7 @@ export function openRoomDesigner(onClose) {
         <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'} ${golden ? 'gold' : ''}" data-box aria-label="Open the box">${BOX_SVG}<b>${golden ? '✨ Golden box · ' : ''}${queue.length} left${tossed ? ` · 🗑 ${tossed}` : ''}</b></button>
         ${hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥</small><div class="dz-handbtns"><button class="pill small" data-putback>Later</button><button class="pill small" data-toss>🗑 Toss</button></div></div>` : ''}</div>
         <div class="dz-tools">${tip}</div>
-        <div class="dz-looks"><select data-wall aria-label="Wallpaper">${a.ownedWalls.map((id) => `<option value="${id}" ${id === L.wall ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select><select data-floor aria-label="Floor">${a.ownedFloors.map((id) => `<option value="${id}" ${id === L.floor ? 'selected' : ''}>${esc(id.replace(/-/g, ' '))}</option>`).join('')}</select></div>`;
+        <div class="dz-looks">${[['wall', WALLPAPERS, a.ownedWalls, '🖼 Wallpaper'], ['floor', FLOORS, a.ownedFloors, '🟫 Floor']].map(([k, list, own, lab]) => `<label><small>${lab}</small><select data-${k} aria-label="${lab}">${list.filter((it) => own.includes(it.id) || !(it.fair || it.rareCow || it.spirit || it.dzprize)).map((it) => `<option value="${it.id}" ${it.id === L[k] ? 'selected' : ''}>${lookMatch(it.id, brief.like.color, brief.like.style) ? '✨ ' : ''}${esc(it.name)}</option>`).join('')}</select></label>`).join('')}</div>`;
       pop = false;
       bar.innerHTML = `<span class="dz-cost ${cost > brief.budget ? 'over' : ''}">Spent<b>${cost} / ${brief.budget} ♥</b></span><button class="pill go dz-done" ${L.pieces.length ? '' : 'disabled'}>✔ Submit</button>`;
     };
@@ -375,4 +377,9 @@ export function openRoomDesigner(onClose) {
 }
 const STAR_SCORE = [4, 8, 12, 17, 22];
 const COLL_N = 10;
+// Wallpaper and floor vibes, matched by words in their ids.
+const LOOK_C = { pink: 'blush strawberry pink cherry watermelon polka', yellow: 'butter lemon marigold honey goldleaf', red: 'cherry strawberry watermelon tartan', green: 'mint orchard wildflower picnic', blue: 'sky blue clouds', purple: 'lavender katrina galaxy moonmilk duskwing stardust', brown: 'honey oak walnut ebony honeycomb herring cosy', white: 'cream white grey clouds' };
+const LOOK_S = { cosy: 'cream honey oak walnut tartan carpet cosy', floral: 'wildflower petalwood orchard floral marigold', fruity: 'strawberry lemon watermelon cherry orchard fruity', cute: 'polka gingham checker pink cute bunting ribbon', dreamy: 'clouds lavender sky moonmilk dreamy puffscale', fancy: 'damask stripes goldleaf herring fancy ebony', starry: 'stars galaxy stardust starry duskwing', spooky: 'katrina spooky hexie ebony' };
+const hasWord = (id, words) => words.split(' ').some((w) => w && id.includes(w));
+const lookMatch = (id, c, st) => hasWord(id, LOOK_C[c] || '') || hasWord(id, LOOK_S[st] || '');
 const REACT = ['Hmm... it is a room!', 'A good start. Maybe next time?', 'Nice! I like some of this.', 'Ooh, I love it!', 'It is PERFECT! Moo-velous!'];
