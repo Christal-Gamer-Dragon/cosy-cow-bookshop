@@ -1,11 +1,11 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, unlockSlot, buyPot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap } from './game.js?v=202612070050';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS } from './garden.js?v=202612070050';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612070050';
+import { G, changed, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap } from './game.js?v=202612070102';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS } from './garden.js?v=202612070102';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612070102';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
-let sel = 0;
+let sel = 0; let repotOpen = false;
 let lastSig = '';
 
 function fenceSVG() {
@@ -85,6 +85,8 @@ export function renderPatioPanel() {
       html += `<div class="row ${mz ? 'mut-row' : ''}"><div class="grow"><div class="name">${mz ? `Cross-pollinated! A ${esc(mz.name)}!` : `${esc(seed.name)} bloomed!`}</div><div class="sub">Harvest ${n2}${mz ? ` (1 ${esc(mz.name)})` : ''} into your Flower Inventory, plus ${BLOOM_REWARD.hearts} hearts.</div></div>
         <button class="buy pink" data-harvest="${sel}">Harvest ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>`;
     }
+    html += `<div class="row"><div class="grow"><div class="name">🪴 Pot</div><div class="sub">${esc((POTS.find((x) => x.id === slot.pot) || {}).name || '')}. Swap it any time, your plant stays put.</div></div><button class="buy" data-repotopen="1">${repotOpen ? 'Close' : 'Change pot'}</button></div>`;
+    if (repotOpen) html += `<div class="cat-grid">${POTS.filter((pt) => (!pt.book || s.garden.book.all) && pt.id !== slot.pot).map((pt) => `<button class="cat" data-repot="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
   }
   $('#patioPanel').innerHTML = html;
 }
@@ -191,6 +193,8 @@ export function bindPatio() {
     if (d.gups) { openGardenUps(); return; }
     if (d.unlockslot) unlockSlot(+d.unlockslot);
     else if (d.pot) buyPot(sel, d.pot);
+    else if (d.repotopen) { repotOpen = !repotOpen; changed('patio'); }
+    else if (d.repot) { if (repot(sel, d.repot)) repotOpen = false; }
     else if (d.seed) { if (plantSeed(sel, d.seed)) toast('Planted! Check back later to see it grow.'); }
     else if (d.water) waterPlant(+d.water);
     else if (d.buyfert) buyFert(d.buyfert);

@@ -62,7 +62,9 @@ const bakery = () => `<svg viewBox="0 0 60 50"><ellipse cx="30" cy="47" rx="27" 
   <path d="M9 9 L15 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
   <rect x="20" y="1" width="20" height="6" rx="3" fill="#fff" ${s1}/><text x="30" y="5.6" text-anchor="middle" font-size="4.4" font-weight="800" fill="${O}" font-family="sans-serif">BAKERY</text></svg>`;
 
+const tv = (lv = 1) => `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="38" rx="14" ry="2" fill="${O}" opacity=".15"/>${lv >= 3 ? `<path d="M14 6 L20 11 L27 3" fill="none" ${s1}/><circle cx="27" cy="3" r="1.6" fill="#ff8fb1" ${s1}/>` : ''}<rect x="3" y="10" width="34" height="23" rx="5" fill="${lv >= 2 ? '#ffc2d9' : '#c9a27a'}" ${S}/><rect x="7" y="13" width="22" height="17" rx="3" fill="#bfe6ff" ${s1}/><path d="M10 26 q3 -6 6 0 M18 19 h8 M18 23 h6" stroke="#ff6b8a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="16" r="1.6" fill="#fff" ${s1}/><circle cx="33" cy="22" r="1.6" fill="#fff" ${s1}/><path d="M11 33 L9 37 M29 33 L31 37" ${S}/></svg>`;
 export const PIECES = [
+  { up: 'tvad', lv: 1, x: 80, y: 57, w: 12, b: 72, svg: tv },
   { up: 'nook', lv: 3, x: 48, y: 76, w: 21, b: 70, svg: rug },
   { up: 'bell', lv: 1, x: 74.5, y: 14, w: 6, b: 30, svg: bell },
   { up: 'bell', lv: 2, x: 88, y: 58, w: 9, b: 76, svg: chalkboard },
@@ -97,6 +99,7 @@ export const PROP_ICON = {
   storytime: (l) => easel(Math.max(1, l)),
   glasses: (l) => rack(Math.max(1, l)),
   bakery: () => bakery(),
+  tvad: (l) => tv(Math.max(1, l)),
 };
 
 // Every piece gets a stable key so a player's own arrangement can be saved.

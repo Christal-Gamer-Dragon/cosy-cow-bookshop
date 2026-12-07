@@ -1,12 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612070050';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612070050';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612070050';
-import { saveNow, safetyBackup } from './save.js?v=202612070050';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612070050';
-import { toast, confetti, money } from './ui.js?v=202612070050';
-import { play } from './audio.js?v=202612070050';
-import { floralOpen } from './floral.js?v=202612070050';
+import * as E from './economy.js?v=202612070102';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612070102';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612070102';
+import { saveNow, safetyBackup } from './save.js?v=202612070102';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612070102';
+import { toast, confetti, money } from './ui.js?v=202612070102';
+import { play } from './audio.js?v=202612070102';
+import { floralOpen } from './floral.js?v=202612070102';
 
 export const G = {
   state: null,
@@ -364,6 +364,11 @@ export function unlockSlot(i) {
   return true;
 }
 
+export function repot(i, potId) {
+  const sl = G.state.patio.slots[i]; const pot = POTS.find((x) => x.id === potId);
+  if (!sl || !sl.pot || !pot || sl.pot === potId || (pot.book && !G.state.garden.book.all) || !spend(pot.price)) return false;
+  sl.pot = potId; play('coin'); save(); changed('patio'); return true;
+}
 export function buyPot(i, potId) {
   const p = G.state.patio;
   const pot = POTS.find((x) => x.id === potId);

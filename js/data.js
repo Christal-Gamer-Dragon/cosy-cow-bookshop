@@ -1,20 +1,20 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612070050';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612070050';
-import { TV_ROOM } from './axolotl.js?v=202612070050';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612070050';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612070050';
-import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612070050';
-import { applyTags } from './furntags.js?v=202612070050';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612070050';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612070050';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612070050';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612070050';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612070050';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612070050';
-import { BEDS } from './beds.js?v=202612070050';
-import { PET_BEDS } from './pets.js?v=202612070050';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612070050';
-import { WINDOWS3 } from './windows3.js?v=202612070050';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612070102';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612070102';
+import { TV_ROOM } from './axolotl.js?v=202612070102';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612070102';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612070102';
+import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612070102';
+import { applyTags } from './furntags.js?v=202612070102';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612070102';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612070102';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612070102';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612070102';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612070102';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612070102';
+import { BEDS } from './beds.js?v=202612070102';
+import { PET_BEDS } from './pets.js?v=202612070102';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612070102';
+import { WINDOWS3 } from './windows3.js?v=202612070102';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -166,6 +166,8 @@ export const UPGRADES = [
     fx: (l) => (l ? `${2 + l * 2} cows every ${12 - l * 2} min` : 'No storytime yet') },
   { id: 'fireplace', name: 'Cosy Fireplace', what: 'A crackling fireplace, then a garland, then a log basket', per: 0.05, costs: [1800, 6000, 18000], max: 3, old: 10, from: 'cocoa',
     fx: (l) => (l ? `Sales +${l * 5}%, hearts +${l * 8}%` : 'No fireplace yet') },
+  { id: 'tvad', name: 'TV advertisement', what: 'A little TV that plays your shop ad, then a bigger screen and an antenna', per: 0.2, costs: [1200, 4000, 12500], max: 3, old: 3,
+    fx: (l) => (l ? `Advertise is ready ${l * 20}% sooner` : 'Advertise at the normal pace') },
 ];
 // Prices are set per level (cheapest first) so each one matches how much it helps.
 export const UPGRADE_GROWTH = 1;

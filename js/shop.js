@@ -1,30 +1,31 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612070050';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612070050';
-import { furnitureSVG } from './art.js?v=202612070050';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612070050';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612070050';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612070050';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612070050';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612070050';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612070102';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612070102';
+import { furnitureSVG } from './art.js?v=202612070102';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612070102';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612070102';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612070102';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612070102';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612070102';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612070050';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612070050';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612070050';
-import { COUNTERS } from './counters.js?v=202612070050';
-import { CHURNS } from './churns.js?v=202612070050';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612070050';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612070050';
-import { play } from './audio.js?v=202612070050';
-import { bookHTML } from './garden.js?v=202612070050';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612070050';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612070102';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612070102';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612070102';
+import { COUNTERS } from './counters.js?v=202612070102';
+import { CHURNS } from './churns.js?v=202612070102';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612070102';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612070102';
+import { play } from './audio.js?v=202612070102';
+import { bookHTML } from './garden.js?v=202612070102';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612070102';
 
 const scene = () => $('#scene');
 const cows = [];
 let nextArrival = 4;
 let bellReadyAt = 0;
-const BELL_COOLDOWN = 12000;
+const BELL_BASE = 12000;
+const BELL_COOLDOWN_FN = () => BELL_BASE * (1 - 0.2 * ((G.state.upgrades && G.state.upgrades.tvad) || 0));
 let panelTab = 'shelves';
 let cowSeq = 0;
 
@@ -376,13 +377,13 @@ export function tickShop(dt) {
   for (const c of [...cows]) updateCow(c, dt);
   // Bell cooldown bar
   const left = Math.max(0, bellReadyAt - Date.now());
-  $('#bellCd').style.width = (left / BELL_COOLDOWN) * 100 + '%';
+  $('#bellCd').style.width = (left / BELL_COOLDOWN_FN()) * 100 + '%';
   $('#bellBtn').disabled = left > 0;
 }
 
 export function ringBell() {
   if (Date.now() < bellReadyAt) return;
-  bellReadyAt = Date.now() + BELL_COOLDOWN;
+  bellReadyAt = Date.now() + BELL_COOLDOWN_FN();
   play('bell');
   if (shoppers() < E.capacity(G.state)) { spawnCow(); floater(70, 48, '+1 customer', 'ad'); }
   else toast('The shop is full! Comfy Cushions make room for more cows.');
