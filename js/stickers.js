@@ -1,16 +1,16 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612070112';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612070112';
-import { KEEPSAKES } from './rarecows.js?v=202612070112';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612070112';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612070112';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612070112';
-import { CAL_ART } from './calendar.js?v=202612070112';
-import { FAIR_ICON } from './shop.js?v=202612070112';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612070112';
-import { play } from './audio.js?v=202612070112';
-import { flowerSVG } from './garden.js?v=202612070112';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612070112';
+import { G, save, changed, addReview, E } from './game.js?v=202612070136';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612070136';
+import { KEEPSAKES } from './rarecows.js?v=202612070136';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612070136';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612070136';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612070136';
+import { CAL_ART } from './calendar.js?v=202612070136';
+import { FAIR_ICON } from './shop.js?v=202612070136';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612070136';
+import { play } from './audio.js?v=202612070136';
+import { flowerSVG } from './garden.js?v=202612070136';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612070136';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).

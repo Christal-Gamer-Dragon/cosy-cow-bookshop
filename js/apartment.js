@@ -1,15 +1,15 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612070112';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612070112';
-import { furnitureSVG } from './art.js?v=202612070112';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612070112';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612070112';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612070112';
-import { play } from './audio.js?v=202612070112';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612070112';
-import { floralOpen } from './floral.js?v=202612070112';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612070112';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612070112';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612070136';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612070136';
+import { furnitureSVG } from './art.js?v=202612070136';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612070136';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612070136';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612070136';
+import { play } from './audio.js?v=202612070136';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612070136';
+import { floralOpen } from './floral.js?v=202612070136';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612070136';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612070136';
 
 let mode = 'storage';
 let decorKind = 'wall';
