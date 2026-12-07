@@ -1,12 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612070145';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612070145';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612070145';
-import { saveNow, safetyBackup } from './save.js?v=202612070145';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612070145';
-import { toast, confetti, money } from './ui.js?v=202612070145';
-import { play } from './audio.js?v=202612070145';
-import { floralOpen } from './floral.js?v=202612070145';
+import * as E from './economy.js?v=202612070248';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612070248';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612070248';
+import { saveNow, safetyBackup } from './save.js?v=202612070248';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612070248';
+import { toast, confetti, money } from './ui.js?v=202612070248';
+import { play } from './audio.js?v=202612070248';
+import { floralOpen } from './floral.js?v=202612070248';
 
 export const G = {
   state: null,
@@ -94,9 +94,10 @@ export function pat() {
   if (s.patsToday.day !== today()) s.patsToday = { day: today(), count: 0 };
   s.patsToday.count += 1;
   s.totals.pats += 1;
-  // Only the first 60 pats each day give a heart, so very long sessions don't race through the decor.
-  const heart = s.patsToday.count <= PAT_HEARTS_PER_DAY;
-  if (heart) s.hearts += 1;
+  // The first 60 pats each day give 2 hearts, the next 60 give 1, then pats are just for love.
+  const c = s.patsToday.count;
+  const heart = c <= PAT_HEARTS_PER_DAY ? 2 : c <= PAT_HEARTS_PER_DAY * 2 ? 1 : 0;
+  s.hearts += heart;
   if (s.patsToday.count <= 30) addReview(E.REVIEW.pat);
   changed('hearts');
   return heart;
