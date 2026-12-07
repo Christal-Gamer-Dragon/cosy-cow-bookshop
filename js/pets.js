@@ -1,9 +1,9 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612070035';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612070035';
-import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612070035';
-import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612070035';
-import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612070035';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612070050';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612070050';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612070050';
+import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612070050';
+import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612070050';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 

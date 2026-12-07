@@ -1407,3 +1407,23 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dz-cow { display: flex; flex-direction: column; align-items: center; }
 .dz-spent { font: 600 10px var(--body); text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 2px 4px; line-height: 1.1; white-space: nowrap; }
 .dz-spent b { display: block; font-size: 13px; } .dz-spent.over { background: #ffd9d9; color: #c0392b; }
+/* Room Designer: fit one phone screen */
+.dz-field.mg-field { gap: 5px; padding: 6px 8px; }
+.dz-field .dz-top { gap: 6px; }
+.dz-field .dz-cow { width: 50px; }
+.dz-field .dz-say { padding: 4px 8px; font-size: 13px; }
+.dz-field .dz-brief { margin: 2px 0 0; padding: 3px 6px; font-size: 11px; line-height: 1.25; }
+.dz-field .dz-brief span { padding: 0 4px; margin: 1px 0; }
+.dz-field .dz-hintline { margin: 0; font-size: 11px; text-align: center; }
+.dz-field .dz-room2:not(.mini) { width: 100%; aspect-ratio: auto; height: min(30vh, 62vw); border-width: 5px; }
+.dz-field .dz-looks label { flex-direction: row; align-items: center; gap: 3px; }
+.dz-field .dz-looks select { min-height: 36px; font-size: 12px; border-width: 2px; padding: 0 4px; }
+.dz-field .dz-unpack { min-height: 0; gap: 8px; justify-content: flex-start; }
+.dz-field .dz-box { width: 70px; flex: none; animation: none; font-size: 11px; }
+.dz-field .dz-hand { width: auto; flex: 1; flex-direction: row; text-align: left; padding: 4px 6px; gap: 6px; }
+.dz-field .dz-hand > svg { width: 56px; height: 56px; flex: none; }
+.dz-hinfo { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.dz-hinfo span { font-weight: 700; font-size: 12px; line-height: 1.1; }
+.dz-hinfo small { font-size: 10px; opacity: .75; }
+.dz-field .dz-tools { flex: 1; margin: 0; justify-content: flex-start; }
+.dz-field .dz-unpack > .dz-hintline { flex: 1; text-align: left; font-size: 13px; }
