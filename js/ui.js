@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612070009';
+import { ICONS } from './art.js?v=202612070035';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
