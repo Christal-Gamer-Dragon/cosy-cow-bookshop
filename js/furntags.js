@@ -1,6 +1,8 @@
 // Room Designer tags for every furniture piece: [type, colours, style, coziness 1-3].
 // Edit here to change how clients see an item. New items without a row are tagged from their name.
 export const FURN_TAGS = {
+  'toy-chest': ['storage', 'pink blue yellow', 'cute', 2],
+  'toy-horse': ['cute thing', 'white pink blue', 'cute', 2],
   'banana-couch': ['comfy seat', 'yellow', 'fruity', 3],
   'banana-lamp': ['lamp', 'yellow', 'fruity', 3],
   'banana-rug': ['rug', 'yellow', 'fruity', 3],

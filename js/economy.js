@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612070136';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612070145';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -19,7 +19,7 @@ export function starInfo(points) {
   return { stars: cur.stars, mult: cur.mult, next, cur };
 }
 
-export const isUnlocked = (s, id) => s.shelves[id] !== undefined;
+export const isUnlocked = (s, id) => (id === 'toys' ? !!s.toyShelf : s.shelves[id] !== undefined);
 export const unlockedShelves = (s) => SHELVES.filter((sh) => isUnlocked(s, sh.id));
 export const nextLockedShelf = (s) => SHELVES.find((sh) => !isUnlocked(s, sh.id)) || null;
 
@@ -53,7 +53,8 @@ export function bakeryMult(s) { return hasBakery(s) ? 1.05 : 1; }
 // In the bookshop every paid wallpaper, floor and churn costs the same.
 export const SHOP_LOOK_HEARTS = 30;
 export const shopLookHearts = (item) => (item && item.hearts > 0 ? SHOP_LOOK_HEARTS : 0);
-export function fireMult(s) { return 1 + 0.05 * upgradeLevel(s, 'fireplace'); }
+export function fireMult(s) { return (1 + 0.05 * upgradeLevel(s, 'fireplace')) * (s.toyShelf ? 1.1 : 1); }
+export const TOY_SHELF_COST = 90000;
 export function storyEvery(s) { return 720 - 120 * upgradeLevel(s, 'storytime'); }
 export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime'); }
 export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, 'cushions'); }
