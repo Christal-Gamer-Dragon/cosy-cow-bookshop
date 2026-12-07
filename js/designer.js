@@ -1,12 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612062348';
-import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612062348';
-import { cowSVG, furnitureSVG } from './art.js?v=202612062348';
-import { money, esc, confetti } from './ui.js?v=202612062348';
-import { play } from './audio.js?v=202612062348';
-import { DZ_STYLES } from './dzitems.js?v=202612062348';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612062348';
+import { G, save, changed, earn, E } from './game.js?v=202612070009';
+import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612070009';
+import { cowSVG, furnitureSVG } from './art.js?v=202612070009';
+import { money, esc, confetti } from './ui.js?v=202612070009';
+import { play } from './audio.js?v=202612070009';
+import { DZ_STYLES } from './dzitems.js?v=202612070009';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612070009';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -98,7 +98,8 @@ const openClients = (stars) => CLIENTS.filter((c) => stars >= c.unlock);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Regular furniture plus the floral set; secret and prize pieces stay a surprise.
-const POOL = () => FURNITURE.filter((f) => !f.starter && ((!f.secret && !f.hideUntil && !f.designer) || f.set === 'floral' || f.group === 'petbeds' && f.flower));
+let POOL_C = null; // every piece in the game except starter junk, prizes and client gifts
+const POOL = () => POOL_C || (POOL_C = FURNITURE.filter((f) => !f.starter && !f.gift && !f.designer));
 const PLURAL = { 'comfy seat': 'a comfy seat', bed: 'a bed', lamp: 'a lamp', rug: 'a rug', table: 'a table', storage: 'a bookshelf or cupboard', plant: 'a plant', window: 'a window', 'cute thing': 'something cute', 'wall art': 'something on the wall', 'pet bed': 'a pet bed' };
 const MUST_TYPES = ['comfy seat', 'bed', 'lamp', 'rug', 'table', 'storage', 'plant'];
 const COLORS = ['pink', 'yellow', 'red', 'green', 'blue', 'purple', 'brown', 'white'];
@@ -118,7 +119,9 @@ export function makeBrief(client, rnd = Math.random) {
   const must = [...(client.must || [])];
   while (must.length < (client.must ? client.must.length : nMust)) { const t = pk(MUST_TYPES); if (!must.includes(t)) must.push(t); }
   if (client.vip && must.length < 2) must.push(pk(MUST_TYPES.filter((t) => !must.includes(t))));
-  const like = { color: pk(COLORS), style: rnd() < 0.35 ? pk(DZ_STYLES) : pk(client.styles) };
+  const style = rnd() < 0.35 ? pk(DZ_STYLES) : pk(client.styles); const P = POOL().map(furnTags);
+  const okC = COLORS.filter((c) => P.filter((t) => t.colors.includes(c)).length >= 8 && P.filter((t) => t.colors.includes(c) && t.style === style).length >= 2);
+  const like = { color: pk(okC.length ? okC : COLORS), style };
   if (!client.vip && must.length < 2 && rnd() < 0.35) must.push(pk(MUST_TYPES.filter((t) => !must.includes(t))));
   let dislike = null;
   if (client.clutter) dislike = { kind: 'clutter', v: 6, text: 'clutter (more than 6 pieces)' };
@@ -135,7 +138,7 @@ export function dailyBrief() {
 }
 const clientOf = (b) => (b.client === VIP.id ? VIP : CLIENTS.find((c) => c.id === b.client));
 
-function catalogue(brief) {
+export function catalogue(brief) {
   const all = POOL(); const n = 14 + 3 * lvl('choices');
   const own = (G.state.apartment && G.state.apartment.owned) || {};
   const mine = all.filter((f) => own[f.id] > 0);
@@ -143,9 +146,10 @@ function catalogue(brief) {
   const take = [];
   const add = (list, k) => shuffle(list.filter((f) => !take.includes(f))).slice(0, k).forEach((f) => take.push(f));
   brief.must.forEach((t) => { add(mine.filter((f) => furnTags(f).type === t), 1); if (!take.some((f) => furnTags(f).type === t)) add(all.filter((f) => furnTags(f).type === t), 1); });
-  add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style), 2);
-  add(pool.filter((f) => furnTags(f).colors.includes(brief.like.color)), 2);
-  add(pool.filter((f) => furnTags(f).style === brief.like.style), 2);
+  const cheap = (l) => { const c = l.filter((f) => (f.hearts || 0) <= brief.budget / 3); return c.length >= 2 ? c : l; };
+  add(cheap(pool.filter((f) => furnTags(f).colors.includes(brief.like.color) && furnTags(f).style === brief.like.style)), 3);
+  add(cheap(pool.filter((f) => furnTags(f).colors.includes(brief.like.color))), 3);
+  add(cheap(pool.filter((f) => furnTags(f).style === brief.like.style)), 2);
   if (brief.bonus === 'plants3') add(all.filter((f) => furnTags(f).type === 'plant'), 4);
   if (brief.bonus === 'lamps2') add(pool.filter((f) => furnTags(f).type === 'lamp'), 2);
   if (brief.bonus === 'rug') add(pool.filter((f) => furnTags(f).type === 'rug'), 1);
