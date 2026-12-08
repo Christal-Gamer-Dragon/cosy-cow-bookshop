@@ -4,14 +4,15 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612081730';
-import { FURNITURE, COWS } from './data.js?v=202612081730';
-import { furnitureSVG, ICONS } from './art.js?v=202612081730';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612081730';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612081730';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612081730';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612081730';
-import { play } from './audio.js?v=202612081730';
+import { G, save, changed, dayKey } from './game.js?v=202612081833';
+import { FURNITURE, COWS } from './data.js?v=202612081833';
+import { furnitureSVG, ICONS } from './art.js?v=202612081833';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612081833';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612081833';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612081833';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612081833';
+import { weatherToday } from './garden.js?v=202612081833';
+import { play } from './audio.js?v=202612081833';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -23,7 +24,7 @@ const findPet = (id) => PETS.find((p) => p.id === id) || PETS.find((p) => p.id =
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 export function park(s = G.state) {
   const k = s.park || (s.park = {});
-  for (const [key, v] of Object.entries({ pets: [], nextUid: 1, beds: [], up: {}, feat: {}, basket: 0, basketT: Date.now(), day: '', fetch: 0, pops: 0, picnicDay: '', duckDay: '', picnics: 0, plays: 0 })) if (k[key] === undefined || k[key] === null) k[key] = Array.isArray(v) ? [] : typeof v === 'object' ? {} : v;
+  for (const [key, v] of Object.entries({ pets: [], nextUid: 1, beds: [], up: {}, feat: {}, basket: 0, basketT: Date.now(), day: '', fetch: 0, pops: 0, picnicDay: '', duckDay: '', wxDay: '', picnics: 0, plays: 0 })) if (k[key] === undefined || k[key] === null) k[key] = Array.isArray(v) ? [] : typeof v === 'object' ? {} : v;
   if (k.day !== dayKey()) { k.day = dayKey(); k.fetch = 0; k.pops = 0; }
   return k;
 }
@@ -160,9 +161,54 @@ export function palsOf(pp, now = Date.now()) {
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(' and '));
 
 // ---------- the scene ----------
-const season = (t = new Date()) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][t.getMonth()];
+const season = (t = new Date()) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][t.getMonth()];
 const daypart = (t = new Date()) => { const h = t.getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 5 && h < 7 ? 'dawn' : 'night'; };
-const LEAF = { spring: ['#ffc7dc', '#ffb0cb'], summer: ['#8fd07a', '#7cc46a'], autumn: ['#f6a64e', '#e9873e'], winter: ['#9fcf8f', '#8cc27e'] };
+// ---------- the daily weather report ----------
+// The park shares the patio garden's weather for the day (sunny, rainy or breezy, from the real date),
+// dressed up for the US season: a rainy winter day is a snow day, a breezy fall day sends leaves flying.
+// Seasons follow the US calendar on your device: spring Mar to May, summer Jun to Aug, fall Sep to Nov, winter Dec to Feb.
+const DAY_MS = 864e5;
+const hashDay = (t, salt) => { const d = new Date(t); let h = 7; for (const ch of salt + d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; return h >>> 0; };
+const WX = {
+  sunny: {
+    winter: { id: 'sunny', icon: '☀️', name: 'Crisp and sunny', line: 'Bright and chilly. Pets puff little clouds when they breathe.' },
+    spring: { id: 'sunny', icon: '🌤️', name: 'Sunny and mild', line: 'Blossom weather. Bees are out and everybody wants to sunbathe.' },
+    summer: { id: 'sunny', icon: '☀️', name: 'Hot and sunny', line: 'A real scorcher. Pets look for shade and the ducks love it.' },
+    fall: { id: 'sunny', icon: '🌤️', name: 'Golden sunshine', line: 'Warm sun, cool air. Perfect sweater weather.' },
+  },
+  rainy: {
+    winter: { id: 'snow', icon: '🌨️', name: 'Snow day', line: 'Fresh snow is falling. Time for snowballs!' },
+    spring: { id: 'rain', icon: '🌦️', name: 'Spring showers', line: 'Soft rain on and off. Puddles everywhere, maybe a rainbow later.' },
+    summer: { id: 'rain', icon: '⛈️', name: 'Warm summer rain', line: 'A big warm downpour. Splashy fun for brave pets.' },
+    fall: { id: 'rain', icon: '🌧️', name: 'Drizzly', line: 'A cosy grey drizzle. Umbrellas out!' },
+  },
+  breezy: {
+    winter: { id: 'wind', icon: '🌬️', name: 'Frosty breeze', line: 'A nippy wind. Scarves on, ears flapping.' },
+    spring: { id: 'wind', icon: '🍃', name: 'Kite-flying breeze', line: 'Petals drift by on a lovely spring wind.' },
+    summer: { id: 'wind', icon: '🍃', name: 'Gentle breeze', line: 'A cool breeze takes the edge off the heat.' },
+    fall: { id: 'wind', icon: '🍂', name: 'Blustery', line: 'Leaves swirl everywhere. Pets chase every one.' },
+  },
+};
+// Temperatures in °F, roughly a cosy middle-of-the-country day for each season.
+const TEMPS = { winter: [24, 44], spring: [52, 72], summer: [78, 94], fall: [46, 68] };
+export function parkWeather(t = Date.now()) {
+  const sea = season(new Date(t)); const base = weatherToday(t);
+  const w = WX[base][sea];
+  const [lo, hi] = TEMPS[sea];
+  let temp = lo + (hashDay(t, 'temp') % (hi - lo + 1));
+  if (w.id === 'snow') temp = 20 + (hashDay(t, 'snow') % 12);
+  if (w.id === 'rain') temp -= 4;
+  return { ...w, sea, temp, high: temp + 6 };
+}
+// Each kind of weather has its own little activity, once a day, a heart per pet.
+const WX_ACT = {
+  sunny: { icon: '😎', name: 'Sunbathe', doing: 'stretch out in the sunshine' },
+  rain: { icon: '☔', name: 'Puddle jump', doing: 'splash in the puddles' },
+  snow: { icon: '⛄', name: 'Snowballs', doing: 'chase snowballs' },
+  wind: { icon: '🪁', name: 'Fly a kite', doing: 'chase the kite' },
+};
+
+const LEAF = { spring: ['#ffc7dc', '#ffb0cb'], summer: ['#8fd07a', '#7cc46a'], fall: ['#f6a64e', '#e9873e'], winter: ['#9fcf8f', '#8cc27e'] };
 function treeSVG(sea, flip) {
   const [a, b] = LEAF[sea];
   const snow = sea === 'winter' ? `<path d="M16 30 Q24 14 40 12 Q58 12 66 30 Q56 24 48 28 Q40 22 32 28 Q24 24 16 30Z" fill="#fff" ${sk(1.6)}/>` : '';
@@ -203,17 +249,20 @@ export function renderPark() {
   fillBasket();
   const sea = season(now); const dp = daypart(now);
   const sc = $('#parkScene'); if (!sc) return;
-  sc.className = `park-scene sea-${sea} dp-${dp}${has('lights') ? ' lit' : ''}`;
+  const wx = parkWeather();
+  sc.className = `park-scene sea-${sea} dp-${dp} wx-${wx.id}${has('lights') ? ' lit' : ''}`;
   const stars = dp === 'night' || dp === 'dusk' ? Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 36 + 3}%;animation-delay:${(i % 4) * 0.5}s"></i>`).join('') : '';
-  const snow = sea === 'winter' ? `<div class="pk-snow" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 4)}s"></i>`).join('')}</div>` : '';
-  const seasonal = sea === 'winter' ? SNOWMAN : sea === 'autumn' ? LEAVES : FLOWERS(sea);
+  const snow = wx.id === 'snow' ? `<div class="pk-snow" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 4)}s"></i>`).join('')}</div>` : '';
+  const seasonal = sea === 'winter' ? SNOWMAN : sea === 'fall' ? LEAVES : FLOWERS(sea);
   const place = (cls, [x, y], art, w, extra = '') => `<div class="pk-thing ${cls}" style="left:${x}%;top:${y}%;width:${w}%;z-index:${20 + Math.round(y * 2)}" ${extra}>${art}</div>`;
   const n = Math.floor(k.basket);
   $('#parkBack').innerHTML = `<div class="pk-sky"><span class="pk-sun"></span>${stars}</div><div class="pk-hills"></div><div class="pk-fence"></div><div class="pk-grass"></div><div class="pk-path"></div>
-    <div class="pk-tree t1">${treeSVG(sea)}</div><div class="pk-tree t2">${treeSVG(sea, true)}</div>${has('lights') ? `<div class="pk-lights">${LIGHTS()}</div>` : ''}${snow}`;
+    <div class="pk-tree t1">${treeSVG(sea)}</div><div class="pk-tree t2">${treeSVG(sea, true)}</div>${has('lights') ? `<div class="pk-lights">${LIGHTS()}</div>` : ''}${snow}${weatherFX(wx)}`;
+  $('#parkWx').innerHTML = `<span>${wx.icon}</span><b>${wx.temp}°F</b>`;
+  $('#parkWx').setAttribute('aria-label', `Today's weather: ${wx.name}, ${wx.temp} degrees. Tap for the weather report.`);
   $('#parkThings').innerHTML = place('pk-bench', SPOT.bench, BENCH, 22)
     + place('pk-blanket', SPOT.blanket, BLANKET + (picnicUntil > Date.now() ? `<div class="pk-hamper">${HAMPER}</div>` : ''), 34)
-    + place('pk-seasonal', SPOT.seasonal, seasonal, sea === 'winter' ? 12 : 17, `role="img" aria-label="${sea === 'winter' ? 'A snowman' : sea === 'autumn' ? 'A pile of leaves' : 'Flowers'}"`)
+    + place('pk-seasonal', SPOT.seasonal, seasonal, sea === 'winter' ? 12 : 17, `role="img" aria-label="${sea === 'winter' ? 'A snowman' : sea === 'fall' ? 'A pile of leaves' : 'Flowers'}"`)
     + (has('pond') ? place('pk-pond', SPOT.pond, POND + `<span class="pk-duck d1">${DUCK}</span><span class="pk-duck d2">${DUCK}</span>`, 36) : '')
     + (has('bubbles') ? place('pk-machine', SPOT.bubbles, MACHINE, 12) : '')
     + (has('tunnel') ? place('pk-tunnel', SPOT.tunnel, TUNNEL, 24) : '')
@@ -242,7 +291,8 @@ function renderWalkers() {
     el.dataset.uid = pp.uid;
     if (pp._x == null) { pp._x = [50, 30, 70, 40, 60, 24, 78, 46, 56, 34, 66, 16][i % 12]; pp._y = [86, 80, 90, 94, 78, 96, 84, 70, 98, 74, 72, 88][i % 12]; }
     el.style.left = pp._x + '%'; el.style.top = pp._y + '%'; el.style.zIndex = String(21 + Math.round(pp._y * 2));
-    el.innerHTML = `<span class="pet-name">${esc(pp.name)}</span><div class="pet-bob">${petSVG(findPet(pp.id))}</div>`;
+    const wear = { rain: '<span class="pk-wear umbrella">☂️</span>', snow: '<span class="pk-wear scarf">🧣</span>', wind: '', sunny: '' }[parkWeather().id];
+    el.innerHTML = `<span class="pet-name">${esc(pp.name)}</span>${wear}<div class="pet-bob">${petSVG(findPet(pp.id))}</div>`;
     el.addEventListener('click', (e) => { e.stopPropagation(); openParkPet(pp.uid); });
     box.appendChild(el);
     walkers.push({ el, pp, nap: 0, bed: null, busy: 0 });
@@ -278,7 +328,7 @@ function wander(w) {
   }
   if (r < 0.45) return; // sit and sniff the flowers
   // Park pals like to play near each other.
-  if (pals.length && r < 0.6) { const o = rand(pals); moveTo(w, Math.max(8, Math.min(92, o._x + (Math.random() < 0.5 ? -9 : 9))), Math.max(62, Math.min(98, o._y + (Math.random() * 6 - 3)))); return; }
+  if (pals.length && r < 0.6) { const o = rand(pals); moveTo(w, Math.max(8, Math.min(92, o._x + (Math.random() < 0.5 ? -9 : 9))), Math.max(66, Math.min(98, o._y + (Math.random() * 6 - 3)))); return; }
   // Now and then, somebody visits a favourite spot.
   if (r < 0.7) {
     const spots = [SPOT.bench.map((v, i) => (i ? v + 12 : v)), SPOT.seasonal.map((v, i) => (i ? v + 10 : v - 8))];
@@ -286,7 +336,7 @@ function wander(w) {
     if (has('tunnel')) spots.push([SPOT.tunnel[0], SPOT.tunnel[1] - 1]);
     const [x, y] = rand(spots); moveTo(w, x, y); return;
   }
-  moveTo(w, Math.max(8, Math.min(92, pp._x + (Math.random() * 50 - 25))), Math.max(62, Math.min(98, pp._y + (Math.random() * 16 - 8))));
+  moveTo(w, Math.max(8, Math.min(92, pp._x + (Math.random() * 50 - 25))), Math.max(66, Math.min(98, pp._y + (Math.random() * 16 - 8))));
 }
 
 function hearts(el, n) {
@@ -312,9 +362,10 @@ const gain = (n) => { if (n > 0) { G.state.hearts += n; changed('hearts'); } };
 
 // ---------- activities ----------
 function renderParkActions() {
-  const k = park(); const t = dayKey();
+  const k = park(); const t = dayKey(); const wa = WX_ACT[parkWeather().id];
   const btn = (id, icon, label, sub, on = true) => `<button class="pill pk-act ${on ? '' : 'done'}" data-pk="${id}"><span class="pk-act-ico">${icon}</span><span>${label}<small>${sub}</small></span></button>`;
   $('#parkActions').innerHTML = [
+    btn('weather', wa.icon, wa.name, k.wxDay === t ? 'Done today' : '+1 ♥ a pet', k.wxDay !== t),
     btn('fetch', '🎾', 'Fetch', k.fetch < FETCH_HEARTS ? `${FETCH_HEARTS - k.fetch} ♥ left today` : 'Just for fun', k.fetch < FETCH_HEARTS),
     btn('picnic', '🧺', 'Picnic', k.picnicDay === t ? 'Tomorrow again' : `+${PICNIC_HEARTS} ♥ a pet`, k.picnicDay !== t),
     has('bubbles') ? btn('bubbles', '🫧', 'Bubbles', k.pops < POP_HEARTS ? `${POP_HEARTS - k.pops} ♥ left today` : 'Just for fun', k.pops < POP_HEARTS) : '',
@@ -404,10 +455,11 @@ function picnic() {
   });
   play('yay');
   if (first) {
-    const got = PICNIC_HEARTS * n;
+    const sunny = parkWeather().id === 'sunny';
+    const got = (PICNIC_HEARTS + (sunny ? 1 : 0)) * n;
     k.picnicDay = t; k.picnics = (k.picnics || 0) + 1; gain(got);
     confetti(25);
-    setTimeout(() => toast(`Picnic time! ${n > 1 ? `${list(k.pets.map((p) => esc(p.name)))} share` : `${esc(k.pets[0].name)} enjoys`} a basket of snacks on the blanket. +${got} ${ico('heart')}`, 4200), 600);
+    setTimeout(() => toast(`Picnic time! ${n > 1 ? `${list(k.pets.map((p) => esc(p.name)))} share` : `${esc(k.pets[0].name)} enjoys`} a basket of snacks on the blanket.${sunny ? ' Perfect picnic weather!' : ''} +${got} ${ico('heart')}`, 4200), 600);
     save();
   } else toast('Another little picnic, just because. The big daily picnic is back tomorrow!');
   setTimeout(() => { if (visible()) renderPark(); }, 15200);
@@ -429,6 +481,66 @@ function feedDucks() {
     save();
   }
   renderParkActions();
+}
+
+// ---------- weather in the scene ----------
+function weatherFX(wx) {
+  if (wx.id === 'rain') return `<div class="pk-cloud c1"></div><div class="pk-cloud c2"></div><div class="pk-rain">${Array.from({ length: 30 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 0.13) % 1).toFixed(2)}s"></i>`).join('')}</div>
+    <div class="pk-puddle" style="left:30%;top:86%"></div><div class="pk-puddle" style="left:66%;top:78%"></div><div class="pk-puddle sm" style="left:82%;top:95%"></div>`;
+  if (wx.id === 'snow') return '<div class="pk-cloud c1 snowy"></div><div class="pk-cloud c2 snowy"></div>';
+  if (wx.id === 'wind') {
+    const bits = { fall: ['🍂', '🍁'], spring: ['🌸', '🍃'], summer: ['🍃', '🌿'], winter: ['❄️', '🍃'] }[wx.sea];
+    return `<div class="pk-wind">${Array.from({ length: 10 }, (_, i) => `<i style="top:${10 + ((i * 41) % 80)}%;animation-delay:${(i * 0.7) % 5}s;animation-duration:${4 + (i % 3)}s">${bits[i % 2]}</i>`).join('')}</div><div class="pk-cloud c1 fast"></div>`;
+  }
+  return wx.sea === 'summer' ? '<div class="pk-haze"></div>' : '<div class="pk-cloud c2 wisp"></div>';
+}
+
+// The weather report: today in detail, and a peek at the next few days.
+function openWeather() {
+  const now = Date.now(); const wx = parkWeather(now); const a = WX_ACT[wx.id];
+  const SEA = { winter: 'Winter', spring: 'Spring', summer: 'Summer', fall: 'Fall' };
+  const perks = [`<b>${a.icon} ${a.name}:</b> your pets ${a.doing} (once a day, +1 ${ico('heart')} each).`];
+  if (wx.id === 'sunny') perks.push(`<b>🧺 Perfect picnic weather:</b> picnics give +1 extra ${ico('heart')} a pet.`);
+  if (wx.id === 'rain') perks.push('<b>☂️ Umbrellas out:</b> everyone has a little umbrella today.');
+  if (wx.id === 'snow') perks.push('<b>🧣 Bundled up:</b> everyone is wearing a cosy scarf.');
+  const days = [1, 2, 3].map((d) => { const t = now + d * DAY_MS; const f = parkWeather(t);
+    return `<div class="pk-fc"><small>${new Date(t).toLocaleDateString(undefined, { weekday: 'short' })}</small><span>${f.icon}</span><b>${f.temp}°F</b><small>${esc(f.name)}</small></div>`; }).join('');
+  const m = openModal(`<div class="pk-report"><div class="pk-report-top"><span class="pk-report-ico">${wx.icon}</span><div><div class="pk-report-day">${new Date(now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · ${SEA[wx.sea]}</div><h2>${esc(wx.name)}</h2><div class="pk-report-temp">${wx.temp}°F <small>high of ${wx.high}°F</small></div></div></div>
+    <p style="text-align:center">${esc(wx.line)}</p>
+    <div class="swatch-head">In the park today</div><div class="pk-perks">${perks.map((x) => `<p>${x}</p>`).join('')}</div>
+    <p class="hint" style="text-align:center">The patio garden has the same weather: ${{ sunny: 'sun-loving flowers may give an extra bloom', rain: 'flowers planted today grow faster', snow: 'flowers planted today grow faster', wind: 'cross-pollination is a little more likely' }[wx.id]}.</p>
+    <div class="swatch-head">Coming up</div><div class="pk-forecast">${days}</div>
+    <p class="hint" style="text-align:center">The park follows the real seasons: spring from March, summer from June, fall from September and winter from December.</p>
+    <div class="btns"><button class="pill go" id="wxOk">Lovely!</button></div></div>`);
+  m.querySelector('#wxOk').onclick = closeModal;
+}
+
+// Today's weather activity, once a day.
+function weatherPlay() {
+  if (needPets()) return;
+  const k = park(); const t = dayKey(); const wx = parkWeather(); const a = WX_ACT[wx.id];
+  const first = k.wxDay !== t;
+  const fx = $('#parkFx');
+  if (wx.id === 'wind') { const kite = document.createElement('div'); kite.className = 'pk-kite'; kite.textContent = '🪁'; fx.appendChild(kite); setTimeout(() => kite.remove(), 6000); }
+  if (wx.id === 'snow') for (let i = 0; i < 6; i++) { const b = document.createElement('div'); b.className = 'pk-snowball'; b.style.left = (15 + Math.random() * 70) + '%'; b.style.top = (68 + Math.random() * 24) + '%'; b.style.animationDelay = (i * 0.25) + 's'; fx.appendChild(b); setTimeout(() => b.remove(), 3200); }
+  walkers.forEach((w, i) => {
+    wake(w); w.busy = Date.now() + 5000;
+    const [x, y] = wx.id === 'rain' ? rand([[30, 86], [66, 78], [82, 95]]) : wx.id === 'sunny' ? [16 + ((i * 17) % 70), 90 + (i % 3) * 3] : [15 + Math.random() * 70, 68 + Math.random() * 26];
+    setTimeout(() => moveTo(w, x + (Math.random() * 6 - 3), Math.min(98, y)), i * 200);
+    setTimeout(() => { joy(w, first ? 1 : 0); if (wx.id === 'rain') splash(x, y); }, 2500 + i * 200);
+  });
+  play('yay');
+  if (first) {
+    k.wxDay = t; gain(walkers.length);
+    setTimeout(() => toast(`${a.icon} Your pets ${a.doing}! +${walkers.length} ${ico('heart')}`, 3600), 800);
+    save();
+  }
+  renderParkActions();
+}
+function splash(x, y) {
+  const fx = $('#parkFx'); if (!fx) return;
+  const s = document.createElement('div'); s.className = 'pk-splash'; s.style.left = x + '%'; s.style.top = y + '%'; s.textContent = '💦';
+  fx.appendChild(s); setTimeout(() => s.remove(), 900);
 }
 
 // ---------- a pet's card ----------
@@ -572,7 +684,7 @@ export function renderParkPanel() {
     html += PARK_UPS.map((u) => { const l = k.up[u.id] || 0; const c = upCost(u, l);
       return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}${l < u.max ? ` &rarr; ${esc(u.what(l + 1))}` : ''}</div></div>
         ${l >= u.max ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-pkup="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
-    html += `<p class="hint">The park changes with the seasons and the time of day. ${{ winter: 'Right now it is winter: look out for the snowman!', spring: 'Right now it is spring: the trees are in blossom.', summer: 'Right now it is summer: sunflowers everywhere.', autumn: 'Right now it is autumn: there is a big pile of leaves.' }[season()]}</p>`;
+    html += `<p class="hint">The park changes with the seasons and the time of day. ${{ winter: 'Right now it is winter: look out for the snowman!', spring: 'Right now it is spring: the trees are in blossom.', summer: 'Right now it is summer: sunflowers everywhere.', fall: 'Right now it is fall: there is a big pile of leaves.' }[season()]}</p>`;
   }
   $('#parkPanel').innerHTML = html;
   fillIcons($('#parkPanel'));
@@ -601,7 +713,7 @@ function pokeSeasonal() {
   const w = walkers.length ? rand(walkers) : null;
   if (w) { wake(w); w.busy = Date.now() + 3500; moveTo(w, SPOT.seasonal[0] - 6, SPOT.seasonal[1] + 4); setTimeout(() => joy(w), 2400); }
   const name = w ? esc(w.pp.name) : 'Somebody';
-  toast({ winter: `${name} gives the snowman a sniff and gets a snowy nose!`, autumn: `${name} leaps into the leaf pile. Crunch crunch!`, spring: `${name} sniffs the tulips and sneezes. Bless you!`, summer: `${name} naps in the shade of the sunflowers.` }[sea]);
+  toast({ winter: `${name} gives the snowman a sniff and gets a snowy nose!`, fall: `${name} leaps into the leaf pile. Crunch crunch!`, spring: `${name} sniffs the tulips and sneezes. Bless you!`, summer: `${name} naps in the shade of the sunflowers.` }[sea]);
   const el = $('.pk-seasonal'); if (el) { el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }
   play('tap');
 }
@@ -623,7 +735,7 @@ export function bindPark() {
   $$('#parkTabs .tab').forEach((t) => t.addEventListener('click', () => { tab = t.dataset.pktab; renderParkPanel(); $('#parkPanel').scrollTop = 0; }));
   $('#parkActions').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pk]'); if (!b) return;
-    ({ fetch: throwBall, picnic, bubbles: blowBubbles, ducks: feedDucks })[b.dataset.pk]();
+    ({ weather: weatherPlay, fetch: throwBall, picnic, bubbles: blowBubbles, ducks: feedDucks })[b.dataset.pk]();
   });
   const sc = $('#parkScene');
   sc.addEventListener('pointerdown', (e) => {
@@ -632,6 +744,7 @@ export function bindPark() {
     if (selectedBed) { selectedBed = null; renderBeds(); }
   });
   sc.addEventListener('click', (e) => {
+    if (e.target.closest('#parkWx')) { openWeather(); return; }
     if (e.target.closest('#pkBasket')) { emptyBasket(); return; }
     if (e.target.closest('.pk-seasonal')) { pokeSeasonal(); return; }
     if (e.target.closest('.pk-pond') && has('pond')) { feedDucks(); return; }
