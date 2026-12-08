@@ -4,17 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081644';
-import { COWS } from './data.js?v=202612081644';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081644';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081644';
-import { FURNITURE } from './data.js?v=202612081644';
-import { F2 } from './furniture2.js?v=202612081644';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081644';
-import { cowSVG } from './art.js?v=202612081644';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081644';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081644';
-import { play } from './audio.js?v=202612081644';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081658';
+import { COWS } from './data.js?v=202612081658';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081658';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081658';
+import { FURNITURE } from './data.js?v=202612081658';
+import { F2 } from './furniture2.js?v=202612081658';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081658';
+import { cowSVG } from './art.js?v=202612081658';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081658';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081658';
+import { play } from './audio.js?v=202612081658';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -499,7 +499,7 @@ export function awayMessage(list) {
 // A theme changes the walls, floor, kennels, lighting and sign together. Once a theme is owned,
 // its wall, floor and sign can be mixed with pieces from other owned themes.
 // Every theme after the free Cosy Cottage costs the same, so you can pick the one you like best.
-export const THEME_PRICE = 5000;
+export const THEME_PRICE = 2000;
 export const PS_THEMES = [
   { id: 'cottage', name: 'Cosy Cottage', price: 0, what: 'Wood, gingham and warm lamps', deco: '🧺 🕯️' },
   { id: 'meadow', name: 'Sunny Meadow', price: THEME_PRICE, what: 'Pastel greens, picket fences and sunflowers', deco: '🌻 🦋' },
@@ -507,6 +507,8 @@ export const PS_THEMES = [
   { id: 'moon', name: 'Midnight Moon', price: THEME_PRICE, what: 'Lanterns, deep purples and fairy lights', deco: '🏮 🌙' },
   { id: 'cowprint', name: 'Cow-print Chic', price: THEME_PRICE, what: 'Playful cow print, pink and proud', deco: '🐄 🎀' },
   { id: 'goth', name: 'Gothic Romance', price: THEME_PRICE, what: 'Black lace, velvet roses, candles and bats', deco: '🦇 🥀' },
+  { id: 'seaside', name: 'Seaside Cove', price: THEME_PRICE, what: 'Beach-hut stripes, sandy boards and shells', deco: '🐚 ⚓' },
+  { id: 'berry', name: 'Strawberry Patch', price: THEME_PRICE, what: 'Berry red, cream gingham and little blossoms', deco: '🍓 🌼' },
 ];
 const themeById = (id) => PS_THEMES.find((t) => t.id === id) || PS_THEMES[0];
 export function buyTheme(id) {
@@ -524,13 +526,15 @@ export function buyTheme(id) {
 }
 // Free looks for the room: furniture layout and kennel style.
 export const PS_LAYOUTS = [
-  { id: 'classic', name: 'Simple', what: 'Just the theme, nice and tidy' },
-  { id: 'boutique', name: 'Boutique', what: 'Shop window, treat shelf and a round rug' },
-  { id: 'den', name: 'Cosy den', what: 'Curtains, pet photos, a hanging plant and a braided rug' },
-  { id: 'playroom', name: 'Playroom', what: 'Cat tree, bunting, toy box and a paw rug' },
+  { id: 'classic', name: 'Simple', what: 'Just the theme and a trail of paw prints' },
+  { id: 'supplies', name: 'Pet supplies', what: 'A pegboard of leads and collars, plus food bags and bowls' },
+  { id: 'rescue', name: 'Rescue corner', what: 'An "Adopt me!" board, paw bunting and a toy basket' },
+  { id: 'aquarium', name: 'Fish & feathers', what: 'A bubbling fish tank, a birdcage and a hamster home' },
+  { id: 'grooming', name: 'Grooming nook', what: 'A bubbly tub, shampoo shelf and fluffy towels' },
 ];
 export const PS_KENNELS = [
-  { id: 'house', name: 'Little houses' }, { id: 'pod', name: 'Bed pods' }, { id: 'suite', name: 'Boutique suites' },
+  { id: 'house', name: 'Little houses' }, { id: 'kennel', name: 'Rescue kennels' },
+  { id: 'hutch', name: 'Hutches' }, { id: 'crate', name: 'Cosy crates' },
 ];
 export function setLook(kind, id) {
   const p = G.state.pshop;

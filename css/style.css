@@ -1564,8 +1564,22 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-furn-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .ps-furn { position: absolute; }
 .ps-furn svg { width: 100%; display: block; }
-.ps-desk { background: none !important; border: 0 !important; }
+.ps-desk { background: none !important; border: 0 !important; top: 76% !important; height: 24% !important; width: 26% !important; }
 .ps-desk svg { width: 100%; height: 100%; display: block; }
+.ps-count { top: 66%; left: 3%; }
+/* Seaside Cove */
+.pw-seaside .wall, .fs-swatch.pw-seaside { background: repeating-linear-gradient(90deg, #dff3fb 0 18px, #fdf6e3 18px 36px); }
+.pw-seaside .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: radial-gradient(circle at 50% 100%, #4fa3c9 6px, transparent 6.5px) 0 0 / 18px 14px repeat-x; opacity: .7; }
+.pf-seaside .floor, .fs-swatch.pf-seaside, .ps-sw-floor.pf-seaside { background: repeating-linear-gradient(90deg, #f1d9a8 0 28px, #e8cb92 28px 30px); }
+.psg-seaside { background: #fdf6e3; color: #2f7fa3; border-color: #4fa3c9; }
+.ps-sw-sign.psg-bg-seaside { background: #dff3fb; }
+.pth-seaside .ps-light { background: radial-gradient(circle at 50% 0%, rgba(190,235,255,.4), transparent 55%); }
+/* Strawberry Patch */
+.pw-berry .wall, .fs-swatch.pw-berry { background: radial-gradient(circle at 50% 50%, #e8505b 3px, transparent 3.5px) 0 0 / 30px 30px, linear-gradient(rgba(232,80,91,.12) 50%, transparent 0) 0 0 / 16px 16px, linear-gradient(90deg, rgba(232,80,91,.12) 50%, transparent 0) 0 0 / 16px 16px, #fff3ec; }
+.pf-berry .floor, .fs-swatch.pf-berry, .ps-sw-floor.pf-berry { background: conic-gradient(#f6c1b8 25%, #fff3ec 0 50%, #f6c1b8 0 75%, #fff3ec 0) 0 0 / 30px 30px; }
+.psg-berry { background: #fff3ec; color: #b83a48; border-color: #e8505b; }
+.ps-sw-sign.psg-bg-berry { background: #ffe0dc; }
+.pth-berry .ps-light { background: radial-gradient(circle at 25% 10%, rgba(255,200,200,.35), transparent 45%); }
 .ps-lay, .ps-ken { height: 60px; overflow: hidden; }
 .ps-lay .ps-furn svg { width: 100%; }
 .ps-ken svg { position: absolute; left: 50%; bottom: 4px; width: 46%; transform: translateX(-50%); }
