@@ -315,41 +315,6 @@ export function cloudPrompt() {
 }
 
 // ---------- welcome back ----------
-export function welcomeBack(awaySecs) {
-  const s = G.state;
-  const c = s.churn;
-  const books = Math.floor(c.books);
-  const gift = awaySecs >= 7 * 86400 ? giveGift() : null;
-  openModal(`
-    <div class="hero">${cowSVG(COWS[Math.floor(Math.random() * Math.min(COWS.length, 2))], 'happy')}</div>
-    <h2>Welcome back!</h2>
-    <p style="text-align:center">While you were away for ${duration(awaySecs)}, <b>${books.toLocaleString()} ${books === 1 ? 'cow' : 'cows'}</b> bought books at The Dairy Tale.</p>
-    <div class="away-total"><div class="lbl">Waiting in your Milk Churn</div><div class="amt">${ico('coin')} ${money(c.money)}</div>
-      <div class="sub">${books.toLocaleString()} books sold &middot; ${ico('heart')} ${c.hearts} hearts</div></div>
-    <p class="small" style="text-align:center">Tap the <b>Milk Churn</b> in the shop to collect it.</p>
-    ${c.secs >= E.TUNING.churnCapSeconds - 1 ? '<p class="small" style="text-align:center">The Milk Churn was full, so it stopped filling. Collect every 12 hours to keep the money flowing.</p>' : ''}
-    ${gift ? `<p style="text-align:center">You were missed! A gift box is waiting: <b>${esc(gift.name)}</b> is in your apartment Storage.</p>` : ''}
-    ${s.curious.waiting ? '<p class="small" style="text-align:center">A Curious Cow is waiting by the door for a book recommendation.</p>' : ''}
-    <div class="btns"><button class="pill go" id="collect">Back to the shop</button></div>`, { dismissable: false });
-  // Collecting is done by tapping the churn itself, so this just closes and points at it.
-  $('#collect').onclick = () => {
-    closeModal();
-    const cs = $('#churnScene');
-    if (cs) { cs.classList.remove('gulp'); void cs.offsetWidth; cs.classList.add('gulp'); }
-  };
-}
-
-function giveGift() {
-  const a = G.state.apartment;
-  const options = FURNITURE.filter((f) => !f.starter && !(a.owned[f.id] > 0));
-  const list = options.length ? options : FURNITURE.filter((f) => !f.starter);
-  const pick = list[Math.floor(Math.random() * list.length)];
-  if (!pick) return null;
-  a.owned[pick.id] = (a.owned[pick.id] || 0) + 1;
-  save();
-  return pick;
-}
-
 // ---------- gentle reminders ----------
 let playSeconds = 0;
 export function tickReminders(dt) {

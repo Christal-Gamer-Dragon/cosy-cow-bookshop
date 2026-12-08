@@ -63,6 +63,15 @@ function fillBasket(now = Date.now()) {
   if (k.pets.length) k.basket = Math.min(basketCapAt(l), (k.basket || 0) + (k.pets.length * dt) / (basketMinsAt(l) * 60000));
 }
 export const basketHearts = () => { fillBasket(); return Math.floor(park().basket); };
+// Empty the basket quietly (the welcome-back letter's Collect all). Returns the hearts.
+export function takeBasket() {
+  fillBasket();
+  const k = park(); const n = Math.floor(k.basket || 0);
+  if (!n) return 0;
+  k.basket -= n; G.state.hearts += n;
+  save(); changed('hearts'); changed('park');
+  return n;
+}
 function emptyBasket() {
   fillBasket();
   const k = park(); const n = Math.floor(k.basket);

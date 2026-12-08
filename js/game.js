@@ -75,7 +75,7 @@ export function sale(shelfId, extraTip = 0) {
   if (Math.random() < E.secondBookChance(s)) { amount *= 2; books = 2; }
   amount += extraTip;
   // Every sale's money goes into the Milk Churn. Tap the churn to collect it as coins.
-  // Shop sales always fit; the 12-hour limit only stops the away-time filling.
+  // Shop sales always fit; the churn's time limit only stops the away-time filling.
   s.churn.money += amount;
   s.totals.sales += books;
   s.totals.cows += 1;
@@ -190,8 +190,8 @@ export function buyUpgrade(id) {
 }
 
 // Catch the Milk Churn up after time away (or a long pause).
-export function catchUp(seconds) {
-  return E.fillChurn(G.state, seconds);
+export function catchUp(seconds, away = true) {
+  return E.fillChurn(G.state, seconds, away);
 }
 
 export function collectChurn() {

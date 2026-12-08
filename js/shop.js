@@ -563,7 +563,7 @@ function finishRecommendation(cow, id) {
 // ---------- churn ----------
 export function renderChurn() {
   const c = G.state.churn;
-  const frac = Math.min(1, c.secs / E.TUNING.churnCapSeconds);
+  const frac = Math.min(1, c.secs / E.churnCap(G.state));
   const full = frac >= 0.999;
   const look = CHURNS[G.state.shopLook.churn] ? G.state.shopLook.churn : 'happy';
   const shown = c.money >= 1 ? Math.max(0.08, frac) : frac;
@@ -577,7 +577,7 @@ export function renderChurn() {
 
 export function doCollect() {
   const got = collectChurn();
-  if (!got) { toast('The Milk Churn is still filling. Every book sale goes in here, and it keeps filling while you are away (up to 12 hours).'); return; }
+  if (!got) { toast(`The Milk Churn is still filling. Every book sale goes in here, and it keeps filling while you are away (up to ${E.churnCapHours(G.state)} hours).`); return; }
   floater(32, 70, `+${money(got.money)}`);
   if (got.hearts) setTimeout(() => floater(36, 62, `+${got.hearts} ${ico('heart')}`, 'heart'), 300);
   toast(`Collected ${money(got.money)}${got.hearts ? ` and ${got.hearts} hearts` : ''} from the Milk Churn.`);

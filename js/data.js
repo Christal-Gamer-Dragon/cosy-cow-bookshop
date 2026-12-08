@@ -193,7 +193,7 @@ export const UPGRADES = [
   { id: 'nook', name: 'Reading Nook', what: 'A comfy armchair, a reading lamp, then a rug and cushion', per: 0.05, costs: [700, 2500, 7750], max: 3, old: 5,
     fx: (l) => (l ? `${l * 5}% of cows buy 2 books` : 'Cows buy 1 book') },
   { id: 'churn', name: 'Creamier Churn', what: 'A prize ribbon, a milk crate, then sparkles', per: 0.15, costs: [900, 3000, 9500], max: 3, old: 5,
-    fx: (l) => (l ? `Away sales +${l * 15}%` : 'Away sales at the normal pace') },
+    fx: (l) => (l ? `Away sales +${l * 15}%, churn holds ${12 + l * 4} hours` : 'Churn holds 12 hours of away sales') },
   { id: 'storytime', name: 'Storytime Hour', what: 'A storybook easel, then bunting, then a pile of picture books', per: 1, costs: [1500, 4750, 15000], max: 3, old: 5,
     fx: (l) => (l ? `${2 + l * 2} cows every ${12 - l * 2} min` : 'No storytime yet') },
   { id: 'fireplace', name: 'Cosy Fireplace', what: 'A crackling fireplace, then a garland, then a log basket', per: 0.05, costs: [1800, 6000, 18000], max: 3, old: 10, from: 'cocoa',
