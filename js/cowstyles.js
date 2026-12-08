@@ -1,7 +1,7 @@
 // Alternative cow looks. Each style draws into the same 100 x 112 box as the original cow,
 // so any of them can drop straight into the shop.
-import { accessoryAt } from './art.js?v=202612081708';
-import { marigoldFlower as mari } from './spirits.js?v=202612081708';
+import { accessoryAt } from './art.js?v=202612081730';
+import { marigoldFlower as mari } from './spirits.js?v=202612081730';
 
 const OUT = '#6b4a3f';
 let uid = 0;

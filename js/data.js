@@ -1,20 +1,20 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612081708';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612081708';
-import { TV_ROOM } from './axolotl.js?v=202612081708';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612081708';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612081708';
-import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612081708';
-import { applyTags } from './furntags.js?v=202612081708';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612081708';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612081708';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612081708';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612081708';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612081708';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612081708';
-import { BEDS } from './beds.js?v=202612081708';
-import { PET_BEDS } from './pets.js?v=202612081708';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612081708';
-import { WINDOWS3 } from './windows3.js?v=202612081708';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612081730';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612081730';
+import { TV_ROOM } from './axolotl.js?v=202612081730';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612081730';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612081730';
+import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612081730';
+import { applyTags } from './furntags.js?v=202612081730';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612081730';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612081730';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612081730';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612081730';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612081730';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612081730';
+import { BEDS } from './beds.js?v=202612081730';
+import { PET_BEDS } from './pets.js?v=202612081730';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612081730';
+import { WINDOWS3 } from './windows3.js?v=202612081730';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -110,6 +110,37 @@ export const BOOKS = [
     blurb: 'The smallest calf in the herd trains all summer for the County Field Day relay, and learns that teamwork beats speed.' },
   { id: 'poems', title: 'Moo-ving Poems', genre: 'Poetry', cover: '#c9a8f0',
     blurb: 'Short, gentle poems about sunrises, rainy barns and best friends, perfect for reading one at a time with a cup of tea.' },
+  // New for the Curious Cow redesign (marked NEW until you peek at them).
+  { id: 'pride', title: 'Pride and Pasture', genre: 'Romance', cover: '#e88fb8', added: 2,
+    blurb: 'Five sisters, one very proud bull, and a whole season of countryside dances where nobody says what they really mean.' },
+  { id: 'hungry', title: 'The Very Hungry Heifer', genre: 'Picture book', cover: '#8fd07a', added: 2,
+    blurb: 'On Monday she ate one apple. On Tuesday, two pears. By Sunday she has a tummy ache and a lovely new spotty coat.' },
+  { id: 'eighty', title: 'Around the World in Eighty Hays', genre: 'Travel', cover: '#5fb7c9', added: 2,
+    blurb: 'A fancy cow bets she can float around the whole world in a hot-air balloon before her eighty bales of hay run out.' },
+  { id: 'alice', title: 'Alice in Udderland', genre: 'Fantasy', cover: '#b59ce6', added: 2,
+    blurb: 'A curious calf falls down a rabbit hole into a topsy-turvy land of talking teapots, grinning cats and very silly rules.' },
+  { id: 'hound', title: 'The Hound of the Haystacks', genre: 'Mystery', cover: '#5b6a8f', added: 2,
+    blurb: 'Something howls in the haystacks every foggy night. Detective Moolock Holmes and her loyal sheepdog sniff out the truth.' },
+  { id: 'heifers', title: 'Little Heifers', genre: 'Family', cover: '#f0a58a', added: 2,
+    blurb: 'Four sisters grow up on an old farm long ago, sharing one warm stall, a lot of squabbles and even more love.' },
+  { id: 'jurassic', title: 'Jurassic Farm', genre: 'Dinosaurs', cover: '#6fae5b', added: 2,
+    blurb: 'Real dinosaur facts, told by a cow who swears the chickens are their great-great-great grandchildren. She is right!' },
+  { id: 'wind', title: 'The Wind in the Meadows', genre: 'Friendship', cover: '#9ccf8f', added: 2,
+    blurb: 'A cow, a mole, a toad and a badger mess about in boats on the river and always, always make time for picnics.' },
+  { id: 'clover', title: 'The Secret Clover Patch', genre: 'Gardening', cover: '#4fbf7a', added: 2,
+    blurb: 'A shy calf finds a locked, forgotten garden behind the barn and brings it back to life, one little seed at a time.' },
+  { id: 'cheese', title: 'Trea-cheese Island', genre: 'Pirates', cover: '#e0a63a', added: 2,
+    blurb: 'An old map, a parrot who only says "moo" and a ship full of pirate cows hunting for a chest of legendary cheese.' },
+  { id: 'knit', title: 'Knit One, Moo Two', genre: 'Crafts', cover: '#f2a7c3', added: 2,
+    blurb: 'Easy knitting patterns for scarves, tail warmers and bobble hats, in every colour of the rainbow.' },
+  { id: 'chairs', title: 'Moo-sical Chairs', genre: 'Music', cover: '#ff9f6e', added: 2,
+    blurb: 'The barnyard band has one big show to play and only six chairs for seven very loud musicians. A toe-tapping giggle.' },
+  { id: 'moon', title: 'One Small Step for Cow', genre: 'Space history', cover: '#2f3b74', added: 2,
+    blurb: 'The true-ish story of the very first cow to jump over the moon, back in the old days of rockets and big dreams.' },
+  { id: 'tea', title: 'The Cow Who Came to Tea', genre: 'Bedtime', cover: '#f7c6d9', added: 2,
+    blurb: 'A cow knocks on the door at teatime and eats every bun in the house. A sleepy, giggly read for little ones.' },
+  { id: 'jokes', title: 'Holy Cow! 101 Barn Jokes', genre: 'Jokes', cover: '#ffd84a', added: 2,
+    blurb: 'What do you call a cow with no legs? Ground beef! One hundred more groan-worthy jokes, each one quick to read.' },
 ];
 
 // Each request: what the cow says, the perfect book, and close books.
