@@ -1,16 +1,16 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612081848';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612081848';
-import { furnitureSVG } from './art.js?v=202612081848';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612081848';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612081848';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612081848';
-import { play } from './audio.js?v=202612081848';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081848';
-import { floralOpen } from './floral.js?v=202612081848';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612081848';
-import { fromApartment } from './park.js?v=202612081848';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612081848';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612081853';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612081853';
+import { furnitureSVG } from './art.js?v=202612081853';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612081853';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612081853';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612081853';
+import { play } from './audio.js?v=202612081853';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081853';
+import { floralOpen } from './floral.js?v=202612081853';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612081853';
+import { fromApartment, toApartment, park } from './park.js?v=202612081853';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612081853';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -232,6 +232,7 @@ function gridHTML() {
   const pets = myPets();
   const pet = pets[0] && pets[0].p;
   let html = `<p class="hint">Pick a collection to shop. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p><div class="set-grid">`;
+  html += `<button class="set-card pets" data-view="supplies"><div class="set-thumb">${treatSVG('honey-cookie')}</div><b>Pet supplies</b><span class="set-prog">Treats · you have ${Object.values(s.pet.treats).reduce((x, y) => x + y, 0)}</span></button>`;
   html += `<button class="set-card pets" data-view="pets"><span class="badge-new">New!</span><div class="set-thumb">${petSVG(pet || PETS.find((p) => p.id === 'cat-calico'))}</div><b>Pets</b><span class="set-prog">${pets.length ? pets.map((x) => `${esc(x.st.name)} ${fedToday(x.kind)}/${FEEDS_PER_DAY}`).join(' · ') + ' treats' : 'Adopt a friend'}</span></button>`;
   { const sp = spiritState(); const sh = SPIRITS.find((x) => x.id === sp.shown) || SPIRITS.find((x) => x.id === 'puffscale');
     html += `<button class="set-card spirits" data-view="spirits"><span class="badge-new">New!</span><div class="set-thumb">${spiritSVG(sh)}</div><b>Spirits</b><span class="set-prog">${sp.owned.length} of ${SPIRITS.length} collected${(() => { const r = SPIRITS.filter((x) => SPIRIT_GOALS[x.id] && !sp.owned.includes(x.id) && spiritReady(s, x.id)).length; return r ? ` · ${r} ready!` : ''; })()}</span></button>`; }
@@ -274,17 +275,29 @@ function petsHTML() {
     html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(PETS.find((p) => p.kind === (need || 'dog')))}</div><div><h3>Adopt ${need === 'axolotl' ? 'an axolotl' : `a ${need || 'pet'}`}</h3><div class="sub">You can have one dog, one cat and one axolotl. Adopting is free in the <b>Pets</b> tab of your apartment.</div></div></div>
       <button class="pill go wide-btn" data-gopets="1">Go to the Pets tab</button>`;
   }
-  html += `<div class="section-title">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div>`;
-  html += TREATS.map((t) => `<div class="row cat-item"><div class="thumb">${treatSVG(t.id)}</div>
-    <div class="grow"><div class="name">${esc(t.name)}</div><div class="sub">Gives +${t.hearts} hearts · You have ${s.pet.treats[t.id] || 0}</div></div>
-    <button class="buy" data-treat="${t.id}" ${s.money < t.coins ? 'disabled' : ''}>${ico('coin')} ${t.coins}</button></div>`).join('');
+  html += treatsHTML();
   html += `<div class="section-title">Pet beds</div><p class="hint">Place a pet bed and your pet will curl up for naps.</p>`;
   html += groupItems({ id: 'petbeds', group: true }).map(itemRow).join('');
   return html;
 }
 
+function treatsHTML() {
+  const s = G.state;
+  let html = '';
+  html += `<div class="section-title">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div>`;
+  html += TREATS.map((t) => `<div class="row cat-item"><div class="thumb">${treatSVG(t.id)}</div>
+    <div class="grow"><div class="name">${esc(t.name)}</div><div class="sub">Gives +${t.hearts} hearts · You have ${s.pet.treats[t.id] || 0}</div></div>
+    <button class="buy" data-treat="${t.id}" ${s.money < t.coins ? 'disabled' : ''}>${ico('coin')} ${t.coins}</button></div>`).join('');
+  return html;
+}
+// Pet supplies: just the treats, so they are easy to find.
+function suppliesHTML() {
+  return `<button class="pill small back-btn" data-view="grid">‹ All collections</button><p class="hint">Treats for all your pets, wherever they are. Each pet upstairs can have 3 a day for hearts. Tap a pet in the room to give one.</p>${treatsHTML()}`;
+}
+
 function catalogHTML() {
   if (shopView === 'pets') return petsHTML();
+  if (shopView === 'supplies') return suppliesHTML();
   if (shopView === 'spirits') return spiritsHTML();
   if (shopView !== 'grid') return setHTML(shopView);
   return gridHTML();
@@ -341,6 +354,8 @@ export function openFurnitureShop(view) {
   };
 }
 
+// A pet of this kind that's out at the park (one that came from the apartment first).
+const atPark = (kind) => { const ps = park().pets.filter((x) => (PETS.find((p) => p.id === x.id) || {}).kind === kind); return ps.find((x) => x.from === 'apt') || ps[0] || null; };
 function petPanelHTML() {
   const s = G.state;
   const pets = myPets();
@@ -352,12 +367,17 @@ function petPanelHTML() {
       html += `<div class="pet-slot"><div class="pet-slot-art">${petSVG(x.p)}</div><div class="grow"><b>${esc(x.st.name)}</b><div class="sub">${esc(x.p.name)}</div>
         <div class="pet-meals small">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < done ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div></div>
         <div class="pet-slot-btns"><button class="pill small go" data-petfeed="${k}" ${feedsLeft(k) ? '' : 'disabled'}>${feedsLeft(k) ? 'Feed' : 'Full'}</button><button class="pill small" data-petrename="${k}">Rename</button><button class="pill small" data-petpark="${k}">To park</button></div></div>`;
+    } else if (atPark(k)) {
+      // This pet is out playing in the park: show them, with a way to bring them home.
+      const pp = atPark(k);
+      html += `<div class="pet-slot park"><div class="pet-slot-art">${petSVG(PETS.find((p) => p.id === pp.id) || PETS.find((p) => p.kind === k))}</div><div class="grow"><b>${esc(pp.name)}</b><div class="sub">🌳 Playing at the park</div></div>
+        <div class="pet-slot-btns"><button class="pill small go" data-pethome="${pp.uid}">Bring home</button><button class="pill small" data-gopark="1">Visit park</button></div></div>`;
     } else {
       html += `<div class="pet-slot empty"><div class="pet-slot-art">${petSVG(PETS.find((p) => p.kind === k))}</div><div class="grow"><b>No ${k === 'ambulance' ? 'ambulance buddy' : k} yet</b><div class="sub">You can have one dog, one cat and one axolotl.</div></div>
         <div class="pet-slot-btns"><button class="pill small go" data-adoptcta="1">Adopt ${an(k)}</button></div></div>`;
     }
   }
-  html += `<div class="section-title">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div><div class="treat-shop">`;
+  html += `<div class="section-title" id="aptTreats">Treats <span class="coin-note">(cost coins, you have ${money(s.money)})</span></div><div class="treat-shop">`;
   html += TREATS.map((t) => `<button class="treat-buy" data-treat="${t.id}" ${s.money < t.coins ? 'disabled' : ''}><div class="treat-art">${treatSVG(t.id)}</div><b>${esc(t.name)}</b><span>+${t.hearts} ${ico('heart')} · have ${s.pet.treats[t.id] || 0}</span><span class="price">${ico('coin')} ${t.coins}</span></button>`).join('');
   html += `</div><button class="pill wide-btn" data-petshop="1">Shop pet beds</button></div>`;
   return html;
@@ -421,6 +441,8 @@ export function bindApartment() {
     if (b.dataset.petfeed) { openPetMenu(b.dataset.petfeed, openFurnitureShop); return; }
     if (b.dataset.petrename) { renamePet(b.dataset.petrename, () => { closeModal(); renderAptPanel(); }); return; }
     if (b.dataset.petshop) { openFurnitureShop('pets'); return; }
+    if (b.dataset.pethome) { const pp = park().pets.find((x) => x.uid === +b.dataset.pethome); if (pp && toApartment(pp.uid)) toast(`${esc(pp.name)} came home from the park!`); return; }
+    if (b.dataset.gopark) { $('#toPark').click(); return; }
     if (b.dataset.petpark) { const n = G.state.pets[b.dataset.petpark].name; if (fromApartment(b.dataset.petpark)) toast(`${esc(n)} bounded out to the park! Tap the › arrow to visit.`); return; }
     if (b.dataset.treat) {
       const t = TREATS.find((x) => x.id === b.dataset.treat);

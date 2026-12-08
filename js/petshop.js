@@ -4,17 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081848';
-import { COWS } from './data.js?v=202612081848';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081848';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081848';
-import { FURNITURE } from './data.js?v=202612081848';
-import { F2 } from './furniture2.js?v=202612081848';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081848';
-import { cowSVG } from './art.js?v=202612081848';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081848';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081848';
-import { play } from './audio.js?v=202612081848';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081853';
+import { COWS } from './data.js?v=202612081853';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081853';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081853';
+import { FURNITURE } from './data.js?v=202612081853';
+import { F2 } from './furniture2.js?v=202612081853';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612081853';
+import { cowSVG } from './art.js?v=202612081853';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081853';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081853';
+import { play } from './audio.js?v=202612081853';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -653,6 +653,11 @@ export function renderPetPanel() {
     html += `<p class="hint">Residents live in the Pet Shop for good. Each one makes Flower Shop customers tip a little more (+1%, up to +5%). Move one upstairs and it lives in your apartment instead. If a pet of that kind already lives there, they swap places.</p>`;
     html += res.length ? res.map((x) => petCard(s, x, now)).join('') : `<div class="fs-emptybox"><div class="fs-empty-emoji">🏡</div><b>No residents yet.</b><p>Tap <b>Keep</b> on a pet in the Adopt tab to give them a forever home here.</p></div>`;
     html += galleryHTML(s, true);
+  } else if (tab === 'supplies') {
+    // Pet supplies: treats for every pet, wherever they live (apartment, Pet Shop or park).
+    html += `<p class="hint">Treats for all your pets. Give them in the apartment (3 a day each, for hearts) or try them on Pet Shop pets to find a favourite. You have ${money(s.money)}.</p><div class="treat-shop">`;
+    html += TREATS.map((t) => `<button class="treat-buy" data-pstreat="${t.id}" data-cost="${t.coins}" ${s.money < t.coins ? 'disabled' : ''}><div class="treat-art">${treatSVG(t.id)}</div><b>${esc(t.name)}</b><span>+${t.hearts} ${ico('heart')} · have ${s.pet.treats[t.id] || 0}</span><span class="price">${ico('coin')} ${t.coins}</span></button>`).join('');
+    html += `</div>`;
   } else if (tab === 'upgrades') {
     html += PS_UPS.map((u) => { const l = psLvl(s, u.id); const c = psCost(u, l);
       return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}${l < u.max ? ` &rarr; ${esc(u.what(l + 1))}` : ''}</div></div>
@@ -772,6 +777,7 @@ export function bindPetShop() {
     else if (d.psup) askMoveUp(+d.psup);
     else if (d.psvisit) openPetCard(+d.psvisit);
     else if (d.psbuy) { if (buyPsUp(d.psbuy)) toast('Upgraded!'); }
+    else if (d.pstreat) { const t = TREATS.find((x) => x.id === d.pstreat); if (t && buyTreat(t.id)) { toast(`Bought a ${esc(t.name.toLowerCase())}. You have ${G.state.pet.treats[t.id]}.`); renderPetPanel(); } }
     else if (d.pstheme) buyTheme(d.pstheme);
     else if (d.pspiece) setPiece(d.pspiece, d.id);
     else if (d.pslook) setLook(d.pslook, d.id);
