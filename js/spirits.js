@@ -1,5 +1,5 @@
 // Spirit plushies: fuzzy stitched friends that sit on a display pedestal in the apartment.
-import { MOVES } from './spiritmoves.js?v=202612081356';
+import { MOVES } from './spiritmoves.js?v=202612081401';
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const twinkle = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -181,11 +181,11 @@ export const SPIRIT_GOALS = {
   grumbo: { goal: 'Make 20 perfect book picks', prog: (s) => [n(s.totals.perfect), 20] },
   moonmilk: { goal: 'Reach day 10 in Coffee Rush', prog: (s) => [Math.max(0, n(s.games && s.games.cafe && s.games.cafe.day) - 1), 9] },
   duskwing: { goal: 'Earn 10 stickers', prog: (s) => [Object.keys(s.stickers || {}).length, 10] },
-  puffscale: { goal: 'Sell 2,000 books', prog: (s) => [n(s.totals.sales), 2000] },
+  puffscale: { goal: 'Sell 1,000 books', prog: (s) => [n(s.totals.sales), 1000] },
   marigold: { goal: 'Meet the Marigold Cow', prog: (s) => [s.cowsMet && s.cowsMet.marigold ? 1 : 0, 1] },
   weewoo: { goal: 'Meet the Wee-Woo Cow', prog: (s) => [s.cowsMet && s.cowsMet.weewoo ? 1 : 0, 1] },
-  petalbelle: { goal: 'Earn the Bloom tycoon sticker (sell 2,000 flowers)', prog: (s) => [n(s.fshop && s.fshop.sold), 2000] },
-  hexie: { goal: 'Serve 1,000 cows', prog: (s) => [n(s.totals.cows), 1000] },
+  petalbelle: { goal: 'Sell 100 flowers in the Flower Shop', prog: (s) => [n(s.fshop && s.fshop.sold), 100] },
+  hexie: { goal: 'Serve 500 cows', prog: (s) => [n(s.totals.cows), 500] },
 };
 export const spiritReady = (s, id) => { const g = SPIRIT_GOALS[id]; if (!g) return true; const [a, b] = g.prog(s); return a >= b; };
 
