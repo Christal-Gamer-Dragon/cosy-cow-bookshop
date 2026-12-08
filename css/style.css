@@ -1547,3 +1547,81 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-reward-sw { width: 100px; height: 80px; border: 2.5px solid var(--line); border-radius: 12px; }
 .ps-reward-tag { margin-top: 3px; font: 700 10px var(--body); background: #fff3f8; border-radius: 8px; padding: 1px 4px; }
 .ps-reward-tag.got { background: #e6f6dc; }
+
+/* ---------- the park (past the apartment) ---------- */
+.room .park-arrow { top: auto; bottom: 40%; right: 6px; }
+.park-scene { position: relative; margin: 0 10px; height: min(48vh, 420px); min-height: 290px; border: 3px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 5px 0 rgba(107, 74, 63, .2); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pk-back, .pk-things, .pk-beds, .pk-pets, .pk-fx { position: absolute; inset: 0; }
+.pk-back { pointer-events: none; }
+.pk-fx { pointer-events: none; z-index: 260; }
+.pk-sky { position: absolute; inset: 0 0 52% 0; background: linear-gradient(#a9dcff, #e6f6ff); transition: background 1s; }
+.dp-dawn .pk-sky { background: linear-gradient(#ffc9d9, #ffe9c4); }
+.dp-dusk .pk-sky { background: linear-gradient(#8c7cd6, #ffb4a8 70%, #ffd9a8); }
+.dp-night .pk-sky { background: linear-gradient(#2f3a6b, #5a5a9a); }
+.pk-sun { position: absolute; right: 22%; top: 16%; width: 40px; height: 40px; border-radius: 50%; background: #fff3b0; box-shadow: 0 0 0 10px rgba(255, 243, 176, .4); }
+.dp-dusk .pk-sun { top: 52%; background: #ffcf8a; box-shadow: 0 0 0 12px rgba(255, 190, 130, .35); }
+.dp-night .pk-sun { background: #fdf6d8; box-shadow: inset -10px -4px 0 #e9dfb0, 0 0 14px rgba(255, 250, 220, .6); }
+.pk-sky i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: pkTwinkle 2s ease-in-out infinite; }
+.dp-dusk .pk-sky i { opacity: .5; }
+@keyframes pkTwinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.pk-hills { position: absolute; left: -10%; right: -10%; top: 32%; height: 22%; background: radial-gradient(ellipse 30% 70% at 20% 100%, #b8e3a0 98%, transparent 100%), radial-gradient(ellipse 34% 80% at 75% 100%, #a6d98d 98%, transparent 100%); }
+.pk-fence { position: absolute; left: 0; right: 0; top: 41%; height: 8%; background: repeating-linear-gradient(90deg, transparent 0 14px, #fff8ef 14px 22px, transparent 22px 30px), linear-gradient(transparent 30%, #fff8ef 30% 45%, transparent 45% 65%, #fff8ef 65% 80%, transparent 80%); opacity: .95; }
+.pk-grass { position: absolute; inset: 48% 0 0 0; background: radial-gradient(rgba(255,255,255,.25) 2px, transparent 3px) 0 0 / 22px 22px, linear-gradient(#a8dc8c, #8fcf74); border-top: 3px solid var(--line); }
+.sea-autumn .pk-grass { background: radial-gradient(rgba(246,166,78,.5) 3px, transparent 4px) 0 0 / 26px 26px, linear-gradient(#b8d88a, #a3c974); }
+.sea-winter .pk-grass { background: radial-gradient(rgba(255,255,255,.9) 2px, transparent 3px) 0 0 / 20px 20px, linear-gradient(#f4fbff, #dcefe6); }
+.sea-winter .pk-hills { filter: saturate(.3) brightness(1.25); }
+.dp-night .pk-grass, .dp-night .pk-hills, .dp-night .pk-things, .dp-night .pk-beds { filter: brightness(.78) saturate(.85); }
+.dp-dusk .pk-grass, .dp-dusk .pk-hills { filter: brightness(.92) sepia(.12); }
+.pk-path { position: absolute; left: 40%; width: 20%; top: 48%; bottom: -2%; background: #f1dcb8; clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%); opacity: .8; }
+.sea-winter .pk-path { background: #e6eef2; }
+.pk-tree { position: absolute; top: 12%; width: 26%; }
+.pk-tree svg { width: 100%; display: block; }
+.pk-tree.t1 { left: -6%; } .pk-tree.t2 { right: -6%; }
+.pk-lights { position: absolute; left: 4%; right: 4%; top: 15%; height: 12%; }
+.pk-lights svg { width: 100%; height: 100%; display: block; }
+.pk-bulb { animation: pkTwinkle 1.6s ease-in-out infinite; }
+.lit.dp-night .pk-bulb, .lit.dp-dusk .pk-bulb { filter: drop-shadow(0 0 4px #fff3b0); }
+.pk-snow i { position: absolute; top: -6px; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .9; box-shadow: 0 0 2px rgba(107,74,63,.25); animation: pkSnow linear infinite; }
+@keyframes pkSnow { from { transform: translate(0, 0); } to { transform: translate(20px, 440px); } }
+.pk-thing { position: absolute; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; }
+.pk-thing svg { width: 100%; height: auto; display: block; }
+.pk-seasonal, .pk-pond, .pk-machine { cursor: pointer; }
+.pk-seasonal.boing { animation: petJoy .25s ease-in-out 4 alternate; }
+.pk-blanket { pointer-events: none; }
+.pk-hamper { position: absolute; left: 38%; top: -28%; width: 24%; animation: petJoy .3s ease-in-out 3 alternate; }
+.pk-pond { transform: translate(-50%, -80%); }
+.pk-duck { position: absolute; width: 18%; top: 12%; animation: pkDuck 6s ease-in-out infinite alternate; }
+.pk-duck.d1 { left: 30%; } .pk-duck.d2 { left: 58%; top: 34%; width: 14%; animation-delay: -3s; }
+@keyframes pkDuck { from { transform: translateX(-14px) scaleX(1); } 49% { transform: translateX(14px) scaleX(1); } 51% { transform: translateX(14px) scaleX(-1); } to { transform: translateX(-14px) scaleX(-1); } }
+.quack .pk-duck { animation: pkQuack .3s ease-in-out 6 alternate; }
+@keyframes pkQuack { from { transform: translateY(0); } to { transform: translateY(-5px) rotate(-8deg); } }
+.pk-basket { width: 17%; cursor: pointer; }
+.pk-basket b { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); display: flex; align-items: center; gap: 1px; padding: 0 6px; background: #fff; border: 2px solid var(--line); border-radius: 99px; font: 800 12px var(--head); color: var(--pink-d); white-space: nowrap; }
+.pk-basket b:empty { display: none; }
+.pk-basket b .ico { width: 13px; height: 13px; }
+.pk-basket.ready { animation: bob 2s ease-in-out infinite; }
+.pk-bed { position: absolute; transform: translate(-50%, -100%); cursor: grab; touch-action: none; }
+.pk-bed svg { width: 100%; height: auto; display: block; pointer-events: none; }
+.pk-bed.flip svg { transform: scaleX(-1); }
+.pk-bed.selected { outline: 2px dashed rgba(224,107,153,.9); outline-offset: 2px; border-radius: 8px; }
+.pk-tools { top: auto; bottom: 8px; }
+.pk-count { left: auto; right: 8px; top: 10px; }
+.pk-count .ico { width: 18px; height: 18px; }
+.park-walker { width: 13%; }
+.park-walker.has-ball::before { content: ''; position: absolute; left: 62%; top: 58%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: #d8f06b; border: 2px solid var(--line); z-index: 2; }
+.pk-ball { position: absolute; width: 22px; transform: translate(-50%, -50%); transition: left 2.2s cubic-bezier(.2,.7,.4,1), top 2.2s cubic-bezier(.3,-0.6,.6,1); }
+.pk-ball svg { width: 100%; display: block; animation: pkSpin .5s linear infinite; }
+@keyframes pkSpin { to { transform: rotate(360deg); } }
+.pk-bubble { position: absolute; bottom: 30%; padding: 0; border-radius: 50%; border: 2px solid rgba(124, 200, 240, .9); background: radial-gradient(circle at 30% 30%, #fff 0 14%, rgba(255,255,255,.35) 16%, rgba(200,235,255,.25) 60%, rgba(255,190,230,.35)); pointer-events: auto; cursor: pointer; animation: pkBubble linear forwards; }
+@keyframes pkBubble { from { transform: translate(0, 0) scale(.4); opacity: 0; } 10% { opacity: 1; transform: translate(0, -10px) scale(1); } to { transform: translate(var(--dx), -320px) scale(1.05); opacity: .85; } }
+.pk-bubble.popped { animation: none; transform: scale(1.5); opacity: 0; transition: transform .2s, opacity .2s; }
+.pk-actions { display: flex; gap: 6px; padding: 10px 10px 2px; flex-wrap: wrap; }
+.pk-actions .pill { flex: 1 1 calc(50% - 6px); min-width: 0; justify-content: flex-start; padding: 6px 10px; font-size: 14px; background: #e2f5d9; }
+.pk-actions .pill.done { background: var(--card); }
+.pk-actions .pill > span:last-child { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.pk-actions small { font: 600 11px var(--body); color: #8a6f66; }
+.pk-act-ico { font-size: 20px; }
+.pk-home { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pk-home .pill { flex-direction: column; gap: 0; line-height: 1.15; flex: 1 1 40%; }
+.pk-home .pill small { font: 600 11px var(--body); }
+.pk-home .pill .ico { display: none; }
