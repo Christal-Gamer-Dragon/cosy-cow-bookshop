@@ -1,10 +1,10 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612081853';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612081941';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
-  awayPerHour: 1.9,        // books sold per hour while you are away, at 1 star
-  churnCapSeconds: 43200,  // the Milk Churn holds 12 hours
+  awayPerHour: 35,         // books sold per hour while you are away, at 1 star (about a third of active play)
+  churnCapSeconds: 43200,  // the Milk Churn holds 12 hours, plus 4 more for each Creamier Churn level
   saleHeartChance: 0.10,
   restockStep: 0.2,
   baseCapacity: 4,
@@ -88,6 +88,15 @@ export function fairDaysLeft(s, now = Date.now()) {
 }
 export function canHostFair(s) { return !nextLockedShelf(s) && starInfo(s.reviewPoints).stars >= 5 && fairDaysLeft(s) === 0; }
 
+// Town links: a pet keeping you company in the bookshop (+5%) and fresh flowers in the counter vase
+// (+10% for a bouquet, +5% for a single stem) brighten every sale.
+export const SHOP_PET_BONUS = 0.05;
+export const hasShopPet = (s) => Object.values(s.pets || {}).some((p) => p && p.id);
+export const vaseFresh = (s, now = Date.now()) => !!(s.links && s.links.vase && s.links.vase.until > now);
+export function linkMult(s, now = Date.now()) {
+  return 1 + (hasShopPet(s) ? SHOP_PET_BONUS : 0) + (vaseFresh(s, now) ? s.links.vase.bonus || 0 : 0);
+}
+
 export function decorMult(s) {
   return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s);
 }
@@ -96,7 +105,7 @@ export function decorMult(s) {
 export function avgSale(s) {
   const shelves = unlockedShelves(s);
   const mean = shelves.reduce((a, sh) => a + shelfPrice(s, sh.id), 0) / shelves.length;
-  return mean * tipMult(s) * fireMult(s) * bakeryMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
+  return mean * tipMult(s) * fireMult(s) * bakeryMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s) * linkMult(s);
 }
 
 export function arrivalSeconds(s) {
@@ -109,19 +118,27 @@ export function awayBooksPerHour(s) {
   return TUNING.awayPerHour * star.mult * (1 + 0.15 * upgradeLevel(s, 'churn'));
 }
 
+// How long the Milk Churn keeps filling while you are away: 12 hours, up to 24 with the Creamier Churn.
+export function churnCap(s) { return TUNING.churnCapSeconds + 4 * 3600 * upgradeLevel(s, 'churn'); }
+export const churnCapHours = (s) => Math.round(churnCap(s) / 3600);
+
 export function churnMoneyPerSecond(s) { return (awayBooksPerHour(s) / 3600) * avgSale(s); }
 
 export function activeMoneyPerMinute(s) { return (60 / arrivalSeconds(s)) * avgSale(s); }
 
-// Advance the Milk Churn by dt seconds. It fills in real time, up to 12 hours since the last collect.
-export function fillChurn(s, dt) {
-  const room = Math.max(0, TUNING.churnCapSeconds - s.churn.secs);
+// Advance the Milk Churn by dt seconds. It fills in real time, up to the churn's cap since the last collect.
+// Away sales only count while you are away (away = true): while you play, the cows pay in person,
+// so the clock and the hourly hearts tick on but no extra money is added.
+export function fillChurn(s, dt, away = true) {
+  const room = Math.max(0, churnCap(s) - s.churn.secs);
   const t = Math.min(room, Math.max(0, dt));
   if (t <= 0) return 0;
   const before = s.churn.secs;
   s.churn.secs += t;
-  s.churn.money += churnMoneyPerSecond(s) * t;
-  s.churn.books += (awayBooksPerHour(s) / 3600) * t;
+  if (away) {
+    s.churn.money += churnMoneyPerSecond(s) * t;
+    s.churn.books += (awayBooksPerHour(s) / 3600) * t;
+  }
   // 1 heart per full hour of filling
   s.churn.hearts += Math.floor(s.churn.secs / 3600) - Math.floor(before / 3600);
   return t;

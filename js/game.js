@@ -1,12 +1,13 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612081853';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081853';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081853';
-import { saveNow, safetyBackup } from './save.js?v=202612081853';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots } from './garden.js?v=202612081853';
-import { toast, confetti, money } from './ui.js?v=202612081853';
-import { play } from './audio.js?v=202612081853';
-import { floralOpen } from './floral.js?v=202612081853';
+import { giveTokens } from './festcal.js?v=202612081941';
+import * as E from './economy.js?v=202612081941';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081941';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081941';
+import { saveNow, safetyBackup } from './save.js?v=202612081941';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots } from './garden.js?v=202612081941';
+import { toast, confetti, money } from './ui.js?v=202612081941';
+import { play } from './audio.js?v=202612081941';
+import { floralOpen } from './floral.js?v=202612081941';
 
 export const G = {
   state: null,
@@ -70,12 +71,12 @@ export function earn(amount) {
 // A cow pays for its book(s) into the Milk Churn. Returns { amount, heart, books }.
 export function sale(shelfId, extraTip = 0) {
   const s = G.state;
-  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.fireMult(s) * E.bakeryMult(s) * E.decorMult(s) * E.fairMult(s);
+  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.fireMult(s) * E.bakeryMult(s) * E.decorMult(s) * E.fairMult(s) * E.linkMult(s);
   let books = 1;
   if (Math.random() < E.secondBookChance(s)) { amount *= 2; books = 2; }
   amount += extraTip;
   // Every sale's money goes into the Milk Churn. Tap the churn to collect it as coins.
-  // Shop sales always fit; the 12-hour limit only stops the away-time filling.
+  // Shop sales always fit; the churn's time limit only stops the away-time filling.
   s.churn.money += amount;
   s.totals.sales += books;
   s.totals.cows += 1;
@@ -84,6 +85,7 @@ export function sale(shelfId, extraTip = 0) {
   s.totals.byShelf[shelfId] = (s.totals.byShelf[shelfId] || 0) + books;
   const heart = Math.random() < E.saleHeartChance(s);
   if (heart) s.hearts += 1;
+  giveTokens(s, 1, 0.06); // festival tokens, when a festival is on
   changed('money');
   return { amount, heart, books };
 }
@@ -190,8 +192,8 @@ export function buyUpgrade(id) {
 }
 
 // Catch the Milk Churn up after time away (or a long pause).
-export function catchUp(seconds) {
-  return E.fillChurn(G.state, seconds);
+export function catchUp(seconds, away = true) {
+  return E.fillChurn(G.state, seconds, away);
 }
 
 export function collectChurn() {
@@ -202,6 +204,7 @@ export function collectChurn() {
   earn(c.money);
   s.hearts += c.hearts;
   s.totals.sales += Math.floor(c.books);
+  got.tokens = giveTokens(s, Math.min(15, Math.floor(c.books / 25)));
   const now = Date.now();
   s.churn = { secs: 0, money: 0, books: 0, hearts: 0, lastCollect: now, lastRewardedCollect: c.lastRewardedCollect };
   if (now - (c.lastRewardedCollect || 0) >= 12 * 3600 * 1000) {
@@ -474,6 +477,7 @@ export function harvest(i) {
   const sun = weatherToday() === 'sunny' && SUN_LOVERS.includes(slot.seed) && Math.random() < 0.35 ? 1 : 0;
   const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
   settleMutations();
+  giveTokens(s, 1);
   const g = s.garden;
   g.grown[slot.mut || slot.seed] = (g.grown[slot.mut || slot.seed] || 0) + 1;
   g.weathers[weatherToday()] = (g.weathers[weatherToday()] || 0) + 1;

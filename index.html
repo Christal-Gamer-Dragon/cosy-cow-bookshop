@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="fonts/cherry-bomb-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sour-gummy-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=202612081853">
+  <link rel="stylesheet" href="css/style.css?v=202612081941">
 </head>
 <body>
   <div id="app">
@@ -23,6 +23,7 @@
       <div class="title-row">
         <div class="shop-name" id="shopName">The Dairy Tale</div>
         <div class="stars" id="stars" aria-label="Shop rating"></div>
+        <button class="icon-btn map-btn" id="mapBtn" aria-label="Town map"><span aria-hidden="true">🗺️</span></button>
         <button class="icon-btn" id="settingsBtn" aria-label="Settings"></button>
       </div>
       <div class="stat-row">
@@ -30,6 +31,7 @@
         <div class="chip hearts"><span class="ico" data-icon="heart"></span><span id="hearts">0</span></div>
         <button class="chip rate" aria-label="Shop stats"><span class="ico" data-icon="stats"></span><span id="rate">$0/min</span></button>
       </div>
+      <button class="fest-bar hidden" id="festBar" aria-label="Festival stall"></button>
     </header>
 
     <main>
@@ -191,6 +193,6 @@
     <div class="toast hidden" id="toast"></div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </div>
-  <script type="module" src="js/main.js?v=202612081853"></script>
+  <script type="module" src="js/main.js?v=202612081941"></script>
 </body>
 </html>

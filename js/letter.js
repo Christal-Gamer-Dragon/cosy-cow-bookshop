@@ -1,0 +1,85 @@
+// "While you were away": one cosy letter from the shop cows that covers every corner of town,
+// with a single Collect all button, instead of a pop-up and a toast for each place.
+import { G, save, changed, collectChurn, E } from './game.js?v=202612081941';
+import { COWS, FURNITURE } from './data.js?v=202612081941';
+import { cowSVG } from './art.js?v=202612081941';
+import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612081941';
+import { play } from './audio.js?v=202612081941';
+import { collectTill } from './flowershop.js?v=202612081941';
+import { readyBlooms } from './patio.js?v=202612081941';
+import { basketHearts, takeBasket } from './park.js?v=202612081941';
+
+const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
+
+function giveGift() {
+  const a = G.state.apartment;
+  const options = FURNITURE.filter((f) => !f.starter && !f.exclusive && !(a.owned[f.id] > 0));
+  const list = options.length ? options : FURNITURE.filter((f) => !f.starter && !f.exclusive);
+  const pick = list[Math.floor(Math.random() * list.length)];
+  if (!pick) return null;
+  a.owned[pick.id] = (a.owned[pick.id] || 0) + 1;
+  save();
+  return pick;
+}
+
+// Everything that happened while the game was closed. extras: { fsAway: { n, money }, psAway: [adoptions] }.
+export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
+  const s = G.state;
+  const c = s.churn;
+  const rows = [];
+  const books = Math.floor(c.books);
+  if (c.money >= 1 || c.hearts >= 1) {
+    const full = c.secs >= E.churnCap(s) - 1;
+    rows.push({ icon: '📚', place: 'Bookshop', text: `${books.toLocaleString()} ${books === 1 ? 'cow' : 'cows'} bought books. <b>${money(c.money)}</b>${c.hearts >= 1 ? ` and ${Math.floor(c.hearts)} ${ico('heart')}` : ''} in the Milk Churn.${full ? ` <i>The churn filled up, so it stopped at ${E.churnCapHours(s)} hours.</i>` : ''}` });
+  }
+  const till = (s.fshop && s.fshop.till) || 0;
+  if (fsAway.n || till >= 0.5) {
+    rows.push({ icon: '🌷', place: 'Flower Shop', text: `${fsAway.n ? `${fsAway.n} flower sale${fsAway.n === 1 ? '' : 's'}. ` : ''}${till >= 0.5 ? `<b>${money(till)}</b> in the register.` : `+${money(fsAway.money)}`}` });
+  }
+  const p = s.pshop;
+  if (p && p.opened && (psAway.length || p.stray)) {
+    const bits = [];
+    if (psAway.length) bits.push(`${names(psAway.map((r) => `<b>${esc(r.name)}</b>`))} found ${psAway.length === 1 ? 'a loving home' : 'loving homes'}! +${money(psAway.reduce((a, r) => a + r.gift, 0))}`);
+    if (p.stray) bits.push(p.stray.rare ? 'Something <b>rare</b> is waiting by the door.' : 'A little stray is waiting by the door.');
+    rows.push({ icon: '🐾', place: 'Pet Shop', text: bits.join(' ') });
+  }
+  const blooms = readyBlooms();
+  if (blooms) rows.push({ icon: '🌱', place: 'Patio', text: `${blooms} flower${blooms === 1 ? ' is' : 's are'} ready to pick.` });
+  const basket = s.park && s.park.pets && s.park.pets.length ? basketHearts() : 0;
+  if (basket) rows.push({ icon: '🧺', place: 'Park', text: `Your pets filled the toy basket with <b>${basket}</b> ${ico('heart')}.` });
+  if (s.curious.waiting) rows.push({ icon: '🔍', place: 'Bookshop', text: 'A Curious Cow is waiting by the door for a book recommendation.' });
+  const gift = awaySecs >= 7 * 86400 ? giveGift() : null;
+  if (gift) rows.push({ icon: '🎁', place: 'Apartment', text: `You were missed! <b>${esc(gift.name)}</b> is waiting in your Storage.` });
+  return { rows, total: { money: c.money + till, hearts: Math.floor(c.hearts) + basket } };
+}
+
+export function welcomeBack(awaySecs, extras) {
+  const { rows, total } = awayNews(awaySecs, extras);
+  if (!rows.length) return false;
+  const signer = COWS[Math.floor(Math.random() * Math.min(COWS.length, 3))];
+  const canCollect = total.money >= 1 || total.hearts >= 1;
+  const m = openModal(`
+    <div class="letter">
+      <div class="letter-head"><span class="letter-stamp">${cowSVG(signer, 'happy')}</span>
+        <div><div class="letter-title">Welcome back!</div><div class="letter-sub">A note from the shop cows, after ${duration(awaySecs)} away</div></div></div>
+      <ul class="letter-rows">${rows.map((r) => `<li><span class="lr-ico" aria-hidden="true">${r.icon}</span><div><b class="lr-place">${r.place}</b><div>${r.text}</div></div></li>`).join('')}</ul>
+      ${canCollect ? `<div class="away-total"><div class="lbl">Ready to collect</div><div class="amt">${ico('coin')} ${money(total.money)}</div>${total.hearts ? `<div class="sub">${ico('heart')} ${total.hearts} hearts</div>` : ''}</div>` : ''}
+      <p class="letter-sign">Love, ${esc(signer.name)} and everyone in town</p>
+    </div>
+    <div class="btns">${canCollect ? '<button class="pill go" id="collectAll">Collect all</button>' : '<button class="pill go" id="collectAll">Back to the shop</button>'}</div>`, { dismissable: false });
+  m.querySelector('#collectAll').onclick = () => {
+    closeModal();
+    if (!canCollect) return;
+    const got = collectChurn() || { money: 0, hearts: 0 };
+    const fromTill = collectTill();
+    const fromBasket = takeBasket();
+    const coins = (got.money || 0) + fromTill;
+    const hearts = (got.hearts || 0) + fromBasket;
+    play('yay'); confetti(40);
+    const cs = $('#churnScene');
+    if (cs) { cs.classList.remove('gulp'); void cs.offsetWidth; cs.classList.add('gulp'); }
+    toast(`Collected <b>${money(coins)}</b>${hearts ? ` and <b>${hearts}</b> ${ico('heart')}` : ''}. Lovely to have you back!`, 3600);
+    save(); changed('money'); changed('hearts');
+  };
+  return true;
+}
