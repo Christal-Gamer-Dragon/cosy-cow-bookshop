@@ -9,7 +9,7 @@ Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 - Spend hearts on fruity furniture for your upstairs studio apartment.
 - Grow flowers on the back patio and sell them in the Flower Shop. Seasonal seeds follow the real US seasons (poinsettias and snowdrops in winter, daffodils and cherry blossoms in spring, and more), rainy days water the garden, sunny days bring the bees, and growing the right two flowers side by side can make one of 10 rare colours. Fill bouquet orders and the Bouquet of the week, swap seeds with your regulars, and build a Glass greenhouse for 4 more pots and year-round growing.
 - Sell 5 flowers to unlock the Pet Shop: rescue strays, watch them grow happier, and help cows adopt them.
-- Take any pet you've adopted out to the park (the › arrow in your apartment): move pets between the apartment, the Pet Shop and the park, put pet beds on the grass, and play fetch, blow bubbles, have picnics and feed the ducks. The park follows the real US seasons and has a daily weather report.
+- Take any pet you've adopted out to the park (the › arrow in your apartment): move pets between the apartment, the Pet Shop and the park, put pet beds on the grass, and play fetch, blow bubbles, have picnics and feed the ducks. The park follows the real US seasons, has a daily weather report, holiday decorations, rainbows, wild visitors and a photo album.
 - Progress saves on your device every few seconds, with backups, a backup code, and optional cloud save.
 
 Tip for iPhone: tap Share, then "Add to Home Screen", so Safari never clears your save.
