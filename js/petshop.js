@@ -4,17 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081401';
-import { COWS } from './data.js?v=202612081401';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081401';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081401';
-import { FURNITURE } from './data.js?v=202612081401';
-import { F2 } from './furniture2.js?v=202612081401';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081401';
-import { cowSVG } from './art.js?v=202612081401';
-import { kennelSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081401';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081401';
-import { play } from './audio.js?v=202612081401';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081644';
+import { COWS } from './data.js?v=202612081644';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081644';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081644';
+import { FURNITURE } from './data.js?v=202612081644';
+import { F2 } from './furniture2.js?v=202612081644';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081644';
+import { cowSVG } from './art.js?v=202612081644';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081644';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081644';
+import { play } from './audio.js?v=202612081644';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -102,9 +102,31 @@ export const TOYS = [
   { id: 'yarn', name: 'Ball of yarn', icon: '🧶' }, { id: 'squeaky', name: 'Squeaky bone', icon: '🦴' }, { id: 'feather', name: 'Feather wand', icon: '🪶' },
   { id: 'crinkle', name: 'Crinkle ball', icon: '🎾' }, { id: 'carrot', name: 'Carrot chew', icon: '🥕' }, { id: 'seedbell', name: 'Seed bell', icon: '🌾' },
 ];
-const FAV_TREATS = ['bone-biscuit', 'fish-cracker', 'berry-milk'];
 const favName = (id) => (TOYS.find((t) => t.id === id) || TREATS.find((t) => t.id === id) || { name: id }).name;
-const favPool = () => [...TOYS.map((t) => t.id), ...FAV_TREATS];
+// Each kind of pet only likes things that suit it, so there are just a few to try, and every pet
+// shows a clue from the start. A wrong guess from the same group ("something to play with",
+// "something to nibble", "a snack") says you're getting warm.
+const FAV_BY_KIND = {
+  cat: ['yarn', 'feather', 'crinkle', 'fish-cracker', 'berry-milk'],
+  dog: ['squeaky', 'crinkle', 'yarn', 'bone-biscuit', 'honey-cookie'],
+  rabbit: ['carrot', 'crinkle', 'seedbell', 'berry-milk'],
+  hamster: ['carrot', 'seedbell', 'crinkle', 'honey-cookie'],
+  bird: ['seedbell', 'feather', 'crinkle', 'honey-cookie'],
+  'rare-hedgehog': ['crinkle', 'yarn', 'honey-cookie', 'berry-milk'], 'rare-fox': ['squeaky', 'feather', 'yarn', 'fish-cracker'],
+  'rare-duckling': ['seedbell', 'feather', 'crinkle', 'berry-milk'], 'rare-tortoise': ['carrot', 'crinkle', 'seedbell', 'berry-milk'],
+  'rare-guinea': ['carrot', 'seedbell', 'crinkle', 'honey-cookie'], 'rare-lamb': ['yarn', 'squeaky', 'carrot', 'berry-milk'],
+};
+const FAV_CLUE = {
+  yarn: 'Bats at anything soft that unravels.', feather: 'Chases anything that flutters and floats.', crinkle: 'Pounces whenever something crinkles.',
+  squeaky: 'Ears perk up at every squeak.', carrot: 'Nibbles on anything crunchy and orange.', seedbell: 'Pecks hopefully at anything seedy.',
+  'bone-biscuit': 'Dreams about crunchy bone-shaped biscuits.', 'fish-cracker': 'Follows the smell of anything fishy.',
+  'berry-milk': 'Licks their lips at anything pink and milky.', 'honey-cookie': 'Goes wild for the smell of honey.',
+};
+const favGroup = (id) => (['yarn', 'feather', 'crinkle', 'squeaky'].includes(id) ? 'play' : ['carrot', 'seedbell'].includes(id) ? 'nibble' : 'snack');
+const favPoolFor = (id) => { const sp = PETS.find((x) => x.id === id); return FAV_BY_KIND[id] || FAV_BY_KIND[sp && sp.kind] || FAV_BY_KIND.cat; };
+const favPool = (id) => favPoolFor(id);
+// Older pets may have a favourite that no longer suits them: give them one that does.
+const ensureFav = (pet) => { if (!pet.fav || !favPoolFor(pet.id).includes(pet.fav)) { pet.fav = rand(favPoolFor(pet.id)); pet.favFound = false; } return pet.fav; };
 
 // The paw-print rug: a Pet Gallery prize (sticker "Pet whisperer", 15 kinds adopted). Never sold in the shop.
 if (!FURNITURE.find((f) => f.id === 'ps-pawrug')) FURNITURE.push({ id: 'ps-pawrug', name: 'Paw-print rug', set: 'calendar', kind: 'rug', hearts: 0, w: 28, exclusive: true });
@@ -200,7 +222,7 @@ function makeStray(s) {
     const fresh = RARE_PETS.filter((x) => !met[x.id]);
     const sp = rand(fresh.length && Math.random() < 0.75 ? fresh : RARE_PETS);
     const used = usedNames(s); const trait = rand(TRAIT_IDS);
-    return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: `${sp.blurb} ${rand(TRAITS[trait].bio)}`, found: rand(FOUND), fav: rand(favPool()), rare: true };
+    return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: `${sp.blurb} ${rand(TRAITS[trait].bio)}`, found: rand(FOUND), fav: rand(favPool(sp.id)), rare: true };
   }
   const kinds = kindsOpen(s);
   const weights = kinds.map((k) => (KINDS_OK.includes(k) ? 1 : 0.6));
@@ -209,11 +231,11 @@ function makeStray(s) {
   const sp = rand(PETS.filter((p) => p.kind === kind));
   const used = usedNames(s);
   const trait = rand(TRAIT_IDS);
-  return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: rand(TRAITS[trait].bio), found: rand(FOUND), fav: rand(favPool()) };
+  return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: rand(TRAITS[trait].bio), found: rand(FOUND), fav: rand(favPool(sp.id)) };
 }
 function addPet(s, info, t = Date.now()) {
   const p = s.pshop;
-  const pet = { uid: p.nextUid++, id: info.id, name: info.name, trait: info.trait, bio: info.bio, found: info.found || '', arrived: t, res: !!info.res, fav: info.fav || rand(favPool()) };
+  const pet = { uid: p.nextUid++, id: info.id, name: info.name, trait: info.trait, bio: info.bio, found: info.found || '', arrived: t, res: !!info.res, fav: info.fav || rand(favPool(info.id)) };
   if (findPet(info.id).kind === 'rare') { pet.rare = true; p.rareMet = p.rareMet || {}; p.rareMet[info.id] = true; }
   if (info.apt) pet.apt = info.apt;
   p.pets.push(pet);
@@ -303,7 +325,7 @@ export function patPet(uid) {
 export function offerThing(uid, thing) {
   const s = G.state; const pet = s.pshop.pets.find((x) => x.uid === uid);
   if (!pet) return null;
-  if (!pet.fav) pet.fav = rand(favPool());
+  ensureFav(pet);
   const treat = TREATS.find((t) => t.id === thing);
   if (treat) { if (!(s.pet.treats[thing] > 0)) return null; s.pet.treats[thing] -= 1; }
   pet.tries = (pet.tries || 0) + 1;
@@ -319,7 +341,7 @@ export function offerThing(uid, thing) {
   save(); changed('pshop');
   return thing === pet.fav ? 'fav' : 'meh';
 }
-const favHint = (pet) => (FAV_TREATS.includes(pet.fav) ? 'Keeps sniffing the air for a snack...' : ['carrot', 'seedbell'].includes(pet.fav) ? 'Looks like they want something to nibble...' : 'Looks like they want something to play with...');
+const GROUP_WORD = { play: 'something to play with', nibble: 'something to nibble', snack: 'a tasty snack' };
 
 // ---------- pet of the week ----------
 // With the Pet of the week board, one waiting pet each week gets a spotlight: cows notice them
@@ -476,12 +498,15 @@ export function awayMessage(list) {
 // ---------- themes ----------
 // A theme changes the walls, floor, kennels, lighting and sign together. Once a theme is owned,
 // its wall, floor and sign can be mixed with pieces from other owned themes.
+// Every theme after the free Cosy Cottage costs the same, so you can pick the one you like best.
+export const THEME_PRICE = 5000;
 export const PS_THEMES = [
   { id: 'cottage', name: 'Cosy Cottage', price: 0, what: 'Wood, gingham and warm lamps', deco: '🧺 🕯️' },
-  { id: 'meadow', name: 'Sunny Meadow', price: 3000, what: 'Pastel greens, picket fences and sunflowers', deco: '🌻 🦋' },
-  { id: 'cloud', name: 'Cloud Nursery', price: 6000, what: 'Soft blues, star mobiles and pillowy beds', deco: '☁️ ⭐' },
-  { id: 'moon', name: 'Midnight Moon', price: 9000, what: 'Lanterns, deep purples and fairy lights', deco: '🏮 🌙' },
-  { id: 'cowprint', name: 'Cow-print Chic', price: 12000, what: 'Playful cow print, pink and proud', deco: '🐄 🎀' },
+  { id: 'meadow', name: 'Sunny Meadow', price: THEME_PRICE, what: 'Pastel greens, picket fences and sunflowers', deco: '🌻 🦋' },
+  { id: 'cloud', name: 'Cloud Nursery', price: THEME_PRICE, what: 'Soft blues, star mobiles and pillowy beds', deco: '☁️ ⭐' },
+  { id: 'moon', name: 'Midnight Moon', price: THEME_PRICE, what: 'Lanterns, deep purples and fairy lights', deco: '🏮 🌙' },
+  { id: 'cowprint', name: 'Cow-print Chic', price: THEME_PRICE, what: 'Playful cow print, pink and proud', deco: '🐄 🎀' },
+  { id: 'goth', name: 'Gothic Romance', price: THEME_PRICE, what: 'Black lace, velvet roses, candles and bats', deco: '🦇 🥀' },
 ];
 const themeById = (id) => PS_THEMES.find((t) => t.id === id) || PS_THEMES[0];
 export function buyTheme(id) {
@@ -495,6 +520,24 @@ export function buyTheme(id) {
   Object.assign(p, { theme: id, wall: id, floor: id, sign: id });
   play('yay');
   save(); changed('pshop'); changed('money');
+  return true;
+}
+// Free looks for the room: furniture layout and kennel style.
+export const PS_LAYOUTS = [
+  { id: 'classic', name: 'Simple', what: 'Just the theme, nice and tidy' },
+  { id: 'boutique', name: 'Boutique', what: 'Shop window, treat shelf and a round rug' },
+  { id: 'den', name: 'Cosy den', what: 'Curtains, pet photos, a hanging plant and a braided rug' },
+  { id: 'playroom', name: 'Playroom', what: 'Cat tree, bunting, toy box and a paw rug' },
+];
+export const PS_KENNELS = [
+  { id: 'house', name: 'Little houses' }, { id: 'pod', name: 'Bed pods' }, { id: 'suite', name: 'Boutique suites' },
+];
+export function setLook(kind, id) {
+  const p = G.state.pshop;
+  if (kind === 'room' && PS_LAYOUTS.some((x) => x.id === id)) p.room = id;
+  else if (kind === 'kennel' && PS_KENNELS.some((x) => x.id === id)) p.kennel = id;
+  else return false;
+  play('tap'); save(); changed('pshop');
   return true;
 }
 export function setPiece(kind, id) {
@@ -529,7 +572,9 @@ export function renderPetRoom() {
   const th = themeById(p.theme);
   $('#pscene').className = `scene pscene pth-${th.id} pw-${p.wall} pf-${p.floor}`;
   $('#psSign').className = `ps-sign psg-${p.sign}`;
-  $('#psDeco').textContent = p.opened ? th.deco : '';
+  $('#psDeco').textContent = p.opened && (p.room || 'classic') === 'classic' ? th.deco : '';
+  $('#psDesk').innerHTML = deskSVG(KENNEL_LOOKS[th.id] || KENNEL_LOOKS.cottage);
+  $('#psFurn').innerHTML = p.opened ? (ROOM_LAYOUTS[p.room || 'classic'] || ROOM_LAYOUTS.classic)(KENNEL_LOOKS[th.id] || KENNEL_LOOKS.cottage) : '';
   $('#psDoorSign').textContent = p.opened ? 'OPEN' : 'SOON';
   $('#psClosed').classList.toggle('hidden', p.opened);
   $('#psClosed').innerHTML = p.opened ? '' : `<div class="ps-closed-card"><div class="ps-closed-art">${petSVG(findPet(KITTEN.id), { mood: 'sleepy' })}</div><b>The Pet Shop is closed</b><p>A little kitten is curled up on the step, waiting.</p><button class="pill go" id="psOpen">Open Pet Shop · Free</button></div>`;
@@ -542,7 +587,7 @@ export function renderPetRoom() {
     const pet = p.pets[i];
     const { x, y, z } = kennelPos(i, n);
     const label = pet ? `${esc(pet.name)}, ${pet.res ? 'resident' : MOOD_NAMES[mood(s, pet, now)]}. Tap to visit.` : 'Empty kennel';
-    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
+    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id, p.kennel || 'house')}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
   }).join('') : '';
   const due = p.opened ? mailDue(s, now).length : 0;
   $('#psMail').classList.toggle('hidden', !due);
@@ -594,6 +639,9 @@ export function renderPetPanel() {
     html += `<div class="swatch-head">Shop theme</div><p class="hint">A theme changes the walls, floor, kennels, lighting and sign all at once.</p><div class="cat-grid">${PS_THEMES.map((t) => { const has = p.themes.includes(t.id);
       return `<button class="cat fs-look ${p.theme === t.id ? 'sel' : ''}" data-pstheme="${t.id}" ${has ? '' : `data-cost="${t.price}"`} ${!has && s.money < t.price ? 'disabled' : ''}>
         <span class="fs-swatch ps-sw pw-${t.id}"><span class="ps-sw-floor pf-${t.id}"></span><span class="ps-sw-k">${kennelSVG(t.id)}</span></span>${esc(t.name)}<br><small>${esc(t.what)}</small><br><b>${p.theme === t.id ? 'In use' : has ? 'Use' : money(t.price)}</b></button>`; }).join('')}</div>`;
+    const k = KENNEL_LOOKS[p.theme] || KENNEL_LOOKS.cottage;
+    html += `<div class="swatch-head">Room layout</div><p class="hint">Free to switch. The furniture takes its colours from your theme.</p><div class="cat-grid">${PS_LAYOUTS.map((l) => `<button class="cat fs-look ${(p.room || 'classic') === l.id ? 'sel' : ''}" data-pslook="room" data-id="${l.id}"><span class="fs-swatch ps-sw ps-lay pw-${p.wall}"><span class="ps-sw-floor pf-${p.floor}"></span>${ROOM_LAYOUTS[l.id](k)}</span>${esc(l.name)}<br><small>${esc(l.what)}</small></button>`).join('')}</div>`;
+    html += `<div class="swatch-head">Kennel style</div><div class="cat-grid">${PS_KENNELS.map((x) => `<button class="cat fs-look ${(p.kennel || 'house') === x.id ? 'sel' : ''}" data-pslook="kennel" data-id="${x.id}"><span class="fs-swatch ps-sw ps-ken pf-${p.floor}">${kennelSVG(p.theme, x.id)}</span>${esc(x.name)}</button>`).join('')}</div>`;
     const owned = PS_THEMES.filter((t) => p.themes.includes(t.id));
     if (owned.length > 1) {
       const grid = (kind, cls) => `<div class="cat-grid">${owned.map((t) => `<button class="cat fs-look ${p[kind] === t.id ? 'sel' : ''}" data-pspiece="${kind}" data-id="${t.id}"><span class="fs-swatch ${cls}${t.id}">${kind === 'sign' ? `<span class="ps-sign mini psg-${t.id}">Pet Shop</span>` : ''}</span>${esc(t.name)}<br><b>${p[kind] === t.id ? 'In use' : 'Use'}</b></button>`).join('')}</div>`;
@@ -619,11 +667,12 @@ export function galleryHTML(s, inShop = false) {
 function openPetCard(uid, note = '') {
   const s = G.state; const pet = s.pshop.pets.find((x) => x.uid === uid);
   if (!pet) return;
-  if (!pet.fav) pet.fav = rand(favPool());
+  ensureFav(pet);
   const sp = findPet(pet.id); const m = mood(s, pet);
   const star = potwUid(s) === uid;
-  const things = [...TOYS.map((t) => `<button class="ps-toy" data-offer="${t.id}"><span>${t.icon}</span>${esc(t.name)}</button>`),
-    ...TREATS.filter((t) => s.pet.treats[t.id] > 0).map((t) => `<button class="ps-toy" data-offer="${t.id}"><span class="ps-toy-treat">${treatSVG(t.id)}</span>${esc(t.name)} <small>x${s.pet.treats[t.id]}</small></button>`)].join('');
+  const tried = pet.triedList || [];
+  const things = favPoolFor(pet.id).map((id) => { const toy = TOYS.find((t) => t.id === id); const have = toy ? 1 : s.pet.treats[id] || 0; const no = tried.includes(id) && id !== pet.fav;
+    return `<button class="ps-toy ${no ? 'tried' : ''}" data-offer="${id}" ${have ? '' : 'disabled'}>${toy ? `<span>${toy.icon}</span>` : `<span class="ps-toy-treat">${treatSVG(id)}</span>`}${esc(favName(id))}${toy ? '' : `<small>${have ? `x${have}` : 'Buy upstairs'}</small>`}${no ? '<i>✗</i>' : ''}</button>`; }).join('');
   const pm = openModal(`<div class="hero pet-hero">${petSVG(sp)}</div><h2>${star ? '⭐ ' : ''}${esc(pet.name)}</h2>
     <p style="text-align:center"><small>${pet.rare ? '✨ Rare · ' : ''}${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></p>
     <p style="text-align:center">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}${pet.favFound ? ` <b>Loves: ${esc(favName(pet.fav))}.</b>` : ''}</p>
@@ -631,7 +680,7 @@ function openPetCard(uid, note = '') {
     ${note ? `<p class="ps-note">${note}</p>` : ''}
     <div class="pet-care"><button class="pill ${patted(pet) ? 'done' : 'go'}" id="pcPat">${patted(pet) ? '✋ Patted today' : '✋ Pat'}</button></div>
     <div class="swatch-head">${pet.favFound ? 'Play' : 'Find their favourite'}</div>
-    ${pet.favFound ? '' : `<p class="hint" style="text-align:center">${(pet.tries || 0) >= 3 ? esc(favHint(pet)) : 'Every pet has one favourite toy or treat. Toys are free to try. Treats use one of your pet treats.'}</p>`}
+    ${pet.favFound ? '' : `<p class="ps-clue">🔎 Clue: ${esc(FAV_CLUE[pet.fav] || '')}</p><p class="hint" style="text-align:center">One of these is ${esc(pet.name)}'s favourite. Toys are free to try. Treats use one of your pet treats (buy them in the apartment Shop, under Pets).</p>`}
     <div class="ps-toys">${things}</div>
     <div class="btns"><button class="pill" id="pcClose">Close</button>${pet.res ? `<button class="pill go" id="pcUp">Move upstairs</button>` : `<button class="pill go" id="pcKeep">Keep as resident</button>`}</div>`);
   pm.querySelector('#pcClose').onclick = closeModal;
@@ -643,7 +692,10 @@ function openPetCard(uid, note = '') {
     const r = offerThing(uid, thing);
     if (!r) return;
     const nm = esc(favName(thing).toLowerCase());
-    openPetCard(uid, r === 'fav' ? (was ? `${esc(pet.name)} adores the ${nm}!` : `${esc(pet.name)} LOVES the ${nm}! You found their favourite. Much happier now! +2 ${ico('heart')}`) : `${esc(pet.name)} sniffs the ${nm} politely. Not their favourite.`);
+    if (r !== 'fav') { pet.triedList = [...new Set([...(pet.triedList || []), thing])]; save(); }
+    const warm = favGroup(thing) === favGroup(pet.fav);
+    openPetCard(uid, r === 'fav' ? (was ? `${esc(pet.name)} adores the ${nm}!` : `${esc(pet.name)} LOVES the ${nm}! You found their favourite. Much happier now! +2 ${ico('heart')}`)
+      : warm ? `${esc(pet.name)} sniffs the ${nm}... ooh, getting warm! They do want ${GROUP_WORD[favGroup(pet.fav)]}, just not this one.` : `${esc(pet.name)} isn't interested in the ${nm}. They want ${GROUP_WORD[favGroup(pet.fav)]}.`);
   }; });
 }
 
@@ -697,5 +749,6 @@ export function bindPetShop() {
     else if (d.psbuy) { if (buyPsUp(d.psbuy)) toast('Upgraded!'); }
     else if (d.pstheme) buyTheme(d.pstheme);
     else if (d.pspiece) setPiece(d.pspiece, d.id);
+    else if (d.pslook) setLook(d.pslook, d.id);
   });
 }

@@ -1,19 +1,19 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612081401';
-import { loadBest, askPersist } from './save.js?v=202612081401';
-import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612081401';
-import { ICONS, setCowStyle } from './art.js?v=202612081401';
-import { sound } from './audio.js?v=202612081401';
-import { music } from './music.js?v=202612081401';
-import { openCalendar, canClaim } from './calendar.js?v=202612081401';
-import { checkStickers } from './stickers.js?v=202612081401';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612081401';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612081401';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612081401';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612081401';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, awayMessage } from './petshop.js?v=202612081401';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612081401';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612081401';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612081644';
+import { loadBest, askPersist } from './save.js?v=202612081644';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612081644';
+import { ICONS, setCowStyle } from './art.js?v=202612081644';
+import { sound } from './audio.js?v=202612081644';
+import { music } from './music.js?v=202612081644';
+import { openCalendar, canClaim } from './calendar.js?v=202612081644';
+import { checkStickers } from './stickers.js?v=202612081644';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612081644';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612081644';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612081644';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612081644';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, awayMessage } from './petshop.js?v=202612081644';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612081644';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612081644';
 
 let view = 'shop';
 let last = performance.now();
