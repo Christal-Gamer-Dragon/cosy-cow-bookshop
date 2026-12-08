@@ -2060,3 +2060,11 @@ body[data-fest="spooky"] .fest-bar { background: linear-gradient(90deg, #fff0e0,
 .nav-row .nav-title { flex: 1; }
 .town-pill { position: relative; background: #e6f0ff; }
 .town-pill.ready::after { content: ''; position: absolute; top: -4px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--pink); border: 2px solid var(--line); }
+
+/* ---------- whole-page scrolling ----------
+   On phones the scene and buttons left only a sliver for the tab panel, which then had to be
+   scrolled inside itself. Now the whole page scrolls, so every panel shows in full and the
+   last item clears the home bar. */
+#app { height: auto; min-height: 100dvh; }
+main, .view { flex: none; }
+.panel { flex: none; overflow-y: visible; min-height: 42dvh; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }

@@ -1,17 +1,17 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612082318';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612082318';
-import { KEEPSAKES } from './rarecows.js?v=202612082318';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612082318';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612082318';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612082318';
-import { CAL_ART } from './calendar.js?v=202612082318';
-import { FAIR_ICON } from './shop.js?v=202612082318';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612082318';
-import { play } from './audio.js?v=202612082318';
-import { flowerSVG } from './garden.js?v=202612082318';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612082318';
-import { PETS, petSVG } from './pets.js?v=202612082318';
+import { G, save, changed, addReview, E } from './game.js?v=202612082319';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612082319';
+import { KEEPSAKES } from './rarecows.js?v=202612082319';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612082319';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612082319';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612082319';
+import { CAL_ART } from './calendar.js?v=202612082319';
+import { FAIR_ICON } from './shop.js?v=202612082319';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612082319';
+import { play } from './audio.js?v=202612082319';
+import { flowerSVG } from './garden.js?v=202612082319';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612082319';
+import { PETS, petSVG } from './pets.js?v=202612082319';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
