@@ -1,17 +1,17 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612082319';
-import { $, money, openModal, closeModal } from './ui.js?v=202612082319';
-import { play } from './audio.js?v=202612082319';
-import { readyBlooms } from './patio.js?v=202612082319';
-import { tillCap } from './flowershop.js?v=202612082319';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082319';
-import { basketHearts } from './park.js?v=202612082319';
-import { myPets, feedsLeft } from './petlife.js?v=202612082319';
-import { totalPlaysLeft } from './minigames.js?v=202612082319';
-import { dayKey } from './game.js?v=202612082319';
-import { showcase, showcaseNew } from './store.js?v=202612082319';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082319';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082319';
+import { G, E } from './game.js?v=202612082322';
+import { $, money, openModal, closeModal } from './ui.js?v=202612082322';
+import { play } from './audio.js?v=202612082322';
+import { readyBlooms } from './patio.js?v=202612082322';
+import { tillCap } from './flowershop.js?v=202612082322';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082322';
+import { basketHearts } from './park.js?v=202612082322';
+import { myPets, feedsLeft } from './petlife.js?v=202612082322';
+import { totalPlaysLeft } from './minigames.js?v=202612082322';
+import { dayKey } from './game.js?v=202612082322';
+import { showcase, showcaseNew } from './store.js?v=202612082322';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082322';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082322';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -140,6 +140,8 @@ const B = {
     return g + '</g>'; },
   clock: () => `<g><ellipse cx="34" cy="98" rx="30" ry="4.5" fill="rgba(107,74,63,.16)"/><rect x="14" y="30" width="40" height="68" rx="3" fill="#f3e2c6" ${st()}/>${[44, 56, 68, 80].map((y) => `<path d="M15 ${y} H53" stroke="#e0c9a6" stroke-width="1.2"/>`).join('')}${tiles('M8 32 L34 0 L60 32 Z', '#9d88d8', '#6c57ad', 4)}<path d="M34 0 V-6" ${st(1.4)}/><path d="M34 -6 l6 2 -6 2" fill="#ff8fb1" ${st(1)}/><circle cx="34" cy="46" r="12" fill="#fff" ${st(1.8)}/>${[0, 90, 180, 270].map((a) => `<circle cx="${34 + 9 * Math.sin(a * Math.PI / 180)}" cy="${46 - 9 * Math.cos(a * Math.PI / 180)}" r="1" fill="${O}"/>`).join('')}<path d="M34 46 V38 M34 46 L40 49" ${st(1.6)}/>${pane(28, 62, 12, 10, '#fff3b0', true)}<path d="M26 98 V84 a8 8 0 0 1 16 0 V98Z" fill="#ffd36e" ${st(1.6)}/></g>`,
 };
+// One building on its own, for the how-to-play guide.
+export const buildingSVG = (id) => `<svg viewBox="${id === 'shop' ? '-10 -24 118 160' : '-12 -26 118 116'}" xmlns="http://www.w3.org/2000/svg">${B[id]()}</svg>`;
 const at = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
 function scaffold(x, y, w, h, frac) {
   let g = `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="6" fill="#fff" opacity=".4" stroke="${O}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
