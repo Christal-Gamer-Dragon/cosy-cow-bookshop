@@ -169,7 +169,7 @@ function itemRow(f) {
   const owned = s.apartment.owned[f.id] || 0;
   return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : !floralOpen(s, f) ? `<span class="secret-tag fl-lock">🔒 ${esc(f.unlockText)}</span>` : f.secret ? `<span class="secret-tag">${f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
+    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : !floralOpen(s, f) ? `<span class="secret-tag fl-lock">🔒 ${esc(f.unlockText)}</span>` : f.secret ? `<span class="secret-tag">${f.fest ? 'Festival stall' : f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
 }
 
 // The pedestal shows whichever spirit the player picked.

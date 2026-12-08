@@ -1,4 +1,5 @@
 // The live game: current state plus the actions that change it.
+import { giveTokens } from './festcal.js?v=202612081853';
 import * as E from './economy.js?v=202612081853';
 import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081853';
 import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081853';
@@ -84,6 +85,7 @@ export function sale(shelfId, extraTip = 0) {
   s.totals.byShelf[shelfId] = (s.totals.byShelf[shelfId] || 0) + books;
   const heart = Math.random() < E.saleHeartChance(s);
   if (heart) s.hearts += 1;
+  giveTokens(s, 1, 0.06); // festival tokens, when a festival is on
   changed('money');
   return { amount, heart, books };
 }
@@ -202,6 +204,7 @@ export function collectChurn() {
   earn(c.money);
   s.hearts += c.hearts;
   s.totals.sales += Math.floor(c.books);
+  got.tokens = giveTokens(s, Math.min(15, Math.floor(c.books / 25)));
   const now = Date.now();
   s.churn = { secs: 0, money: 0, books: 0, hearts: 0, lastCollect: now, lastRewardedCollect: c.lastRewardedCollect };
   if (now - (c.lastRewardedCollect || 0) >= 12 * 3600 * 1000) {
@@ -474,6 +477,7 @@ export function harvest(i) {
   const sun = weatherToday() === 'sunny' && SUN_LOVERS.includes(slot.seed) && Math.random() < 0.35 ? 1 : 0;
   const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
   settleMutations();
+  giveTokens(s, 1);
   const g = s.garden;
   g.grown[slot.mut || slot.seed] = (g.grown[slot.mut || slot.seed] || 0) + 1;
   g.weathers[weatherToday()] = (g.weathers[weatherToday()] || 0) + 1;

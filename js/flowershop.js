@@ -1,5 +1,6 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
+import { giveTokens } from './festcal.js?v=202612081853';
 import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081853';
 import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl } from './garden.js?v=202612081853';
 import { cowSVG } from './art.js?v=202612081853';
@@ -263,6 +264,7 @@ function sell(i, kind, req = null) {
   const total = r.price + r.tip;
   if (fsLvl(s, 'cashier')) earn(total); else f.till += total;
   f.sold += partsOf(sl).length; f.earned += total; f.served += 1;
+  giveTokens(s, 1, 0.15);
   if (r.fav) f.favs += 1;
   if (r.asked) f.reqs += 1;
   f.met[kind.id] = (f.met[kind.id] || 0) + 1;

@@ -1,0 +1,136 @@
+// Town-wide festivals: a banner under the top bar, festival tokens from every corner of town,
+// a festival stall with a limited furniture set, and a little weather of petals, snow or bats in the shop.
+import { G, save, changed, dayKey } from './game.js?v=202612081853';
+import { FURNITURE, SETS } from './data.js?v=202612081853';
+import { F2 } from './furniture2.js?v=202612081853';
+import { heart } from './cowstyles.js?v=202612081853';
+import { $, esc, openModal, closeModal, toast, confetti } from './ui.js?v=202612081853';
+import { play } from './audio.js?v=202612081853';
+import { FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612081853';
+
+const OUT = '#6b4a3f';
+const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3.5" fill="rgba(107,74,63,.16)"/>`;
+const star = (x, y, r, c = '#ffd86b') => `<path d="${Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r; return `${i ? 'L' : 'M'}${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`; }).join(' ')}Z" fill="${c}" ${st(1.2)}/>`;
+const PRICES = [15, 25, 35, 50];
+
+// Four pieces per festival: [id, name, kind, width, svg]
+const ITEMS = {
+  winter: [
+    ['fw-lights', 'Starry fairy lights', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 6 Q30 22 60 8 Q90 22 118 6" stroke="#5a8f5a" stroke-width="2" fill="none"/>${[[14, 12], [32, 17], [50, 12], [70, 12], [88, 17], [106, 12]].map(([x, y], i) => `<path d="M${x} ${y} v4" stroke="${OUT}" stroke-width="1.4"/><ellipse cx="${x}" cy="${y + 8}" rx="3.6" ry="5" fill="${['#ff8fb1', '#ffd86b', '#9fd8c4', '#a9c8f5'][i % 4]}" ${st(1.4)}/>`).join('')}</svg>`],
+    ['fw-wreath', 'Holly book wreath', 'wall', 14, () => `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="#5aa05a" stroke-width="11"/><circle cx="30" cy="30" r="20" fill="none" stroke="${OUT}" stroke-width="1.4" stroke-dasharray="3 4"/>${[[14, 22], [44, 18], [46, 42], [18, 44], [30, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#e0475a" ${st(1.2)}/>`).join('')}<rect x="22" y="44" width="16" height="10" rx="1.5" fill="#ffc9d9" ${st(1.6)}/><path d="M30 44 V54" ${st(1.2)}/><path d="M30 46 q-8 -6 -10 0 q4 3 10 0 q8 -6 10 0 q-4 3 -10 0Z" fill="#e0475a" ${st(1.2)}/></svg>`],
+    ['fw-booktree', 'Stacked-book tree', 'floor', 16, () => `<svg viewBox="0 0 70 90">${shadow(35, 86, 20)}${[['#9fd8c4', 70, 40], ['#ff8fb1', 60, 34], ['#ffd86b', 50, 28], ['#a9c8f5', 40, 22], ['#9fd8c4', 30, 16], ['#ff8fb1', 20, 10]].map(([c, y, w]) => `<rect x="${35 - w / 2}" y="${y}" width="${w}" height="10" rx="2" fill="${c}" ${st(1.8)}/><path d="M${35 - w / 2 + 3} ${y + 5} H${35 + w / 2 - 3}" stroke="#fff" stroke-width="1.2" opacity=".7"/>`).join('')}<rect x="29" y="80" width="12" height="6" rx="1" fill="#b4835a" ${st(1.6)}/>${star(35, 13, 8)}</svg>`],
+    ['fw-snowcow', 'Snow cow with scarf', 'floor', 16, () => `<svg viewBox="0 0 70 90">${shadow(35, 86, 22)}<ellipse cx="35" cy="66" rx="22" ry="19" fill="#fff" ${st(2.2)}/><ellipse cx="35" cy="34" rx="17" ry="15" fill="#fff" ${st(2.2)}/><path d="M20 24 L14 14 L24 20 M50 24 L56 14 L46 20" fill="#fff4d6" ${st(1.6)}/><circle cx="29" cy="32" r="2" fill="${OUT}"/><circle cx="41" cy="32" r="2" fill="${OUT}"/><ellipse cx="35" cy="41" rx="7" ry="4.5" fill="#ffc9d9" ${st(1.4)}/><path d="M18 50 Q35 58 52 50 L52 55 Q35 63 18 55Z" fill="#e0475a" ${st(1.6)}/><path d="M46 54 l4 14 l6 -2 l-4 -13" fill="#e0475a" ${st(1.4)}/><ellipse cx="27" cy="64" rx="5" ry="4" fill="#cfe3f8"/><circle cx="35" cy="70" r="1.8" fill="${OUT}"/><circle cx="35" cy="78" r="1.8" fill="${OUT}"/></svg>`],
+  ],
+  spooky: [
+    ['fsp-bats', 'Paper bat bunting', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 22 118 4" stroke="${OUT}" stroke-width="1.6" fill="none"/>${[18, 42, 66, 90, 108].map((x, i) => { const y = 4 + 18 * Math.sin((x / 120) * Math.PI) * 0.8; return `<path transform="translate(${x} ${y + 6})" d="M0 0 Q-5 -6 -12 -2 Q-8 0 -9 4 Q-5 2 -3 5 Q0 2 0 0 Q0 2 3 5 Q5 2 9 4 Q8 0 12 -2 Q5 -6 0 0Z" fill="${i % 2 ? '#5b3580' : '#2f2236'}" ${st(1)}/>`; }).join('')}</svg>`],
+    ['fsp-pumpkins', 'Pumpkin pile', 'floor', 16, () => `<svg viewBox="0 0 80 70">${shadow(40, 66, 30)}<ellipse cx="26" cy="52" rx="18" ry="13" fill="#ff9f43" ${st(2)}/><path d="M26 39 V65 M16 42 Q12 52 16 62 M36 42 Q40 52 36 62" ${st(1.4)} fill="none"/><ellipse cx="54" cy="54" rx="15" ry="11" fill="#ffb86b" ${st(2)}/><path d="M54 43 V65 M46 46 Q43 54 46 62 M62 46 Q65 54 62 62" ${st(1.4)} fill="none"/><ellipse cx="40" cy="32" rx="13" ry="10" fill="#ff8a3d" ${st(2)}/><path d="M40 22 V42" ${st(1.2)}/><path d="M34 31 l3 -3 l3 3Z M41 31 l3 -3 l3 3Z" fill="${OUT}"/><path d="M34 36 Q40 40 46 36" ${st(1.4)} fill="none"/><path d="M40 22 q0 -6 4 -8" stroke="#6cbf5c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`],
+    ['fsp-ghostlamp', 'Friendly ghost lamp', 'floor', 12, () => `<svg viewBox="0 0 50 90">${shadow(25, 86, 14)}<rect x="22" y="56" width="6" height="26" fill="#c9b8e8" ${st(1.6)}/><ellipse cx="25" cy="84" rx="12" ry="4" fill="#9d88d8" ${st(1.6)}/><path d="M8 56 Q6 14 25 12 Q44 14 42 56 Q38 50 34 56 Q30 50 25 56 Q20 50 16 56 Q12 50 8 56Z" fill="#fffbe8" ${st(2)}/><circle cx="19" cy="32" r="2.4" fill="${OUT}"/><circle cx="31" cy="32" r="2.4" fill="${OUT}"/><ellipse cx="25" cy="40" rx="3" ry="2.4" fill="#ff8fb1"/><ellipse cx="14" cy="38" rx="3" ry="1.8" fill="#ffc9d9"/><ellipse cx="36" cy="38" rx="3" ry="1.8" fill="#ffc9d9"/></svg>`],
+    ['fsp-cauldron', 'Candy cauldron', 'floor', 14, () => `<svg viewBox="0 0 70 70">${shadow(35, 66, 24)}<path d="M10 30 H60 Q62 58 35 62 Q8 58 10 30Z" fill="#3d3d5c" ${st(2.2)}/><ellipse cx="35" cy="30" rx="26" ry="6" fill="#5b3580" ${st(2)}/>${[[24, 26, '#ff8fb1'], [34, 24, '#ffd86b'], [44, 26, '#9fd8c4'], [30, 20, '#ff9f43'], [40, 19, '#c6a8f0']].map(([x, y, c]) => `<g transform="translate(${x} ${y}) rotate(20)"><path d="M-6 0 L-9 -3 L-9 3Z M6 0 L9 -3 L9 3Z" fill="${c}" ${st(1)}/><ellipse rx="5" ry="3.4" fill="${c}" ${st(1.2)}/></g>`).join('')}<path d="M16 62 l-3 5 M54 62 l3 5" ${st(2.2)}/></svg>`],
+  ],
+  sweetheart: [
+    ['fv-garland', 'Love-letter garland', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 20 118 4" stroke="#e0709a" stroke-width="1.6" fill="none"/>${[16, 40, 64, 88, 110].map((x) => { const y = 4 + 14 * Math.sin((x / 120) * Math.PI) * 0.8; return `<g transform="translate(${x - 8} ${y + 2})"><rect width="16" height="11" rx="1.5" fill="#fff" ${st(1.2)}/><path d="M0 0 L8 6 L16 0" fill="none" ${st(1.1)}/>${heart(8, 7, 5, '#ff8fb1')}</g>`; }).join('')}</svg>`],
+    ['fv-loveseat', 'Heart loveseat', 'floor', 24, () => `<svg viewBox="0 0 100 70">${shadow(50, 66, 38)}<path d="M50 30 C40 6 8 6 10 32 L12 46 H88 L90 32 C92 6 60 6 50 30Z" fill="#ff8fb1" ${st(2.2)}/><rect x="8" y="42" width="84" height="16" rx="7" fill="#ffc9d9" ${st(2.2)}/><path d="M50 42 V58" ${st(1.4)}/><path d="M16 58 V64 M84 58 V64" ${st(3)}/>${heart(30, 26, 7, '#fff')}${heart(70, 26, 7, '#fff')}</svg>`],
+    ['fv-cake', 'Heart cake stand', 'floor', 10, () => `<svg viewBox="0 0 50 70">${shadow(25, 66, 14)}<path d="M25 46 V62 M14 64 H36" ${st(2.4)}/><ellipse cx="25" cy="46" rx="18" ry="4" fill="#fff" ${st(1.8)}/><path d="M25 44 C14 36 6 26 12 18 C17 12 23 16 25 20 C27 16 33 12 38 18 C44 26 36 36 25 44Z" fill="#ff8fb1" ${st(2)}/><path d="M12 24 Q25 30 38 24" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="3 3"/><circle cx="25" cy="14" r="3" fill="#e0475a" ${st(1.2)}/></svg>`],
+    ['fv-mailbox', 'Valentine mailbox', 'floor', 12, () => `<svg viewBox="0 0 50 90">${shadow(25, 86, 12)}<rect x="22" y="44" width="6" height="40" fill="#c9a27a" ${st(1.6)}/><path d="M6 44 V24 Q6 12 25 12 Q44 12 44 24 V44Z" fill="#ffc9d9" ${st(2.2)}/><rect x="16" y="24" width="18" height="4" rx="2" fill="${OUT}"/><path d="M44 22 H50 V12 H44" fill="#ff8fb1" ${st(1.6)}/>${heart(25, 36, 8, '#ff5c7a')}</svg>`],
+  ],
+  blossom: [
+    ['fb-lanterns', 'Paper blossom lanterns', 'wall', 30, () => `<svg viewBox="0 0 120 34"><path d="M2 4 Q60 16 118 4" stroke="${OUT}" stroke-width="1.4" fill="none"/>${[20, 60, 100].map((x, i) => `<path d="M${x} 9 v4" ${st(1.2)}/><ellipse cx="${x}" cy="22" rx="9" ry="10" fill="${['#ffd6e5', '#fff3b0', '#d6ecff'][i]}" ${st(1.6)}/><path d="M${x - 9} 22 H${x + 9} M${x} 12 V32" stroke="${OUT}" stroke-width="1" opacity=".5"/><rect x="${x - 4}" y="11" width="8" height="3" fill="${OUT}"/>`).join('')}${[40, 80].map((x) => `<g transform="translate(${x} 12)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="2" ry="3" transform="rotate(${a}) translate(0 -3)" fill="#ffb3c9"/>`).join('')}<circle r="1.4" fill="#ffd86b"/></g>`).join('')}</svg>`],
+    ['fb-tree', 'Cherry blossom tree', 'floor', 20, () => `<svg viewBox="0 0 80 100">${shadow(40, 96, 18)}<path d="M28 80 H52 L48 94 H32Z" fill="#e3ad74" ${st(2)}/><path d="M40 80 V50 M40 62 L28 46 M40 56 L54 42" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/>${[[40, 28, 18], [22, 38, 13], [58, 36, 14], [30, 20, 12], [52, 20, 11]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc9dc" ${st(1.8)}/>`).join('')}${[[34, 26], [46, 32], [24, 40], [58, 34], [40, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}</svg>`],
+    ['fb-bench', 'Petal picnic bench', 'floor', 24, () => `<svg viewBox="0 0 100 60">${shadow(50, 56, 40)}<rect x="10" y="12" width="80" height="12" rx="4" fill="#b4835a" ${st(2)}/><rect x="6" y="30" width="88" height="10" rx="4" fill="#c9a46b" ${st(2)}/><path d="M16 40 V54 M84 40 V54 M20 24 V30 M80 24 V30" ${st(3)}/>${[[26, 33], [44, 35], [64, 32], [78, 36], [36, 16], [70, 18]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.6" fill="#ffb3c9" transform="rotate(30 ${x} ${y})"/>`).join('')}</svg>`],
+    ['fb-kite', 'Blossom kite', 'wall', 12, () => `<svg viewBox="0 0 50 70"><path d="M25 4 L44 26 L25 48 L6 26Z" fill="#ffc9dc" ${st(2)}/><path d="M25 4 V48 M6 26 H44" ${st(1.2)}/><path d="M25 48 q-6 6 0 10 q6 4 0 10" stroke="${OUT}" stroke-width="1.4" fill="none"/>${[[25, 55], [25, 64]].map(([x, y]) => `<path d="M${x - 4} ${y} l4 -2 l4 2 l-4 2Z" fill="#ff8fb1"/>`).join('')}<g transform="translate(25 26)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="2.4" ry="3.6" transform="rotate(${a}) translate(0 -3.6)" fill="#fff"/>`).join('')}<circle r="1.8" fill="#ffd86b"/></g></svg>`],
+  ],
+  summer: [
+    ['fs-shells', 'Seashell wall art', 'wall', 14, () => `<svg viewBox="0 0 60 50"><rect x="2" y="2" width="56" height="46" rx="5" fill="#bfe3f0" ${st(2.2)}/><path d="M2 36 Q30 28 58 36 V48 H2Z" fill="#f2e2b8"/><g transform="translate(20 26)"><path d="M0 8 L-10 -4 Q0 -12 10 -4Z" fill="#ffc9d9" ${st(1.4)}/><path d="M0 8 L-5 -7 M0 8 V-8 M0 8 L5 -7" ${st(1)}/></g><path d="M38 22 q8 -6 10 4 q-4 6 -10 2 q-2 -4 2 -4" fill="#fff3b0" ${st(1.4)}/><circle cx="46" cy="38" r="2" fill="#fff"/></svg>`],
+    ['fs-umbrella', 'Striped beach umbrella', 'floor', 20, () => `<svg viewBox="0 0 80 100">${shadow(40, 96, 22)}<path d="M40 30 V94" ${st(2.6)}/><path d="M6 34 Q40 -4 74 34Z" fill="#fff" ${st(2.2)}/><path d="M6 34 Q16 6 30 8 Q24 20 22 34Z M40 4 Q48 14 50 34 H58 Q56 12 40 4Z" fill="#ff8fb1" ${st(1.4)}/><path d="M6 34 Q14 30 22 34 Q30 30 40 34 Q50 30 58 34 Q66 30 74 34" fill="none" ${st(1.6)}/><path d="M18 94 H62" ${st(2)}/></svg>`],
+    ['fs-icecart', 'Ice cream cart', 'floor', 22, () => `<svg viewBox="0 0 90 80">${shadow(45, 76, 34)}<rect x="12" y="36" width="62" height="30" rx="6" fill="#d6f3ec" ${st(2.2)}/><path d="M12 46 H74" stroke="#ff8fb1" stroke-width="4"/><circle cx="24" cy="70" r="6" fill="#fff" ${st(2)}/><circle cx="62" cy="70" r="6" fill="#fff" ${st(2)}/><path d="M74 44 H84 V40" ${st(2.4)} fill="none"/><path d="M16 36 V16 M70 36 V16" ${st(2)}/><path d="M10 18 Q43 0 76 18Z" fill="#ffd86b" ${st(2)}/>${[[30, '#ffc9d9'], [43, '#c6a8f0'], [56, '#9fd8c4']].map(([x, c]) => `<path d="M${x - 4} 30 L${x} 38 L${x + 4} 30Z" fill="#e3ad74" ${st(1.2)}/><circle cx="${x}" cy="28" r="5" fill="${c}" ${st(1.4)}/>`).join('')}</svg>`],
+    ['fs-duckfloat', 'Duck pool float', 'floor', 16, () => `<svg viewBox="0 0 80 60">${shadow(40, 56, 30)}<ellipse cx="40" cy="42" rx="32" ry="12" fill="#ffd86b" ${st(2.2)}/><ellipse cx="40" cy="40" rx="18" ry="5" fill="#cfe9f7" ${st(1.6)}/><path d="M60 38 Q58 14 66 12 Q76 12 74 24 Q72 30 66 34" fill="#ffd86b" ${st(2)}/><circle cx="68" cy="19" r="1.8" fill="${OUT}"/><path d="M73 22 l7 1 l-6 3Z" fill="#ff9f43" ${st(1.2)}/></svg>`],
+  ],
+};
+
+// Register the pieces as furniture (they live in their own festival set in the furniture shop,
+// which appears once you buy your first piece).
+for (const fest of FESTIVALS) {
+  const setId = `fest-${fest.id}`;
+  if (!SETS.find((x) => x.id === setId)) SETS.push({ id: setId, name: `${fest.name} set`, secret: true });
+  ITEMS[fest.id].forEach(([id, name, kind, w, svg], i) => {
+    if (!FURNITURE.find((f) => f.id === id)) FURNITURE.push({ id, name, set: setId, kind, hearts: 0, w, secret: true, fest: fest.id, tokens: PRICES[i] });
+    F2[id] = svg;
+  });
+}
+export const festTag = (f) => { const fest = FESTIVALS.find((x) => x.id === f.fest); return fest ? `${fest.token} ${fest.name}` : ''; };
+
+function myTokens(fest) {
+  const s = G.state; const stt = festState(s);
+  if (stt.key !== festKey(fest)) Object.assign(stt, { key: festKey(fest), tokens: 0, earned: 0 });
+  return stt;
+}
+
+// ---------- banner and weather ----------
+export function renderFest() {
+  const fest = festivalNow();
+  const bar = $('#festBar');
+  if (!bar) return;
+  document.body.dataset.fest = fest ? fest.id : '';
+  bar.classList.toggle('hidden', !fest);
+  renderFx(fest);
+  if (!fest) return;
+  const s = G.state; const stt = myTokens(fest);
+  // A little gift on each day of the festival.
+  if (stt.dayGift !== dayKey() && s.settings.tourDone) {
+    stt.dayGift = dayKey(); giveTokens(s, 5); save();
+    setTimeout(() => toast(`${fest.token} The <b>${esc(fest.name)}</b> is on! Here are <b>5 ${esc(fest.tokenName)}</b> to spend at the festival stall.`, 4200), 2500);
+  }
+  const days = festivalDaysLeft(fest);
+  const html = `<span class="fb-tok">${fest.token}</span><b>${esc(fest.name)}</b><span class="fb-count">${stt.tokens} ${fest.token}</span><span class="fb-days">${days} day${days === 1 ? '' : 's'} left</span><span class="fb-go">›</span>`;
+  if (bar.dataset.html !== html) {
+    if (bar.dataset.html && +bar.dataset.tokens < stt.tokens) { bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump'); }
+    bar.innerHTML = html; bar.dataset.html = html; bar.dataset.tokens = stt.tokens;
+  }
+}
+
+function renderFx(fest) {
+  const scene = $('#scene'); if (!scene) return;
+  let fx = $('#festFx');
+  const want = fest ? fest.fx : '';
+  if (!want) { if (fx) fx.remove(); return; }
+  if (fx && fx.dataset.fx === want) return;
+  if (!fx) { fx = document.createElement('div'); fx.id = 'festFx'; fx.className = 'fest-fx'; fx.setAttribute('aria-hidden', 'true'); scene.appendChild(fx); }
+  fx.dataset.fx = want;
+  fx.innerHTML = Array.from({ length: 9 }, (_, i) => `<span style="left:${(i * 11 + 4) % 100}%;animation-delay:${(i * 1.7) % 9}s;animation-duration:${9 + (i % 4) * 2}s;font-size:${10 + (i % 3) * 3}px">${want}</span>`).join('');
+}
+
+// ---------- the festival stall ----------
+export function openStall() {
+  const fest = festivalNow(); if (!fest) return;
+  const s = G.state; const stt = myTokens(fest);
+  const items = FURNITURE.filter((f) => f.fest === fest.id);
+  const owned = (f) => (s.apartment.owned[f.id] || 0) > 0;
+  const all = items.every(owned);
+  const m = openModal(`<h2>${fest.token} ${esc(fest.name)}</h2>
+    <p style="text-align:center">${esc(fest.blurb)}</p>
+    <div class="away-total"><div class="lbl">Your ${esc(fest.tokenName)}</div><div class="amt">${fest.token} ${stt.tokens}</div><div class="sub">${festivalDaysLeft(fest)} days left</div></div>
+    <div class="swatch-head">The festival stall</div>
+    <div class="fest-grid">${items.map((f) => `<div class="fest-item ${owned(f) ? 'owned' : ''}"><div class="fest-art">${F2[f.id]()}</div><b>${esc(f.name)}</b>
+      ${owned(f) ? '<span class="secret-tag">Owned ✓</span>' : `<button class="buy pink" data-fbuy="${f.id}" ${stt.tokens < f.tokens ? 'disabled' : ''}>${fest.token} ${f.tokens}</button>`}</div>`).join('')}</div>
+    <p class="small" style="text-align:center">${all ? 'You have the whole set! Place every piece in your apartment for the set bonus.' : 'Pieces go to your apartment Storage. Collect all four and place them for a set bonus.'}</p>
+    <div class="swatch-head">How to earn ${esc(fest.tokenName)}</div>
+    <ul class="fest-how"><li>📚 Some bookshop sales, and every Milk Churn collect</li><li>🌱 Every flower you pick on the patio</li><li>🌷 Some Flower Shop sales</li><li>🐾 Every Pet Shop adoption</li><li>🎁 A gift of 5 each day of the festival</li></ul>
+    <div class="btns"><button class="pill" id="festClose">Close</button></div>`);
+  m.querySelector('#festClose').onclick = closeModal;
+  m.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => buyFest(b.dataset.fbuy); });
+}
+
+function buyFest(id) {
+  const fest = festivalNow(); if (!fest) return;
+  const s = G.state; const stt = myTokens(fest);
+  const f = FURNITURE.find((x) => x.id === id);
+  if (!f || stt.tokens < f.tokens || s.apartment.owned[id] > 0) return;
+  stt.tokens -= f.tokens;
+  s.apartment.owned[id] = 1;
+  s.secrets = s.secrets || {}; s.secrets[f.set] = s.secrets[f.set] || Date.now();
+  play('yay'); confetti(30);
+  save(); changed('apartment'); renderFest();
+  openStall();
+  toast(`<b>${esc(f.name)}</b> is in your apartment Storage!`, 3000);
+}

@@ -18,6 +18,7 @@ import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openSta
 import { welcomeBack } from './letter.js?v=202612081853';
 import { renderLinks } from './links.js?v=202612081853';
 import { openMap, renderMapDot } from './townmap.js?v=202612081853';
+import { renderFest, openStall } from './festivals.js?v=202612081853';
 
 let view = 'shop';
 let last = performance.now();
@@ -124,6 +125,7 @@ function frame(now) {
     if (view === 'shop') renderLinks();
     renderBadges();
     renderMapDot();
+    renderFest();
     // Count hearts gained today for the stats screen.
     if (lastHearts != null && G.state.hearts > lastHearts) bumpDay('hearts', Math.round(G.state.hearts - lastHearts));
     lastHearts = G.state.hearts;
@@ -170,6 +172,7 @@ async function boot() {
   bindShop();
   bindApartment();
   $('#settingsBtn').addEventListener('click', openSettings);
+  $('#festBar').addEventListener('click', openStall);
   $('#mapBtn').addEventListener('click', () => openMap((where) => {
     if (where === 'games') openGames(renderBadges);
     else if (where === 'pets') { if (G.state.pshop.unlocked) showView('pets'); else lockedArrowTap(); }
