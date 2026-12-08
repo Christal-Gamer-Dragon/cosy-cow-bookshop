@@ -1,10 +1,10 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081401';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612081401';
-import { cowSVG } from './art.js?v=202612081401';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081401';
-import { play } from './audio.js?v=202612081401';
+import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081651';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612081651';
+import { cowSVG } from './art.js?v=202612081651';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081651';
+import { play } from './audio.js?v=202612081651';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -168,7 +168,8 @@ function friendGift(s, kind) {
 }
 
 // Pet Shop Residents make the neighbourhood a little friendlier: +1% tips each, up to +5%.
-export const petTip = (s) => Math.min(0.05, 0.01 * ((s.pshop && s.pshop.pets) || []).filter((p) => p.res).length);
+// Residents out playing in the park still count.
+export const petTip = (s) => Math.min(0.05, 0.01 * (((s.pshop && s.pshop.pets) || []).filter((p) => p.res).length + ((s.park && s.park.pets) || []).filter((p) => p.from === 'shop').length));
 
 export function salePrice(s, slot, kind, now = Date.now(), req = null) {
   const parts = partsOf(slot);

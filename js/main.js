@@ -1,19 +1,20 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612081401';
-import { loadBest, askPersist } from './save.js?v=202612081401';
-import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612081401';
-import { ICONS, setCowStyle } from './art.js?v=202612081401';
-import { sound } from './audio.js?v=202612081401';
-import { music } from './music.js?v=202612081401';
-import { openCalendar, canClaim } from './calendar.js?v=202612081401';
-import { checkStickers } from './stickers.js?v=202612081401';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612081401';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612081401';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612081401';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612081401';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, awayMessage } from './petshop.js?v=202612081401';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612081401';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612081401';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612081651';
+import { loadBest, askPersist } from './save.js?v=202612081651';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612081651';
+import { ICONS, setCowStyle } from './art.js?v=202612081651';
+import { sound } from './audio.js?v=202612081651';
+import { music } from './music.js?v=202612081651';
+import { openCalendar, canClaim } from './calendar.js?v=202612081651';
+import { checkStickers } from './stickers.js?v=202612081651';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612081651';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612081651';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612081651';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612081651';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, awayMessage } from './petshop.js?v=202612081651';
+import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612081651';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612081651';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612081651';
 
 let view = 'shop';
 let last = performance.now();
@@ -58,9 +59,13 @@ function showView(v) {
   $('#shopView').classList.toggle('hidden', v !== 'shop');
   $('#aptView').classList.toggle('hidden', v !== 'apt');
   $('#patioView').classList.toggle('hidden', v !== 'patio');
+  $('#parkView').classList.toggle('hidden', v !== 'park');
+  // Out the back door to the park, and home again.
+  if ((from === 'apt' && v === 'park') || (from === 'park' && v === 'apt')) { const el = $(v === 'park' ? '#parkView' : '#aptView'); void el.offsetWidth; el.classList.add(v === 'park' ? 'slide-l' : 'slide-r'); }
   window.scrollTo(0, 0);
   if (v === 'apt') { renderRoom(); renderAptPanel(); }
   else if (v === 'patio') { renderPatio(); renderPatioPanel(); }
+  else if (v === 'park') { renderPark(); renderParkPanel(); }
   else if (v === 'flowers') { renderFlowerRoom(); renderFlowerPanel(); checkPetUnlock(); }
   else if (v === 'pets') { renderPetRoom(); renderPetPanel(); }
   else { renderBookcase(); renderPanel(); }
@@ -76,10 +81,12 @@ onChange((what) => {
   if (view === 'patio' && (what === 'patio' || what === 'money')) { renderPatioPanel(); }
   if (view === 'flowers' && (what === 'fshop' || what === 'all')) { renderFlowerRoom(); renderFlowerPanel(); }
   if (view === 'pets' && (what === 'pshop' || what === 'all')) { renderPetRoom(); renderPetPanel(); }
+  if (view === 'park' && (what === 'park' || what === 'pshop' || what === 'apartment' || what === 'all')) { renderPark(); renderParkPanel(); }
   if (what === 'all') { renderPatio(); renderPatioPanel(); }
   if (what === 'money' || what === 'hearts') {
     renderChurn();
     if (view === 'apt') renderAptPanel();
+    if (view === 'park') renderParkPanel();
   }
 });
 
@@ -169,6 +176,12 @@ async function boot() {
   $('#toPets').addEventListener('click', () => { if (G.state.pshop.unlocked) showView('pets'); else lockedArrowTap(); });
   $('#fromPets').addEventListener('click', () => showView('flowers'));
   $('#downBtn').addEventListener('click', () => showView('shop'));
+  bindPark();
+  $('#toPark').addEventListener('pointerdown', (e) => e.stopPropagation());
+  $('#toPark').addEventListener('click', () => showView('park'));
+  $('#fromPark').addEventListener('click', () => showView('apt'));
+  $('#parkHome').addEventListener('click', () => showView('apt'));
+  $('#parkShop').addEventListener('click', () => showView('shop'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { onHide(); music.pause(); } else { last = performance.now(); music.resume(); } });
   window.addEventListener('pagehide', onHide);
 
