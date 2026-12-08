@@ -1,5 +1,5 @@
 // Little things that sit in the corner cubby of the bookcase. Each is drawn into a 100 x 60 box.
-import { heart } from './cowstyles.js?v=202612081336';
+import { heart } from './cowstyles.js?v=202612081341';
 
 const OUT = '#6b4a3f';
 

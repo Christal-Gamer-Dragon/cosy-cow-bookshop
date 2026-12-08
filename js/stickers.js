@@ -1,17 +1,17 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612081336';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612081336';
-import { KEEPSAKES } from './rarecows.js?v=202612081336';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612081336';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612081336';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612081336';
-import { CAL_ART } from './calendar.js?v=202612081336';
-import { FAIR_ICON } from './shop.js?v=202612081336';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612081336';
-import { play } from './audio.js?v=202612081336';
-import { flowerSVG } from './garden.js?v=202612081336';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612081336';
-import { PETS, petSVG } from './pets.js?v=202612081336';
+import { G, save, changed, addReview, E } from './game.js?v=202612081341';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612081341';
+import { KEEPSAKES } from './rarecows.js?v=202612081341';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612081341';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612081341';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612081341';
+import { CAL_ART } from './calendar.js?v=202612081341';
+import { FAIR_ICON } from './shop.js?v=202612081341';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612081341';
+import { play } from './audio.js?v=202612081341';
+import { flowerSVG } from './garden.js?v=202612081341';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612081341';
+import { PETS, petSVG } from './pets.js?v=202612081341';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -22,7 +22,7 @@ const big = (svg) => emb(svg, 10, 10, 40, 40);
 const sticker = (bg, inner) => `<svg viewBox="0 0 60 60" class="sticker-svg"><circle cx="30" cy="31" r="28" fill="rgba(107,74,63,.18)"/><circle cx="30" cy="30" r="28" fill="#fff" stroke="${OUT}" stroke-width="1.6"/><circle cx="30" cy="30" r="23.5" fill="${bg}"/>${inner}</svg>`;
 
 const g = (s) => s.games || {};
-const GALLERY_KINDS = PETS.filter((x) => ['cat', 'dog', 'rabbit', 'hamster', 'bird'].includes(x.kind));
+const GALLERY_KINDS = PETS.filter((x) => ['cat', 'dog', 'rabbit', 'hamster', 'bird', 'rare'].includes(x.kind));
 const galleryKinds = (s) => GALLERY_KINDS.filter((x) => s.pshop && s.pshop.gallery && s.pshop.gallery[x.id]).length;
 const cl = (s) => (s.fshop && s.fshop.clue) || { right: 0, best: 0, got: [] };
 const dz = (s) => (s.games && s.games.design) || { rooms: 0, fives: 0, stars: 0 };
@@ -115,7 +115,7 @@ export const STICKERS = [
   // Pet Shop: kinds of pet in the Pet Gallery.
   { id: 'pets5', name: 'Happy tails', goal: 'Find homes for 5 kinds of pet in the Pet Shop', bg: '#ffe9d6', art: () => emb(petSVG(PETS.find((x) => x.id === 'cat-orange')), 10, 8, 40, 44), prog: (s) => [galleryKinds(s), 5], hearts: 15 },
   { id: 'pets15', name: 'Pet whisperer', goal: 'Find homes for 15 kinds of pet (unlocks the Paw-print rug)', bg: '#dff3e6', art: () => emb(petSVG(PETS.find((x) => x.id === 'dog-corgi')), 10, 8, 40, 44), prog: (s) => [galleryKinds(s), 15], hearts: 30 },
-  { id: 'petsall', name: 'Every tail wagging', goal: 'Fill the whole Pet Gallery', bg: '#fff1c4', art: () => emb(petSVG(PETS.find((x) => x.id === 'bun-lop')), 10, 8, 40, 44), prog: (s) => [galleryKinds(s), GALLERY_KINDS.length], hearts: 60 },
+  { id: 'petsall', name: 'Every tail wagging', goal: 'Fill the whole Pet Gallery, rare arrivals too', bg: '#fff1c4', art: () => emb(petSVG(PETS.find((x) => x.id === 'bun-lop')), 10, 8, 40, 44), prog: (s) => [galleryKinds(s), GALLERY_KINDS.length], hearts: 60 },
 ];
 const REVIEW_PER_STICKER = 25;
 

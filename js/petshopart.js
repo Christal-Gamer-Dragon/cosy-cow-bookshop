@@ -98,3 +98,61 @@ export const PAW = `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12"
 // The paw-print rug (apartment decor, a Pet Gallery sticker prize).
 export const PAW_RUG = `<svg viewBox="0 0 120 40"><ellipse cx="60" cy="21" rx="57" ry="18" fill="rgba(107,74,63,.14)"/><ellipse cx="60" cy="19" rx="57" ry="18" fill="#ffe3ee" ${st(2.4)}/><ellipse cx="60" cy="19" rx="49" ry="13.5" fill="none" stroke="#ff9fbd" stroke-width="2" stroke-dasharray="4 4"/>
   ${[[34, 21, -14], [60, 17, 0], [86, 21, 14]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(1 .62)"><ellipse cx="0" cy="5" rx="7" ry="6" fill="#c98a5a" ${st(1.4)}/>${[[-8, -3], [-3, -9], [3, -9], [8, -3]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="#c98a5a" ${st(1.2)}/>`).join('')}</g>`).join('')}</svg>`;
+
+// ---------- rare arrivals ----------
+// Pets found nowhere else in the game. They turn up at the Pet Shop door only now and then.
+export const RARES = [
+  { id: 'rare-hedgehog', name: 'Hedgehog', art: 'hedgehog', base: '#c9a27a', light: '#fff1e0', blurb: 'Rolls into a ball when surprised. Unrolls for apple slices.' },
+  { id: 'rare-fox', name: 'Fox kit', art: 'fox', base: '#f2924a', light: '#fff8ef', blurb: 'Tiptoes everywhere. Steals one sock a day, never a pair.' },
+  { id: 'rare-duckling', name: 'Duckling', art: 'duck', base: '#ffe27a', light: '#fff6c4', blurb: 'Follows whoever it saw first. Today, that was the mop.' },
+  { id: 'rare-tortoise', name: 'Tortoise', art: 'tortoise', base: '#9fcf7a', light: '#e8d3a8', blurb: 'In no hurry at all. Arrived three days ago, finished arriving today.' },
+  { id: 'rare-guinea', name: 'Guinea pig', art: 'guinea', base: '#f6c98e', light: '#ffffff', blurb: 'Wheeks loudly at the sound of a lettuce bag.' },
+  { id: 'rare-lamb', name: 'Little lamb', art: 'lamb', base: '#fffaf2', light: '#3d3537', blurb: 'Bounces on all four legs at once when happy. Which is always.' },
+];
+
+export function rareSVG(p, { mood = 'happy' } = {}) {
+  const e = (y, dx = 9) => eyes(y, mood, dx);
+  const sh = shadow(20);
+  if (p.art === 'hedgehog') {
+    const spikes = Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.05 + i * 0.09); const x = 40 + Math.cos(a) * 28; const y = 56 + Math.sin(a) * 26; const x2 = 40 + Math.cos(a) * 36; const y2 = 56 + Math.sin(a) * 33; return `<path d="M${(x - 4).toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${(x + 4).toFixed(1)} ${(y + 2).toFixed(1)}Z" fill="#8a6a4a" ${st(1.4)}/>`; }).join('');
+    return `<svg viewBox="0 0 80 86">${sh}${spikes}<ellipse cx="40" cy="58" rx="28" ry="24" fill="#a8825a" ${st(2)}/>
+      <path d="M22 66 Q22 44 40 44 Q58 44 58 66 Q58 80 40 80 Q22 80 22 66Z" fill="${p.light}" ${st(1.8)}/>
+      <ellipse cx="30" cy="80" rx="5" ry="3" fill="${p.light}" ${st(1.4)}/><ellipse cx="50" cy="80" rx="5" ry="3" fill="${p.light}" ${st(1.4)}/>
+      ${e(58, 8)}<ellipse cx="40" cy="66" rx="3" ry="2.4" fill="#3d3537"/><path d="M37 70 Q40 72 43 70" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(65)}</svg>`;
+  }
+  if (p.art === 'fox') {
+    return `<svg viewBox="0 0 80 86">${sh}<path d="M56 74 Q78 72 74 52 Q70 46 66 54 Q66 66 54 66Z" fill="${p.base}" ${st(1.8)}/><path d="M70 52 Q76 56 73 62 Q68 58 70 52Z" fill="#fff"/>
+      <ellipse cx="40" cy="68" rx="18" ry="13" fill="${p.base}" ${st(2)}/><ellipse cx="40" cy="71" rx="9" ry="8" fill="${p.light}"/>
+      <ellipse cx="30" cy="80" rx="5" ry="3" fill="#5a3d33" ${st(1.2)}/><ellipse cx="50" cy="80" rx="5" ry="3" fill="#5a3d33" ${st(1.2)}/>
+      <path d="M20 34 L16 10 L34 24Z" fill="${p.base}" ${st(1.8)}/><path d="M60 34 L64 10 L46 24Z" fill="${p.base}" ${st(1.8)}/><path d="M21 28 L19 15 L29 24Z M59 28 L61 15 L51 24Z" fill="#5a3d33"/>
+      <ellipse cx="40" cy="42" rx="23" ry="18" fill="${p.base}" ${st(2)}/><path d="M18 46 Q28 40 40 52 Q52 40 62 46 Q58 60 40 60 Q22 60 18 46Z" fill="${p.light}"/>
+      ${e(41, 10)}<ellipse cx="40" cy="50" rx="3" ry="2.2" fill="#3d3537"/><path d="M37 54 Q40 56 43 54" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(50)}</svg>`;
+  }
+  if (p.art === 'duck') {
+    return `<svg viewBox="0 0 80 86">${shadow(18)}<path d="M32 80 l-4 3 h8Z M48 80 l-4 3 h8Z" fill="#f29a4a" ${st(1.2)}/>
+      <ellipse cx="42" cy="64" rx="22" ry="16" fill="${p.base}" ${st(2)}/><path d="M56 56 Q66 50 64 62Z" fill="${p.base}" ${st(1.6)}/><path d="M34 62 Q42 70 52 62" stroke="#f2c24a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="38" r="18" fill="${p.base}" ${st(2)}/><path d="M36 20 Q38 12 44 16 Q40 18 41 21" fill="${p.base}" ${st(1.4)}/>
+      ${e(36, 8)}<path d="M30 45 Q38 40 46 45 Q38 52 30 45Z" fill="#f29a4a" ${st(1.5)}/>${blush(43)}</svg>`;
+  }
+  if (p.art === 'tortoise') {
+    return `<svg viewBox="0 0 80 86">${shadow(26)}<ellipse cx="20" cy="76" rx="6" ry="4" fill="#9fcf7a" ${st(1.4)}/><ellipse cx="60" cy="76" rx="6" ry="4" fill="#9fcf7a" ${st(1.4)}/>
+      <path d="M8 70 Q10 36 40 34 Q70 36 72 70Z" fill="#c98a5a" ${st(2.2)}/><path d="M10 70 H70" stroke="${OUT}" stroke-width="2.2"/>
+      <path d="M30 40 L40 48 L50 40 M40 48 V68 M20 56 L30 52 L40 58 L50 52 L60 56" stroke="#8a5a3a" stroke-width="1.8" fill="none"/><path d="M14 70 Q40 74 66 70" stroke="${p.light}" stroke-width="3"/>
+      <circle cx="68" cy="50" r="13" fill="${p.base}" ${st(2)}/>
+      <g transform="translate(28 12)">${e(36, 5)}</g><path d="M66 56 Q69 58 72 56" stroke="${OUT}" stroke-width="1.4" fill="none"/><ellipse cx="62" cy="54" rx="2.4" ry="1.6" fill="#ff8fb1" opacity=".55"/><ellipse cx="76" cy="54" rx="2.2" ry="1.6" fill="#ff8fb1" opacity=".55"/></svg>`;
+  }
+  if (p.art === 'guinea') {
+    return `<svg viewBox="0 0 80 86">${shadow(26)}<path d="M12 64 Q10 38 40 36 Q70 38 68 64 Q68 82 40 82 Q12 82 12 64Z" fill="${p.light}" ${st(2)}/>
+      <path d="M40 36 Q70 38 68 64 Q68 82 46 82 Q56 60 40 36Z" fill="${p.base}"/><path d="M12 64 Q10 46 26 40 Q30 58 22 80 Q12 76 12 64Z" fill="#8a5a3a" opacity=".85"/>
+      <path d="M12 64 Q10 38 40 36 Q70 38 68 64 Q68 82 40 82 Q12 82 12 64Z" fill="none" ${st(2)}/>
+      <path d="M22 40 Q16 32 24 30 Q28 34 28 38Z M58 40 Q64 32 56 30 Q52 34 52 38Z" fill="#f2a9b8" ${st(1.4)}/>
+      ${e(54, 10)}<ellipse cx="40" cy="62" rx="2.6" ry="2" fill="#ff8fb1"/><path d="M37 66 Q40 68 43 66" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(62)}</svg>`;
+  }
+  // lamb
+  const puff = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.base}" ${st(1.6)}/>`;
+  return `<svg viewBox="0 0 80 86">${sh}<path d="M28 74 V82 M52 74 V82" stroke="${p.light}" stroke-width="5" stroke-linecap="round"/>
+    ${[[24, 62, 10], [36, 56, 11], [50, 56, 11], [60, 64, 9], [42, 70, 12], [28, 70, 9]].map(([a, b, c]) => puff(a, b, c)).join('')}
+    <ellipse cx="18" cy="38" rx="9" ry="4.4" fill="#f4e6d6" ${st(1.6)} transform="rotate(20 18 38)"/><ellipse cx="62" cy="38" rx="9" ry="4.4" fill="#f4e6d6" ${st(1.6)} transform="rotate(-20 62 38)"/>
+    <ellipse cx="40" cy="42" rx="17" ry="16" fill="#f4e6d6" ${st(2)}/>${[[32, 26, 6], [40, 23, 7], [48, 26, 6]].map(([a, b, c]) => puff(a, b, c)).join('')}
+    ${e(42, 8)}<path d="M38 50 L42 50 L40 52Z" fill="#ff8fb1"/><path d="M37 54 Q40 56 43 54" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(50)}</svg>`;
+}

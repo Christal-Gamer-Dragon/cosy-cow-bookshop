@@ -1536,3 +1536,5 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-pc-art svg { width: 92px; height: 100px; }
 .ps-pc-text p { margin: 4px 0; }
 .ps-pc-sign { text-align: right; font-family: var(--head); color: var(--pink-d); }
+.ps-stray.rare::after { content: '✨'; position: absolute; left: -10px; top: -6px; font-size: 18px; animation: twinkle 1.2s ease-in-out infinite; }
+.ps-rare-card { position: relative; background: linear-gradient(#fffaf0, #fff); border-color: #f4d77a; }

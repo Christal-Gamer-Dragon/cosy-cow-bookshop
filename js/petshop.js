@@ -4,17 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081336';
-import { COWS } from './data.js?v=202612081336';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081336';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081336';
-import { FURNITURE } from './data.js?v=202612081336';
-import { F2 } from './furniture2.js?v=202612081336';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081336';
-import { cowSVG } from './art.js?v=202612081336';
-import { kennelSVG, PAW, PAW_RUG } from './petshopart.js?v=202612081336';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081336';
-import { play } from './audio.js?v=202612081336';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081341';
+import { COWS } from './data.js?v=202612081341';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081341';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081341';
+import { FURNITURE } from './data.js?v=202612081341';
+import { F2 } from './furniture2.js?v=202612081341';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081341';
+import { cowSVG } from './art.js?v=202612081341';
+import { kennelSVG, PAW, PAW_RUG } from './petshopart.js?v=202612081341';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081341';
+import { play } from './audio.js?v=202612081341';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -161,7 +161,18 @@ const moodHTML = (m) => `<span class="ps-mood">${'♥'.repeat(m)}${'♡'.repeat(
 
 // ---------- the shop ----------
 const usedNames = (s) => new Set([...s.pshop.pets.map((p) => p.name), s.pshop.stray && s.pshop.stray.name].filter(Boolean));
+// About 1 stray in 15 is a rare arrival: a pet found nowhere else in the game.
+export const RARE_CHANCE = 0.07;
+const RARE_PETS = PETS.filter((x) => x.kind === 'rare');
 function makeStray(s) {
+  if (Math.random() < RARE_CHANCE) {
+    // Rares you haven't met yet turn up first.
+    const met = s.pshop.rareMet || {};
+    const fresh = RARE_PETS.filter((x) => !met[x.id]);
+    const sp = rand(fresh.length && Math.random() < 0.75 ? fresh : RARE_PETS);
+    const used = usedNames(s); const trait = rand(TRAIT_IDS);
+    return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: `${sp.blurb} ${rand(TRAITS[trait].bio)}`, found: rand(FOUND), fav: rand(favPool()), rare: true };
+  }
   const kinds = kindsOpen(s);
   const weights = kinds.map((k) => (KINDS_OK.includes(k) ? 1 : 0.6));
   let r = Math.random() * weights.reduce((a, b) => a + b, 0); let kind = kinds[0];
@@ -174,6 +185,7 @@ function makeStray(s) {
 function addPet(s, info, t = Date.now()) {
   const p = s.pshop;
   const pet = { uid: p.nextUid++, id: info.id, name: info.name, trait: info.trait, bio: info.bio, found: info.found || '', arrived: t, res: !!info.res, fav: info.fav || rand(favPool()) };
+  if (findPet(info.id).kind === 'rare') { pet.rare = true; p.rareMet = p.rareMet || {}; p.rareMet[info.id] = true; }
   if (info.apt) pet.apt = info.apt;
   p.pets.push(pet);
   return pet;
@@ -360,9 +372,10 @@ function adoptionCheck(s, t) {
   const pick = same.length && Math.random() < 0.65 ? pickWeighted(same) : pickWeighted(pool);
   const cow = pick.cow;
   const match = COW_TRAITS[cow.id] === pet.trait;
-  const rare = !KINDS_OK.includes(findPet(pet.id).kind);
+  const kind = findPet(pet.id).kind;
+  const rare = kind === 'rare' ? 2 : KINDS_OK.includes(kind) ? 1 : 1.5;
   const spot = pet.uid === star;
-  const gift = Math.round((120 + 30 * m) * (rare ? 1.5 : 1) * (1 + 0.1 * psLvl(s, 'appeal')) * (match ? 1.25 : 1) * (spot ? 1.5 : 1));
+  const gift = Math.round((120 + 30 * m) * rare * (1 + 0.1 * psLvl(s, 'appeal')) * (match ? 1.25 : 1) * (spot ? 1.5 : 1));
   const hearts = 3 + (match ? 2 : 0);
   earn(gift); s.hearts += hearts;
   p.earned += gift; p.adopted += 1;
@@ -388,7 +401,10 @@ export function tickPetShop(now = Date.now(), { quiet = false } = {}) {
   let dirty = false;
   if (p.strayDay !== dayKey(now)) { p.strayDay = dayKey(now); p.strays = 0; dirty = true; }
   if (!p.stray && now >= p.nextStray) {
-    if (p.strays < strayLimit(s)) { p.stray = { ...makeStray(s), at: now }; p.strays += 1; if (!quiet) toast(`${ico('heart')} Somebody small is waiting by the Pet Shop door...`); }
+    if (p.strays < strayLimit(s)) {
+      p.stray = { ...makeStray(s), at: now }; p.strays += 1;
+      if (!quiet) toast(p.stray.rare ? '✨ Something <b>rare</b> is waiting by the Pet Shop door...' : `${ico('heart')} Somebody small is waiting by the Pet Shop door...`);
+    }
     p.nextStray = now + strayEvery(s);
     dirty = true;
   }
@@ -495,13 +511,14 @@ export function renderPetRoom() {
     const pet = p.pets[i];
     const { x, y, z } = kennelPos(i, n);
     const label = pet ? `${esc(pet.name)}, ${pet.res ? 'resident' : MOOD_NAMES[mood(s, pet, now)]}. Tap to visit.` : 'Empty kennel';
-    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
+    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
   }).join('') : '';
   const due = p.opened ? mailDue(s, now).length : 0;
   $('#psMail').classList.toggle('hidden', !due);
   $('#psMail').innerHTML = due ? `<span class="ps-mail-art">💌</span><b>${due}</b>` : '';
   const sty = p.opened && p.stray;
   $('#psStray').classList.toggle('hidden', !sty);
+  $('#psStray').classList.toggle('rare', !!(sty && p.stray.rare));
   if (sty) $('#psStray').innerHTML = `<span class="ps-stray-art">${petSVG(findPet(p.stray.id), { mood: 'happy' })}</span><span class="ps-q">?</span>`;
 }
 
@@ -510,7 +527,7 @@ let tab = 'adopt';
 const petCard = (s, pet, now = Date.now()) => {
   const sp = findPet(pet.id); const m = mood(s, pet, now);
   const star = potwUid(s) === pet.uid;
-  return `<div class="row ps-row ${star ? 'ps-star' : ''}"><div class="thumb">${petSVG(sp)}</div><div class="grow"><div class="name">${star ? '⭐ ' : ''}${esc(pet.name)} <small>${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></div>
+  return `<div class="row ps-row ${star ? 'ps-star' : ''}"><div class="thumb">${petSVG(sp)}</div><div class="grow"><div class="name">${star ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)} <small>${pet.rare ? 'Rare · ' : ''}${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></div>
     <div class="sub">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}${pet.favFound ? ` Loves: ${esc(favName(pet.fav))}.` : ''}</div><div class="sub">${pet.res ? '⌂ Lives here' : moodHTML(m)}${!pet.res && m < ADOPT_MOOD ? ' · getting comfy' : !pet.res ? ' · ready for a home' : ''}</div></div>
     <div class="ps-btns"><button class="buy" data-psvisit="${pet.uid}">Visit</button>${pet.res ? `<button class="buy pink" data-psup="${pet.uid}">Move upstairs</button><button class="buy" data-psunkeep="${pet.uid}">Find a home</button>` : `<button class="buy" data-pskeep="${pet.uid}">Keep</button>`}</div></div>`;
 };
@@ -559,12 +576,12 @@ export function renderPetPanel() {
 export function galleryHTML(s, inShop = false) {
   const p = s.pshop;
   if (!p.unlocked) return '';
-  const kinds = ['cat', 'dog', 'rabbit', 'hamster', 'bird'];
+  const kinds = ['cat', 'dog', 'rabbit', 'hamster', 'bird', 'rare'];
   const list = PETS.filter((x) => kinds.includes(x.kind));
   const got = list.filter((x) => p.gallery[x.id]).length;
   return `<div class="swatch-head">Pet Gallery <small>${got}/${list.length}</small></div><p class="hint">Every kind of pet that found a home through your Pet Shop. ${p.adopted} adoption${p.adopted === 1 ? '' : 's'} so far. Each new kind brings 5 bonus hearts.</p>
     <div class="cow-grid ${inShop ? 'ps-gallery' : ''}">${list.map((x) => { const n = p.gallery[x.id] || 0;
-      return `<div class="cow-card ${n ? '' : 'unmet'}">${petSVG(x)}<div class="name">${n ? esc(x.name) : '???'}</div><div class="sub">${n ? `${n} adopted` : CARE_KINDS[x.kind] && careLvl(s) < CARE_KINDS[x.kind] ? 'Needs the Care corner' : `Maybe ${SPECIES_HINT[x.kind]}...`}</div></div>`; }).join('')}</div>`;
+      return `<div class="cow-card ${n ? '' : 'unmet'} ${x.kind === 'rare' ? 'ps-rare-card' : ''}">${x.kind === 'rare' ? '<span class="tier-badge t-rare">Rare</span>' : ''}${petSVG(x)}<div class="name">${n ? esc(x.name) : '???'}</div><div class="sub">${n ? `${n} adopted` : x.kind === 'rare' ? 'A rare arrival. Keep an eye on the door!' : CARE_KINDS[x.kind] && careLvl(s) < CARE_KINDS[x.kind] ? 'Needs the Care corner' : `Maybe ${SPECIES_HINT[x.kind]}...`}</div></div>`; }).join('')}</div>`;
 }
 
 // ---------- pet cards and the stray at the door ----------
@@ -577,7 +594,7 @@ function openPetCard(uid, note = '') {
   const things = [...TOYS.map((t) => `<button class="ps-toy" data-offer="${t.id}"><span>${t.icon}</span>${esc(t.name)}</button>`),
     ...TREATS.filter((t) => s.pet.treats[t.id] > 0).map((t) => `<button class="ps-toy" data-offer="${t.id}"><span class="ps-toy-treat">${treatSVG(t.id)}</span>${esc(t.name)} <small>x${s.pet.treats[t.id]}</small></button>`)].join('');
   const pm = openModal(`<div class="hero pet-hero">${petSVG(sp)}</div><h2>${star ? '⭐ ' : ''}${esc(pet.name)}</h2>
-    <p style="text-align:center"><small>${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></p>
+    <p style="text-align:center"><small>${pet.rare ? '✨ Rare · ' : ''}${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></p>
     <p style="text-align:center">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}${pet.favFound ? ` <b>Loves: ${esc(favName(pet.fav))}.</b>` : ''}</p>
     <p class="pet-love ok" style="text-align:center">${pet.res ? `${esc(pet.name)} lives here now ⌂` : `${moodHTML(m)}${m >= ADOPT_MOOD ? '. Ready for a loving home!' : '. Not quite ready for a new home yet.'}`}</p>
     ${note ? `<p class="ps-note">${note}</p>` : ''}
@@ -603,7 +620,7 @@ function openStray() {
   const s = G.state; const st = s.pshop.stray;
   if (!st) return;
   const full = fullUp(s);
-  const m = openModal(`<div class="hero pet-hero">${petSVG(findPet(st.id))}</div><h2>${esc(st.name)} is at the door</h2>
+  const m = openModal(`<div class="hero pet-hero">${petSVG(findPet(st.id))}</div><h2>${st.rare ? '✨ ' : ''}${esc(st.name)} is at the door</h2>${st.rare ? `<p class="ps-note">A rare ${esc(findPet(st.id).name.toLowerCase())}! You won't find one anywhere else.</p>` : ''}
     <p style="text-align:center"><small>${esc(findPet(st.id).name)} · ${esc(TRAITS[st.trait].name)}</small></p>
     <p style="text-align:center">${esc(st.bio)} Found ${esc(st.found || 'nearby')}.</p>
     ${full ? `<p class="hint" style="text-align:center">The kennels are full. A kind neighbour would love to look after ${esc(st.name)}, or you can make room first.</p>` : ''}
