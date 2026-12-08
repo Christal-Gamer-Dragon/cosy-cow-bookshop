@@ -1,10 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081945';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl } from './garden.js?v=202612081945';
-import { cowSVG } from './art.js?v=202612081945';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081945';
-import { play } from './audio.js?v=202612081945';
+import { giveTokens } from './festcal.js?v=202612081946';
+import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081946';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl } from './garden.js?v=202612081946';
+import { cowSVG } from './art.js?v=202612081946';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081946';
+import { play } from './audio.js?v=202612081946';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -263,6 +264,7 @@ function sell(i, kind, req = null) {
   const total = r.price + r.tip;
   if (fsLvl(s, 'cashier')) earn(total); else f.till += total;
   f.sold += partsOf(sl).length; f.earned += total; f.served += 1;
+  giveTokens(s, 1, 0.15);
   if (r.fav) f.favs += 1;
   if (r.asked) f.reqs += 1;
   f.met[kind.id] = (f.met[kind.id] || 0) + 1;
