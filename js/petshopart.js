@@ -2,11 +2,6 @@
 // shop theme. Original art in the game's own outlined, pastel plush style.
 const OUT = '#6b4a3f';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const shadow = (rx = 20) => `<ellipse cx="40" cy="82.5" rx="${rx}" ry="3" fill="rgba(90,61,51,.16)"/>`;
-const blush = (y = 50) => `<ellipse cx="25" cy="${y}" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/><ellipse cx="55" cy="${y}" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/>`;
-const eyes = (y, mood, dx = 10) => (mood === 'sleep' || mood === 'sleepy'
-  ? `<path d="M${40 - dx - 4} ${y} q4 3 8 0 M${40 + dx - 4} ${y} q4 3 8 0" stroke="${OUT}" stroke-width="2" fill="none"/>`
-  : `<circle cx="${40 - dx}" cy="${y}" r="3.6" fill="#2a1f1c"/><circle cx="${40 + dx}" cy="${y}" r="3.6" fill="#2a1f1c"/><circle cx="${41.3 - dx}" cy="${y - 1.4}" r="1.3" fill="#fff"/><circle cx="${41.3 + dx}" cy="${y - 1.4}" r="1.3" fill="#fff"/>`);
 
 export const RABBITS = [
   { id: 'bun-cream', name: 'Cream bunny', base: '#fff6ea', light: '#ffffff', ear: '#ffc9d9' },
@@ -24,49 +19,6 @@ export const BIRDS = [
   { id: 'bird-green', name: 'Green budgie', base: '#9fdc7a', light: '#fff4a8', wing: '#6fb45a', beak: '#f2c24a' },
   { id: 'bird-cockatiel', name: 'Cockatiel', base: '#f4f1ea', light: '#ffe58a', wing: '#c9c3b8', beak: '#e8a98a', crest: true },
 ];
-
-export function rabbitSVG(p, { mood = 'happy' } = {}) {
-  const ears = p.lop
-    ? `<path d="M22 30 Q8 34 10 56 Q14 60 20 54 Q20 40 28 34Z" fill="${p.base}" ${st(1.8)}/><path d="M58 30 Q72 34 70 56 Q66 60 60 54 Q60 40 52 34Z" fill="${p.base}" ${st(1.8)}/>
-       <path d="M20 37 Q13 42 14 52" stroke="${p.ear}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 37 Q67 42 66 52" stroke="${p.ear}" stroke-width="3" fill="none" stroke-linecap="round"/>`
-    : `<path d="M30 28 Q22 2 30 2 Q38 4 37 27Z" fill="${p.base}" ${st(1.8)}/><path d="M50 28 Q58 2 50 2 Q42 4 43 27Z" fill="${p.base}" ${st(1.8)}/>
-       <path d="M31 24 Q27 8 31 7" stroke="${p.ear}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M49 24 Q53 8 49 7" stroke="${p.ear}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
-  const dutch = p.dutch ? `<path d="M27 46 Q40 30 53 46 Q52 60 40 60 Q28 60 27 46Z" fill="${p.light}"/>` : '';
-  return `<svg viewBox="0 0 80 86">${shadow(22)}
-    <circle cx="62" cy="70" r="6" fill="${p.light}" ${st(1.6)}/>
-    <ellipse cx="40" cy="68" rx="20" ry="14" fill="${p.base}" ${st(2)}/><ellipse cx="40" cy="71" rx="11" ry="8" fill="${p.light}"/>
-    <ellipse cx="28" cy="79" rx="7" ry="4" fill="${p.light}" ${st(1.6)}/><ellipse cx="52" cy="79" rx="7" ry="4" fill="${p.light}" ${st(1.6)}/>
-    ${ears}<ellipse cx="40" cy="44" rx="21" ry="17" fill="${p.base}" ${st(2)}/>${dutch}
-    ${eyes(43, mood, 9)}<path d="M38 49 L42 49 L40 51.4Z" fill="#ff8fb1" ${st(1)}/><path d="M36 53 Q40 56 40 52 Q40 56 44 53" stroke="${OUT}" stroke-width="1.5" fill="none"/>${blush(51)}</svg>`;
-}
-
-export function hamsterSVG(p, { mood = 'happy' } = {}) {
-  const patch = p.patch ? `<ellipse cx="30" cy="46" rx="7" ry="6" fill="#3d3537"/><ellipse cx="50" cy="46" rx="7" ry="6" fill="#3d3537"/>` : '';
-  const body = p.patch ? '#ffffff' : p.base;
-  const eyeCol = p.patch ? '#fff' : '#2a1f1c';
-  const e = mood === 'sleep' || mood === 'sleepy' ? eyes(46, 'sleep', 10)
-    : `<circle cx="30" cy="46" r="3.4" fill="#2a1f1c"/><circle cx="50" cy="46" r="3.4" fill="#2a1f1c"/><circle cx="31.2" cy="44.8" r="1.2" fill="${eyeCol}"/><circle cx="51.2" cy="44.8" r="1.2" fill="${eyeCol}"/>`;
-  return `<svg viewBox="0 0 80 86">${shadow(24)}
-    <circle cx="22" cy="30" r="7" fill="${p.patch ? '#3d3537' : p.base}" ${st(1.8)}/><circle cx="58" cy="30" r="7" fill="${p.patch ? '#3d3537' : p.base}" ${st(1.8)}/>
-    <circle cx="22" cy="30" r="3.4" fill="#ffc9d9"/><circle cx="58" cy="30" r="3.4" fill="#ffc9d9"/>
-    <path d="M14 62 Q12 30 40 28 Q68 30 66 62 Q66 81 40 81 Q14 81 14 62Z" fill="${body}" ${st(2)}/>
-    <path d="M24 60 Q40 48 56 60 Q56 78 40 78 Q24 78 24 60Z" fill="${p.light}"/>${patch}
-    <ellipse cx="33" cy="64" rx="4" ry="3" fill="${body}" ${st(1.4)}/><ellipse cx="47" cy="64" rx="4" ry="3" fill="${body}" ${st(1.4)}/>
-    <ellipse cx="40" cy="61" rx="4" ry="3.6" fill="#ffe28a" ${st(1.2)}/>
-    ${e}<path d="M38.4 52 L41.6 52 L40 54Z" fill="#ff8fb1" ${st(1)}/><path d="M37 56 Q40 58 40 55 Q40 58 43 56" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(54)}</svg>`;
-}
-
-export function birdSVG(p, { mood = 'happy' } = {}) {
-  const crest = p.crest ? `<path d="M40 18 Q36 4 44 6 Q40 12 46 10 Q42 16 44 20Z" fill="${p.light}" ${st(1.6)}/><circle cx="27" cy="46" r="5" fill="#ffab8a" opacity=".8"/><circle cx="53" cy="46" r="5" fill="#ffab8a" opacity=".8"/>` : '';
-  return `<svg viewBox="0 0 80 86">${shadow(16)}
-    <path d="M34 78 L32 84 M46 78 L48 84" stroke="#e8a98a" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M52 66 L66 80 L56 80Z" fill="${p.wing}" ${st(1.6)}/>
-    ${crest}<path d="M18 52 Q16 20 40 20 Q64 20 62 52 Q62 78 40 78 Q18 78 18 52Z" fill="${p.base}" ${st(2)}/>
-    <path d="M24 40 Q40 26 56 40 Q56 30 40 26 Q24 30 24 40Z" fill="${p.light}" opacity="${p.crest ? 1 : 0}"/>
-    <path d="M28 58 Q40 50 52 58 Q50 74 40 74 Q30 74 28 58Z" fill="${p.light}"/>
-    <path d="M18 52 Q10 62 20 70 Q26 64 24 54Z" fill="${p.wing}" ${st(1.6)}/><path d="M62 52 Q70 62 60 70 Q54 64 56 54Z" fill="${p.wing}" ${st(1.6)}/>
-    ${eyes(42, mood, 9)}<path d="M36 46 Q40 44 44 46 L40 52Z" fill="${p.beak}" ${st(1.4)}/>${p.crest ? '' : blush(49)}</svg>`;
-}
 
 // ---------- kennels ----------
 // Each theme has its own kennel colours. A kennel sits on the floor and a pet sits in front of it.
@@ -110,49 +62,139 @@ export const RARES = [
   { id: 'rare-lamb', name: 'Little lamb', art: 'lamb', base: '#fffaf2', light: '#3d3537', blurb: 'Bounces on all four legs at once when happy. Which is always.' },
 ];
 
+// ---------- the chibi body ----------
+// The same proportions as the cats and dogs: a big round head, sparkly eyes, a small body and tiny paws.
+let cuid = 0;
+const LINE = '#5a3d33';
+const ln = (w = 2) => `stroke="${LINE}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+function chibi(o, mood = 'happy') {
+  const id = `psc${++cuid}`;
+  const hx = o.hrx || 30; const hy = o.hry || 25;
+  const iris = o.iris || '#6b4430';
+  const eye = (x) => `<ellipse cx="${x}" cy="39" rx="7" ry="8.2" fill="#24191a"/><ellipse cx="${x}" cy="40.6" rx="5.6" ry="6.2" fill="url(#${id}i)"/><ellipse cx="${x}" cy="39.6" rx="3" ry="3.8" fill="#24191a"/>
+    <ellipse cx="${x + 2.4}" cy="35.6" rx="2.8" ry="2.6" fill="#fff"/><circle cx="${x - 2.6}" cy="43" r="1.3" fill="#fff"/><circle cx="${x + 3.4}" cy="42.4" r=".7" fill="#fff" opacity=".9"/>`;
+  const eyes = mood === 'sleepy' || mood === 'sleep'
+    ? `<path d="M22 40 Q28 44 34 40 M46 40 Q52 44 58 40" stroke="${o.line || LINE}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+    : `<defs><radialGradient id="${id}i" cx="50%" cy="80%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${iris}"/><stop offset="1" stop-color="#24191a"/></radialGradient></defs>${eye(28)}${eye(52)}`;
+  const nose = o.nose ?? `<path d="M38.4 46 Q40 45.4 41.6 46 L40 47.6Z" fill="#ff8fab"/>`;
+  const mouth = o.mouth ?? `<path d="M36.6 48.6 Q38.3 51 40 48.8 Q41.7 51 43.4 48.6" stroke="${o.line || LINE}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  const blush = `<ellipse cx="18.5" cy="48" rx="5" ry="3" fill="#ff8fb5" opacity=".5"/><ellipse cx="61.5" cy="48" rx="5" ry="3" fill="#ff8fb5" opacity=".5"/>
+    <path d="M16 47.6 l1.4 -1.4 M19 47.6 l1.4 -1.4 M60 47.6 l1.4 -1.4 M63 47.6 l1.4 -1.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`;
+  const pawC = o.paw || o.body || o.base;
+  const paws = o.feet ?? `<ellipse cx="33.5" cy="79.5" rx="5" ry="3.6" fill="${pawC}" ${ln(1.7)}/><ellipse cx="46.5" cy="79.5" rx="5" ry="3.6" fill="${pawC}" ${ln(1.7)}/>
+    <path d="M32 80 V78.4 M35 80 V78.4 M45 80 V78.4 M48 80 V78.4" stroke="#c9b2a6" stroke-width="1" stroke-linecap="round"/>`;
+  const body = o.bodySVG ?? `<defs><clipPath id="${id}b"><ellipse cx="40" cy="68" rx="14" ry="12.5"/></clipPath></defs>
+    <ellipse cx="40" cy="68" rx="14" ry="12.5" fill="${o.body || o.base}"/><g clip-path="url(#${id}b)">${o.bodyMarks || ''}<ellipse cx="40" cy="72" rx="7" ry="7.5" fill="${o.belly || o.light}"/></g><ellipse cx="40" cy="68" rx="14" ry="12.5" fill="none" ${ln(2)}/>`;
+  const head = `<defs><clipPath id="${id}h"><ellipse cx="40" cy="36" rx="${hx}" ry="${hy}"/></clipPath></defs><ellipse cx="40" cy="36" rx="${hx}" ry="${hy}" fill="${o.base}"/>
+    <g clip-path="url(#${id}h)">${o.headMarks || ''}${o.muzzle ?? `<ellipse cx="36.4" cy="48.6" rx="4.6" ry="3.6" fill="${o.light}"/><ellipse cx="43.6" cy="48.6" rx="4.6" ry="3.6" fill="${o.light}"/>`}</g><ellipse cx="40" cy="36" rx="${hx}" ry="${hy}" fill="none" ${ln(2.2)}/>`;
+  return `<svg viewBox="0 0 80 86"><ellipse cx="40" cy="82.5" rx="${o.shadow || 18}" ry="3" fill="rgba(90,61,51,.16)"/>${o.back || ''}${o.tail || ''}${body}${paws}${o.ears || ''}${head}${o.front || ''}${eyes}${nose}${mouth}${blush}${o.top || ''}</svg>`;
+}
+
+// ---------- bunnies, hamsters, birds ----------
+export function rabbitSVG(p, { mood = 'happy' } = {}) {
+  const ears = p.lop
+    ? `<path d="M14 22 Q0 26 4 48 Q8 56 16 50 Q16 34 24 24Z" fill="${p.base}" ${ln(2)}/><path d="M66 22 Q80 26 76 48 Q72 56 64 50 Q64 34 56 24Z" fill="${p.base}" ${ln(2)}/>
+       <path d="M12 30 Q7 38 9 46" stroke="${p.ear}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M68 30 Q73 38 71 46" stroke="${p.ear}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
+    : `<path d="M25 16 Q17 0 25 2 Q34 3 35 14Z" fill="${p.base}" ${ln(2)}/><path d="M55 16 Q63 0 55 2 Q46 3 45 14Z" fill="${p.base}" ${ln(2)}/>
+       <path d="M27 14 Q24 7 27 6" stroke="${p.ear}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M53 14 Q56 7 53 6" stroke="${p.ear}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const marks = p.dutch ? `<path d="M30 12 Q40 8 50 12 L46 30 Q52 48 72 52 V70 H8 V52 Q28 48 34 30Z" fill="${p.light}"/>` : '';
+  return chibi({ base: p.base, light: p.light, body: p.dutch ? p.base : p.base, belly: p.light, paw: p.light, iris: '#a0607a', ears, headMarks: marks,
+    tail: `<circle cx="57" cy="72" r="6.5" fill="${p.light}" ${ln(1.8)}/>`, line: p.dutch ? '#f6ece2' : LINE }, mood);
+}
+export function hamsterSVG(p, { mood = 'happy' } = {}) {
+  const earC = p.patch ? '#3d3537' : p.base;
+  const ears = `<circle cx="16" cy="16" r="7" fill="${earC}" ${ln(2)}/><circle cx="64" cy="16" r="7" fill="${earC}" ${ln(2)}/><circle cx="16" cy="16" r="3.4" fill="#ffbfd2"/><circle cx="64" cy="16" r="3.4" fill="#ffbfd2"/>`;
+  const marks = (p.patch ? `<ellipse cx="27" cy="38" rx="9" ry="10" fill="#3d3537" transform="rotate(20 27 38)"/><ellipse cx="53" cy="38" rx="9" ry="10" fill="#3d3537" transform="rotate(-20 53 38)"/>` : '')
+    + `<ellipse cx="40" cy="56" rx="24" ry="12" fill="${p.light}"/>`;
+  return chibi({ base: p.patch ? '#ffffff' : p.base, light: p.light, body: p.patch ? '#ffffff' : p.base, paw: '#ffd6e0', iris: '#6b4430', ears, headMarks: marks, hrx: 31, hry: 26, muzzle: '',
+    front: `<ellipse cx="17" cy="50" rx="7" ry="6" fill="${p.light}" opacity=".9"/><ellipse cx="63" cy="50" rx="7" ry="6" fill="${p.light}" opacity=".9"/>` }, mood);
+}
+export function birdSVG(p, { mood = 'happy' } = {}) {
+  const crest = p.crest ? `<path d="M38 13 Q30 -4 42 0 Q38 6 46 4 Q40 10 44 14Z" fill="#ffe58a" ${ln(1.6)}/>` : `<path d="M38 12 Q40 4 44 8 Q42 10 42 13Z" fill="${p.base}" ${ln(1.4)}/>`;
+  const cheeks = p.crest ? `<circle cx="19" cy="46" r="6" fill="#ffab8a"/><circle cx="61" cy="46" r="6" fill="#ffab8a"/>` : '';
+  const marks = `<path d="M10 20 Q40 4 70 20 V8 H10Z" fill="${p.light}" opacity="${p.crest ? 0 : .9}"/><ellipse cx="40" cy="54" rx="16" ry="9" fill="${p.light}" opacity=".9"/>${cheeks}`;
+  return chibi({ base: p.base, light: p.light, body: p.base, belly: p.light, iris: '#3a2a22', headMarks: marks, muzzle: '', ears: crest,
+    nose: `<path d="M35.5 45 Q40 42.5 44.5 45 Q42 50 40 50.5 Q38 50 35.5 45Z" fill="${p.beak}" ${ln(1.4)}/>`, mouth: '',
+    back: `<path d="M27 66 Q14 70 18 80 Q26 76 30 70Z M53 66 Q66 70 62 80 Q54 76 50 70Z" fill="${p.wing}" ${ln(1.6)}/>`,
+    tail: `<path d="M48 76 L60 84 L52 84Z" fill="${p.wing}" ${ln(1.4)}/>`,
+    feet: `<path d="M34 80 l-3 3 M34 80 v3.4 M34 80 l3 3 M46 80 l-3 3 M46 80 v3.4 M46 80 l3 3" stroke="#e8a98a" stroke-width="2" stroke-linecap="round"/>` }, mood);
+}
+
+// ---------- rare arrivals (drawn in the same chibi style) ----------
 export function rareSVG(p, { mood = 'happy' } = {}) {
-  const e = (y, dx = 9) => eyes(y, mood, dx);
-  const sh = shadow(20);
   if (p.art === 'hedgehog') {
-    const spikes = Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.05 + i * 0.09); const x = 40 + Math.cos(a) * 28; const y = 56 + Math.sin(a) * 26; const x2 = 40 + Math.cos(a) * 36; const y2 = 56 + Math.sin(a) * 33; return `<path d="M${(x - 4).toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${(x + 4).toFixed(1)} ${(y + 2).toFixed(1)}Z" fill="#8a6a4a" ${st(1.4)}/>`; }).join('');
-    return `<svg viewBox="0 0 80 86">${sh}${spikes}<ellipse cx="40" cy="58" rx="28" ry="24" fill="#a8825a" ${st(2)}/>
-      <path d="M22 66 Q22 44 40 44 Q58 44 58 66 Q58 80 40 80 Q22 80 22 66Z" fill="${p.light}" ${st(1.8)}/>
-      <ellipse cx="30" cy="80" rx="5" ry="3" fill="${p.light}" ${st(1.4)}/><ellipse cx="50" cy="80" rx="5" ry="3" fill="${p.light}" ${st(1.4)}/>
-      ${e(58, 8)}<ellipse cx="40" cy="66" rx="3" ry="2.4" fill="#3d3537"/><path d="M37 70 Q40 72 43 70" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(65)}</svg>`;
+    // Soft, scalloped quills: a fluffy brown crown, not pointy.
+    const quill = (r, n, c, w) => Array.from({ length: n }, (_, k) => { const a = Math.PI * (0.95 + (k * 1.1) / (n - 1)); return `<circle cx="${(40 + Math.cos(a) * r * 1.15).toFixed(1)}" cy="${(38 + Math.sin(a) * r).toFixed(1)}" r="${w}" fill="${c}" ${ln(1.6)}/>`; }).join('');
+    const spikes = quill(29, 11, '#a87e58', 7.5) + quill(25, 9, '#c49a70', 6);
+    return chibi({ base: '#f6e2c8', light: '#fff6ea', body: '#b8906a', belly: '#f6e2c8', paw: '#f6e2c8', iris: '#5a3d33', back: spikes,
+      headMarks: `<path d="M8 30 Q20 10 40 8 Q60 10 72 30 Q60 20 52 24 Q46 14 40 22 Q34 14 28 24 Q20 20 8 30Z" fill="#b8906a"/>`,
+      ears: `<circle cx="17" cy="22" r="6" fill="#f6e2c8" ${ln(1.8)}/><circle cx="63" cy="22" r="6" fill="#f6e2c8" ${ln(1.8)}/><circle cx="17" cy="22" r="3" fill="#ffbfd2"/><circle cx="63" cy="22" r="3" fill="#ffbfd2"/>`,
+      nose: `<ellipse cx="40" cy="46.6" rx="3.2" ry="2.4" fill="#2a1f1c"/><ellipse cx="39.2" cy="45.9" rx="1" ry=".6" fill="#fff" opacity=".7"/>`, shadow: 22 }, mood);
   }
   if (p.art === 'fox') {
-    return `<svg viewBox="0 0 80 86">${sh}<path d="M56 74 Q78 72 74 52 Q70 46 66 54 Q66 66 54 66Z" fill="${p.base}" ${st(1.8)}/><path d="M70 52 Q76 56 73 62 Q68 58 70 52Z" fill="#fff"/>
-      <ellipse cx="40" cy="68" rx="18" ry="13" fill="${p.base}" ${st(2)}/><ellipse cx="40" cy="71" rx="9" ry="8" fill="${p.light}"/>
-      <ellipse cx="30" cy="80" rx="5" ry="3" fill="#5a3d33" ${st(1.2)}/><ellipse cx="50" cy="80" rx="5" ry="3" fill="#5a3d33" ${st(1.2)}/>
-      <path d="M20 34 L16 10 L34 24Z" fill="${p.base}" ${st(1.8)}/><path d="M60 34 L64 10 L46 24Z" fill="${p.base}" ${st(1.8)}/><path d="M21 28 L19 15 L29 24Z M59 28 L61 15 L51 24Z" fill="#5a3d33"/>
-      <ellipse cx="40" cy="42" rx="23" ry="18" fill="${p.base}" ${st(2)}/><path d="M18 46 Q28 40 40 52 Q52 40 62 46 Q58 60 40 60 Q22 60 18 46Z" fill="${p.light}"/>
-      ${e(41, 10)}<ellipse cx="40" cy="50" rx="3" ry="2.2" fill="#3d3537"/><path d="M37 54 Q40 56 43 54" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(50)}</svg>`;
+    return chibi({ base: '#f5a05a', light: '#fff8ef', body: '#f5a05a', belly: '#fff8ef', paw: '#6b4a3f', iris: '#c9782a',
+      ears: `<path d="M12 30 L10 0 L36 14Z" fill="#f5a05a" ${ln(2)}/><path d="M68 30 L70 0 L44 14Z" fill="#f5a05a" ${ln(2)}/><path d="M13 9 L11 1 L19 5Z M67 9 L69 1 L61 5Z" fill="#5a3d33"/><path d="M15 24 L14 8 L29 15Z M65 24 L66 8 L51 15Z" fill="#fff1e6"/>`,
+      headMarks: `<path d="M6 40 Q22 34 40 50 Q58 34 74 40 V66 H6Z" fill="#fff8ef"/>`, muzzle: '',
+      nose: `<ellipse cx="40" cy="46.6" rx="3" ry="2.2" fill="#2a1f1c"/><ellipse cx="39.2" cy="45.9" rx=".9" ry=".5" fill="#fff" opacity=".7"/>`,
+      tail: `<path d="M50 74 Q76 80 74 56 Q72 44 64 50 Q66 64 52 64Z" fill="#f5a05a" ${ln(2)}/><path d="M66 50 Q72 44 74 56 Q72 60 68 58 Q68 52 66 50Z" fill="#fff8ef" ${ln(1.4)}/>` }, mood);
   }
   if (p.art === 'duck') {
-    return `<svg viewBox="0 0 80 86">${shadow(18)}<path d="M32 80 l-4 3 h8Z M48 80 l-4 3 h8Z" fill="#f29a4a" ${st(1.2)}/>
-      <ellipse cx="42" cy="64" rx="22" ry="16" fill="${p.base}" ${st(2)}/><path d="M56 56 Q66 50 64 62Z" fill="${p.base}" ${st(1.6)}/><path d="M34 62 Q42 70 52 62" stroke="#f2c24a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <circle cx="38" cy="38" r="18" fill="${p.base}" ${st(2)}/><path d="M36 20 Q38 12 44 16 Q40 18 41 21" fill="${p.base}" ${st(1.4)}/>
-      ${e(36, 8)}<path d="M30 45 Q38 40 46 45 Q38 52 30 45Z" fill="#f29a4a" ${st(1.5)}/>${blush(43)}</svg>`;
+    return chibi({ base: '#ffe27a', light: '#fff6c4', body: '#ffe27a', belly: '#fff6c4', iris: '#5a3d33', muzzle: '',
+      ears: `<path d="M36 13 Q34 2 42 2 Q40 6 46 6 Q42 9 44 13Z" fill="#ffe27a" ${ln(1.6)}/>`,
+      nose: `<path d="M32 45.5 Q40 41.5 48 45.5 Q46 51.5 40 52 Q34 51.5 32 45.5Z" fill="#ffa24a" ${ln(1.6)}/><path d="M34 47 Q40 49 46 47" stroke="#e0782a" stroke-width="1.2" fill="none"/>`, mouth: '',
+      back: `<ellipse cx="25" cy="68" rx="6" ry="8" fill="#ffd35a" ${ln(1.6)} transform="rotate(30 25 68)"/><ellipse cx="55" cy="68" rx="6" ry="8" fill="#ffd35a" ${ln(1.6)} transform="rotate(-30 55 68)"/>`,
+      feet: `<path d="M28 82 L33 77 L38 82Z M42 82 L47 77 L52 82Z" fill="#ffa24a" ${ln(1.4)}/>` }, mood);
   }
   if (p.art === 'tortoise') {
-    return `<svg viewBox="0 0 80 86">${shadow(26)}<ellipse cx="20" cy="76" rx="6" ry="4" fill="#9fcf7a" ${st(1.4)}/><ellipse cx="60" cy="76" rx="6" ry="4" fill="#9fcf7a" ${st(1.4)}/>
-      <path d="M8 70 Q10 36 40 34 Q70 36 72 70Z" fill="#c98a5a" ${st(2.2)}/><path d="M10 70 H70" stroke="${OUT}" stroke-width="2.2"/>
-      <path d="M30 40 L40 48 L50 40 M40 48 V68 M20 56 L30 52 L40 58 L50 52 L60 56" stroke="#8a5a3a" stroke-width="1.8" fill="none"/><path d="M14 70 Q40 74 66 70" stroke="${p.light}" stroke-width="3"/>
-      <circle cx="68" cy="50" r="13" fill="${p.base}" ${st(2)}/>
-      <g transform="translate(28 12)">${e(36, 5)}</g><path d="M66 56 Q69 58 72 56" stroke="${OUT}" stroke-width="1.4" fill="none"/><ellipse cx="62" cy="54" rx="2.4" ry="1.6" fill="#ff8fb1" opacity=".55"/><ellipse cx="76" cy="54" rx="2.2" ry="1.6" fill="#ff8fb1" opacity=".55"/></svg>`;
+    const shell = `<path d="M14 78 Q12 52 40 50 Q68 52 66 78Z" fill="#d9a46a" ${ln(2.2)}/><path d="M14 78 H66" stroke="${LINE}" stroke-width="2"/>
+      <path d="M33 56 L40 53 L47 56 L46 64 H34Z" fill="#c98a4a" ${ln(1.4)}/><path d="M22 66 L33 64 L34 74 L21 76Z M58 66 L47 64 L46 74 L59 76Z" fill="#c98a4a" ${ln(1.4)}/>
+      <path d="M16 78 Q40 82 64 78" stroke="#f3d3a8" stroke-width="3" fill="none"/>`;
+    return chibi({ base: '#b5e39a', light: '#e9f7d8', iris: '#5a3d33', bodySVG: shell, shadow: 26,
+      feet: `<ellipse cx="22" cy="80" rx="6" ry="3.6" fill="#b5e39a" ${ln(1.6)}/><ellipse cx="58" cy="80" rx="6" ry="3.6" fill="#b5e39a" ${ln(1.6)}/>`,
+      headMarks: `<circle cx="30" cy="18" r="3" fill="#9fd07f"/><circle cx="50" cy="16" r="2.4" fill="#9fd07f"/><circle cx="58" cy="24" r="2" fill="#9fd07f"/>`, muzzle: '',
+      nose: `<path d="M38 46 h0.1 M42 46 h0.1" stroke="#5a3d33" stroke-width="1.6" stroke-linecap="round"/>`,
+      top: `<path d="M30 10 Q40 2 50 10" stroke="#ffd6e2" stroke-width="0" fill="none"/>` }, mood);
   }
   if (p.art === 'guinea') {
-    return `<svg viewBox="0 0 80 86">${shadow(26)}<path d="M12 64 Q10 38 40 36 Q70 38 68 64 Q68 82 40 82 Q12 82 12 64Z" fill="${p.light}" ${st(2)}/>
-      <path d="M40 36 Q70 38 68 64 Q68 82 46 82 Q56 60 40 36Z" fill="${p.base}"/><path d="M12 64 Q10 46 26 40 Q30 58 22 80 Q12 76 12 64Z" fill="#8a5a3a" opacity=".85"/>
-      <path d="M12 64 Q10 38 40 36 Q70 38 68 64 Q68 82 40 82 Q12 82 12 64Z" fill="none" ${st(2)}/>
-      <path d="M22 40 Q16 32 24 30 Q28 34 28 38Z M58 40 Q64 32 56 30 Q52 34 52 38Z" fill="#f2a9b8" ${st(1.4)}/>
-      ${e(54, 10)}<ellipse cx="40" cy="62" rx="2.6" ry="2" fill="#ff8fb1"/><path d="M37 66 Q40 68 43 66" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(62)}</svg>`;
+    return chibi({ base: '#fffaf4', light: '#ffffff', body: '#f6c98e', belly: '#fffaf4', paw: '#ffd6e0', iris: '#5a3d33', hrx: 31, hry: 26,
+      headMarks: `<path d="M8 20 Q24 6 36 16 Q34 34 22 44 Q10 44 8 34Z" fill="#8a5a3a"/><path d="M72 18 Q56 6 44 16 Q46 34 58 44 Q70 44 72 34Z" fill="#f6b96e"/><path d="M36 10 Q40 22 40 30 Q40 22 44 10Z" fill="#fffaf4"/>`,
+      ears: `<path d="M14 18 Q6 10 12 6 Q20 6 22 14Z" fill="#f2a9b8" ${ln(1.8)}/><path d="M66 18 Q74 10 68 6 Q60 6 58 14Z" fill="#f2a9b8" ${ln(1.8)}/>`,
+      bodyMarks: `<ellipse cx="30" cy="62" rx="9" ry="8" fill="#8a5a3a"/>`, shadow: 22 }, mood);
   }
-  // lamb
-  const puff = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.base}" ${st(1.6)}/>`;
-  return `<svg viewBox="0 0 80 86">${sh}<path d="M28 74 V82 M52 74 V82" stroke="${p.light}" stroke-width="5" stroke-linecap="round"/>
-    ${[[24, 62, 10], [36, 56, 11], [50, 56, 11], [60, 64, 9], [42, 70, 12], [28, 70, 9]].map(([a, b, c]) => puff(a, b, c)).join('')}
-    <ellipse cx="18" cy="38" rx="9" ry="4.4" fill="#f4e6d6" ${st(1.6)} transform="rotate(20 18 38)"/><ellipse cx="62" cy="38" rx="9" ry="4.4" fill="#f4e6d6" ${st(1.6)} transform="rotate(-20 62 38)"/>
-    <ellipse cx="40" cy="42" rx="17" ry="16" fill="#f4e6d6" ${st(2)}/>${[[32, 26, 6], [40, 23, 7], [48, 26, 6]].map(([a, b, c]) => puff(a, b, c)).join('')}
-    ${e(42, 8)}<path d="M38 50 L42 50 L40 52Z" fill="#ff8fb1"/><path d="M37 54 Q40 56 43 54" stroke="${OUT}" stroke-width="1.4" fill="none"/>${blush(50)}</svg>`;
+  // little lamb
+  const puffs = (pts, c) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${ln(1.6)}/>`).join('');
+  return chibi({ base: '#f8ebdc', light: '#fffaf2', paw: '#8a7a76', iris: '#7a5a4a', muzzle: `<ellipse cx="40" cy="49" rx="9" ry="6" fill="#fffaf2"/>`,
+    bodySVG: `${puffs([[29, 64, 8], [40, 60, 9], [51, 64, 8], [33, 73, 8], [47, 73, 8]], '#ffffff')}<ellipse cx="40" cy="68" rx="12" ry="9" fill="#ffffff"/>`,
+    ears: `<ellipse cx="9" cy="34" rx="10" ry="5" fill="#f8ebdc" ${ln(1.8)} transform="rotate(18 9 34)"/><ellipse cx="71" cy="34" rx="10" ry="5" fill="#f8ebdc" ${ln(1.8)} transform="rotate(-18 71 34)"/><ellipse cx="10" cy="34" rx="6" ry="2.4" fill="#ffbfd2" transform="rotate(18 10 34)"/><ellipse cx="70" cy="34" rx="6" ry="2.4" fill="#ffbfd2" transform="rotate(-18 70 34)"/>`,
+    top: puffs([[28, 15, 7], [36, 11, 8], [45, 11, 8], [53, 15, 7], [40, 16, 6]], '#ffffff'),
+    feet: `<rect x="29" y="76" width="7" height="7" rx="2.4" fill="#8a7a76" ${ln(1.4)}/><rect x="44" y="76" width="7" height="7" rx="2.4" fill="#8a7a76" ${ln(1.4)}/>` }, mood);
 }
+
+// ---------- thank-you rewards for rare adoptions ----------
+// The first time each rare arrival finds a home, its new family sends a gift for your apartment.
+export const RARE_REWARDS = {
+  'rare-hedgehog': { kind: 'furniture', id: 'ps-hedgehog-hut', name: 'Hedgehog hideaway' },
+  'rare-fox': { kind: 'wall', id: 'ps-foxfern', name: 'Fox and fern wallpaper' },
+  'rare-duckling': { kind: 'floor', id: 'ps-duckpond', name: 'Duck pond tiles' },
+  'rare-tortoise': { kind: 'furniture', id: 'ps-shell-lamp', name: 'Shell night-light' },
+  'rare-guinea': { kind: 'wall', id: 'ps-clover', name: 'Carrot and clover wallpaper' },
+  'rare-lamb': { kind: 'furniture', id: 'ps-woolly-pouf', name: 'Woolly cloud pouf' },
+};
+export const REWARD_FURNITURE = [
+  { id: 'ps-hedgehog-hut', name: 'Hedgehog hideaway', kind: 'floor', w: 14 },
+  { id: 'ps-shell-lamp', name: 'Shell night-light', kind: 'floor', w: 10 },
+  { id: 'ps-woolly-pouf', name: 'Woolly cloud pouf', kind: 'floor', w: 13 },
+];
+export const REWARD_ART = {
+  'ps-hedgehog-hut': () => `<svg viewBox="0 0 80 70"><ellipse cx="40" cy="66" rx="32" ry="3.4" fill="rgba(107,74,63,.16)"/>
+    <path d="M12 64 V40 H68 V64Z" fill="#fff6ea" ${st(2.4)}/><path d="M30 64 V50 Q40 40 50 50 V64Z" fill="#8a5a3a" ${st(2)}/><ellipse cx="40" cy="64" rx="9" ry="2" fill="#6b4a3f" opacity=".3"/>
+    <path d="M4 42 Q6 10 40 8 Q74 10 76 42 Q40 50 4 42Z" fill="#ff8fa3" ${st(2.6)}/>${[[22, 26, 5], [42, 18, 4], [58, 30, 5], [32, 36, 3], [64, 22, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}
+    <circle cx="22" cy="52" r="5" fill="#cfeefe" ${st(1.8)}/><circle cx="58" cy="52" r="5" fill="#cfeefe" ${st(1.8)}/><path d="M56 64 q6 -10 12 0" fill="#8fd16f" ${st(1.4)}/></svg>`,
+  'ps-shell-lamp': () => `<svg viewBox="0 0 50 70"><ellipse cx="25" cy="67" rx="18" ry="2.6" fill="rgba(107,74,63,.16)"/><ellipse cx="25" cy="38" rx="22" ry="18" fill="#fff3a6" opacity=".45"/>
+    <path d="M6 64 Q4 34 25 30 Q46 34 44 64Z" fill="#ffe2a8" ${st(2.2)}/><path d="M18 36 L25 33 L32 36 L31 46 H19Z M10 50 L19 47 L19 58 L9 60Z M40 50 L31 47 L31 58 L41 60Z" fill="#f4c97a" ${st(1.4)}/>
+    <path d="M6 64 H44" ${st(2)}/><circle cx="42" cy="40" r="7" fill="#b5e39a" ${st(1.8)}/><circle cx="40" cy="39" r="1.3" fill="#3d3537"/><circle cx="45" cy="39" r="1.3" fill="#3d3537"/><path d="M41 43 q1.5 1 3 0" stroke="#3d3537" stroke-width="1" fill="none"/></svg>`,
+  'ps-woolly-pouf': () => `<svg viewBox="0 0 70 56"><ellipse cx="35" cy="52" rx="28" ry="3" fill="rgba(107,74,63,.16)"/>
+    ${[[16, 34, 12], [30, 28, 13], [44, 28, 13], [56, 36, 11], [24, 42, 11], [44, 42, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st(2)}/>`).join('')}
+    <ellipse cx="35" cy="36" rx="20" ry="11" fill="#fff"/><path d="M22 30 q4 -3 8 0 M38 28 q4 -3 8 0" stroke="#ffd6e2" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="18" y="46" width="6" height="6" rx="2" fill="#8a7a76" ${st(1.4)}/><rect x="46" y="46" width="6" height="6" rx="2" fill="#8a7a76" ${st(1.4)}/></svg>`,
+};

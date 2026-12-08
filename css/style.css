@@ -1538,3 +1538,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-pc-sign { text-align: right; font-family: var(--head); color: var(--pink-d); }
 .ps-stray.rare::after { content: '✨'; position: absolute; left: -10px; top: -6px; font-size: 18px; animation: twinkle 1.2s ease-in-out infinite; }
 .ps-rare-card { position: relative; background: linear-gradient(#fffaf0, #fff); border-color: #f4d77a; }
+/* Thank-you gifts for rare adoptions */
+.wp-ps-foxfern { background-color: #fff1e2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M8 54 Q14 34 30 26 M14 44 l-6 -2 M18 38 l-6 -3 M22 33 l-5 -4 M16 44 l4 -5 M20 38 l4 -5' stroke='%238fc46a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M40 18 L38 8 L44 13 L50 8 L48 18 Q52 26 44 28 Q36 26 40 18Z' fill='%23f5a05a'/%3E%3Cpath d='M41 22 Q44 26 47 22 Q44 28 41 22Z' fill='%23fff8ef'/%3E%3C/svg%3E"); background-size: 64px 64px; }
+.wp-ps-clover { background-color: #f2fbe6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%2398d07a'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Ccircle cx='18' cy='10' r='4'/%3E%3Ccircle cx='15' cy='15' r='4'/%3E%3C/g%3E%3Cpath d='M15 16 v6' stroke='%2378b05a' stroke-width='1.6'/%3E%3Cpath d='M38 34 L46 50 L42 34Z' fill='%23ffa24a'/%3E%3Cpath d='M40 34 l-3 -6 M42 34 l1 -7 M44 34 l4 -5' stroke='%238fc46a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size: 56px 56px; }
+.fl-ps-duckpond { background-color: #bfe3f7; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0 H48 V48 H0Z' fill='none' stroke='%23fff' stroke-width='2' opacity='.7'/%3E%3Cellipse cx='24' cy='28' rx='8' ry='5' fill='%23ffe27a'/%3E%3Ccircle cx='29' cy='22' r='4.4' fill='%23ffe27a'/%3E%3Cpath d='M33 22 l4 1 -4 1Z' fill='%23ffa24a'/%3E%3C/svg%3E"); background-size: 48px 48px; }
+.ps-reward { display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
+.modal .ps-reward svg { width: 96px; height: 100px; }
+.ps-reward-sw { width: 100px; height: 80px; border: 2.5px solid var(--line); border-radius: 12px; }
+.ps-reward-tag { margin-top: 3px; font: 700 10px var(--body); background: #fff3f8; border-radius: 8px; padding: 1px 4px; }
+.ps-reward-tag.got { background: #e6f6dc; }

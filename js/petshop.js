@@ -4,17 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081341';
-import { COWS } from './data.js?v=202612081341';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081341';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081341';
-import { FURNITURE } from './data.js?v=202612081341';
-import { F2 } from './furniture2.js?v=202612081341';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081341';
-import { cowSVG } from './art.js?v=202612081341';
-import { kennelSVG, PAW, PAW_RUG } from './petshopart.js?v=202612081341';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081341';
-import { play } from './audio.js?v=202612081341';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081350';
+import { COWS } from './data.js?v=202612081350';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081350';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081350';
+import { FURNITURE } from './data.js?v=202612081350';
+import { F2 } from './furniture2.js?v=202612081350';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081350';
+import { cowSVG } from './art.js?v=202612081350';
+import { kennelSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081350';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081350';
+import { play } from './audio.js?v=202612081350';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -109,6 +109,35 @@ const favPool = () => [...TOYS.map((t) => t.id), ...FAV_TREATS];
 // The paw-print rug: a Pet Gallery prize (sticker "Pet whisperer", 15 kinds adopted). Never sold in the shop.
 if (!FURNITURE.find((f) => f.id === 'ps-pawrug')) FURNITURE.push({ id: 'ps-pawrug', name: 'Paw-print rug', set: 'calendar', kind: 'rug', hearts: 0, w: 28, exclusive: true });
 F2['ps-pawrug'] = () => PAW_RUG;
+// Thank-you gifts for rare adoptions (walls and floors live in data.js, flagged petPrize).
+for (const f of REWARD_FURNITURE) {
+  if (!FURNITURE.find((x) => x.id === f.id)) FURNITURE.push({ ...f, set: 'calendar', hearts: 0, exclusive: true });
+  F2[f.id] = REWARD_ART[f.id];
+}
+const rewardOwned = (s, r) => (r.kind === 'wall' ? s.apartment.ownedWalls.includes(r.id) : r.kind === 'floor' ? s.apartment.ownedFloors.includes(r.id) : (s.apartment.owned[r.id] || 0) > 0);
+function grantReward(s, petId, cowName) {
+  const r = RARE_REWARDS[petId];
+  if (!r || rewardOwned(s, r)) return null;
+  if (r.kind === 'wall') s.apartment.ownedWalls.push(r.id);
+  else if (r.kind === 'floor') s.apartment.ownedFloors.push(r.id);
+  else s.apartment.owned[r.id] = (s.apartment.owned[r.id] || 0) + 1;
+  s.pshop.news.push({ petId, cowName, reward: r.id });
+  return r;
+}
+function showRewardNews() {
+  const s = G.state; const p = s.pshop;
+  if (!p.news.length || modalOpen() || !s.settings.tourDone || document.querySelector('.stack-wrap, .mg-wrap')) return;
+  const n = p.news.shift(); save();
+  const r = Object.values(RARE_REWARDS).find((x) => x.id === n.reward); if (!r) return;
+  const sp = findPet(n.petId);
+  const where = r.kind === 'furniture' ? 'in your apartment <b>Storage</b>' : `under <b>Walls &amp; floors</b> upstairs`;
+  const art = r.kind === 'furniture' ? REWARD_ART[r.id]() : `<div class="ps-reward-sw ${r.kind === 'wall' ? 'wp-' : 'fl-'}${r.id}"></div>`;
+  play('yay'); confetti(60);
+  const m = openModal(`<div class="ps-reward"><div class="ps-reward-pet">${petSVG(sp)}</div><div class="ps-reward-art">${art}</div></div>
+    <h2>A thank-you gift!</h2><p style="text-align:center"><b>${esc(n.cowName)}</b> loves their ${esc(sp.name.toLowerCase())} so much, they sent you the <b>${esc(r.name)}</b>! Find it ${where}.</p>
+    <div class="btns"><button class="pill go" id="rwOk">Thank you!</button></div>`);
+  m.querySelector('#rwOk').onclick = closeModal;
+}
 
 // ---------- upgrades ----------
 // Functional upgrades, bought with coins. cost(l) = base * mult^l, rounded.
@@ -381,6 +410,7 @@ function adoptionCheck(s, t) {
   p.earned += gift; p.adopted += 1;
   p.adoptsToday = adoptsOn(p, t) + 1; p.adoptDay = dayKey(t);
   const newSpecies = !p.gallery[pet.id];
+  if (kind === 'rare') grantReward(s, pet.id, cow.name);
   p.gallery[pet.id] = (p.gallery[pet.id] || 0) + 1;
   if (newSpecies) s.hearts += 5;
   p.pets = p.pets.filter((x) => x.uid !== pet.uid);
@@ -409,6 +439,7 @@ export function tickPetShop(now = Date.now(), { quiet = false } = {}) {
     dirty = true;
   }
   if (ensurePotw(s, now)) dirty = true;
+  if (!quiet) showRewardNews();
   // Pet Gallery prize: the paw-print rug arrives with the "Pet whisperer" sticker.
   if (s.stickers && s.stickers.pets15 && !p.rugGiven) {
     p.rugGiven = true; s.apartment.owned['ps-pawrug'] = (s.apartment.owned['ps-pawrug'] || 0) + 1; dirty = true;
@@ -581,7 +612,7 @@ export function galleryHTML(s, inShop = false) {
   const got = list.filter((x) => p.gallery[x.id]).length;
   return `<div class="swatch-head">Pet Gallery <small>${got}/${list.length}</small></div><p class="hint">Every kind of pet that found a home through your Pet Shop. ${p.adopted} adoption${p.adopted === 1 ? '' : 's'} so far. Each new kind brings 5 bonus hearts.</p>
     <div class="cow-grid ${inShop ? 'ps-gallery' : ''}">${list.map((x) => { const n = p.gallery[x.id] || 0;
-      return `<div class="cow-card ${n ? '' : 'unmet'} ${x.kind === 'rare' ? 'ps-rare-card' : ''}">${x.kind === 'rare' ? '<span class="tier-badge t-rare">Rare</span>' : ''}${petSVG(x)}<div class="name">${n ? esc(x.name) : '???'}</div><div class="sub">${n ? `${n} adopted` : x.kind === 'rare' ? 'A rare arrival. Keep an eye on the door!' : CARE_KINDS[x.kind] && careLvl(s) < CARE_KINDS[x.kind] ? 'Needs the Care corner' : `Maybe ${SPECIES_HINT[x.kind]}...`}</div></div>`; }).join('')}</div>`;
+      return `<div class="cow-card ${n ? '' : 'unmet'} ${x.kind === 'rare' ? 'ps-rare-card' : ''}">${x.kind === 'rare' ? '<span class="tier-badge t-rare">Rare</span>' : ''}${petSVG(x)}<div class="name">${n ? esc(x.name) : '???'}</div><div class="sub">${n ? `${n} adopted` : x.kind === 'rare' ? 'A rare arrival. Keep an eye on the door!' : CARE_KINDS[x.kind] && careLvl(s) < CARE_KINDS[x.kind] ? 'Needs the Care corner' : `Maybe ${SPECIES_HINT[x.kind]}...`}</div>${x.kind === 'rare' && RARE_REWARDS[x.id] ? `<div class="ps-reward-tag ${rewardOwned(s, RARE_REWARDS[x.id]) ? 'got' : ''}">${rewardOwned(s, RARE_REWARDS[x.id]) ? `✓ ${esc(RARE_REWARDS[x.id].name)}` : '🎁 Thank-you gift'}</div>` : ''}</div>`; }).join('')}</div>`;
 }
 
 // ---------- pet cards and the stray at the door ----------
