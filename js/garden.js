@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612081730';
+import { heart } from './cowstyles.js?v=202612081833';
 
-import { bluify } from './midnight.js?v=202612081730';
+import { bluify } from './midnight.js?v=202612081833';
 const OUT = '#6b4a3f';
 
 export const POTS = [
@@ -92,6 +92,8 @@ export const SUN_LOVERS = ['daisy', 'tulip', 'lavender', 'sunflower', 'strawberr
 const localDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 export function weatherToday(t = Date.now()) {
   let h = 11; for (const ch of 'wx' + localDay(t)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  // Mix the bits so days don't just cycle sunny, rainy, breezy in order.
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
   return ['sunny', 'rainy', 'breezy'][h % 3];
 }
 
