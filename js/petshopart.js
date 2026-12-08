@@ -178,12 +178,12 @@ export const RARE_REWARDS = {
   'rare-duckling': { kind: 'floor', id: 'ps-duckpond', name: 'Duck pond tiles' },
   'rare-tortoise': { kind: 'furniture', id: 'ps-shell-lamp', name: 'Shell night-light' },
   'rare-guinea': { kind: 'wall', id: 'ps-clover', name: 'Carrot and clover wallpaper' },
-  'rare-lamb': { kind: 'furniture', id: 'ps-woolly-pouf', name: 'Woolly cloud pouf' },
+  'rare-lamb': { kind: 'furniture', id: 'ps-lamb-rocker', name: 'Rocking lamb' },
 };
 export const REWARD_FURNITURE = [
   { id: 'ps-hedgehog-hut', name: 'Hedgehog hideaway', kind: 'floor', w: 14 },
   { id: 'ps-shell-lamp', name: 'Shell night-light', kind: 'floor', w: 10 },
-  { id: 'ps-woolly-pouf', name: 'Woolly cloud pouf', kind: 'floor', w: 13 },
+  { id: 'ps-lamb-rocker', name: 'Rocking lamb', kind: 'floor', w: 14 },
 ];
 export const REWARD_ART = {
   'ps-hedgehog-hut': () => `<svg viewBox="0 0 80 70"><ellipse cx="40" cy="66" rx="32" ry="3.4" fill="rgba(107,74,63,.16)"/>
@@ -193,8 +193,14 @@ export const REWARD_ART = {
   'ps-shell-lamp': () => `<svg viewBox="0 0 50 70"><ellipse cx="25" cy="67" rx="18" ry="2.6" fill="rgba(107,74,63,.16)"/><ellipse cx="25" cy="38" rx="22" ry="18" fill="#fff3a6" opacity=".45"/>
     <path d="M6 64 Q4 34 25 30 Q46 34 44 64Z" fill="#ffe2a8" ${st(2.2)}/><path d="M18 36 L25 33 L32 36 L31 46 H19Z M10 50 L19 47 L19 58 L9 60Z M40 50 L31 47 L31 58 L41 60Z" fill="#f4c97a" ${st(1.4)}/>
     <path d="M6 64 H44" ${st(2)}/><circle cx="42" cy="40" r="7" fill="#b5e39a" ${st(1.8)}/><circle cx="40" cy="39" r="1.3" fill="#3d3537"/><circle cx="45" cy="39" r="1.3" fill="#3d3537"/><path d="M41 43 q1.5 1 3 0" stroke="#3d3537" stroke-width="1" fill="none"/></svg>`,
-  'ps-woolly-pouf': () => `<svg viewBox="0 0 70 56"><ellipse cx="35" cy="52" rx="28" ry="3" fill="rgba(107,74,63,.16)"/>
-    ${[[16, 34, 12], [30, 28, 13], [44, 28, 13], [56, 36, 11], [24, 42, 11], [44, 42, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st(2)}/>`).join('')}
-    <ellipse cx="35" cy="36" rx="20" ry="11" fill="#fff"/><path d="M22 30 q4 -3 8 0 M38 28 q4 -3 8 0" stroke="#ffd6e2" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <rect x="18" y="46" width="6" height="6" rx="2" fill="#8a7a76" ${st(1.4)}/><rect x="46" y="46" width="6" height="6" rx="2" fill="#8a7a76" ${st(1.4)}/></svg>`,
+  'ps-lamb-rocker': () => `<svg viewBox="0 0 80 70"><ellipse cx="40" cy="67" rx="32" ry="2.6" fill="rgba(107,74,63,.16)"/>
+    <path d="M6 56 Q40 72 74 56" stroke="${OUT}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M6 56 Q40 72 74 56" stroke="#ffb3c7" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M24 46 L20 60 M34 48 L32 62 M48 48 L50 62 M58 46 L62 60" stroke="${OUT}" stroke-width="5" stroke-linecap="round"/><path d="M24 46 L20 60 M34 48 L32 62 M48 48 L50 62 M58 46 L62 60" stroke="#c98a5a" stroke-width="2.6" stroke-linecap="round"/>
+    ${[[24, 38, 9], [34, 33, 10], [46, 33, 10], [56, 38, 9], [40, 42, 10], [28, 44, 7], [52, 44, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st(2)}/>`).join('')}
+    <ellipse cx="40" cy="39" rx="17" ry="8" fill="#fff"/><path d="M52 36 Q56 42 60 36" stroke="#ff8fb1" stroke-width="2.4" fill="none"/>
+    <ellipse cx="62" cy="22" rx="11" ry="10" fill="#f8ebdc" ${st(2)}/><ellipse cx="51" cy="20" rx="6" ry="3" fill="#f8ebdc" ${st(1.6)} transform="rotate(20 51 20)"/><ellipse cx="73" cy="20" rx="6" ry="3" fill="#f8ebdc" ${st(1.6)} transform="rotate(-20 73 20)"/>
+    ${[[56, 13, 4], [62, 11, 4.4], [68, 13, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st(1.4)}/>`).join('')}
+    <circle cx="58" cy="23" r="1.8" fill="#24191a"/><circle cx="66" cy="23" r="1.8" fill="#24191a"/><circle cx="58.6" cy="22.4" r=".6" fill="#fff"/><circle cx="66.6" cy="22.4" r=".6" fill="#fff"/>
+    <path d="M60 27 Q62 29 64 27" stroke="${OUT}" stroke-width="1.2" fill="none"/><ellipse cx="55" cy="27" rx="2.4" ry="1.4" fill="#ff8fb5" opacity=".55"/><ellipse cx="69" cy="27" rx="2.4" ry="1.4" fill="#ff8fb5" opacity=".55"/>
+    <circle cx="16" cy="34" r="5" fill="#fff" ${st(1.6)}/></svg>`,
 };
