@@ -1,8 +1,8 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612070248';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612070248';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612070248';
-import { play } from './audio.js?v=202612070248';
+import { G, save, changed, dayKey } from './game.js?v=202612081305';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612081305';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612081305';
+import { play } from './audio.js?v=202612081305';
 
 export const FEEDS_PER_DAY = 3;
 // Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
@@ -13,11 +13,14 @@ const NAMES = ['Mochi', 'Biscuit', 'Pudding', 'Bean', 'Muffin', 'Peaches', 'Dump
 const BED_IDS = new Set(PET_BEDS.map((b) => b.id).concat(['katrina-catbed', 'katrina-catbed-blue']));
 
 // One dog, one cat and one axolotl can live together. Each has its own name, bed naps and 3 treats a day.
-export const KINDS = ['dog', 'cat', 'axolotl', 'ambulance', 'pig', 'flower'];
+export const KINDS = ['dog', 'cat', 'axolotl', 'ambulance', 'pig', 'flower', 'rabbit', 'hamster', 'bird'];
 // The pig slot only opens once Puddle the Pig has visited the bookshop.
 // The flower sprite slot opens with the Flower friends sticker (meet every Flower Shop customer).
-export const openKinds = () => KINDS.filter((k) => (k !== 'pig' || (G.state.secrets && G.state.secrets.pig)) && (k !== 'flower' || (G.state.stickers && G.state.stickers.fcust)));
-const PLURAL = { dog: 'Dogs', cat: 'Cats', axolotl: 'Axolotls', ambulance: 'Rescue buddies (little ambulances)', pig: 'Piglets', flower: 'Flower sprites' };
+// Bunnies, hamsters and birds move in once the Pet Shop's Care corner can look after them.
+export const CARE_KINDS = { rabbit: 1, hamster: 2, bird: 3 };
+const careLvl = () => (G.state.pshop && G.state.pshop.up && G.state.pshop.up.care) || 0;
+export const openKinds = () => KINDS.filter((k) => (k !== 'pig' || (G.state.secrets && G.state.secrets.pig)) && (k !== 'flower' || (G.state.stickers && G.state.stickers.fcust)) && (!CARE_KINDS[k] || careLvl() >= CARE_KINDS[k]));
+const PLURAL = { dog: 'Dogs', cat: 'Cats', axolotl: 'Axolotls', ambulance: 'Rescue buddies (little ambulances)', pig: 'Piglets', flower: 'Flower sprites', rabbit: 'Bunnies', hamster: 'Hamsters', bird: 'Little birds' };
 export const an = (k) => (k === 'axolotl' ? 'an axolotl' : k === 'ambulance' ? 'an ambulance buddy' : `a ${k}`);
 const blank = () => ({ id: null, name: '', fedDay: '', fed: 0, adopted: 0, fedTotal: 0 });
 export function petSlots() {
@@ -248,7 +251,7 @@ export function renderPet(box, openShop) {
   myPets().forEach(({ kind, p, st }, i) => {
     const el = document.createElement('div');
     el.className = 'pet-walker';
-    el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo', ambulance: 'petWalkerAmb', pig: 'petWalkerPig', flower: 'petWalkerFlower' }[kind];
+    el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo', ambulance: 'petWalkerAmb', pig: 'petWalkerPig', flower: 'petWalkerFlower' }[kind] || `petWalker-${kind}`;
     if (kind === 'ambulance') el.classList.add('amb-walker');
     el.dataset.kind = kind;
     el.innerHTML = `<span class="pet-name">${esc(st.name)}</span>${st.lovedDay === dayKey() ? '' : '<span class="pet-need">♥</span>'}<div class="pet-bob">${petSVG(p)}</div>`;

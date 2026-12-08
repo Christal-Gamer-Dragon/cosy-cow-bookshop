@@ -7,6 +7,7 @@ Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 - Stock 11 shelves of cow books, ring the bell, pat your customers, and help Curious Cows find the perfect book.
 - Collect the Milk Churn once a day to bring in what the shop earned while you were away.
 - Spend hearts on fruity furniture for your upstairs studio apartment.
+- Sell 5 flowers to unlock the Pet Shop: rescue strays, watch them grow happier, and help cows adopt them.
 - Progress saves on your device every few seconds, with backups, a backup code, and optional cloud save.
 
 Tip for iPhone: tap Share, then "Add to Home Screen", so Safari never clears your save.

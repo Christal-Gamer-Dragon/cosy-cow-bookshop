@@ -1,18 +1,19 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612070248';
-import { loadBest, askPersist } from './save.js?v=202612070248';
-import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612070248';
-import { ICONS, setCowStyle } from './art.js?v=202612070248';
-import { sound } from './audio.js?v=202612070248';
-import { music } from './music.js?v=202612070248';
-import { openCalendar, canClaim } from './calendar.js?v=202612070248';
-import { checkStickers } from './stickers.js?v=202612070248';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612070248';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612070248';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612070248';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612070248';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612070248';
-import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612070248';
+import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612081305';
+import { loadBest, askPersist } from './save.js?v=202612081305';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612081305';
+import { ICONS, setCowStyle } from './art.js?v=202612081305';
+import { sound } from './audio.js?v=202612081305';
+import { music } from './music.js?v=202612081305';
+import { openCalendar, canClaim } from './calendar.js?v=202612081305';
+import { checkStickers } from './stickers.js?v=202612081305';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612081305';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612081305';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612081305';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612081305';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, awayMessage } from './petshop.js?v=202612081305';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612081305';
+import { openSettings, startTour, cloudPrompt, welcomeBack, tickReminders, syncCloud, openStats } from './settings.js?v=202612081305';
 
 let view = 'shop';
 let last = performance.now();
@@ -47,8 +48,11 @@ function showView(v) {
   view = v;
   if (from === 'flowers' && v !== 'flowers') clearFlowerCows();
   $('#flowerView').classList.toggle('hidden', v !== 'flowers');
-  // Sliding between the bookshop and the Flower Shop next door.
-  const slide = from === 'shop' && v === 'flowers' ? ['#flowerView', 'slide-l'] : from === 'flowers' && v === 'shop' ? ['#shopView', 'slide-r'] : null;
+  $('#petView').classList.toggle('hidden', v !== 'pets');
+  // Sliding along the street: bookshop, Flower Shop, Pet Shop.
+  const ORDER = ['shop', 'flowers', 'pets'];
+  const a = ORDER.indexOf(from); const b = ORDER.indexOf(v);
+  const slide = a >= 0 && b >= 0 && a !== b ? [`#${{ shop: 'shopView', flowers: 'flowerView', pets: 'petView' }[v]}`, b > a ? 'slide-l' : 'slide-r'] : null;
   document.querySelectorAll('.slide-l, .slide-r').forEach((e) => e.classList.remove('slide-l', 'slide-r'));
   if (slide) { const el = $(slide[0]); void el.offsetWidth; el.classList.add(slide[1]); }
   $('#shopView').classList.toggle('hidden', v !== 'shop');
@@ -57,7 +61,8 @@ function showView(v) {
   window.scrollTo(0, 0);
   if (v === 'apt') { renderRoom(); renderAptPanel(); }
   else if (v === 'patio') { renderPatio(); renderPatioPanel(); }
-  else if (v === 'flowers') { renderFlowerRoom(); renderFlowerPanel(); }
+  else if (v === 'flowers') { renderFlowerRoom(); renderFlowerPanel(); checkPetUnlock(); }
+  else if (v === 'pets') { renderPetRoom(); renderPetPanel(); }
   else { renderBookcase(); renderPanel(); }
 }
 
@@ -70,6 +75,7 @@ onChange((what) => {
   if (what === 'apartment' && view === 'apt') { renderRoom(); renderAptPanel(); }
   if (view === 'patio' && (what === 'patio' || what === 'money')) { renderPatioPanel(); }
   if (view === 'flowers' && (what === 'fshop' || what === 'all')) { renderFlowerRoom(); renderFlowerPanel(); }
+  if (view === 'pets' && (what === 'pshop' || what === 'all')) { renderPetRoom(); renderPetPanel(); }
   if (what === 'all') { renderPatio(); renderPatioPanel(); }
   if (what === 'money' || what === 'hearts') {
     renderChurn();
@@ -97,6 +103,9 @@ function frame(now) {
     // keep buy buttons' enabled state fresh as money comes in
     if (view === 'shop') refreshAffordability();
     if (view === 'flowers') document.querySelectorAll('#fsPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
+    if (view === 'pets') document.querySelectorAll('#psPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
+    tickPetShop();
+    checkPetUnlock();
     if (view === 'patio') {
       tickPatio();
       document.querySelectorAll('#patioPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
@@ -132,6 +141,9 @@ async function boot() {
   // The Flower Shop keeps selling while you are away (up to 8 hours' worth).
   const fsAway = fresh ? { n: 0 } : fshopIdle(Math.min(OFFLINE_CAP, awaySecs));
   if (fsAway.n) setTimeout(() => toast(`While you were away, your Flower Shop made <b>${fsAway.n}</b> sale${fsAway.n === 1 ? '' : 's'} for <b>${money(fsAway.money)}</b>!${state.fshop.till >= 0.5 ? ' Tap the register to collect.' : ''}`, 4200), 1500);
+  // The Pet Shop: strays and adoptions catch up too. Existing saves with 5+ flowers sold unlock it now.
+  const psAway = fresh ? [] : tickPetShop(Date.now(), { quiet: true });
+  if (psAway.length) setTimeout(() => toast(awayMessage(psAway), 4600), fsAway.n ? 6000 : 1500);
   if (awaySecs > 30 * 60) state.curious.waiting = true;
   state.lastSeen = Date.now();
   save();
@@ -152,6 +164,10 @@ async function boot() {
   bindFlowerShop();
   $('#toFlowers').addEventListener('click', () => showView('flowers'));
   $('#fromFlowers').addEventListener('click', () => showView('shop'));
+  bindPetShop();
+  setPetView(() => view);
+  $('#toPets').addEventListener('click', () => { if (G.state.pshop.unlocked) showView('pets'); else lockedArrowTap(); });
+  $('#fromPets').addEventListener('click', () => showView('flowers'));
   $('#downBtn').addEventListener('click', () => showView('shop'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { onHide(); music.pause(); } else { last = performance.now(); music.resume(); } });
   window.addEventListener('pagehide', onHide);
