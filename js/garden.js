@@ -4,6 +4,7 @@ import { heart } from './cowstyles.js?v=202612081833';
 
 import { bluify } from './midnight.js?v=202612081833';
 const OUT = '#6b4a3f';
+const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export const POTS = [
   { id: 'terracotta', name: 'Terracotta pot', price: 60 },
@@ -39,11 +40,58 @@ export const SEEDS = [
   { id: 'rainbow', name: 'Rainbow Flower', price: 0, hours: 8, rarity: 'mutant', value: 3000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'ruby', name: 'Ruby Gem Flower', price: 0, hours: 8, rarity: 'mutant', value: 6000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'riddlebloom', name: 'Riddlebloom', price: 900, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
+  // Seasonal flowers: their seeds are only sold in their US season (or all year with a Glass greenhouse),
+  // and the Flower Shop only sells them in season (all year with Greenhouse level 2). In season they sell for +20%.
+  { id: 'daffodil', name: 'Daffodils', price: 45, hours: 2, rarity: 'seasonal', season: 'spring', value: 135 },
+  { id: 'cherry', name: 'Cherry blossoms', price: 130, hours: 5, rarity: 'seasonal', season: 'spring', value: 420 },
+  { id: 'marigold', name: 'Marigolds', price: 45, hours: 2, rarity: 'seasonal', season: 'summer', value: 135 },
+  { id: 'hibiscus', name: 'Hibiscus', price: 130, hours: 5, rarity: 'seasonal', season: 'summer', value: 420 },
+  { id: 'aster', name: 'Asters', price: 45, hours: 2, rarity: 'seasonal', season: 'fall', value: 135 },
+  { id: 'mums', name: 'Chrysanthemums', price: 130, hours: 5, rarity: 'seasonal', season: 'fall', value: 420 },
+  { id: 'snowdrop', name: 'Snowdrops', price: 45, hours: 2, rarity: 'seasonal', season: 'winter', value: 135 },
+  { id: 'poinsettia', name: 'Poinsettias', price: 130, hours: 5, rarity: 'seasonal', season: 'winter', value: 420 },
 ];
-export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c', mutant: '#ff9e7a' };
+
+// Rare colours: found by cross-pollination when a flower grows next to its partner flower.
+// map recolours the base flower's art. Seasonal colours follow their base flower's season in the shop.
+export const COLOURS = [
+  { id: 'tulip-purple', name: 'Purple tulips', base: 'tulip', partner: 'lavender', hint: 'something purple', value: 300, map: { '#ff8fb1': '#b48ae8', '#ffd86b': '#8e6fd8' } },
+  { id: 'daisy-pink', name: 'Pink daisies', base: 'daisy', partner: 'rose', hint: 'something pink and romantic', value: 160, map: { 'fill="#fff"': 'fill="#ffb3cc"' } },
+  { id: 'lavender-white', name: 'White lavender', base: 'lavender', partner: 'daisy', hint: 'something white and friendly', value: 420, map: { '#b9a3ec': '#fbf7ff' } },
+  { id: 'sunflower-red', name: 'Red sunflowers', base: 'sunflower', partner: 'strawberry', hint: 'something red and sweet', value: 580, map: { '#ffd36e': '#e8604f' } },
+  { id: 'rose-gold', name: 'Golden roses', base: 'rose', partner: 'sunflower', hint: 'something tall and golden', value: 1050, map: { '#ff8fb1': '#ffcf4a' } },
+  { id: 'peony-lilac', name: 'Lilac peonies', base: 'peony', partner: 'lavender', hint: 'something purple', value: 1700, map: { '#ffc9d9': '#dccbff', '#ff9fbd': '#b9a3ec' } },
+  { id: 'daffodil-pink', name: 'Pink daffodils', base: 'daffodil', partner: 'tulip', hint: 'a cup-shaped flower', value: 360, season: 'spring', map: { '#fff3a0': '#ffd0e0', '#ffb347': '#ff8fb1' } },
+  { id: 'hibiscus-blue', name: 'Blue hibiscus', base: 'hibiscus', partner: 'lavender', hint: 'something purple', value: 1000, season: 'summer', map: { '#ff6f8f': '#7fb2ee', '#ffb3c4': '#cfe2ff' } },
+  { id: 'mums-copper', name: 'Copper mums', base: 'mums', partner: 'sunflower', hint: 'something tall and golden', value: 1000, season: 'fall', map: { '#f2b13c': '#c8733a', '#ffd36e': '#e8995a' } },
+  { id: 'poinsettia-white', name: 'Snow-white poinsettias', base: 'poinsettia', partner: 'snowdrop', hint: 'a little white winter flower', value: 1000, season: 'winter', map: { '#e8384f': '#fbf7ff', '#c22a40': '#e6e0ee' } },
+];
+for (const c of COLOURS) SEEDS.push({ id: c.id, name: c.name, price: 0, hours: SEEDS.find((x) => x.id === c.base).hours, rarity: 'colour', value: c.value, mutant: true, colour: true, season: c.season, unlock: { mutant: true, text: 'Cross-pollination only' } });
+
+export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c', mutant: '#ff9e7a', seasonal: '#ffb38a', colour: '#f7a8d8' };
+
+// ---------- seasons, by the US calendar on your device ----------
+export const SEASONS = {
+  spring: { name: 'Spring', icon: '🌷', from: 'March' },
+  summer: { name: 'Summer', icon: '☀️', from: 'June' },
+  fall: { name: 'Fall', icon: '🍂', from: 'September' },
+  winter: { name: 'Winter', icon: '❄️', from: 'December' },
+};
+export const seasonNow = (t = Date.now()) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][new Date(t).getMonth()];
+export const nextSeason = (sea = seasonNow()) => ({ winter: 'spring', spring: 'summer', summer: 'fall', fall: 'winter' })[sea];
+// Older flowers have a favourite season too, when they sell for a little more.
+export const PEAK = { tulip: 'spring', peony: 'spring', daisy: 'spring', sunflower: 'summer', strawberry: 'summer', lavender: 'summer', rose: 'winter', moonbloom: 'winter' };
+export const SEASONAL_BONUS = 0.2;
+export const peakNow = (id, t = Date.now()) => { const sd = SEEDS.find((x) => x.id === id); const sea = seasonNow(t); return !!sd && (sd.season ? sd.season === sea : PEAK[id] === sea); };
+// Can this seed go in a pot today? Seasonal seeds need their season or the Glass greenhouse.
+export const seasonOK = (s, sd) => !sd.season || sd.season === seasonNow() || gardenLvl(s, 'glass') >= 1;
+export const plantableNow = (s, sd) => !sd.mutant && seedUnlocked(s, sd) && seasonOK(s, sd);
+export const colourOf = (id) => COLOURS.find((c) => c.id === id);
+
 export function seedUnlocked(s, seed) {
   const u = seed.unlock;
   if (!u) return true;
+  if (u.mutant) return false;
   if (u.up) return ((s.garden && s.garden.up[u.up[0]]) || 0) >= u.up[1];
   if (u.clue) return ((s.fshop && s.fshop.clue && s.fshop.clue.points) || 0) >= u.clue;
   return !!(s.stickers && s.stickers[u.sticker]);
@@ -51,6 +99,11 @@ export function seedUnlocked(s, seed) {
 
 // Eight pot spots. The first four are free; the rest open for money (the "More plots" upgrade).
 export const SLOT_COSTS = [0, 0, 0, 0, 1500, 2250, 3400, 5100];
+// The Glass greenhouse adds 4 more pot spots inside it (slots 8 to 11).
+export const GH_FIRST = 8;
+export const GH_POTS = 4;
+export const slotOpen = (s, i) => (i < GH_FIRST ? i < s.patio.unlocked : i < GH_FIRST + GH_POTS && gardenLvl(s, 'glass') >= 1);
+export function ensureGhSlots(s) { if (gardenLvl(s, 'glass') >= 1) while (s.patio.slots.length < GH_FIRST + GH_POTS) s.patio.slots.push(null); }
 export const BLOOM_REWARD = { hearts: 2, points: 5 };
 
 // Garden upgrades bought with money. cost(l) is the price of going from level l to l+1.
@@ -63,6 +116,7 @@ export const GARDEN_UPS = [
   { id: 'can', name: 'Copper watering can', what: (l) => `Tending gives +${3 + l}% growth, every ${10 - 2 * l} min`, max: 3, base: 600, mult: 1.5 },
   { id: 'border', name: 'Wildflower border', what: (l) => `Bees and butterflies visit ${l * 20}% more often`, max: 3, base: 1500, mult: 1.5 },
   { id: 'lucky', name: 'Lucky clover', what: (l) => `${l * 4}% chance of a bonus rare flower`, max: 5, base: 1500, mult: 1.45 },
+  { id: 'glass', name: 'Glass greenhouse', what: (l) => ['No greenhouse', "4 greenhouse pots, and grow every season's flowers all year", 'All year growing, and sell out-of-season flowers', 'All of that, and flowers grow 15% faster in fall and winter'][l], max: 3, base: 3000, mult: 1.7 },
 ];
 export const upCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
 export const gardenLvl = (s, id) => (s.garden && s.garden.up[id]) || 0;
@@ -84,10 +138,21 @@ export const MUT_CAP = 0.15;
 
 // ---------- weather: one per day, picked from the real date ----------
 export const WEATHER = {
-  sunny: { icon: '☀️', name: 'Sunny', what: 'Sun-loving flowers (daisy, tulip, lavender, sunflower, strawberry) have a 35% chance of +1 flower at harvest' },
-  rainy: { icon: '🌧️', name: 'Rainy', what: 'Flowers planted today grow 10% faster' },
+  sunny: { icon: '☀️', name: 'Sunny', what: 'Busy bees visit twice as often (+0.5% cross-pollination and +3% rare colour chance), and sun-loving flowers (daisy, tulip, lavender, sunflower, strawberry) have a 35% chance of +1 flower at harvest' },
+  rainy: { icon: '🌧️', name: 'Rainy', what: 'The rain waters every growing plant for you, and flowers planted today grow 10% faster' },
   breezy: { icon: '🍃', name: 'Breezy', what: '+0.5% cross-pollination' },
 };
+// The same weather, dressed for the season (matches the park's weather report).
+const WX_LOOK = {
+  sunny: { winter: ['☀️', 'Crisp and sunny'], spring: ['🌤️', 'Sunny and mild'], summer: ['☀️', 'Hot and sunny'], fall: ['🌤️', 'Golden sunshine'] },
+  rainy: { winter: ['🌨️', 'Snow day'], spring: ['🌦️', 'Spring showers'], summer: ['⛈️', 'Warm summer rain'], fall: ['🌧️', 'Drizzly'] },
+  breezy: { winter: ['🌬️', 'Frosty breeze'], spring: ['🍃', 'Kite-flying breeze'], summer: ['🍃', 'Gentle breeze'], fall: ['🍂', 'Blustery'] },
+};
+export function gardenWeather(t = Date.now()) {
+  const id = weatherToday(t); const sea = seasonNow(t); const [icon, name] = WX_LOOK[id][sea];
+  const what = id === 'rainy' && sea === 'winter' ? 'Snow melts into your pots and waters every growing plant for you, and flowers planted today grow 10% faster' : WEATHER[id].what;
+  return { id, sea, icon, name, what };
+}
 export const SUN_LOVERS = ['daisy', 'tulip', 'lavender', 'sunflower', 'strawberry'];
 const localDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 export function weatherToday(t = Date.now()) {
@@ -122,10 +187,30 @@ export const BOOK_BLURBS = {
   starlily: 'A star that fell into the garden and decided to stay.',
   moonbloom: 'Glows softly at night so nobody trips over the watering can.',
   riddlebloom: 'Clue Cow\'s pride. Nobody knows how it grows, which is the point.',
+  daffodil: 'Trumpets the arrival of spring. Quite loudly, for a flower.',
+  cherry: 'Blooms for a week and makes everyone stop for a picnic.',
+  marigold: 'Small, sunny and fiercely orange. Bugs keep their distance.',
+  hibiscus: 'Smells like a beach holiday you never went on.',
+  aster: 'A starry little flower for the first cool evenings.',
+  mums: 'Shows up in fall in every colour of a cosy sweater.',
+  snowdrop: 'Pokes through the snow to check if spring is here yet.',
+  poinsettia: 'Red, festive, and the best-dressed plant at every holiday party.',
+  'tulip-purple': 'A tulip who spent too long next to the lavender.',
+  'daisy-pink': 'Blushed bright pink when a rose said hello.',
+  'lavender-white': 'So pale it looks like it is made of moonlight.',
+  'sunflower-red': 'A sunflower who ate too many strawberries.',
+  'rose-gold': 'Fit for a cow queen. Shines on the windowsill.',
+  'peony-lilac': 'Twice the fluff, half the pink.',
+  'daffodil-pink': 'A daffodil in its Sunday best.',
+  'hibiscus-blue': 'The colour of a swimming pool on the hottest day.',
+  'mums-copper': 'Like a fall leaf that decided to bloom.',
+  'poinsettia-white': 'A poinsettia dreaming of a white Christmas.',
   rainbow: 'Two flowers fell in love and made every colour at once.',
   ruby: 'Sparkles like a gem. Do not try to put it in a ring.',
 };
-export const BOOK_SECTIONS = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['legendary', 'Legendary'], ['mutant', 'Mutations']];
+export const BOOK_SECTIONS = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['legendary', 'Legendary'], ['mutant', 'Mutations'], ['seasonal', 'Seasonal'], ['colour', 'Rare colours']];
+// The whole-book prize only needs the first five pages, so the new pages never take it away.
+export const BOOK_CORE = ['common', 'uncommon', 'rare', 'legendary', 'mutant'];
 // The Flower Collection Book, shown in the Cowlection.
 export function bookHTML(s) {
   const b = s.garden.book || {};
@@ -133,27 +218,48 @@ export function bookHTML(s) {
   return `<div class="swatch-head">Flower Collection Book</div><p class="hint">${seen} of ${SEEDS.length} flowers grown. Finish a page for 20 hearts and a Mystery seed packet. Finish the whole book for a special prize!${b.all ? ' <b>Book complete! 🏆</b>' : ''}</p>` +
     BOOK_SECTIONS.map(([r, name]) => { const list = SEEDS.filter((x) => x.rarity === r); return `<div class="book-page"><b>${name} ${b[r] ? '✓' : `(${list.filter((x) => bookSeen(s, x.id)).length}/${list.length})`}</b><div class="cow-grid">${list.map((x) => bookSeen(s, x.id)
       ? `<div class="cow-card book-card">${flowerSVG(x.id)}<div class="name">${x.name}</div><div class="sub">${BOOK_BLURBS[x.id] || ''}</div></div>`
-      : `<div class="cow-card book-card unmet"><div class="mystery-q">?</div><div class="name">???</div><div class="sub">${x.mutant ? 'Made by cross-pollination' : 'Not grown yet'}</div></div>`).join('')}</div></div>`; }).join('');
+      : `<div class="cow-card book-card unmet"><div class="mystery-q">?</div><div class="name">???</div><div class="sub">${x.colour ? `Grow ${esc2(SEEDS.find((y) => y.id === colourOf(x.id).base).name)} next to ${colourOf(x.id).hint}` : x.mutant ? 'Made by cross-pollination' : x.season ? `A ${SEASONS[x.season].name.toLowerCase()} flower` : 'Not grown yet'}</div></div>`).join('')}</div></div>`; }).join('');
 }
 export const bookSeen = (s, id) => ((s.garden.grown || {})[id] || 0) > 0 || (s.garden.inv[id] || 0) > 0;
 export function mutationChance(s, i) {
   const slots = s.patio.slots; const slot = slots[i];
-  const col = i % 4; const row = Math.floor(i / 4);
-  const nb = [[col - 1, row], [col + 1, row], [col, row - 1], [col, row + 1]].filter(([c, r]) => c >= 0 && c < 4 && r >= 0 && r < 2)
-    .map(([c, r]) => slots[r * 4 + c]).filter((x) => x && x.seed && slot && x.seed !== slot.seed).length;
+  const nb = neighbours(slots, i).filter((x) => x && x.seed && slot && x.seed !== slot.seed).length;
   const lv = (id) => (s.garden.up[id] || 0);
   let c = MUT_BASE + nb * (0.005 + 0.0025 * lv('pgarden')) + 0.005 * lv('hive') + 0.004 * lv('dome');
   if (slot && slot.fertPollen) c += 0.02;
   if (slot && slot.fertRainbow) c += 0.015;
   if (slot && slot.fertRuby) c += 0.01;
   if (slot && slot.fertDust) c += 0.03;
-  if (weatherToday() === 'breezy') c += 0.005;
+  if (weatherToday() === 'breezy' || weatherToday() === 'sunny') c += 0.005;
   if ((s.garden.critterUntil || 0) > Date.now()) c += 0.01;
   c = Math.min(MUT_CAP, c);
   const sd = slot && slot.seed && SEEDS.find((x) => x.id === slot.seed);
   const scale = sd ? Math.min(1, sd.hours / 8) : 1;
   return { chance: c * scale, full: c, neighbours: nb, ruby: slot && slot.fertRuby ? 0.5 : slot && slot.fertRainbow ? 0 : 0.2 };
 }
+// Rare colours: a flower with its partner flower next door may come out a rare colour when it finishes.
+export const COLOUR_BASE = 0.15;
+export const COLOUR_CAP = 0.4;
+// Patio pots 0-7 sit in two rows of four. Greenhouse pots 8-11 sit in one row of their own.
+function neighbours(slots, i) {
+  if (i >= GH_FIRST) return [i - 1, i + 1].filter((k) => k >= GH_FIRST && k < GH_FIRST + GH_POTS).map((k) => slots[k]);
+  const col = i % 4; const row = Math.floor(i / 4);
+  return [[col - 1, row], [col + 1, row], [col, row - 1], [col, row + 1]].filter(([c, r]) => c >= 0 && c < 4 && r >= 0 && r < 2).map(([c, r]) => slots[r * 4 + c]);
+}
+export function colourChance(s, i) {
+  const slot = s.patio.slots[i];
+  if (!slot || !slot.seed) return null;
+  const nb = neighbours(s.patio.slots, i).filter((x) => x && x.seed).map((x) => x.seed);
+  const c = COLOURS.find((x) => x.base === slot.seed && nb.includes(x.partner));
+  if (!c) return null;
+  let p = COLOUR_BASE + 0.02 * gardenLvl(s, 'hive') + 0.02 * gardenLvl(s, 'pgarden');
+  if (slot.fertPollen) p += 0.05;
+  if (slot.fertDust) p += 0.05;
+  if (weatherToday() === 'sunny') p += 0.03;
+  if ((s.garden.critterUntil || 0) > Date.now()) p += 0.02;
+  return { id: c.id, chance: Math.min(COLOUR_CAP, p) };
+}
+
 // slot.gs is the Sunny patio speed when it was planted (older plantings have none, so 1).
 export function growMs(slot) {
   const seed = SEEDS.find((x) => x.id === slot.seed);
@@ -222,8 +328,11 @@ const stem = (h, x = 30) => `<path d="M${x} 66 V${66 - h}" stroke="#6cbf5c" stro
 const leafPair = (y) => `<path d="M30 ${y} C22 ${y - 6} 16 ${y - 2} 16 ${y - 8} C24 ${y - 10} 28 ${y - 6} 30 ${y}Z M30 ${y} C38 ${y - 6} 44 ${y - 2} 44 ${y - 8} C36 ${y - 10} 32 ${y - 6} 30 ${y}Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.6"/>`;
 const petals = (x, y, n, rx, ry, d, c, center) => `<g transform="translate(${x} ${y})">${Array.from({ length: n }, (_, i) => `<ellipse rx="${rx}" ry="${ry}" transform="rotate(${(360 / n) * i}) translate(0 -${d})" fill="${c}" stroke="${OUT}" stroke-width="1.4"/>`).join('')}<circle r="${d * 0.7}" fill="${center}" stroke="${OUT}" stroke-width="1.3"/></g>`;
 
+function recolour(svg, map) { return Object.entries(map).reduce((a, [f, t]) => a.split(f).join(t), svg); }
 function bloomSVG(seed) {
   if (seed.endsWith('-blue')) return bluify(bloomSVG(seed.slice(0, -5)));
+  const col = colourOf(seed);
+  if (col) return recolour(bloomSVG(col.base), col.map) + '<path d="M49 18 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M10 26 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#ff9fd0"/>';
   switch (seed) {
     case 'daisy':
       return stem(22, 22) + stem(30, 38) + leafPair(56) + petals(22, 42, 8, 2.6, 5, 5, '#fff', '#ffd86b') + petals(38, 34, 8, 2.6, 5, 5, '#fff', '#ffd86b');
@@ -271,6 +380,33 @@ function bloomSVG(seed) {
         ${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-5 -4 -5 -10 0 -11 C5 -10 5 -4 0 0Z" transform="rotate(${a})" fill="#ff9fbd" stroke="${OUT}" stroke-width="1.2"/>`).join('')}
         <circle r="4.2" fill="#ffd86b" stroke="${OUT}" stroke-width="1.2"/><path d="M-1.6 -1.4 Q-1.6 -3 0 -3 Q1.7 -3 1.7 -1.5 Q1.7 -.4 0 .2 V1" stroke="${OUT}" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cy="2.3" r=".6" fill="${OUT}"/></g>
         <path d="M47 20 q3 -4 6 0 q-3 4 -6 0Z M9 34 q2.5 -3 5 0 q-2.5 3 -5 0Z" fill="#b79ad6"/>`;
+    // ----- seasonal flowers -----
+    case 'daffodil':
+      return stem(26, 20) + stem(34, 40) + leafPair(58) + [[20, 40], [40, 32]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="3.6" ry="6.4" transform="rotate(${a}) translate(0 -5.5)" fill="#fff3a0" stroke="${OUT}" stroke-width="1.3"/>`).join('')}
+        <circle r="4.6" fill="#ffb347" stroke="${OUT}" stroke-width="1.4"/><circle r="2.2" fill="#ff9a2e" stroke="${OUT}" stroke-width="1"/></g>`).join('');
+    case 'cherry':
+      return `<path d="M30 66 C30 52 26 46 18 38 M29 52 C34 44 40 40 46 30 M24 44 C22 36 26 28 30 22" stroke="#8a5a3a" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
+        [[18, 36], [46, 28], [30, 20], [38, 40], [22, 50], [12, 30]].map(([x, y], k) => petals(x, y, 5, k % 2 ? 2.6 : 3, k % 2 ? 3.4 : 4, k % 2 ? 3.4 : 4, k % 3 ? '#ffd0e0' : '#ffe6ef', '#ff8fb1')).join('') +
+        `<path d="M50 50 q3 -2 4 1 q-3 2 -4 -1Z M8 44 q3 -2 4 1 q-3 2 -4 -1Z" fill="#ffd0e0" stroke="${OUT}" stroke-width=".8"/>`;
+    case 'marigold':
+      return stem(26, 20) + stem(32, 40) + leafPair(58) + [[20, 40, 7], [40, 33, 8]].map(([x, y, r]) => `<g transform="translate(${x} ${y})">${Array.from({ length: 10 }, (_, k) => `<circle r="${r * 0.42}" transform="rotate(${k * 36}) translate(0 -${r * 0.62})" fill="${k % 2 ? '#ff9a2e' : '#ffb347'}" stroke="${OUT}" stroke-width="1.1"/>`).join('')}
+        ${Array.from({ length: 6 }, (_, k) => `<circle r="${r * 0.32}" transform="rotate(${k * 60 + 30}) translate(0 -${r * 0.3})" fill="#ff8a1f" stroke="${OUT}" stroke-width="1"/>`).join('')}<circle r="${r * 0.22}" fill="#e8701a"/></g>`).join('');
+    case 'hibiscus':
+      return stem(30) + leafPair(58) + leafPair(48) + `<g transform="translate(30 28)">${[0, 72, 144, 216, 288].map((a) => `<path d="M0 0 C-10 -6 -10 -18 0 -17 C10 -18 10 -6 0 0Z" transform="rotate(${a})" fill="#ff6f8f" stroke="${OUT}" stroke-width="1.4"/>`).join('')}
+        <circle r="4.5" fill="#ffb3c4"/><path d="M0 0 L9 -12" stroke="${OUT}" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.5" cy="-12.5" r="2" fill="#ffd86b" stroke="${OUT}" stroke-width="1"/></g>`;
+    case 'aster':
+      return stem(26, 20) + stem(32, 40) + leafPair(58) + petals(20, 40, 14, 1.5, 5.4, 6, '#b79ad6', '#ffd86b') + petals(40, 33, 14, 1.6, 6, 6.6, '#c9b6f2', '#ffd86b');
+    case 'mums':
+      return stem(30) + leafPair(58) + leafPair(48) + `<g transform="translate(30 28)">${Array.from({ length: 16 }, (_, k) => `<ellipse rx="2.2" ry="8" transform="rotate(${k * 22.5}) translate(0 -8)" fill="#f2b13c" stroke="${OUT}" stroke-width="1.1"/>`).join('')}
+        ${Array.from({ length: 10 }, (_, k) => `<ellipse rx="1.9" ry="5" transform="rotate(${k * 36 + 10}) translate(0 -4)" fill="#ffd36e" stroke="${OUT}" stroke-width="1"/>`).join('')}<circle r="2.4" fill="#e8995a"/></g>`;
+    case 'snowdrop':
+      return `<path d="M20 66 V40 Q20 30 26 30 M38 66 V34 Q38 24 44 25" stroke="#6cbf5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>` + leafPair(60) +
+        [[26, 31], [44, 26]].map(([x, y]) => `<path d="M${x} ${y} C${x - 7} ${y + 2} ${x - 6} ${y + 14} ${x} ${y + 16} C${x + 6} ${y + 14} ${x + 7} ${y + 2} ${x} ${y}Z" fill="#fff" stroke="${OUT}" stroke-width="1.5"/><path d="M${x - 2.5} ${y + 13} Q${x} ${y + 9} ${x + 2.5} ${y + 13}" fill="#bfe8c8" stroke="${OUT}" stroke-width="1"/><circle cx="${x}" cy="${y - 1}" r="1.6" fill="#8fd16f"/>`).join('') +
+        `<path d="M8 62 h44" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><circle cx="12" cy="20" r="1.4" fill="#cfe8ff"/><circle cx="50" cy="44" r="1.2" fill="#cfe8ff"/>`;
+    case 'poinsettia':
+      return stem(26) + `<g transform="translate(30 32)">${[0, 60, 120, 180, 240, 300].map((a) => `<path d="M0 0 C-6 -8 -3 -18 0 -22 C3 -18 6 -8 0 0Z" transform="rotate(${a + 30})" fill="#6cbf5c" stroke="${OUT}" stroke-width="1.2"/>`).join('')}
+        ${[0, 60, 120, 180, 240, 300].map((a) => `<path d="M0 0 C-6 -6 -4 -15 0 -18 C4 -15 6 -6 0 0Z" transform="rotate(${a})" fill="#e8384f" stroke="${OUT}" stroke-width="1.3"/><path d="M0 -3 V-14" transform="rotate(${a})" stroke="#c22a40" stroke-width="1"/>`).join('')}
+        ${[[0, -2], [2.4, 1.4], [-2.4, 1.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#ffd86b" stroke="${OUT}" stroke-width=".8"/>`).join('')}</g>`;
     default:
       return '';
   }

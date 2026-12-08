@@ -1,5 +1,5 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay } from './game.js?v=202612081833';
+import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612081833';
 import { loadBest, askPersist } from './save.js?v=202612081833';
 import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612081833';
 import { ICONS, setCowStyle } from './art.js?v=202612081833';
@@ -113,6 +113,7 @@ function frame(now) {
     if (view === 'pets') document.querySelectorAll('#psPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
     tickPetShop();
     checkPetUnlock();
+    rainWater(); // rainy days water the patio, even when you are elsewhere
     if (view === 'patio') {
       tickPatio();
       document.querySelectorAll('#patioPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
