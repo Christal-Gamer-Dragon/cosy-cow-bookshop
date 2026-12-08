@@ -28,6 +28,8 @@ export function newState(now = Date.now()) {
     links: { vase: null, vases: 0, petDay: '', petPats: 0 },
     // Town festivals: tokens for the festival that is on now (key = festival and year).
     fest: { key: '', tokens: 0, earned: 0, dayGift: '', total: 0 },
+    // Friendship with each regular cow kind: { [cowId]: { pts, lvl, unread } }.
+    friends: {},
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },

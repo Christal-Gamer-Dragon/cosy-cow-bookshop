@@ -1954,3 +1954,15 @@ body[data-fest="spooky"] .fest-bar { background: linear-gradient(90deg, #fff0e0,
 .fest-art { height: 70px; width: 100%; display: grid; place-items: center; }
 .fest-art svg { max-height: 70px; max-width: 100%; }
 .fest-how { margin: 4px 0; padding-left: 4px; list-style: none; font-size: 13px; line-height: 1.6; }
+
+/* ---------- cow friendships ---------- */
+.fr-row { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-top: 4px; }
+.fr-name { font: 700 11.5px var(--body); color: var(--pink-d); letter-spacing: .5px; }
+.fr-bar { display: block; width: 90%; height: 7px; border: 1.5px solid var(--line); border-radius: 99px; background: #fff3f6; overflow: hidden; }
+.fr-bar span { display: block; height: 100%; background: var(--pink); }
+.fr-read { font-size: 11.5px; padding: 3px 8px; }
+.fr-read.new { animation: glow 1.4s ease-in-out infinite; }
+.fr-letter { background: #fffaf0; border: 2px dashed #e8c9a8; border-radius: 14px; padding: 8px 10px; margin: 8px 0; font-size: 14px; }
+.fr-letter b { font-family: var(--head); color: var(--pink-d); font-size: 13px; }
+.fr-letter p { margin: 4px 0; line-height: 1.4; }
+.fr-letter span { display: block; text-align: right; font-style: italic; font-size: 12.5px; }

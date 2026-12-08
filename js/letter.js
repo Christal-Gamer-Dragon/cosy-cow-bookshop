@@ -1,13 +1,13 @@
 // "While you were away": one cosy letter from the shop cows that covers every corner of town,
 // with a single Collect all button, instead of a pop-up and a toast for each place.
-import { G, save, changed, collectChurn, E } from './game.js?v=202612081853';
-import { COWS, FURNITURE } from './data.js?v=202612081853';
-import { cowSVG } from './art.js?v=202612081853';
-import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612081853';
-import { play } from './audio.js?v=202612081853';
-import { collectTill } from './flowershop.js?v=202612081853';
-import { readyBlooms } from './patio.js?v=202612081853';
-import { basketHearts, takeBasket } from './park.js?v=202612081853';
+import { G, save, changed, collectChurn, E } from './game.js?v=202612081941';
+import { COWS, FURNITURE } from './data.js?v=202612081941';
+import { cowSVG } from './art.js?v=202612081941';
+import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612081941';
+import { play } from './audio.js?v=202612081941';
+import { collectTill } from './flowershop.js?v=202612081941';
+import { readyBlooms } from './patio.js?v=202612081941';
+import { basketHearts, takeBasket } from './park.js?v=202612081941';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
 
