@@ -1,17 +1,17 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612082253';
-import { $, money, openModal, closeModal } from './ui.js?v=202612082253';
-import { play } from './audio.js?v=202612082253';
-import { readyBlooms } from './patio.js?v=202612082253';
-import { tillCap } from './flowershop.js?v=202612082253';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082253';
-import { basketHearts } from './park.js?v=202612082253';
-import { myPets, feedsLeft } from './petlife.js?v=202612082253';
-import { totalPlaysLeft } from './minigames.js?v=202612082253';
-import { dayKey } from './game.js?v=202612082253';
-import { showcase, showcaseNew } from './store.js?v=202612082253';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082253';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082253';
+import { G, E } from './game.js?v=202612082304';
+import { $, money, openModal, closeModal } from './ui.js?v=202612082304';
+import { play } from './audio.js?v=202612082304';
+import { readyBlooms } from './patio.js?v=202612082304';
+import { tillCap } from './flowershop.js?v=202612082304';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082304';
+import { basketHearts } from './park.js?v=202612082304';
+import { myPets, feedsLeft } from './petlife.js?v=202612082304';
+import { totalPlaysLeft } from './minigames.js?v=202612082304';
+import { dayKey } from './game.js?v=202612082304';
+import { showcase, showcaseNew } from './store.js?v=202612082304';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082304';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082304';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -52,17 +52,95 @@ export const anyReady = () => places().some((x) => x.ready && !x.locked && !x.qu
 const O = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const tree = (x, y, sc = 1, c = '#8fd16f') => `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-3" y="0" width="6" height="14" fill="#b4835a" ${st(1.6)}/><circle cx="0" cy="-6" r="13" fill="${c}" ${st(2)}/><circle cx="-5" cy="-9" r="2.5" fill="#fff" opacity=".5"/></g>`;
-function house({ x, y, w, h, wall, roof, awning, sign, door = '#ff8fb1', floors = 1 }) {
-  const rh = h * 0.32; let g = `<g transform="translate(${x} ${y})"><ellipse cx="${w / 2}" cy="${h + 3}" rx="${w * 0.55}" ry="4" fill="rgba(107,74,63,.15)"/>`;
-  g += `<rect x="0" y="${rh - 4}" width="${w}" height="${h - rh + 4}" rx="4" fill="${wall}" ${st()}/><path d="M-6 ${rh} L${w / 2} 0 L${w + 6} ${rh}Z" fill="${roof}" ${st()}/>`;
-  if (floors > 1) { const fy = rh + 6; for (const wx of [w * 0.18, w * 0.62]) g += `<rect x="${wx}" y="${fy}" width="${w * 0.2}" height="${h * 0.14}" rx="3" fill="#fff3b0" ${st(1.6)}/>`; g += `<path d="M2 ${fy + h * 0.2} H${w - 2}" ${st(1.4)}/>`; }
-  const ay = h * (floors > 1 ? 0.62 : 0.5);
-  if (awning) { const n = 6; const aw = w / n; g += Array.from({ length: n }, (_, i) => `<path d="M${i * aw} ${ay} h${aw} v8 q-${aw / 2} 6 -${aw} 0Z" fill="${i % 2 ? '#fff' : awning}" ${st(1.4)}/>`).join(''); }
-  g += `<rect x="${w * 0.38}" y="${h - h * 0.3}" width="${w * 0.24}" height="${h * 0.3}" rx="${(w * 0.12).toFixed(1)}" fill="${door}" ${st(1.8)}/>`;
-  g += `<rect x="${w * 0.08}" y="${ay + 13}" width="${w * 0.24}" height="${h * 0.18}" rx="3" fill="#cfe9f7" ${st(1.6)}/><rect x="${w * 0.68}" y="${ay + 13}" width="${w * 0.24}" height="${h * 0.18}" rx="3" fill="#cfe9f7" ${st(1.6)}/>`;
-  if (sign) g += `<text x="${w / 2}" y="${rh * 0.85}" font-size="${Math.min(18, w * 0.22)}" text-anchor="middle">${sign}</text>`;
-  return g + '</g>';
+// Each building has its own shape, drawn in the game's soft outlined style.
+const shadow = (w, h) => `<ellipse cx="${w / 2}" cy="${h + 2}" rx="${w * 0.56}" ry="4.5" fill="rgba(107,74,63,.16)"/>`;
+let clipN = 0;
+// Rows of scalloped roof tiles, clipped to the roof's outline.
+function tiles(d, fill, line, r = 5) {
+  const id = `tmc${++clipN}`; let rows = '';
+  for (let y = -4; y < 80; y += r * 1.5) { let p = `M-10 ${y}`; for (let x = -10 + ((y / (r * 1.5)) % 2 ? r : 0); x < 120; x += r * 2) p += ` a${r} ${r} 0 0 0 ${r * 2} 0`; rows += `<path d="${p}" fill="none" stroke="${line}" stroke-width="1.3" opacity=".55"/>`; }
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${rows}</g><path d="${d}" fill="none" ${st()}/>`;
 }
+const pane = (x, y, w, h, fill = '#cfe9f7', arch = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${arch ? w / 2 : 2.5}" fill="${fill}" ${st(1.6)}/><path d="M${x + w / 2} ${y + (arch ? w / 2 : 1)} V${y + h} M${x} ${y + h * 0.55} H${x + w}" stroke="#fff" stroke-width="1.4" opacity=".9"/>`;
+const shutters = (x, y, w, h, c) => `<rect x="${x - 6}" y="${y}" width="5" height="${h}" rx="1.5" fill="${c}" ${st(1.2)}/><rect x="${x + w + 1}" y="${y}" width="5" height="${h}" rx="1.5" fill="${c}" ${st(1.2)}/>`;
+const flowerBox = (x, y, w, cols = ['#ff8fb1', '#ffd86b', '#c6a8f0']) => `<rect x="${x}" y="${y}" width="${w}" height="5" rx="2" fill="#b4835a" ${st(1.3)}/>${Array.from({ length: Math.max(2, Math.floor(w / 5)) }, (_, i) => `<circle cx="${x + 2.5 + i * 5}" cy="${y - 1.5}" r="2.4" fill="${cols[i % cols.length]}" stroke="${O}" stroke-width=".9"/>`).join('')}`;
+const smoke = (x, y) => `<g opacity=".75"><circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/><circle cx="${x + 4}" cy="${y - 7}" r="4.5" fill="#fff"/><circle cx="${x + 1}" cy="${y - 15}" r="5.5" fill="#fff"/></g>`;
+const awning = (x, y, w, c, n = 6) => { const aw = w / n; return Array.from({ length: n }, (_, i) => `<path d="M${x + i * aw} ${y} h${aw} v7 a${aw / 2} ${aw / 2.4} 0 0 1 -${aw} 0Z" fill="${i % 2 ? '#fff' : c}" ${st(1.3)}/>`).join(''); };
+const lamp = (x, y) => `<path d="M${x} ${y} v-5 h5" ${st(1.3)} fill="none"/><path d="M${x + 2} ${y - 5} h6 l-1 6 h-4Z" fill="#ffe9a8" ${st(1.2)}/>`;
+const B = {
+  // Two-storey storybook cottage: the bookshop below, the apartment's round window in the roof.
+  shop: () => { const w = 96, h = 128; let g = `<g>${shadow(w, h)}<rect x="68" y="8" width="13" height="30" rx="2" fill="#e8a0a0" ${st()}/><rect x="66" y="5" width="17" height="6" rx="2" fill="#d98585" ${st(1.6)}/>${smoke(74, 0)}`;
+    g += `<rect x="5" y="48" width="86" height="80" rx="4" fill="#ffe9ef" ${st()}/>`;
+    g += tiles('M-6 54 L22 20 Q48 0 74 20 L102 54 Z', '#f48fb1', '#c95f86');
+    g += `<circle cx="48" cy="32" r="11" fill="#fff3b0" ${st(1.8)}/><path d="M48 21 V43 M37 32 H59" stroke="${O}" stroke-width="1.4"/>`;
+    g += pane(16, 60, 16, 16, '#fff3b0') + shutters(16, 60, 16, 16, '#9fd8c4') + pane(64, 60, 16, 16, '#fff3b0') + shutters(64, 60, 16, 16, '#9fd8c4') + flowerBox(14, 78, 20) + flowerBox(62, 78, 20);
+    g += awning(2, 86, 92, '#f48fb1', 8);
+    g += `<rect x="10" y="98" width="26" height="22" rx="3" fill="#fff6e8" ${st(1.6)}/>${['#f48fb1', '#9fd8c4', '#ffd36e', '#c6a8f0', '#a9c8f5'].map((c, i) => `<rect x="${12.5 + i * 4.4}" y="${106 - (i % 2) * 3}" width="3.6" height="${12 + (i % 2) * 3}" fill="${c}" stroke="${O}" stroke-width=".8"/>`).join('')}`;
+    g += `<rect x="60" y="98" width="26" height="22" rx="3" fill="#fff6e8" ${st(1.6)}/>${['#ffd36e', '#f48fb1', '#a9c8f5', '#9fd8c4', '#ff9f80'].map((c, i) => `<rect x="${62.5 + i * 4.4}" y="${105 + (i % 2) * 2}" width="3.6" height="${13 - (i % 2) * 2}" fill="${c}" stroke="${O}" stroke-width=".8"/>`).join('')}`;
+    g += `<path d="M39 128 V108 a9 9 0 0 1 18 0 V128Z" fill="#ff8fb1" ${st(1.8)}/><circle cx="53" cy="118" r="1.4" fill="${O}"/>`;
+    g += `<path d="M91 70 h8" ${st(1.6)}/><path d="M93 70 v4 M98 70 v4" ${st(1.1)}/><rect x="89" y="74" width="13" height="11" rx="2" fill="#ffd36e" ${st(1.4)}/><path d="M95.5 75 v9" stroke="${O}" stroke-width="1"/>`;
+    return g + '</g>'; },
+  // Round bun-roofed bakery with a croissant on top and a window full of buns.
+  bakery: () => { const w = 74, h = 82; let g = `<g>${shadow(w, h)}<rect x="52" y="2" width="10" height="20" rx="2" fill="#e3ad74" ${st(1.8)}/>${smoke(57, -3)}`;
+    g += `<rect x="4" y="34" width="66" height="48" rx="4" fill="#fff3d6" ${st()}/><path d="M4 50 H70 M22 34 V50 M52 34 V50" stroke="#c99a6b" stroke-width="2"/>`;
+    g += `<path d="M-3 38 Q-3 8 37 6 Q77 8 77 38 Z" fill="#e8a865" ${st()}/><path d="M-1 36 q5 5 9 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q4 5 7 0" fill="#fffaf0" ${st(1.4)}/>`;
+    g += [[18, 20], [30, 14], [44, 14], [56, 22], [36, 25], [24, 28], [50, 29]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="1.1" fill="#fff6dc" transform="rotate(${x % 3 ? 25 : -25} ${x} ${y})"/>`).join('');
+    g += `<text x="37" y="25" font-size="14" text-anchor="middle">🥐</text>`;
+    g += awning(6, 50, 34, '#ffb86b', 4) + `<rect x="9" y="58" width="28" height="18" rx="9" fill="#fff6e8" ${st(1.6)}/>${[14, 21, 28, 35].map((x, i) => `<circle cx="${x - 1}" cy="72" r="3.2" fill="${['#e8a865', '#f7c98b', '#e8a865', '#ffb3c7'][i]}" stroke="${O}" stroke-width=".9"/>`).join('')}`;
+    g += `<path d="M46 82 V62 a9 9 0 0 1 18 0 V82Z" fill="#ffd36e" ${st(1.8)}/><circle cx="60" cy="72" r="1.3" fill="${O}"/>`;
+    return g + '</g>'; },
+  // A little glasshouse full of blooms.
+  flowers: () => { const w = 70, h = 80; let g = `<g>${shadow(w, h)}`;
+    g += `<path d="M4 80 V30 L35 6 L66 30 V80Z" fill="#dff5f0" ${st()}/>`;
+    g += [[14, 50, '#8fd16f'], [24, 44, '#6cbf5c'], [46, 46, '#8fd16f'], [56, 52, '#6cbf5c']].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="10" fill="${c}" opacity=".85"/>`).join('');
+    g += [[12, 42, '#ff8fb1'], [22, 36, '#ffd86b'], [48, 38, '#c6a8f0'], [58, 46, '#ff8fb1'], [30, 30, '#ff9f80']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}" stroke="${O}" stroke-width=".9"/>`).join('');
+    g += `<path d="M4 30 L35 6 L66 30 M19.5 18 V80 M35 6 V58 M50.5 18 V80 M4 46 H66" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M4 80 V30 L35 6 L66 30 V80Z" fill="none" ${st()}/><path d="M0 32 L35 4 L70 32" fill="none" stroke="#8fcf98" stroke-width="4" stroke-linecap="round"/><path d="M0 32 L35 4 L70 32" fill="none" ${st(1.4)}/>`;
+    g += `<rect x="2" y="62" width="66" height="18" rx="3" fill="#f3c9a8" ${st(1.8)}/><path d="M2 71 H68 M18 62 V71 M36 62 V71 M52 62 V71 M10 71 V80 M28 71 V80 M44 71 V80 M60 71 V80" stroke="#d99a75" stroke-width="1.2"/>`;
+    g += `<path d="M26 80 V56 h18 V80Z" fill="#cfeee6" ${st(1.8)}/><path d="M35 56 V80" stroke="#fff" stroke-width="1.6"/>`;
+    g += `<text x="35" y="24" font-size="11" text-anchor="middle">🌷</text>`;
+    g += `<path d="M-2 80 l2 -8 h8 l2 8Z" fill="#e3ad74" ${st(1.2)}/><circle cx="4" cy="69" r="3.6" fill="#ff8fb1" ${st(1)}/><path d="M60 80 l2 -8 h8 l2 8Z" fill="#e3ad74" ${st(1.2)}/><circle cx="66" cy="69" r="3.6" fill="#ffd86b" ${st(1)}/>`;
+    return g + '</g>'; },
+  // A doghouse-shaped pet shop with a bone sign and a paw-print window.
+  pets: (locked) => { const w = 66, h = 82; let g = `<g>${shadow(w, h)}`;
+    g += `<rect x="5" y="36" width="56" height="46" rx="4" fill="#eef3ff" ${st()}/>${[44, 52, 60, 68, 76].map((y) => `<path d="M6 ${y} H60" stroke="#c9d6f2" stroke-width="1.3"/>`).join('')}`;
+    g += tiles('M-5 42 L33 6 L71 42 Z', '#a9c8f5', '#6f93cf', 4.5);
+    g += `<circle cx="33" cy="28" r="7" fill="#fff" ${st(1.6)}/><text x="33" y="31.5" font-size="8" text-anchor="middle">${locked ? '🔒' : '🐾'}</text>`;
+    g += `<g transform="translate(33 50)"><rect x="-17" y="-4" width="34" height="8" rx="4" fill="#fffaf0" ${st(1.4)}/><circle cx="-17" cy="-3.5" r="3.6" fill="#fffaf0" ${st(1.4)}/><circle cx="-17" cy="3.5" r="3.6" fill="#fffaf0" ${st(1.4)}/><circle cx="17" cy="-3.5" r="3.6" fill="#fffaf0" ${st(1.4)}/><circle cx="17" cy="3.5" r="3.6" fill="#fffaf0" ${st(1.4)}/><rect x="-16" y="-3" width="32" height="6" fill="#fffaf0"/><text x="0" y="2.8" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.5" fill="${O}" text-anchor="middle">PETS</text></g>`;
+    g += `<path d="M22 82 V68 a11 11 0 0 1 22 0 V82Z" fill="#c6a8f0" ${st(1.8)}/>${pane(8, 62, 11, 12)}${pane(47, 62, 11, 12)}`;
+    g += `<path d="M58 82 h10 l-1.5 -4 h-7Z" fill="#ff8fb1" ${st(1.2)}/><circle cx="61" cy="77" r="1.5" fill="#b4835a"/><circle cx="64.5" cy="77" r="1.5" fill="#b4835a"/>`;
+    return g + '</g>'; },
+  // The Hay Loft: a pastel barn with hay peeking out of the loft door.
+  store: () => { const w = 92, h = 84; let g = `<g>${shadow(w, h)}`;
+    g += `<rect x="6" y="34" width="80" height="50" rx="3" fill="#f6b8b0" ${st()}/>${[16, 26, 36, 56, 66, 76].map((x) => `<path d="M${x} 36 V83" stroke="#e39a92" stroke-width="1.3"/>`).join('')}`;
+    g += `<path d="M-2 40 L10 16 L46 2 L82 16 L94 40Z" fill="#d97f86" ${st()}/><path d="M6 40 L16 20 L46 8 L76 20 L86 40" fill="none" stroke="#fff" stroke-width="2.2"/>`;
+    g += `<rect x="37" y="14" width="18" height="16" rx="2" fill="#7a5243" ${st(1.6)}/><path d="M37 30 l3 -5 l3 5 l3 -6 l3 6 l3 -5 l3 5" fill="#ffd86b" ${st(1)}/><path d="M46 14 V8" ${st(1.4)}/><circle cx="46" cy="7" r="2" fill="#fff" ${st(1.2)}/>`;
+    g += `<rect x="30" y="50" width="32" height="34" fill="#fffaf0" ${st(1.8)}/><path d="M30 50 L46 84 M62 50 L46 84 M30 84 L46 50 M62 84 L46 50" stroke="#e39a92" stroke-width="1.6"/><path d="M46 50 V84" ${st(1.6)}/><rect x="30" y="50" width="32" height="34" fill="none" ${st(1.8)}/>`;
+    g += `<rect x="10" y="50" width="16" height="15" rx="2" fill="#fff3b0" ${st(1.6)}/><path d="M13 62 h10 v-3 h-10Z M14 59 v-2 h8 v2" fill="#c6a8f0" stroke="${O}" stroke-width=".9"/><rect x="66" y="50" width="16" height="15" rx="2" fill="#fff3b0" ${st(1.6)}/><path d="M74 52 l-3 4 h6Z" fill="#ffd36e" stroke="${O}" stroke-width=".9"/><path d="M74 56 V63" stroke="${O}" stroke-width="1"/>`;
+    g += `<rect x="26" y="38" width="40" height="9" rx="3" fill="#fffaf0" ${st(1.4)}/><text x="46" y="45" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="7" fill="#c95f86" text-anchor="middle">HAY LOFT</text>`;
+    g += `<path d="M-2 84 q0 -8 8 -8 q8 0 8 8Z" fill="#ffd86b" ${st(1.3)}/><path d="M2 80 l2 -3 M7 79 l1 -3" stroke="#e3ad74" stroke-width="1"/>`;
+    return g + '</g>'; },
+  // A tea house with sweeping eaves, paper lanterns and a round moon door.
+  tea: () => { const w = 92, h = 80; let g = `<g>${shadow(w, h)}`;
+    g += `<rect x="10" y="32" width="72" height="48" rx="3" fill="#f6fbef" ${st()}/><path d="M10 40 H82" stroke="#b9d9ad" stroke-width="1.4"/>`;
+    g += tiles('M-8 30 Q4 32 12 24 L46 4 L80 24 Q88 32 100 30 L88 38 H4 Z', '#6fa86a', '#3f7a45', 4.5);
+    g += `<rect x="32" y="2" width="28" height="6" rx="3" fill="#ffd36e" ${st(1.3)}/>`;
+    g += `<circle cx="46" cy="64" r="15" fill="#ffd6e5" ${st(1.8)}/><path d="M31 80 H61" ${st(1.8)}/><path d="M46 49 V80" stroke="#fff" stroke-width="1.6"/><path d="M33 50 q13 8 26 0" stroke="#9fd8c4" stroke-width="4" fill="none"/>`;
+    g += `<rect x="14" y="46" width="14" height="18" rx="2" fill="#fffaf0" ${st(1.5)}/><path d="M21 46 V64 M14 55 H28" stroke="#c9a77d" stroke-width="1.2"/><rect x="64" y="46" width="14" height="18" rx="2" fill="#fffaf0" ${st(1.5)}/><path d="M71 46 V64 M64 55 H78" stroke="#c9a77d" stroke-width="1.2"/>`;
+    g += [8, 84].map((x) => `<path d="M${x} 38 v4" ${st(1.1)}/><ellipse cx="${x}" cy="47" rx="4.5" ry="5.5" fill="#ff9fb8" ${st(1.3)}/><path d="M${x - 4.5} 47 h9" stroke="#fff" stroke-width="1"/>`).join('');
+    g += `<text x="46" y="28" font-size="11" text-anchor="middle">🍵</text>`;
+    return g + '</g>'; },
+  // A little columned library with steps and a book on the pediment.
+  library: () => { const w = 92, h = 84; let g = `<g>${shadow(w, h)}`;
+    g += `<rect x="8" y="34" width="76" height="40" fill="#f6f0ff" ${st()}/>`;
+    g += `<path d="M0 34 L46 6 L92 34Z" fill="#c6b4ee" ${st()}/><path d="M12 30 L46 10 L80 30Z" fill="#e6dcff" ${st(1.3)}/><rect x="-2" y="32" width="96" height="6" rx="2" fill="#e6dcff" ${st(1.6)}/>`;
+    g += `<g transform="translate(46 23)"><path d="M-9 -4 q4.5 -3 9 0 q4.5 -3 9 0 v9 q-4.5 -3 -9 0 q-4.5 -3 -9 0Z" fill="#fff" ${st(1.2)}/><path d="M0 -4 V5" stroke="${O}" stroke-width="1"/></g>`;
+    g += [14, 30, 56, 72].map((x) => `<rect x="${x}" y="38" width="7" height="36" fill="#fffaf0" ${st(1.4)}/><path d="M${x + 2.3} 41 V71 M${x + 4.6} 41 V71" stroke="#e1d6f3" stroke-width=".9"/>`).join('');
+    g += `<path d="M38 74 V54 a8 8 0 0 1 16 0 V74Z" fill="#a9c8f5" ${st(1.8)}/>`;
+    g += `<rect x="4" y="74" width="84" height="5" rx="1.5" fill="#efe6dc" ${st(1.4)}/><rect x="0" y="79" width="92" height="5" rx="1.5" fill="#e6d8c8" ${st(1.4)}/>`;
+    return g + '</g>'; },
+  clock: () => `<g><ellipse cx="34" cy="98" rx="30" ry="4.5" fill="rgba(107,74,63,.16)"/><rect x="14" y="30" width="40" height="68" rx="3" fill="#f3e2c6" ${st()}/>${[44, 56, 68, 80].map((y) => `<path d="M15 ${y} H53" stroke="#e0c9a6" stroke-width="1.2"/>`).join('')}${tiles('M8 32 L34 0 L60 32 Z', '#9d88d8', '#6c57ad', 4)}<path d="M34 0 V-6" ${st(1.4)}/><path d="M34 -6 l6 2 -6 2" fill="#ff8fb1" ${st(1)}/><circle cx="34" cy="46" r="12" fill="#fff" ${st(1.8)}/>${[0, 90, 180, 270].map((a) => `<circle cx="${34 + 9 * Math.sin(a * Math.PI / 180)}" cy="${46 - 9 * Math.cos(a * Math.PI / 180)}" r="1" fill="${O}"/>`).join('')}<path d="M34 46 V38 M34 46 L40 49" ${st(1.6)}/>${pane(28, 62, 12, 10, '#fff3b0', true)}<path d="M26 98 V84 a8 8 0 0 1 16 0 V98Z" fill="#ffd36e" ${st(1.6)}/></g>`,
+};
+const at = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
 function scaffold(x, y, w, h, frac) {
   let g = `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="6" fill="#fff" opacity=".4" stroke="${O}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
   for (let i = 0; i <= 3; i++) g += `<path d="M${(i * w) / 3} 0 V${h}" stroke="#c48b55" stroke-width="3"/>`;
@@ -73,20 +151,21 @@ function scaffold(x, y, w, h, frac) {
 const lot = (x, y, w, h) => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="10" fill="#c4e6a8" stroke="${O}" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${w / 2}" y="${h / 2 + 5}" font-size="13" text-anchor="middle" opacity=".7">🌱</text></g>`;
 const ART = {
   fountain: (x, y) => `<g transform="translate(${x + 46} ${y + 34})"><ellipse cx="0" cy="14" rx="40" ry="13" fill="#cfe9f7" ${st()}/><ellipse cx="0" cy="12" rx="28" ry="7" fill="#a9d8f0"/><rect x="-5" y="-12" width="10" height="26" fill="#e8e0f0" ${st(1.8)}/><ellipse cx="0" cy="-12" rx="15" ry="5" fill="#cfe9f7" ${st(1.8)}/><path d="M0 -16 q-10 -14 -16 0 M0 -16 q10 -14 16 0" stroke="#7fc6ea" stroke-width="2.4" fill="none"/><text x="26" y="4" font-size="12">🦆</text></g>`,
-  tea: (x, y) => house({ x, y, w: 92, h: 80, wall: '#e8f5e0', roof: '#6fa86a', awning: '#9fd8c4', sign: '🍵', door: '#ffd6e5' }),
-  library: (x, y) => house({ x, y, w: 92, h: 84, wall: '#f3ecff', roof: '#9d88d8', awning: '#ffc9dc', sign: '📖', door: '#a9c8f5' }),
-  bandstand: (x, y) => `<g transform="translate(${x} ${y})"><path d="M2 20 L31 2 L60 20Z" fill="#ff8fb1" ${st()}/><rect x="6" y="20" width="4" height="22" fill="#fff" ${st(1.4)}/><rect x="52" y="20" width="4" height="22" fill="#fff" ${st(1.4)}/><rect x="29" y="20" width="4" height="22" fill="#fff" ${st(1.4)}/><rect x="0" y="40" width="62" height="8" rx="2" fill="#e3b47c" ${st(1.8)}/><text x="18" y="36" font-size="11">🎶</text></g>`,
-  clock: (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="34" cy="98" rx="30" ry="4" fill="rgba(107,74,63,.15)"/><rect x="16" y="24" width="36" height="72" rx="3" fill="#f3e2c6" ${st()}/><path d="M10 26 L34 0 L58 26Z" fill="#9d88d8" ${st()}/><circle cx="34" cy="42" r="12" fill="#fff" ${st(1.8)}/><path d="M34 42 V34 M34 42 L40 45" ${st(1.6)}/><rect x="27" y="74" width="14" height="22" rx="7" fill="#ffd36e" ${st(1.6)}/><text x="34" y="64" font-size="10" text-anchor="middle">🔔</text></g>`,
+  tea: (x, y) => at(x, y, B.tea()),
+  library: (x, y) => at(x, y, B.library()),
+  bandstand: (x, y) => at(x, y, `<ellipse cx="31" cy="49" rx="33" ry="4" fill="rgba(107,74,63,.16)"/>${tiles('M-2 20 Q31 -6 64 20 Z', '#ff8fb1', '#c95f86', 4)}<circle cx="31" cy="4" r="3" fill="#ffd36e" ${st(1.2)}/>${[6, 20, 42, 56].map((px) => `<rect x="${px - 2}" y="20" width="4" height="22" fill="#fff" ${st(1.3)}/>`).join('')}<path d="M4 22 q7 6 14 0 q7 6 13 0 q7 6 13 0 q7 6 14 0" fill="none" stroke="#ffd36e" stroke-width="2"/><rect x="-2" y="40" width="66" height="8" rx="3" fill="#e3b47c" ${st(1.8)}/><text x="31" y="36" font-size="10" text-anchor="middle">🎶</text>`),
+  clock: (x, y) => at(x, y, B.clock()),
 };
 const label = (x, y, t, ready) => `<g transform="translate(${x} ${y})"><rect x="${-t.length * 3.5 - 8}" y="-10" width="${t.length * 7 + 16}" height="20" rx="10" fill="#fffdf9" ${st(2)}/><text x="0" y="5" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="12" fill="#e0709a" text-anchor="middle">${t}</text>${ready ? `<circle cx="${t.length * 3.5 + 6}" cy="-9" r="6" fill="#f48fb1" ${st(1.8)}/>` : ''}</g>`;
 
+const shortName = (p) => { const n = p.name.replace('Park ', '').replace(' square', ''); return n[0].toUpperCase() + n.slice(1); };
 function mapSVG(list) {
   const s = G.state; const R = Object.fromEntries(list.map((x) => [x.id, x]));
   const act = activeProject(s); const open = projectsOpen(s);
   const tap = (id, inner) => `<g class="tm-spot" data-go="${id}" role="button" tabindex="0" aria-label="${(R[id] && R[id].name) || id}">${inner}</g>`;
   const spot = (p, x, y, w, h, lx, ly) => {
-    if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', ART[p.id](x, y) + label(lx, ly, p.id === 'tea' ? 'Tea house' : p.name.replace('Park ', '').replace(' square', ''), p.id === 'tea' && R.tea && R.tea.ready));
-    if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, p.name.replace('Park ', '').replace(' square', ''), false));
+    if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', ART[p.id](x, y) + label(lx, ly, p.id === 'tea' ? 'Tea house' : shortName(p), p.id === 'tea' && R.tea && R.tea.ready));
+    if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, shortName(p), false));
     return tap('projects', lot(x, y, w, h));
   };
   const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
@@ -94,14 +173,14 @@ function mapSVG(list) {
     <rect width="360" height="600" fill="url(#tmGrass)"/>
     <path d="M-10 300 C80 285 280 315 370 298" stroke="#f3e2c6" stroke-width="34" fill="none"/><path d="M-10 300 C80 285 280 315 370 298" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="8 8"/>
     <path d="M-10 452 C100 440 260 462 370 448" stroke="#f3e2c6" stroke-width="26" fill="none"/><path d="M180 290 C182 230 170 180 175 140" stroke="#f3e2c6" stroke-width="20" fill="none"/><path d="M180 310 V448" stroke="#f3e2c6" stroke-width="18"/>`;
-  g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="#bfe8a8" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(250, 104, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
+  g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="#bfe8a8" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(284, 108, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
   g += spot(P.bandstand, 196, 34, 62, 48, 228, 100);
-  g += tap('bakery', house({ x: 12, y: 196, w: 74, h: 82, wall: '#fff3d6', roof: '#e3ad74', awning: '#ffb86b', sign: '🥐', door: '#ffd36e' }) + label(49, 186, 'Bakery', R.bakery.ready));
-  g += tap('shop', house({ x: 98, y: 150, w: 96, h: 128, wall: '#ffe3ec', roof: '#f48fb1', awning: '#f48fb1', sign: '📚', floors: 2 }) + label(146, 140, 'Bookshop', R.shop.ready));
-  g += tap('apt', `<g transform="translate(146 172)"><rect x="-32" y="-8" width="64" height="16" rx="8" fill="#fff" ${st(1.4)}/><text x="0" y="4" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="9.5" fill="${O}" text-anchor="middle">⌂ Apartment</text>${R.apt.ready ? `<circle cx="32" cy="-7" r="5" fill="#f48fb1" ${st(1.6)}/>` : ''}</g>`);
-  g += tap('flowers', house({ x: 206, y: 198, w: 70, h: 80, wall: '#e8f7ea', roof: '#8fcf98', awning: '#ff8fb1', sign: '🌷', door: '#9fd8c4' }) + label(241, 188, 'Flowers', R.flowers.ready));
-  g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${house({ x: 286, y: 196, w: 66, h: 82, wall: '#eef3ff', roof: '#a9c8f5', awning: '#a9c8f5', sign: R.pets.locked ? '🔒' : '🐾', door: '#c6a8f0' })}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
-  g += tap('store', house({ x: 16, y: 336, w: 92, h: 84, wall: '#f3ecff', roof: '#9d88d8', awning: '#c6a8f0', sign: '🛋️', door: '#ffc9d9' }) + label(62, 434, 'Home Store', R.store.ready));
+  g += tap('bakery', at(12, 196, B.bakery()) + label(49, 186, 'Bakery', R.bakery.ready));
+  g += tap('shop', at(98, 150, B.shop()) + label(146, 140, 'Bookshop', R.shop.ready));
+  g += tap('apt', `<g transform="translate(146 199)"><rect x="-32" y="-8" width="64" height="16" rx="8" fill="#fff" ${st(1.4)}/><text x="0" y="4" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="9.5" fill="${O}" text-anchor="middle">⌂ Apartment</text>${R.apt.ready ? `<circle cx="32" cy="-7" r="5" fill="#f48fb1" ${st(1.6)}/>` : ''}</g>`);
+  g += tap('flowers', at(206, 198, B.flowers()) + label(241, 188, 'Flowers', R.flowers.ready));
+  g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(286, 196, B.pets(R.pets.locked))}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
+  g += tap('store', at(16, 336, B.store()) + label(62, 434, 'Home Store', R.store.ready));
   g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Back patio', R.patio.ready)}`);
   g += spot(P.fountain, 250, 340, 92, 66, 296, 418);
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);

@@ -1,22 +1,22 @@
 // Town projects: big coin goals that fix up the street, one at a time. Each one appears on the
 // town map for good and brings a perk. They unlock once 5 bookshop shelves are open and a flower
 // has been sold, and they are kept through Book Fairs.
-import { G, save, changed, E } from './game.js?v=202612082253';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612082253';
-import { play } from './audio.js?v=202612082253';
-import { openTea } from './teahouse.js?v=202612082253';
+import { G, save, changed, E } from './game.js?v=202612082304';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612082304';
+import { play } from './audio.js?v=202612082304';
+import { openTea } from './teahouse.js?v=202612082304';
 
 export const PROJECTS = [
   { id: 'fountain', name: 'Fountain square', icon: '⛲', bg: '#d6ecff', cost: 50000, stages: ['Scaffolding', 'Stonework', 'Water on'],
-    perk: 'Ducks and pigeons gather: every 5th pat gives a bonus heart.' },
+    perk: 'Every shop sells for 5% more, and ducks gather: every 5th pat gives a bonus heart.' },
   { id: 'tea', name: 'The tea house', icon: '🍵', bg: '#dff3e4', cost: 150000, stages: ['Foundations', 'Walls and windows', 'Open for tea'],
     perk: 'A new business to run! Serve Coffee Rush drinks to cows all day, even while you are away.' },
-  { id: 'library', name: 'Library annex', icon: '📚', bg: '#ffe3ec', cost: 250000, stages: ['Foundations', 'Shelves in', 'Reading lamps on'],
-    perk: 'Storytime brings 2 more cows every time.' },
-  { id: 'bandstand', name: 'Park bandstand', icon: '🎶', bg: '#fff3d6', cost: 400000, stages: ['Platform', 'Roof and lights', 'First concert'],
-    perk: 'Weekend concerts: the park toy basket fills 25% faster.' },
-  { id: 'clock', name: 'Clock tower', icon: '🕰️', bg: '#ece4fb', cost: 750000, stages: ['Scaffolding', 'Brickwork', 'The bells ring'],
-    perk: 'The town\'s crown jewel: the Milk Churn holds 2 more hours.' },
+  { id: 'library', name: 'Library annex', icon: '📚', bg: '#ffe3ec', cost: 200000, stages: ['Foundations', 'Shelves in', 'Reading lamps on'],
+    perk: 'Books sell for 10% more, and storytime brings 2 more cows every time.' },
+  { id: 'bandstand', name: 'Park bandstand', icon: '🎶', bg: '#fff3d6', cost: 300000, stages: ['Platform', 'Roof and lights', 'First concert'],
+    perk: 'Flowers and pets sell for 10% more, and the park toy basket fills 25% faster.' },
+  { id: 'clock', name: 'Clock tower', icon: '🕰️', bg: '#ece4fb', cost: 500000, stages: ['Scaffolding', 'Brickwork', 'The bells ring'],
+    perk: 'The town\'s crown jewel: the Milk Churn holds 4 more hours and fills a little faster.' },
 ];
 export const UNLOCK_SHELVES = 5;
 const town = (s = G.state) => { if (!s.town || typeof s.town !== 'object') s.town = { active: 'fountain', paid: {}, built: {} }; s.town.paid = s.town.paid || {}; s.town.built = s.town.built || {}; return s.town; };
