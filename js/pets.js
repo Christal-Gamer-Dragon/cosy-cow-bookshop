@@ -1,9 +1,10 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612080708';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612080708';
-import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612080708';
-import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612080708';
-import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612080708';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612081356';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612081356';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612081356';
+import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612081356';
+import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612081356';
+import { RABBITS, HAMSTERS, BIRDS, RARES, rabbitSVG, hamsterSVG, birdSVG, rareSVG } from './petshopart.js?v=202612081356';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -29,6 +30,12 @@ export const PETS = [
   ...AMBULANCES.map((a) => ({ ...a, kind: 'ambulance' })),
   ...PIGS.map((a) => ({ ...a, kind: 'pig' })),
   ...FLOWER_PETS.map((a) => ({ ...a, kind: 'flower' })),
+  // Rarer rescues from the Pet Shop (its Care corner upgrade lets them in).
+  ...RABBITS.map((a) => ({ ...a, kind: 'rabbit' })),
+  ...HAMSTERS.map((a) => ({ ...a, kind: 'hamster' })),
+  ...BIRDS.map((a) => ({ ...a, kind: 'bird' })),
+  // Rare arrivals: only ever found at the Pet Shop door.
+  ...RARES.map((a) => ({ ...a, kind: 'rare' })),
 ];
 
 let uid = 0;
@@ -39,6 +46,10 @@ export function petSVG(p, { mood = 'happy' } = {}) {
   if (p.kind === 'ambulance') return ambulanceSVG(p, { mood });
   if (p.kind === 'pig') return pigPetSVG(p, { mood });
   if (p.kind === 'flower') return flowerPetSVG(p, { mood });
+  if (p.kind === 'rabbit') return rabbitSVG(p, { mood });
+  if (p.kind === 'hamster') return hamsterSVG(p, { mood });
+  if (p.kind === 'bird') return birdSVG(p, { mood });
+  if (p.kind === 'rare') return rareSVG(p, { mood });
   const id = `pet${++uid}`;
   const dog = p.kind === 'dog';
   const earC = p.earC || p.base;

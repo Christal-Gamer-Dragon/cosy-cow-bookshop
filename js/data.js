@@ -1,20 +1,20 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612080708';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612080708';
-import { TV_ROOM } from './axolotl.js?v=202612080708';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612080708';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612080708';
-import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612080708';
-import { applyTags } from './furntags.js?v=202612080708';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612080708';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612080708';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612080708';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612080708';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612080708';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612080708';
-import { BEDS } from './beds.js?v=202612080708';
-import { PET_BEDS } from './pets.js?v=202612080708';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612080708';
-import { WINDOWS3 } from './windows3.js?v=202612080708';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612081356';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612081356';
+import { TV_ROOM } from './axolotl.js?v=202612081356';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612081356';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612081356';
+import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612081356';
+import { applyTags } from './furntags.js?v=202612081356';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612081356';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612081356';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612081356';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612081356';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612081356';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612081356';
+import { BEDS } from './beds.js?v=202612081356';
+import { PET_BEDS } from './pets.js?v=202612081356';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612081356';
+import { WINDOWS3 } from './windows3.js?v=202612081356';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -272,6 +272,8 @@ export const WALLPAPERS = [
   { id: 'fair-stars', name: 'Golden fair stars', hearts: 0, fair: 3 },
   // Rare cow prizes. Pat the cow to win her wallpaper.
   { id: 'rc-tartan', name: 'Highland tartan', hearts: 0, rareCow: 'highland' },
+  { id: 'ps-foxfern', name: 'Fox and fern', hearts: 0, petPrize: 'rare-fox' },
+  { id: 'ps-clover', name: 'Carrot and clover', hearts: 0, petPrize: 'rare-guinea' },
   { id: 'rc-clouds', name: 'Cloud nine', hearts: 0, rareCow: 'cloud' },
   { id: 'rc-marigold', name: 'Marigold garden', hearts: 0, rareCow: 'marigold' },
   // Legendary spirit gifts. Adopt the spirit to get its wallpaper.
@@ -287,6 +289,7 @@ export const WALLPAPERS = [
 ];
 
 export const FLOORS = [
+  { id: 'ps-duckpond', name: 'Duck pond tiles', hearts: 0, petPrize: 'rare-duckling' },
   { id: 'honey', name: 'Honey wood', hearts: 0 },
   { id: 'oak', name: 'Light oak', hearts: 0 },
   { id: 'walnut', name: 'Dark walnut', hearts: 0 },

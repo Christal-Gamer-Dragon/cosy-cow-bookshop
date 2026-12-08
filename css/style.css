@@ -1430,6 +1430,120 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wp-toy-blocks { background: repeating-conic-gradient(#ffd6e2 0 25%, #fff 0 50%) 0 0 / 36px 36px, #fff; box-shadow: inset 0 -6px 0 #8fc8f0; }
 .fl-toy-playmat { background: repeating-conic-gradient(#9fe3c4 0 25%, #f6cf55 0 50%) 0 0 / 40px 40px; }
 
+/* Pet Shop, two doors down */
+.fs-arrow.locked { background: #eee6e1; color: #a08f88; animation: none; box-shadow: none; }
+.fs-arrow.locked .ico { filter: grayscale(1); opacity: .6; }
+.fs-arrow.ready { background: #ffe3ee; }
+.fs-arrow-hint { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); font: 700 10px var(--body); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 8px; padding: 0 4px; white-space: nowrap; }
+.fs-arrow-hint:empty { display: none; }
+.fs-paw { position: absolute; right: 24%; top: 88%; width: 20px; height: 20px; transform: rotate(-20deg); z-index: 160; opacity: .85; animation: pawIn 1.2s ease-out; pointer-events: none; }
+.fs-paw .ico, .fs-paw svg { width: 100%; height: 100%; }
+@keyframes pawIn { from { opacity: 0; transform: rotate(-20deg) scale(.4); } to { opacity: .85; transform: rotate(-20deg) scale(1); } }
+.pscene .wall { inset: 0 0 34% 0; }
+.pscene .floor { inset: 66% 0 0 0; }
+.pscene .door { right: 3%; top: 26%; }
+.pscene .fs-arrow.left { top: 10px; }
+.ps-light { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ps-sign { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); padding: 4px 14px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; font: 400 18px var(--head); color: var(--pink-d); white-space: nowrap; z-index: 5; }
+.ps-sign.mini { position: static; transform: none; display: inline-block; font-size: 11px; padding: 1px 6px; border-width: 2px; margin-top: 9px; }
+.ps-deco { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); font-size: 20px; letter-spacing: 6px; z-index: 5; pointer-events: none; }
+.ps-kennels { position: absolute; inset: 0; z-index: 120; }
+.ps-kennel { position: absolute; width: clamp(54px, 15%, 86px); transform: translate(-50%, -100%); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.ps-kennel .ps-kennel-art { width: 100%; display: block; }
+.ps-kennel:disabled { opacity: .75; }
+.ps-pet { position: absolute; left: 50%; bottom: -6%; width: 78%; transform: translateX(-50%); animation: bob 2.6s ease-in-out infinite; }
+.ps-pet svg { width: 100%; display: block; }
+.ps-tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font: 700 9px/1.2 var(--body); background: rgba(255,255,255,.92); border: 1.5px solid var(--line); border-radius: 8px; padding: 0 4px; white-space: nowrap; color: var(--ink); }
+.ps-tag i { font-style: normal; color: var(--pink-d); }
+.ps-desk { position: absolute; left: 2%; top: 84%; width: 24%; height: 18%; background: #f3c9a0; border: 2.5px solid var(--line); border-radius: 10px 10px 4px 4px; z-index: 170; }
+.ps-count { position: absolute; left: 4%; top: 74%; z-index: 175; min-height: 34px; padding: 2px 8px; border: 2.5px solid var(--line); border-radius: 12px; background: #fff8d6; font: 700 13px var(--body); color: var(--ink); display: flex; align-items: center; gap: 4px; }
+.ps-count svg { width: 18px; height: 18px; }
+.ps-stray { position: absolute; right: 6%; top: 70%; width: clamp(48px, 13%, 76px); padding: 0; border: 0; background: none; z-index: 180; animation: bob 1.6s ease-in-out infinite; }
+.ps-stray .ps-stray-art svg { width: 100%; display: block; }
+.ps-q { position: absolute; right: -6px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--line); font: 400 14px/18px var(--head); color: var(--pink-d); }
+.ps-closed { position: absolute; inset: 0; z-index: 250; display: grid; place-items: center; background: rgba(107,74,63,.28); }
+.ps-closed-card { width: min(78%, 300px); text-align: center; background: #fff; border: 2.5px solid var(--line); border-radius: 18px; padding: 10px 12px 12px; box-shadow: 0 4px 0 rgba(107,74,63,.25); }
+.ps-closed-card p { margin: 4px 0 8px; font-size: 13px; }
+.ps-closed-art svg { width: 70px; height: 76px; }
+.ps-closed-card .pill { min-height: 44px; }
+.ps-row .thumb svg, .ps-home .thumb svg { width: 100%; height: 100%; }
+.ps-row .name small, .ps-home .name small { font: 600 11px var(--body); opacity: .75; }
+.ps-btns { display: flex; flex-direction: column; gap: 4px; }
+.ps-btns .buy { min-height: 40px; min-width: 84px; }
+.ps-door { background: #fff3f8; border-radius: 14px; }
+.ps-mood { color: var(--pink-d); letter-spacing: 1px; }
+.ps-duo { display: flex; align-items: flex-end; }
+.ps-duo svg { width: 50%; }
+.modal .hero.ps-duo svg { width: 96px; height: 110px; }
+.ps-hero { position: relative; }
+.ps-hero-paw { position: absolute; right: 26%; bottom: 4px; width: 30px; height: 30px; transform: rotate(-18deg); }
+.modal .hero .ps-hero-paw svg { width: 100%; height: 100%; }
+.ps-gallery { margin-top: 4px; }
+.ps-sw { overflow: hidden; }
+.ps-sw-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; border-top: 2px solid var(--line); }
+.ps-sw-k { position: absolute; left: 50%; bottom: 8%; width: 40%; transform: translateX(-50%); }
+.ps-sw-k svg { width: 100%; display: block; }
+.ps-sw-sign { display: grid !important; place-items: center; background: #fff8ec; }
+
+/* Pet Shop themes: walls (pw-), floors (pf-), signs (psg-) and lighting (pth-) */
+.pw-cottage .wall, .fs-swatch.pw-cottage { background-color: #f6e2c4; background-image: linear-gradient(90deg, rgba(232,122,143,.22) 50%, transparent 50%), linear-gradient(rgba(232,122,143,.22) 50%, transparent 50%); background-size: 20px 20px; }
+.pw-cottage .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: repeating-linear-gradient(90deg, #d9a876 0 18px, #c99566 18px 20px); border-top: 3px solid var(--line); }
+.pf-cottage .floor, .fs-swatch.pf-cottage, .ps-sw-floor.pf-cottage { background: repeating-linear-gradient(90deg, rgba(107,74,63,.18) 0 2px, transparent 2px 40px), linear-gradient(#e7b27a, #d39a62); }
+.pw-meadow .wall, .fs-swatch.pw-meadow { background: linear-gradient(#e6f7f0, #eaf7dc); }
+.pw-meadow .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: conic-gradient(from 135deg at 50% 0, #fff 0 90deg, transparent 0) 0 0 / 18px 8px repeat-x, repeating-linear-gradient(90deg, #fff 0 12px, transparent 12px 18px) 0 8px / 100% 100% no-repeat; border-bottom: 3px solid #fff; }
+.pf-meadow .floor, .fs-swatch.pf-meadow, .ps-sw-floor.pf-meadow { background: conic-gradient(#bfe6a3 25%, #d2efb8 0 50%, #bfe6a3 0 75%, #d2efb8 0) 0 0 / 30px 30px; }
+.pw-cloud .wall, .fs-swatch.pw-cloud { background: radial-gradient(ellipse 22px 12px at 30% 40%, #fff 98%, transparent) 0 0 / 70px 50px, radial-gradient(ellipse 16px 9px at 70% 70%, #fff 98%, transparent) 0 0 / 70px 50px, #e3efff; }
+.pf-cloud .floor, .fs-swatch.pf-cloud, .ps-sw-floor.pf-cloud { background: #f3f8ff radial-gradient(circle, #d6e6ff 6px, transparent 6.5px) 0 0 / 24px 24px; }
+.pw-moon .wall, .fs-swatch.pw-moon { background: radial-gradient(circle, #f4d77a 1.4px, transparent 2px) 0 0 / 26px 22px, radial-gradient(circle, #c9b6f2 1px, transparent 1.6px) 13px 11px / 26px 22px, #3a2f5e; }
+.pf-moon .floor, .fs-swatch.pf-moon, .ps-sw-floor.pf-moon { background: repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 2px, transparent 2px 36px), linear-gradient(#4b3d78, #3a2f5e); }
+.pw-cowprint .wall, .fs-swatch.pw-cowprint { background-color: #fff; background-image: radial-gradient(ellipse 9px 6px at 20% 30%, #3d3537 98%, transparent), radial-gradient(ellipse 6px 5px at 70% 70%, #3d3537 98%, transparent), radial-gradient(ellipse 4px 3.5px at 80% 20%, #3d3537 98%, transparent); background-size: 46px 40px; }
+.pf-cowprint .floor, .fs-swatch.pf-cowprint, .ps-sw-floor.pf-cowprint { background: conic-gradient(#ffc9d9 25%, #fff 0 50%, #ffc9d9 0 75%, #fff 0) 0 0 / 32px 32px; }
+.psg-cottage { background: #fff8ec; color: #c96a4a; }
+.psg-meadow { background: #f2fbe6; color: #5aa04a; border-color: #6fa85a; }
+.psg-cloud { background: #fff; color: #6f9ee6; border-radius: 24px; }
+.psg-moon { background: #2e2547; color: #f4d77a; border-color: #f4d77a; }
+.psg-cowprint { background: radial-gradient(ellipse 6px 4px at 20% 30%, #3d3537 98%, transparent) 0 0 / 34px 22px, #fff; color: var(--pink-d); }
+.ps-sw-sign.psg-bg-cottage { background: #f6e2c4; }
+.ps-sw-sign.psg-bg-meadow { background: #e6f7f0; }
+.ps-sw-sign.psg-bg-cloud { background: #e3efff; }
+.ps-sw-sign.psg-bg-moon { background: #3a2f5e; }
+.ps-sw-sign.psg-bg-cowprint { background: #ffe3ee; }
+.pth-cottage .ps-light { background: radial-gradient(circle at 14% 18%, rgba(255,200,110,.38), transparent 22%), radial-gradient(circle at 86% 18%, rgba(255,200,110,.3), transparent 20%); }
+.pth-meadow .ps-light { background: radial-gradient(circle at 80% 0%, rgba(255,240,150,.45), transparent 45%); }
+.pth-cloud .ps-light { background: linear-gradient(rgba(200,225,255,.18), transparent 60%); }
+.pth-cloud .ps-light::before { content: '☆ ⋆ ☆'; position: absolute; left: 14%; top: 4%; font-size: 16px; color: #8fb0e6; letter-spacing: 4px; animation: bob 3s ease-in-out infinite; }
+.pth-moon .ps-light { background: radial-gradient(circle at 50% 30%, rgba(244,215,122,.22), transparent 50%), linear-gradient(rgba(30,20,60,.18), rgba(30,20,60,.08)); }
+.pth-moon .ps-light::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 14px; background: radial-gradient(circle, #ffe9a0 3px, transparent 3.5px) 0 0 / 22px 14px repeat-x; filter: drop-shadow(0 0 4px #ffe28a); animation: twinkle 2.4s ease-in-out infinite; }
+.pth-cowprint .ps-light { background: radial-gradient(circle at 50% 10%, rgba(255,180,210,.3), transparent 50%); }
+.pth-cowprint .ps-light::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 16px; background: conic-gradient(from 135deg at 50% 0, #ff8fb1 0 90deg, transparent 0) 0 0 / 28px 16px repeat-x, conic-gradient(from 135deg at 50% 0, #3d3537 0 90deg, transparent 0) 14px 0 / 28px 12px repeat-x; }
+.pth-moon .ps-deco { filter: drop-shadow(0 0 6px rgba(255,226,138,.7)); }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.ps-row .thumb, .ps-home .thumb { width: 56px; height: 60px; flex: none; display: grid; place-items: center; }
+
 /* Block Tower (Toy Shelf game) */
 .sbook.sblock { border-radius: 6px; }
 .sbook.sblock span { font: 800 16px var(--head); color: #fff; text-shadow: 0 1px 0 rgba(107,74,63,.6); }
+.ps-note { text-align: center; background: #fff3f8; border-radius: 12px; padding: 6px 8px; font-weight: 600; }
+.ps-toys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.ps-toy { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 4px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font: 700 11px var(--body); color: var(--ink); }
+.ps-toy > span { font-size: 22px; line-height: 1; }
+.ps-toy-treat svg { width: 30px; height: 25px; }
+.ps-star { background: #fff8d6; border-radius: 14px; }
+.ps-mail { position: absolute; left: 30%; top: 52%; z-index: 185; min-height: 40px; padding: 2px 8px; border: 2.5px solid var(--line); border-radius: 12px; background: #fff; font: 700 13px var(--body); color: var(--ink); display: flex; align-items: center; gap: 4px; animation: bob 1.8s ease-in-out infinite; }
+.ps-mail-art { font-size: 20px; }
+.ps-postcard { display: flex; flex-direction: column; gap: 8px; background: #fffaf2; border: 2.5px solid var(--line); border-radius: 14px; padding: 10px; box-shadow: inset 0 0 0 5px #ffe3ee; }
+.ps-pc-art { display: flex; justify-content: center; align-items: flex-end; gap: 4px; background: linear-gradient(#e3f4ff, #f4fff0); border-radius: 10px; padding: 6px; }
+.ps-pc-art svg { width: 92px; height: 100px; }
+.ps-pc-text p { margin: 4px 0; }
+.ps-pc-sign { text-align: right; font-family: var(--head); color: var(--pink-d); }
+.ps-stray.rare::after { content: '✨'; position: absolute; left: -10px; top: -6px; font-size: 18px; animation: twinkle 1.2s ease-in-out infinite; }
+.ps-rare-card { position: relative; background: linear-gradient(#fffaf0, #fff); border-color: #f4d77a; }
+/* Thank-you gifts for rare adoptions */
+.wp-ps-foxfern { background-color: #fff1e2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M8 54 Q14 34 30 26 M14 44 l-6 -2 M18 38 l-6 -3 M22 33 l-5 -4 M16 44 l4 -5 M20 38 l4 -5' stroke='%238fc46a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M40 18 L38 8 L44 13 L50 8 L48 18 Q52 26 44 28 Q36 26 40 18Z' fill='%23f5a05a'/%3E%3Cpath d='M41 22 Q44 26 47 22 Q44 28 41 22Z' fill='%23fff8ef'/%3E%3C/svg%3E"); background-size: 64px 64px; }
+.wp-ps-clover { background-color: #f2fbe6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%2398d07a'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Ccircle cx='18' cy='10' r='4'/%3E%3Ccircle cx='15' cy='15' r='4'/%3E%3C/g%3E%3Cpath d='M15 16 v6' stroke='%2378b05a' stroke-width='1.6'/%3E%3Cpath d='M38 34 L46 50 L42 34Z' fill='%23ffa24a'/%3E%3Cpath d='M40 34 l-3 -6 M42 34 l1 -7 M44 34 l4 -5' stroke='%238fc46a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size: 56px 56px; }
+.fl-ps-duckpond { background-color: #bfe3f7; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0 H48 V48 H0Z' fill='none' stroke='%23fff' stroke-width='2' opacity='.7'/%3E%3Cellipse cx='24' cy='28' rx='8' ry='5' fill='%23ffe27a'/%3E%3Ccircle cx='29' cy='22' r='4.4' fill='%23ffe27a'/%3E%3Cpath d='M33 22 l4 1 -4 1Z' fill='%23ffa24a'/%3E%3C/svg%3E"); background-size: 48px 48px; }
+.ps-reward { display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
+.modal .ps-reward svg { width: 96px; height: 100px; }
+.ps-reward-sw { width: 100px; height: 80px; border: 2.5px solid var(--line); border-radius: 12px; }
+.ps-reward-tag { margin-top: 3px; font: 700 10px var(--body); background: #fff3f8; border-radius: 8px; padding: 1px 4px; }
+.ps-reward-tag.got { background: #e6f6dc; }

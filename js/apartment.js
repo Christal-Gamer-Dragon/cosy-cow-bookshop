@@ -1,15 +1,15 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612080708';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612080708';
-import { furnitureSVG } from './art.js?v=202612080708';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612080708';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612080708';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612080708';
-import { play } from './audio.js?v=202612080708';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612080708';
-import { floralOpen } from './floral.js?v=202612080708';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612080708';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612080708';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612081356';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612081356';
+import { furnitureSVG } from './art.js?v=202612081356';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612081356';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612081356';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612081356';
+import { play } from './audio.js?v=202612081356';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081356';
+import { floralOpen } from './floral.js?v=202612081356';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612081356';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612081356';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -388,7 +388,7 @@ export function renderAptPanel() {
     html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
     for (const it of list) {
       const has = owned.includes(it.id);
-      if ((it.fair || it.rareCow || it.spirit || it.dzprize) && !has) continue; // prize looks stay a surprise until won
+      if ((it.fair || it.rareCow || it.spirit || it.dzprize || it.petPrize) && !has) continue; // prize looks stay a surprise until won
       const flLock = !has && !floralOpen(G.state, it);
       html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${((it.fair || it.rareCow || it.spirit) && !has) || flLock ? 'locked' : ''}" data-surface="${it.id}" ${flLock ? 'disabled' : ''}>
         <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>

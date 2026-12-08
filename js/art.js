@@ -1,20 +1,20 @@
-import { F2 } from './furniture2.js?v=202612080708';
-import { F3 } from './furniture3.js?v=202612080708';
-import { SG } from './stargaze.js?v=202612080708';
-import { BED_ART } from './beds.js?v=202612080708';
-import { PET_BED_ART } from './pets.js?v=202612080708';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612080708';
-import { WIN3_ART } from './windows3.js?v=202612080708';
-import { RB_ART } from './rainbow.js?v=202612080708';
-import { GD_ART } from './golden.js?v=202612080708';
-import { TV_ART } from './axolotl.js?v=202612080708';
-import { CAFE_ART } from './cafeprizes.js?v=202612080708';
-import { KP_ART } from './rarecows.js?v=202612080708';
-import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612080708';
-import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612080708';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612080708';
-import { FL_ART } from './floral.js?v=202612080708';
-import { DZ_ART, giftArt } from './dzitems.js?v=202612080708';
+import { F2 } from './furniture2.js?v=202612081356';
+import { F3 } from './furniture3.js?v=202612081356';
+import { SG } from './stargaze.js?v=202612081356';
+import { BED_ART } from './beds.js?v=202612081356';
+import { PET_BED_ART } from './pets.js?v=202612081356';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612081356';
+import { WIN3_ART } from './windows3.js?v=202612081356';
+import { RB_ART } from './rainbow.js?v=202612081356';
+import { GD_ART } from './golden.js?v=202612081356';
+import { TV_ART } from './axolotl.js?v=202612081356';
+import { CAFE_ART } from './cafeprizes.js?v=202612081356';
+import { KP_ART } from './rarecows.js?v=202612081356';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612081356';
+import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612081356';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612081356';
+import { FL_ART } from './floral.js?v=202612081356';
+import { DZ_ART, giftArt } from './dzitems.js?v=202612081356';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -294,6 +294,7 @@ export const ICONS = {
   bell: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17 Q6 15 6 11 a6 6 0 0 1 12 0 Q18 15 19 17Z" fill="#ffd36e" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="19" r="2" fill="${OUT}"/><rect x="10.5" y="3" width="3" height="3" rx="1" fill="${OUT}"/></svg>`,
   stairs: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 h5 v-4 h4 v-4 h4 v-4 h5" stroke="${OUT}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   gear: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5 a3.5 3.5 0 1 0 0.01 0Z" fill="none" stroke="${OUT}" stroke-width="2"/><path d="M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M4.9 4.9 l2.1 2.1 M17 17 l2.1 2.1 M4.9 19.1 l2.1 -2.1 M17 7 l2.1 -2.1" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  paw: `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5" ry="4.2" fill="#f7a8c4" stroke="${OUT}" stroke-width="1.6"/><circle cx="5.6" cy="10" r="2.2" fill="#f7a8c4" stroke="${OUT}" stroke-width="1.4"/><circle cx="9.6" cy="6" r="2.2" fill="#f7a8c4" stroke="${OUT}" stroke-width="1.4"/><circle cx="14.4" cy="6" r="2.2" fill="#f7a8c4" stroke="${OUT}" stroke-width="1.4"/><circle cx="18.4" cy="10" r="2.2" fill="#f7a8c4" stroke="${OUT}" stroke-width="1.4"/></svg>`,
   door: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V8 a6 6 0 0 1 12 0 V21Z" fill="#f7a8c4" stroke="${OUT}" stroke-width="2"/><circle cx="15" cy="14" r="1.2" fill="${OUT}"/></svg>`,
 };
 

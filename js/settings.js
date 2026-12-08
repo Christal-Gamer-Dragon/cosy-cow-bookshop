@@ -1,20 +1,20 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612080708';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612080708';
-import { newState } from './state.js?v=202612080708';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612080708';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612080708';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612080708';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612080708';
-import { sound, play } from './audio.js?v=202612080708';
-import { music, TRACKS } from './music.js?v=202612080708';
-import { CHURNS } from './churns.js?v=202612080708';
-import { COUNTERS } from './counters.js?v=202612080708';
-import { slotSVG } from './garden.js?v=202612080708';
-import { F2 } from './furniture2.js?v=202612080708';
-import { cakeSVG, CAKES } from './minigames.js?v=202612080708';
-import { petSVG, PETS } from './pets.js?v=202612080708';
-import { furnitureSVG } from './art.js?v=202612080708';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612081356';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612081356';
+import { newState } from './state.js?v=202612081356';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612081356';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612081356';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612081356';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612081356';
+import { sound, play } from './audio.js?v=202612081356';
+import { music, TRACKS } from './music.js?v=202612081356';
+import { CHURNS } from './churns.js?v=202612081356';
+import { COUNTERS } from './counters.js?v=202612081356';
+import { slotSVG } from './garden.js?v=202612081356';
+import { F2 } from './furniture2.js?v=202612081356';
+import { cakeSVG, CAKES } from './minigames.js?v=202612081356';
+import { petSVG, PETS } from './pets.js?v=202612081356';
+import { furnitureSVG } from './art.js?v=202612081356';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -158,8 +158,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612080708').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612080708').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612081356').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612081356').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -255,6 +255,8 @@ export function startTour(after) {
       tips: [tip('🪴', 'Plant and tend', 'Buy a pot and a seed. Water once, and tap the plant to tend it for faster growth.'), tip('🌦️', 'Weather and critters', 'Each day has its own weather. Visiting critters bring little gifts, so tap them!'), tip('🧬', 'Surprise blooms', 'Fertilizers and seed packets help flowers cross-pollinate into rare kinds. Collect them all in the Flower Collection Book.')] },
     { bg: 'pink', art: furnitureSVG('daisy-pot'), title: 'Run the Flower Shop',
       tips: [tip('💐', 'Fill the display', 'Put your flowers out to sell, and collect coins from the register.'), tip('🎀', 'Bouquets and requests', 'Make bouquets, fill special orders and get to know the regulars.'), tip('🔎', 'Themes and the Clue Cow', 'Pick a shop theme, and solve the Clue Cow\'s riddle for a bonus.')] },
+    { bg: 'peach', art: `<div class="tour-duo">${pet('cat-orange')}${pet('dog-corgi')}</div>`, title: 'Open the Pet Shop',
+      tips: [tip('🐾', 'Unlock it', 'Sell 5 flowers and a stray kitten finds the empty shop next to the Flower Shop. Opening it is free.'), tip('🏡', 'Rescue and rehome', 'Take in strays at the door. The longer they stay, the happier they get, and cows fall in love and adopt them.'), tip('⌂', 'Keep your favourites', 'Keep a pet as a Resident, or move it upstairs to your apartment. Fill the Pet Gallery!')] },
     { bg: 'butter', art: furnitureSVG('dz-easel'), title: 'Design rooms',
       tips: [tip('📦', 'Unpack the box', 'In Room Designer, tap the box, then drag each piece into the room. Toss what does not fit the vibe.'), tip('⭐', 'Match the brief', 'Stay on budget and use the liked colour and style for more stars.'), tip('🎁', 'Gifts and golden boxes', 'Happy clients send rare gifts, and a golden box pays double.')] },
     { bg: 'sky', art: ICONS.gear, title: 'Your shop is safe',

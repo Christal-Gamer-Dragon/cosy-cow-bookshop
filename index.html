@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="fonts/cherry-bomb-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sour-gummy-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=202612080708">
+  <link rel="stylesheet" href="css/style.css?v=202612081356">
 </head>
 <body>
   <div id="app">
@@ -75,6 +75,8 @@
           <div class="cows" id="fcows"></div>
           <div class="floaters" id="ffloaters"></div>
           <button class="fs-arrow left" id="fromFlowers" aria-label="Back to the bookshop"><b>&lsaquo;</b><span class="ico" data-icon="books"></span></button>
+          <button class="fs-arrow right locked" id="toPets" aria-label="Pet Shop locked"><span class="ico" data-icon="paw"></span><b>&rsaquo;</b><small class="fs-arrow-hint" id="toPetsHint"></small></button>
+          <span class="fs-paw hidden" id="fsPaw" aria-hidden="true"><span class="ico" data-icon="paw"></span></span>
         </div>
         <nav class="tabs" id="fsTabs" role="tablist">
           <button class="tab active" data-fstab="display" role="tab">Display</button>
@@ -84,6 +86,29 @@
           <button class="tab" data-fstab="decor" role="tab">Decor</button>
         </nav>
         <div class="panel" id="fsPanel"></div>
+      </section>
+
+      <section id="petView" class="view hidden">
+        <div id="pscene" class="scene pscene">
+          <div class="wall"></div><div class="floor"></div><div class="ps-light" aria-hidden="true"></div>
+          <div class="ps-sign" id="psSign">Pet Shop</div><div class="ps-deco" id="psDeco" aria-hidden="true"></div>
+          <div class="ps-kennels" id="psKennels"></div>
+          <div class="ps-desk" aria-hidden="true"></div>
+          <button class="ps-count" id="psCount" aria-label="Pets in the shop"></button>
+          <div class="door" aria-hidden="true"><div class="door-window"></div><div class="door-knob"></div><div class="door-sign" id="psDoorSign">OPEN</div></div>
+          <button class="ps-stray hidden" id="psStray" aria-label="A stray is waiting at the door"></button>
+          <button class="ps-mail hidden" id="psMail" aria-label="Postcards from adopted pets"></button>
+          <div class="floaters" id="pfloaters"></div>
+          <div class="ps-closed hidden" id="psClosed"></div>
+          <button class="fs-arrow left" id="fromPets" aria-label="Back to the Flower Shop"><b>&lsaquo;</b><span class="ico" data-icon="flower"></span></button>
+        </div>
+        <nav class="tabs" id="psTabs" role="tablist">
+          <button class="tab active" data-pstab="adopt" role="tab">Adopt</button>
+          <button class="tab" data-pstab="residents" role="tab">Residents</button>
+          <button class="tab" data-pstab="upgrades" role="tab">Upgrades</button>
+          <button class="tab" data-pstab="decor" role="tab">Decor</button>
+        </nav>
+        <div class="panel" id="psPanel"></div>
       </section>
 
       <section id="patioView" class="view hidden">
@@ -132,6 +157,6 @@
     <div class="toast hidden" id="toast"></div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </div>
-  <script type="module" src="js/main.js?v=202612080708"></script>
+  <script type="module" src="js/main.js?v=202612081356"></script>
 </body>
 </html>

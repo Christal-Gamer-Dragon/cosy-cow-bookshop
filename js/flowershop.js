@@ -1,10 +1,10 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612080708';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612080708';
-import { cowSVG } from './art.js?v=202612080708';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612080708';
-import { play } from './audio.js?v=202612080708';
+import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081356';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612081356';
+import { cowSVG } from './art.js?v=202612081356';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081356';
+import { play } from './audio.js?v=202612081356';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -167,6 +167,9 @@ function friendGift(s, kind) {
   changed('hearts');
 }
 
+// Pet Shop Residents make the neighbourhood a little friendlier: +1% tips each, up to +5%.
+export const petTip = (s) => Math.min(0.05, 0.01 * ((s.pshop && s.pshop.pets) || []).filter((p) => p.res).length);
+
 export function salePrice(s, slot, kind, now = Date.now(), req = null) {
   const parts = partsOf(slot);
   let base = parts.reduce((a, id) => a + seed(id).value * (1 + themeBonus(s, id) + (id === inSeason() ? SEASON_BONUS : 0)), 0);
@@ -175,7 +178,7 @@ export function salePrice(s, slot, kind, now = Date.now(), req = null) {
   const price = base * (1 + 0.06 * fsLvl(s, 'ribbons') + fresh) * freshness(s, slot, now);
   const fav = !!kind && !!kind.favs && parts.some((id) => kind.favs.includes(id));
   const asked = reqMatch(req, slot);
-  const tip = price * (0.05 * fsLvl(s, 'jar') + (fav ? 0.25 + 0.15 * fsLvl(s, 'sign') : 0) + (asked ? REQ_TIP : 0) + (kind && kind.favs ? 0.04 * friendLvl(s, kind.id) : 0));
+  const tip = price * (0.05 * fsLvl(s, 'jar') + (fav ? 0.25 + 0.15 * fsLvl(s, 'sign') : 0) + (asked ? REQ_TIP : 0) + (kind && kind.favs ? 0.04 * friendLvl(s, kind.id) : 0) + petTip(s));
   return { price, tip, fav, asked };
 }
 
