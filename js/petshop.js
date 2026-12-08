@@ -4,18 +4,18 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { giveTokens } from './festcal.js?v=202612082229';
-import { G, save, changed, earn, dayKey } from './game.js?v=202612082229';
-import { COWS } from './data.js?v=202612082229';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612082229';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612082229';
-import { FURNITURE } from './data.js?v=202612082229';
-import { F2 } from './furniture2.js?v=202612082229';
-import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612082229';
-import { cowSVG } from './art.js?v=202612082229';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612082229';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612082229';
-import { play } from './audio.js?v=202612082229';
+import { giveTokens } from './festcal.js?v=202612082253';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612082253';
+import { COWS } from './data.js?v=202612082253';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612082253';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612082253';
+import { FURNITURE } from './data.js?v=202612082253';
+import { F2 } from './furniture2.js?v=202612082253';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612082253';
+import { cowSVG } from './art.js?v=202612082253';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612082253';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612082253';
+import { play } from './audio.js?v=202612082253';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -417,7 +417,7 @@ function adoptionCheck(s, t) {
   const star = potwUid(s);
   const pet = pickWeighted(ready.map((x) => ({ x, w: mood(s, x, t) * (x.uid === star ? 3 : 1) }))).x;
   const m = mood(s, pet, t);
-  const chance = firstReady.length ? 1 : 0.4 + 0.1 * psLvl(s, 'appeal') + 0.06 * (m - ADOPT_MOOD) + (pet.favFound ? 0.1 : 0);
+  const chance = firstReady.length ? 1 : 0.4 + 0.1 * psLvl(s, 'appeal') + 0.06 * (m - ADOPT_MOOD) + (pet.favFound ? 0.1 : 0) + (s.buffs && s.buffs.adopt > t ? 0.25 : 0);
   if (Math.random() >= chance) return null;
   const pool = adopters(s);
   const same = pool.filter((c) => COW_TRAITS[c.cow.id] === pet.trait);

@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612082229';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612082253';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -56,7 +56,7 @@ export const shopLookHearts = (item) => (item && item.hearts > 0 ? SHOP_LOOK_HEA
 export function fireMult(s) { return (1 + 0.05 * upgradeLevel(s, 'fireplace')) * (s.toyShelf ? 1.1 : 1); }
 export const TOY_SHELF_COST = 90000;
 export function storyEvery(s) { return 720 - 120 * upgradeLevel(s, 'storytime'); }
-export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime'); }
+export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime') + (built(s, 'library') ? 2 : 0); }
 export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, 'cushions'); }
 
 export function placedDecor(s) {
@@ -93,8 +93,11 @@ export function canHostFair(s) { return !nextLockedShelf(s) && starInfo(s.review
 export const SHOP_PET_BONUS = 0.05;
 export const hasShopPet = (s) => Object.values(s.pets || {}).some((p) => p && p.id);
 export const vaseFresh = (s, now = Date.now()) => !!(s.links && s.links.vase && s.links.vase.until > now);
+// Bakery power-ups and finished town projects.
+export const buffOn = (s, key, now = Date.now()) => !!(s.buffs && s.buffs[key] > now);
+export const built = (s, id) => !!(s.town && s.town.built && s.town.built[id]);
 export function linkMult(s, now = Date.now()) {
-  return 1 + (hasShopPet(s) ? SHOP_PET_BONUS : 0) + (vaseFresh(s, now) ? s.links.vase.bonus || 0 : 0);
+  return 1 + (hasShopPet(s) ? SHOP_PET_BONUS : 0) + (vaseFresh(s, now) ? s.links.vase.bonus || 0 : 0) + (buffOn(s, 'shopSales', now) ? 0.15 : 0);
 }
 
 export function decorMult(s) {
@@ -119,7 +122,7 @@ export function awayBooksPerHour(s) {
 }
 
 // How long the Milk Churn keeps filling while you are away: 12 hours, up to 24 with the Creamier Churn.
-export function churnCap(s) { return TUNING.churnCapSeconds + 4 * 3600 * upgradeLevel(s, 'churn'); }
+export function churnCap(s) { return TUNING.churnCapSeconds + 4 * 3600 * upgradeLevel(s, 'churn') + (built(s, 'clock') ? 2 * 3600 : 0); }
 export const churnCapHours = (s) => Math.round(churnCap(s) / 3600);
 
 export function churnMoneyPerSecond(s) { return (awayBooksPerHour(s) / 3600) * avgSale(s); }

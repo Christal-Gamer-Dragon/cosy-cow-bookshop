@@ -4,15 +4,15 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612082229';
-import { FURNITURE, COWS } from './data.js?v=202612082229';
-import { furnitureSVG, ICONS } from './art.js?v=202612082229';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612082229';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612082229';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612082229';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612082229';
-import { weatherToday } from './garden.js?v=202612082229';
-import { play } from './audio.js?v=202612082229';
+import { G, save, changed, dayKey } from './game.js?v=202612082253';
+import { FURNITURE, COWS } from './data.js?v=202612082253';
+import { furnitureSVG, ICONS } from './art.js?v=202612082253';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612082253';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612082253';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612082253';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612082253';
+import { weatherToday } from './garden.js?v=202612082253';
+import { play } from './audio.js?v=202612082253';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -60,9 +60,11 @@ function fillBasket(now = Date.now()) {
   const k = park(); const l = k.up.basket || 0;
   const dt = Math.max(0, now - (k.basketT || now));
   k.basketT = now;
-  if (k.pets.length) k.basket = Math.min(basketCapAt(l), (k.basket || 0) + (k.pets.length * dt) / (basketMinsAt(l) * 60000));
+  if (k.pets.length) k.basket = Math.min(basketCapAt(l), (k.basket || 0) + (k.pets.length * dt) / (basketMinsAt(l) * (G.state.town && G.state.town.built && G.state.town.built.bandstand ? 0.75 : 1) * 60000));
 }
 export const basketHearts = () => { fillBasket(); return Math.floor(park().basket); };
+// Picnic scones from the bakery: a few hearts straight into the basket.
+export function addBasket(n) { fillBasket(); const k = park(); k.basket = (k.basket || 0) + n; save(); changed('park'); }
 // Empty the basket quietly (the welcome-back letter's Collect all). Returns the hearts.
 export function takeBasket() {
   fillBasket();
