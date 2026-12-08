@@ -1,12 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612081705';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081705';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081705';
-import { saveNow, safetyBackup } from './save.js?v=202612081705';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612081705';
-import { toast, confetti, money } from './ui.js?v=202612081705';
-import { play } from './audio.js?v=202612081705';
-import { floralOpen } from './floral.js?v=202612081705';
+import * as E from './economy.js?v=202612081708';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081708';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081708';
+import { saveNow, safetyBackup } from './save.js?v=202612081708';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612081708';
+import { toast, confetti, money } from './ui.js?v=202612081708';
+import { play } from './audio.js?v=202612081708';
+import { floralOpen } from './floral.js?v=202612081708';
 
 export const G = {
   state: null,
@@ -250,7 +250,9 @@ export function buyFurniture(id) {
 
 export function storageCount(id) {
   const a = G.state.apartment;
-  return (a.owned[id] || 0) - a.placed.filter((p) => p.id === id).length;
+  // Pet beds put out in the park are not in Storage either.
+  const inPark = ((G.state.park && G.state.park.beds) || []).filter((b) => b.id === id).length;
+  return (a.owned[id] || 0) - a.placed.filter((p) => p.id === id).length - inPark;
 }
 
 export function placeItem(id, x, y) {

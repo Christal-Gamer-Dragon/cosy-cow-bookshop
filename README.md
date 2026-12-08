@@ -8,6 +8,7 @@ Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 - Collect the Milk Churn once a day to bring in what the shop earned while you were away.
 - Spend hearts on fruity furniture for your upstairs studio apartment.
 - Sell 5 flowers to unlock the Pet Shop: rescue strays, watch them grow happier, and help cows adopt them.
+- Take any pet you've adopted out to the park (the › arrow in your apartment): move pets between the apartment, the Pet Shop and the park, put pet beds on the grass, and play fetch, blow bubbles, have picnics and feed the ducks.
 - Progress saves on your device every few seconds, with backups, a backup code, and optional cloud save.
 
 Tip for iPhone: tap Share, then "Add to Home Screen", so Safari never clears your save.
