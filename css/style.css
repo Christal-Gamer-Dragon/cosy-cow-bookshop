@@ -1814,7 +1814,11 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pk-haze { position: absolute; inset: 0; background: radial-gradient(circle at 75% 18%, rgba(255, 230, 150, .35), transparent 55%); }
 .pk-wear { position: absolute; z-index: 3; pointer-events: none; }
 .pk-wear.umbrella { left: 50%; top: -38%; transform: translateX(-50%); font-size: 26px; }
-.pk-wear.scarf { left: 30%; top: 52%; font-size: 18px; }
+.park-walker .pet-bob { position: relative; }
+.park-walker .pet-bob .pk-hat { position: absolute; left: 50%; top: -11%; width: 60%; transform: translateX(-50%); pointer-events: none; }
+.park-walker .pet-bob .pk-hat svg { width: 100%; height: auto; display: block; }
+.park-walker.face-left .pet-bob .pk-hat { transform: translateX(-50%); }
+.park-walker.has-hat .pet-name { bottom: 109%; }
 .pk-kite { position: absolute; left: 10%; top: 30%; font-size: 34px; animation: pkKite 6s ease-in-out forwards; }
 @keyframes pkKite { 0% { transform: translate(0, 120px) rotate(-20deg); } 30% { transform: translate(90px, 0) rotate(10deg); } 60% { transform: translate(190px, -30px) rotate(-12deg); } 100% { transform: translate(270px, -10px) rotate(14deg); opacity: .2; } }
 .pk-snowball { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--line); animation: pkToss .8s ease-out 3 alternate both; }
