@@ -4,15 +4,15 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612081853';
-import { FURNITURE, COWS } from './data.js?v=202612081853';
-import { furnitureSVG, ICONS } from './art.js?v=202612081853';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612081853';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612081853';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612081853';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612081853';
-import { weatherToday } from './garden.js?v=202612081853';
-import { play } from './audio.js?v=202612081853';
+import { G, save, changed, dayKey } from './game.js?v=202612081945';
+import { FURNITURE, COWS } from './data.js?v=202612081945';
+import { furnitureSVG, ICONS } from './art.js?v=202612081945';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612081945';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612081945';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612081945';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612081945';
+import { weatherToday } from './garden.js?v=202612081945';
+import { play } from './audio.js?v=202612081945';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -283,6 +283,21 @@ function renderBeds() {
   $('#parkBedTools').classList.toggle('hidden', !k.beds.some((b) => b.uid === selectedBed));
 }
 
+// Snow days: every pet gets a cosy knitted bobble hat, in one of a few pastel yarns.
+const HAT_YARN = [['#ff9fbd', '#ffd6e3'], ['#9fd8c4', '#dff5ec'], ['#c9a7ff', '#ece4fb'], ['#ffc36b', '#ffe9c2'], ['#8fc8ee', '#dcefff']];
+const hatOK = (pp) => !['ambulance', 'flower'].includes(findPet(pp.id).kind);
+function hatSVG(uid) {
+  const [c, l] = HAT_YARN[uid % HAT_YARN.length];
+  return `<svg viewBox="0 0 60 46"><path d="M9 36 Q8 13 30 12 Q52 13 51 36Z" fill="${c}" ${sk(2.2)}/>
+    <path d="M20 15 Q18 25 19 35 M30 13 V35 M40 15 Q42 25 41 35" stroke="${l}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/>
+    <rect x="5" y="32" width="50" height="11" rx="5.5" fill="${l}" ${sk(2.2)}/><path d="M12 34 V41 M18 34 V41 M24 34 V41 M30 34 V41 M36 34 V41 M42 34 V41 M48 34 V41" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="30" cy="9" r="7" fill="#fff" ${sk(2)}/><path d="M26 7 l2 2 M31 5 l1 2 M33 10 l2 1" stroke="${l}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+}
+function bobHTML(pp, mood) {
+  const hat = parkWeather().id === 'snow' && hatOK(pp) ? `<span class="pk-hat">${hatSVG(pp.uid)}</span>` : '';
+  return petSVG(findPet(pp.id), mood ? { mood } : undefined) + hat;
+}
+
 function renderWalkers() {
   const box = $('#parkPets'); const k = park();
   box.innerHTML = '';
@@ -293,8 +308,9 @@ function renderWalkers() {
     el.dataset.uid = pp.uid;
     if (pp._x == null) { pp._x = [50, 30, 70, 40, 60, 24, 78, 46, 56, 34, 66, 16][i % 12]; pp._y = [86, 80, 90, 94, 78, 96, 84, 70, 98, 74, 72, 88][i % 12]; }
     el.style.left = pp._x + '%'; el.style.top = pp._y + '%'; el.style.zIndex = String(21 + Math.round(pp._y * 2));
-    const wear = { rain: '<span class="pk-wear umbrella">☂️</span>', snow: '<span class="pk-wear scarf">🧣</span>', wind: '', sunny: '' }[parkWeather().id];
-    el.innerHTML = `<span class="pet-name">${esc(pp.name)}</span>${wear}<div class="pet-bob">${petSVG(findPet(pp.id))}</div>`;
+    const wear = parkWeather().id === 'rain' ? '<span class="pk-wear umbrella">☂️</span>' : '';
+    if (parkWeather().id === 'snow' && hatOK(pp)) el.classList.add('has-hat');
+    el.innerHTML = `<span class="pet-name">${esc(pp.name)}</span>${wear}<div class="pet-bob">${bobHTML(pp)}</div>`;
     el.addEventListener('click', (e) => { e.stopPropagation(); openParkPet(pp.uid); });
     box.appendChild(el);
     walkers.push({ el, pp, nap: 0, bed: null, busy: 0 });
@@ -312,7 +328,7 @@ function moveTo(w, x, y) {
   el.style.left = x + '%'; el.style.top = y + '%';
   el.style.zIndex = String(21 + Math.round(y * 2));
 }
-function wake(w) { if (w.nap) { w.nap = 0; w.bed = null; w.el.classList.remove('napping'); w.el.querySelector('.pet-bob').innerHTML = petSVG(findPet(w.pp.id)); } }
+function wake(w) { if (w.nap) { w.nap = 0; w.bed = null; w.el.classList.remove('napping'); w.el.querySelector('.pet-bob').innerHTML = bobHTML(w.pp); } }
 function wander(w) {
   if (!visible() || !w.el.isConnected) return;
   if (w.busy > Date.now()) return;
@@ -325,7 +341,7 @@ function wander(w) {
     const b = rand(beds);
     w.nap = 4; w.bed = b;
     moveTo(w, b.x, b.y - 2.5);
-    setTimeout(() => { if (w.nap) { el.querySelector('.pet-bob').innerHTML = petSVG(findPet(pp.id), { mood: 'sleepy' }); el.classList.add('napping'); } }, 2300);
+    setTimeout(() => { if (w.nap) { el.querySelector('.pet-bob').innerHTML = bobHTML(pp, 'sleepy'); el.classList.add('napping'); } }, 2300);
     return;
   }
   if (r < 0.45) return; // sit and sniff the flowers
