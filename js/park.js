@@ -4,15 +4,15 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612081833';
-import { FURNITURE, COWS } from './data.js?v=202612081833';
-import { furnitureSVG, ICONS } from './art.js?v=202612081833';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612081833';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612081833';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612081833';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612081833';
-import { weatherToday } from './garden.js?v=202612081833';
-import { play } from './audio.js?v=202612081833';
+import { G, save, changed, dayKey } from './game.js?v=202612081839';
+import { FURNITURE, COWS } from './data.js?v=202612081839';
+import { furnitureSVG, ICONS } from './art.js?v=202612081839';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612081839';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612081839';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612081839';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612081839';
+import { weatherToday } from './garden.js?v=202612081839';
+import { play } from './audio.js?v=202612081839';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -24,7 +24,7 @@ const findPet = (id) => PETS.find((p) => p.id === id) || PETS.find((p) => p.id =
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 export function park(s = G.state) {
   const k = s.park || (s.park = {});
-  for (const [key, v] of Object.entries({ pets: [], nextUid: 1, beds: [], up: {}, feat: {}, basket: 0, basketT: Date.now(), day: '', fetch: 0, pops: 0, picnicDay: '', duckDay: '', wxDay: '', picnics: 0, plays: 0 })) if (k[key] === undefined || k[key] === null) k[key] = Array.isArray(v) ? [] : typeof v === 'object' ? {} : v;
+  for (const [key, v] of Object.entries({ pets: [], nextUid: 1, beds: [], up: {}, feat: {}, basket: 0, basketT: Date.now(), day: '', fetch: 0, pops: 0, picnicDay: '', duckDay: '', wxDay: '', picnics: 0, plays: 0, rainbowDay: '', holDay: '', eggs: {}, met: {}, vDay: '', vHearts: 0, album: [], snapDay: '', snaps: 0 })) if (k[key] === undefined || k[key] === null) k[key] = Array.isArray(v) ? [] : typeof v === 'object' ? {} : v;
   if (k.day !== dayKey()) { k.day = dayKey(); k.fetch = 0; k.pops = 0; }
   return k;
 }
@@ -257,7 +257,7 @@ export function renderPark() {
   const place = (cls, [x, y], art, w, extra = '') => `<div class="pk-thing ${cls}" style="left:${x}%;top:${y}%;width:${w}%;z-index:${20 + Math.round(y * 2)}" ${extra}>${art}</div>`;
   const n = Math.floor(k.basket);
   $('#parkBack').innerHTML = `<div class="pk-sky"><span class="pk-sun"></span>${stars}</div><div class="pk-hills"></div><div class="pk-fence"></div><div class="pk-grass"></div><div class="pk-path"></div>
-    <div class="pk-tree t1">${treeSVG(sea)}</div><div class="pk-tree t2">${treeSVG(sea, true)}</div>${has('lights') ? `<div class="pk-lights">${LIGHTS()}</div>` : ''}${snow}${weatherFX(wx)}`;
+    <div class="pk-tree t1">${treeSVG(sea)}</div><div class="pk-tree t2">${treeSVG(sea, true)}</div>${has('lights') ? `<div class="pk-lights">${LIGHTS()}</div>` : ''}${snow}${weatherFX(wx)}${skyExtras(wx, sea, dp)}`;
   $('#parkWx').innerHTML = `<span>${wx.icon}</span><b>${wx.temp}°F</b>`;
   $('#parkWx').setAttribute('aria-label', `Today's weather: ${wx.name}, ${wx.temp} degrees. Tap for the weather report.`);
   $('#parkThings').innerHTML = place('pk-bench', SPOT.bench, BENCH, 22)
@@ -266,9 +266,11 @@ export function renderPark() {
     + (has('pond') ? place('pk-pond', SPOT.pond, POND + `<span class="pk-duck d1">${DUCK}</span><span class="pk-duck d2">${DUCK}</span>`, 36) : '')
     + (has('bubbles') ? place('pk-machine', SPOT.bubbles, MACHINE, 12) : '')
     + (has('tunnel') ? place('pk-tunnel', SPOT.tunnel, TUNNEL, 24) : '')
+    + holidayHTML(dp)
     + `<button class="pk-thing pk-basket ${n ? 'ready' : ''}" id="pkBasket" style="left:${SPOT.basket[0]}%;top:${SPOT.basket[1]}%;z-index:${20 + SPOT.basket[1] * 2}" aria-label="Toy basket, ${n} hearts">${BASKET(n)}<b>${n ? `${ico('heart')}${n}` : ''}</b></button>`;
   renderBeds();
   renderWalkers();
+  if (!visitT) scheduleVisitor(6000);
   $('#parkCount').innerHTML = `${ico('paw')}<b>${k.pets.length}/${parkCap()}</b>`;
   fillIcons($('#parkScene'));
   renderParkActions();
@@ -365,6 +367,7 @@ function renderParkActions() {
   const k = park(); const t = dayKey(); const wa = WX_ACT[parkWeather().id];
   const btn = (id, icon, label, sub, on = true) => `<button class="pill pk-act ${on ? '' : 'done'}" data-pk="${id}"><span class="pk-act-ico">${icon}</span><span>${label}<small>${sub}</small></span></button>`;
   $('#parkActions').innerHTML = [
+    btn('snap', '📷', 'Snapshot', k.snapDay === t ? `${k.album.length} in the album` : '+2 ♥ first today', k.snapDay !== t),
     btn('weather', wa.icon, wa.name, k.wxDay === t ? 'Done today' : '+1 ♥ a pet', k.wxDay !== t),
     btn('fetch', '🎾', 'Fetch', k.fetch < FETCH_HEARTS ? `${FETCH_HEARTS - k.fetch} ♥ left today` : 'Just for fun', k.fetch < FETCH_HEARTS),
     btn('picnic', '🧺', 'Picnic', k.picnicDay === t ? 'Tomorrow again' : `+${PICNIC_HEARTS} ♥ a pet`, k.picnicDay !== t),
@@ -383,6 +386,7 @@ function needPets() {
 let fetching = false;
 function throwBall() {
   if (needPets() || fetching) return;
+  mark('playing fetch');
   const k = park();
   const w = rand(walkers); if (!w) return;
   fetching = true; wake(w);
@@ -410,6 +414,7 @@ function throwBall() {
 let bubbling = 0;
 function blowBubbles() {
   if (bubbling > Date.now()) return;
+  mark('chasing bubbles');
   bubbling = Date.now() + 7000;
   const fx = $('#parkFx'); const k = park();
   play('tap');
@@ -445,6 +450,7 @@ function picnic() {
   const k = park(); const t = dayKey();
   const first = k.picnicDay !== t;
   picnicUntil = Date.now() + 15000;
+  mark('at the picnic');
   renderPark();
   const n = walkers.length;
   walkers.forEach((w, i) => {
@@ -468,6 +474,7 @@ function picnic() {
 
 // Ducks: toss them some seeds once a day. They paddle over and quack a thank-you.
 function feedDucks() {
+  mark('feeding the ducks');
   const k = park(); const t = dayKey();
   const sc = $('#parkScene');
   sc.classList.remove('quack'); void sc.offsetWidth; sc.classList.add('quack');
@@ -503,6 +510,9 @@ function openWeather() {
   if (wx.id === 'sunny') perks.push(`<b>🧺 Perfect picnic weather:</b> picnics give +1 extra ${ico('heart')} a pet.`);
   if (wx.id === 'rain') perks.push('<b>☂️ Umbrellas out:</b> everyone has a little umbrella today.');
   if (wx.id === 'snow') perks.push('<b>🧣 Bundled up:</b> everyone is wearing a cosy scarf.');
+  if (rainbowToday()) perks.push(`<b>🌈 Rainbow:</b> yesterday's rain left a rainbow. Tap it for +${RAINBOW_HEARTS} ${ico('heart')}.`);
+  const hol = holiday();
+  if (hol) perks.push(`<b>${hol.deco[0]} ${esc(hol.name)}:</b> ${esc(hol.line)}`);
   const days = [1, 2, 3].map((d) => { const t = now + d * DAY_MS; const f = parkWeather(t);
     return `<div class="pk-fc"><small>${new Date(t).toLocaleDateString(undefined, { weekday: 'short' })}</small><span>${f.icon}</span><b>${f.temp}°F</b><small>${esc(f.name)}</small></div>`; }).join('');
   const m = openModal(`<div class="pk-report"><div class="pk-report-top"><span class="pk-report-ico">${wx.icon}</span><div><div class="pk-report-day">${new Date(now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · ${SEA[wx.sea]}</div><h2>${esc(wx.name)}</h2><div class="pk-report-temp">${wx.temp}°F <small>high of ${wx.high}°F</small></div></div></div>
@@ -520,6 +530,7 @@ function weatherPlay() {
   if (needPets()) return;
   const k = park(); const t = dayKey(); const wx = parkWeather(); const a = WX_ACT[wx.id];
   const first = k.wxDay !== t;
+  mark({ sunny: 'sunbathing', rain: 'jumping in puddles', snow: 'having a snowball fight', wind: 'flying a kite' }[wx.id]);
   const fx = $('#parkFx');
   if (wx.id === 'wind') { const kite = document.createElement('div'); kite.className = 'pk-kite'; kite.textContent = '🪁'; fx.appendChild(kite); setTimeout(() => kite.remove(), 6000); }
   if (wx.id === 'snow') for (let i = 0; i < 6; i++) { const b = document.createElement('div'); b.className = 'pk-snowball'; b.style.left = (15 + Math.random() * 70) + '%'; b.style.top = (68 + Math.random() * 24) + '%'; b.style.animationDelay = (i * 0.25) + 's'; fx.appendChild(b); setTimeout(() => b.remove(), 3200); }
@@ -638,6 +649,190 @@ function bedMove(e) {
 }
 function bedUp() { if (!drag) return; drag = null; save(); }
 
+// ---------- rainbows ----------
+// The day after a rainy day, a rainbow hangs over the park. Tap it once for a little bonus.
+const RAINBOW_HEARTS = 5;
+export const rainbowToday = (t = Date.now()) => parkWeather(t - DAY_MS).id === 'rain' && parkWeather(t).id !== 'rain';
+const RAINBOW = `<svg viewBox="0 0 200 100">${['#ff8fa3', '#ffc36b', '#ffe97a', '#9fe0a0', '#8fd0ee', '#c9a7ff'].map((c, i) => `<path d="M${10 + i * 8} 100 A${90 - i * 8} ${90 - i * 8} 0 0 1 ${190 - i * 8} 100" fill="none" stroke="${c}" stroke-width="8" opacity=".85"/>`).join('')}</svg>`;
+function skyExtras(wx, sea, dp) {
+  let h = '';
+  if (rainbowToday()) h += `<button class="pk-rainbow ${park().rainbowDay === dayKey() ? 'done' : ''}" aria-label="A rainbow! Tap it">${RAINBOW}</button>`;
+  // Summer evenings: fireflies drift over the grass.
+  if (sea === 'summer' && (dp === 'dusk' || dp === 'night')) h += `<div class="pk-fireflies">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 29) % 94 + 3}%;top:${50 + (i * 17) % 44}%;animation-delay:${(i * 0.45) % 4}s"></i>`).join('')}</div>`;
+  const hol = holiday();
+  if (hol && hol.id === 'july4' && (dp === 'dusk' || dp === 'night')) h += `<div class="pk-fireworks">${['#ff6f8a', '#8fd0ee', '#fff3b0'].map((c, i) => `<i style="left:${25 + i * 25}%;top:${10 + (i % 2) * 12}%;--c:${c};animation-delay:${i * 0.8}s"></i>`).join('')}</div>`;
+  if (hol) h += `<div class="pk-bunting">${Array.from({ length: 9 }, (_, i) => `<span>${hol.flags[i % hol.flags.length]}</span>`).join('')}</div>`;
+  return h;
+}
+function tapRainbow() {
+  const k = park(); const t = dayKey();
+  if (k.rainbowDay === t) { toast('🌈 Still shining. Rainbows always make the pets happy.'); return; }
+  k.rainbowDay = t; gain(RAINBOW_HEARTS);
+  play('yay'); confetti(30);
+  walkers.forEach((w) => joy(w));
+  toast(`🌈 A rainbow after the rain! Everyone stops to look. +${RAINBOW_HEARTS} ${ico('heart')}`);
+  save(); renderPark();
+}
+
+// ---------- holidays ----------
+// US holidays decorate the park by the real date. Tap the decorations once a day for some holiday cheer.
+const HOLIDAYS = [
+  { id: 'newyear', name: 'New Year', from: [1, 1], to: [1, 3], deco: ['🎉', '🥳', '🎊'], flags: ['🎊', '✨'], line: 'Happy New Year! Party hats for everyone.' },
+  { id: 'valentine', name: "Valentine's Day", from: [2, 7], to: [2, 14], deco: ['💝', '🌹', '💌'], flags: ['💗', '💕'], line: 'Love is in the air. The pets are extra cuddly.' },
+  { id: 'stpat', name: "St. Patrick's Day", from: [3, 14], to: [3, 17], deco: ['🍀', '☘️', '🪙'], flags: ['☘️', '🍀'], line: 'Lucky clovers all over the grass.' },
+  { id: 'egghunt', name: 'Spring egg hunt', from: [4, 1], to: [4, 21], deco: ['🐰', '🧺', '🌷'], flags: ['🌷', '🐣'], line: 'Eggs are hidden around the park. Find them all for a heart each!', eggs: true },
+  { id: 'july4', name: 'Fourth of July', from: [6, 28], to: [7, 4], deco: ['🇺🇸', '🍉', '🌭'], flags: ['🇺🇸', '⭐'], line: 'Picnics, watermelon and fireworks in the evening.' },
+  { id: 'halloween', name: 'Halloween', from: [10, 15], to: [10, 31], deco: ['🎃', '👻', '🍬'], flags: ['🦇', '🎃'], line: 'Pumpkins glow and the bats come out. Spooky but cosy!' },
+  { id: 'thanks', name: 'Thanksgiving', from: [11, 20], to: [11, 30], deco: ['🦃', '🥧', '🌽'], flags: ['🍂', '🍁'], line: 'A harvest feast. Everybody is thankful for snacks.' },
+  { id: 'winterhol', name: 'Winter holidays', from: [12, 1], to: [12, 31], deco: ['🎄', '🎁', '🕯️'], flags: ['🎄', '❄️'], line: 'A tree with presents underneath. Tap the presents once a day!' },
+];
+export function holiday(t = Date.now()) {
+  const d = new Date(t); const md = (d.getMonth() + 1) * 100 + d.getDate();
+  return HOLIDAYS.find((h) => md >= h.from[0] * 100 + h.from[1] && md <= h.to[0] * 100 + h.to[1]) || null;
+}
+const HOL_HEARTS = 3;
+const EGG_SPOTS = [[14, 70], [30, 97], [46, 68], [62, 90], [84, 76], [24, 84], [72, 70], [90, 95]];
+function holidayHTML(dp) {
+  const hol = holiday(); if (!hol) return '';
+  const k = park();
+  let h = `<button class="pk-thing pk-hol pk-hol-${hol.id} ${k.holDay === dayKey() ? '' : 'ready'} ${dp === 'night' || dp === 'dusk' ? 'glow' : ''}" style="left:36%;top:54%;z-index:130" aria-label="${esc(hol.name)} decorations"><span class="h1">${hol.deco[0]}</span><span class="h2">${hol.deco[1]}</span><span class="h3">${hol.deco[2]}</span></button>`;
+  if (hol.eggs) {
+    const found = k.eggs.day === dayKey() ? k.eggs.found || [] : [];
+    const start = hashDay(Date.now(), 'eggs') % EGG_SPOTS.length;
+    for (let i = 0; i < 5; i++) if (!found.includes(i)) { const [x, y] = EGG_SPOTS[(start + i * 3) % EGG_SPOTS.length]; h += `<button class="pk-thing pk-egg" data-egg="${i}" style="left:${x}%;top:${y}%;z-index:${20 + y * 2}" aria-label="A hidden egg">🥚</button>`; }
+  }
+  return h;
+}
+function holidayCheer() {
+  const hol = holiday(); if (!hol) return;
+  const k = park(); const t = dayKey();
+  const xmas = hol.id === 'winterhol' && new Date().getDate() === 25;
+  walkers.forEach((w, i) => { wake(w); w.busy = Date.now() + 3500; setTimeout(() => moveTo(w, 26 + ((i * 9) % 22), 62 + (i % 3) * 4), i * 150); setTimeout(() => joy(w), 2500); });
+  if (k.holDay === t) { toast(`${hol.deco[0]} ${esc(hol.line)}`); return; }
+  const n = xmas ? 10 : HOL_HEARTS;
+  k.holDay = t; gain(n); mark(`celebrating ${hol.name}`);
+  play('yay'); confetti(30);
+  toast(`${hol.deco[1]} ${xmas ? 'Merry Christmas! A special present for you.' : `Happy ${esc(hol.name)}!`} +${n} ${ico('heart')}`, 3600);
+  save(); renderPark();
+}
+function findEgg(i) {
+  const k = park(); const t = dayKey();
+  if (k.eggs.day !== t) k.eggs = { day: t, found: [] };
+  if (k.eggs.found.includes(i)) return;
+  k.eggs.found.push(i); gain(1); play('pat');
+  const el = $(`.pk-egg[data-egg="${i}"]`);
+  if (el) floatText(parseFloat(el.style.left), parseFloat(el.style.top) - 6, `+1 ${ico('heart')}`);
+  toast(k.eggs.found.length >= 5 ? '🐣 You found every egg! Come back tomorrow for a new hunt.' : `🥚 Found an egg! ${5 - k.eggs.found.length} more hidden around the park.`);
+  save(); setTimeout(() => { if (visible()) renderPark(); }, 400);
+}
+
+// ---------- seasonal visitors ----------
+// Little wild visitors wander through now and then. Tap one to say hello (hearts for the first 3 a day).
+const VISITORS = {
+  spring: [{ id: 'ducklings', icon: '🐥🐥🐥', name: 'a line of ducklings', say: 'waddle past in a wobbly line' }, { id: 'bunny', icon: '🐇', name: 'a wild bunny', say: 'hops by and twitches its nose' }, { id: 'butterfly', icon: '🦋', name: 'a butterfly', say: 'flutters over the flowers' }],
+  summer: [{ id: 'butterfly', icon: '🦋', name: 'a butterfly', say: 'flutters over the flowers' }, { id: 'ladybug', icon: '🐞', name: 'a ladybug', say: 'lands on a blade of grass' }, { id: 'frog', icon: '🐸', name: 'a little frog', say: 'hops by going ribbit' }],
+  fall: [{ id: 'hedgehog', icon: '🦔', name: 'a hedgehog', say: 'snuffles through the leaves' }, { id: 'squirrel', icon: '🐿️', name: 'a squirrel', say: 'scampers past with an acorn' }, { id: 'goose', icon: '🪿', name: 'a goose', say: 'honks hello on its way south' }],
+  winter: [{ id: 'cardinal', icon: '🐦', name: 'a cardinal', say: 'hops along the fence', red: true }, { id: 'snowbunny', icon: '🐇', name: 'a snowshoe bunny', say: 'bounds through the snow' }, { id: 'deer', icon: '🦌', name: 'a deer', say: 'tiptoes by the trees' }],
+  night: [{ id: 'owl', icon: '🦉', name: 'an owl', say: 'hoots softly from the trees' }, { id: 'firefly', icon: '✨', name: 'a firefly', say: 'blinks hello', summer: true }],
+};
+const ALL_VISITORS = [...new Map(Object.values(VISITORS).flat().map((v) => [v.id, v])).values()];
+const VISIT_HEARTS = 3;
+let visitor = null; let visitT = 0;
+function scheduleVisitor(ms = 40000 + Math.random() * 50000) { clearTimeout(visitT); visitT = setTimeout(spawnVisitor, ms); }
+function spawnVisitor() {
+  if (!visible() || visitor || !$('#parkFx')) { scheduleVisitor(); return; }
+  const now = new Date(); const sea = season(now); const dp = daypart(now);
+  let pool = VISITORS[sea];
+  if (dp === 'night' || dp === 'dusk') pool = [...pool.slice(0, 1), ...VISITORS.night.filter((v) => !v.summer || sea === 'summer')];
+  const v = rand(pool);
+  const ltr = Math.random() < 0.5; const y = 64 + Math.random() * 30;
+  const el = document.createElement('button');
+  el.className = `pk-visitor ${ltr ? '' : 'rtl'} ${v.red ? 'red' : ''} ${v.id}`;
+  el.setAttribute('aria-label', `${v.name}! Tap to say hello`);
+  el.textContent = v.icon;
+  el.style.left = ltr ? '-12%' : '108%'; el.style.top = y + '%'; el.style.zIndex = String(20 + Math.round(y * 2));
+  $('#parkFx').appendChild(el);
+  visitor = { v, el };
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.style.left = ltr ? '108%' : '-12%'; }));
+  setTimeout(() => { el.remove(); if (visitor && visitor.el === el) visitor = null; scheduleVisitor(); }, 16500);
+}
+function greetVisitor() {
+  if (!visitor || visitor.greeted) return;
+  const { v, el } = visitor; visitor.greeted = true;
+  const k = park(); const t = dayKey();
+  if (k.vDay !== t) { k.vDay = t; k.vHearts = 0; }
+  const n = k.vHearts < VISIT_HEARTS ? 1 : 0; k.vHearts += n;
+  const fresh = !k.met[v.id];
+  k.met[v.id] = (k.met[v.id] || 0) + 1;
+  gain(n + (fresh ? 2 : 0)); play('pat');
+  el.classList.add('hi');
+  const w = walkers.length ? rand(walkers) : null;
+  if (w) { wake(w); w.busy = Date.now() + 3000; moveTo(w, Math.max(8, Math.min(92, parseFloat(getComputedStyle(el).left) / $('#parkScene').clientWidth * 100)), parseFloat(el.style.top)); setTimeout(() => joy(w), 2300); }
+  const total = n + (fresh ? 2 : 0);
+  toast(`${v.icon} ${fresh ? 'New visitor! ' : ''}${v.name[0].toUpperCase() + v.name.slice(1)} ${v.say}.${w ? ` ${esc(w.pp.name)} says hello.` : ''}${total ? ` +${total} ${ico('heart')}` : ''}`, 3600);
+  save();
+}
+
+// ---------- the photo album ----------
+// Snap a photo of the park. The album keeps your favourite moments: who was there, the weather,
+// the season, any holiday and what everyone was up to.
+const ALBUM_MAX = 30;
+const SNAP_HEARTS = 2;
+let lastAct = { label: '', until: 0 };
+function mark(label) { lastAct = { label, until: Date.now() + 20000 }; }
+function snapshot() {
+  const k = park(); const t = dayKey(); const now = new Date();
+  if (!k.pets.length) { needPets(); return; }
+  const sc = $('#parkScene');
+  sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash');
+  play('tap');
+  const wx = parkWeather(); const hol = holiday();
+  const photo = { t: Date.now(), pets: k.pets.slice(0, 6).map((p) => ({ id: p.id, name: p.name })), wx: wx.id, wxName: wx.name, wxIcon: wx.icon, sea: season(now), dp: daypart(now), hol: hol ? hol.id : '', act: lastAct.until > Date.now() ? lastAct.label : '', visitor: visitor ? visitor.v.id : '', rainbow: rainbowToday() };
+  k.album.push(photo);
+  if (k.album.length > ALBUM_MAX) k.album.splice(0, k.album.length - ALBUM_MAX);
+  k.snaps = (k.snaps || 0) + 1;
+  const first = k.snapDay !== t; k.snapDay = t;
+  if (first) gain(SNAP_HEARTS);
+  walkers.forEach((w) => joy(w));
+  save(); renderParkActions();
+  toast(`📷 Say cheese! ${esc(caption(photo))}${first ? ` +${SNAP_HEARTS} ${ico('heart')}` : ''}`, 3600);
+  if (tab === 'album') renderParkPanel();
+}
+function caption(ph) {
+  const names = ph.pets.map((p) => p.name);
+  const who = names.length > 3 ? `${names.slice(0, 3).join(', ')} and friends` : list(names);
+  const hol = HOLIDAYS.find((h) => h.id === ph.hol);
+  const what = ph.act ? ` ${ph.act}` : ph.wx === 'snow' ? ' on a snow day' : ph.wx === 'rain' ? ' in the rain' : ph.wx === 'wind' ? ' on a windy day' : ' in the sunshine';
+  const v = ph.visitor ? ALL_VISITORS.find((x) => x.id === ph.visitor) : null;
+  return `${who}${what}${hol ? ` for ${hol.name}` : ''}${v ? `, with ${v.name}` : ''}${ph.rainbow ? ' under a rainbow' : ''}.`;
+}
+function photoHTML(ph, big = false) {
+  const hol = HOLIDAYS.find((h) => h.id === ph.hol);
+  const v = ph.visitor ? ALL_VISITORS.find((x) => x.id === ph.visitor) : null;
+  const fx = ph.wx === 'rain' ? '<div class="pk-rain">' + Array.from({ length: 10 }, (_, i) => `<i style="left:${i * 10}%;animation-delay:${(i * 0.17) % 1}s"></i>`).join('') + '</div>' : ph.wx === 'snow' ? '<div class="pk-snow">' + Array.from({ length: 10 }, (_, i) => `<i style="left:${i * 10}%;animation-delay:${i * 0.5}s"></i>`).join('') + '</div>' : '';
+  return `<div class="pk-photo ${big ? 'big' : ''} sea-${ph.sea} dp-${ph.dp} wx-${ph.wx}"><div class="pk-sky"><span class="pk-sun"></span></div><div class="pk-grass"></div>${ph.rainbow ? `<div class="ph-rainbow">${RAINBOW}</div>` : ''}${fx}
+    ${hol ? `<span class="ph-hol">${hol.deco[0]}</span>` : ''}${v ? `<span class="ph-visitor ${v.red ? 'red' : ''}">${v.icon}</span>` : ''}<span class="ph-wx">${ph.wxIcon}</span>
+    <div class="ph-pets">${ph.pets.map((p) => `<span>${petSVG(findPet(p.id))}</span>`).join('')}</div></div>`;
+}
+const photoDate = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+function albumHTML() {
+  const k = park();
+  let html = `<p class="hint">Tap <b>Snapshot</b> to take a photo of the park. Photos remember who was there, the weather, the season, any holiday and what everyone was up to. The first photo each day gives ${SNAP_HEARTS} hearts. The album keeps your newest ${ALBUM_MAX} photos.</p>`;
+  html += k.album.length ? `<div class="pk-album">${k.album.slice().reverse().map((ph) => `<button class="pk-polaroid" data-pkphoto="${ph.t}">${photoHTML(ph)}<small>${photoDate(ph.t)}</small></button>`).join('')}</div>`
+    : `<div class="fs-emptybox"><div class="fs-empty-emoji">📷</div><b>No photos yet.</b><p>Take a snapshot while your pets play. Try one at a picnic, on a snow day or with a visitor!</p></div>`;
+  const met = ALL_VISITORS.filter((v) => k.met[v.id]);
+  html += `<div class="swatch-head">Visitors spotted <small>${met.length}/${ALL_VISITORS.length}</small></div><p class="hint">Wild visitors pass through the park, and they change with the seasons and the time of day. Tap one to say hello. Each new kind gives 2 bonus hearts.</p>
+    <div class="pk-visitors">${ALL_VISITORS.map((v) => `<div class="pk-vcard ${k.met[v.id] ? '' : 'unmet'}"><span class="${v.red ? 'red' : ''}">${k.met[v.id] ? v.icon : '?'}</span><small>${k.met[v.id] ? `${esc(v.name.replace(/^an? /, ''))} ×${k.met[v.id]}` : '???'}</small></div>`).join('')}</div>`;
+  return html;
+}
+function openPhoto(t) {
+  const k = park(); const ph = k.album.find((x) => x.t === t); if (!ph) return;
+  const m = openModal(`<div class="pk-polaroid big">${photoHTML(ph, true)}<p class="ph-cap">${esc(caption(ph))}</p><small>${photoDate(ph.t)} · ${esc(ph.wxName)}</small></div>
+    <div class="btns"><button class="pill" id="phDel">Remove photo</button><button class="pill go" id="phOk">Close</button></div>`);
+  m.querySelector('#phOk').onclick = closeModal;
+  m.querySelector('#phDel').onclick = () => { k.album = k.album.filter((x) => x !== ph); save(); closeModal(); renderParkPanel(); toast('Photo removed from the album.'); };
+}
+
 // ---------- panel ----------
 let tab = 'pets';
 const rowArt = (id) => `<div class="thumb">${petSVG(findPet(id))}</div>`;
@@ -668,6 +863,8 @@ export function renderParkPanel() {
         : `<p class="hint">No residents at the Pet Shop right now.</p>`;
       if (waiting) html += `<p class="hint">${waiting} pet${waiting === 1 ? ' is' : 's are'} waiting for a family at the Pet Shop. Tap <b>Keep</b> on one there to make it a Resident, then it can visit the park too.</p>`;
     }
+  } else if (tab === 'album') {
+    html += albumHTML();
   } else if (tab === 'beds') {
     const ids = [...BED_IDS].filter((id) => FURNITURE.find((f) => f.id === id));
     const inStore = ids.filter((id) => (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length > 0);
@@ -731,11 +928,12 @@ export function bindPark() {
     else if (d.pkstore) storeBed(+d.pkstore);
     else if (d.pkfeat) buyFeature(d.pkfeat);
     else if (d.pkup) buyUp(d.pkup);
+    else if (d.pkphoto) openPhoto(+d.pkphoto);
   });
   $$('#parkTabs .tab').forEach((t) => t.addEventListener('click', () => { tab = t.dataset.pktab; renderParkPanel(); $('#parkPanel').scrollTop = 0; }));
   $('#parkActions').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pk]'); if (!b) return;
-    ({ weather: weatherPlay, fetch: throwBall, picnic, bubbles: blowBubbles, ducks: feedDucks })[b.dataset.pk]();
+    ({ snap: snapshot, weather: weatherPlay, fetch: throwBall, picnic, bubbles: blowBubbles, ducks: feedDucks })[b.dataset.pk]();
   });
   const sc = $('#parkScene');
   sc.addEventListener('pointerdown', (e) => {
@@ -745,6 +943,10 @@ export function bindPark() {
   });
   sc.addEventListener('click', (e) => {
     if (e.target.closest('#parkWx')) { openWeather(); return; }
+    if (e.target.closest('.pk-rainbow')) { tapRainbow(); return; }
+    if (e.target.closest('.pk-egg')) { findEgg(+e.target.closest('.pk-egg').dataset.egg); return; }
+    if (e.target.closest('.pk-hol')) { holidayCheer(); return; }
+    if (e.target.closest('.pk-visitor')) { greetVisitor(); return; }
     if (e.target.closest('#pkBasket')) { emptyBasket(); return; }
     if (e.target.closest('.pk-seasonal')) { pokeSeasonal(); return; }
     if (e.target.closest('.pk-pond') && has('pond')) { feedDucks(); return; }
