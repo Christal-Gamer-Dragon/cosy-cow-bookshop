@@ -2068,3 +2068,26 @@ body[data-fest="spooky"] .fest-bar { background: linear-gradient(90deg, #fff0e0,
 #app { height: auto; min-height: 100dvh; }
 main, .view { flex: none; }
 .panel { flex: none; overflow-y: visible; min-height: 42dvh; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+/* Garden: one-screen layout */
+.pslot { touch-action: none; }
+.pslot .pbadge { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font: 700 11px var(--body); font-style: normal; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 0 6px; white-space: nowrap; z-index: 3; color: var(--ink); pointer-events: none; }
+.pslot .pbadge.ready { background: #fff1c4; } .pslot .pbadge.water { background: #dceaff; } .pslot .pbadge.plant { background: #dff3e6; }
+.pslot.sel { outline: 3px solid var(--pink-d); outline-offset: 2px; border-radius: 16px; background: rgba(255,255,255,.3); }
+.pslot.sel::after { display: none; }
+.pslot.dragging { z-index: 50; opacity: .85; filter: drop-shadow(0 8px 6px rgba(107,74,63,.3)); }
+.pslot.drop { outline: 3px dashed var(--pink-d); outline-offset: 2px; border-radius: 16px; }
+.g-dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.g-dock .pill { min-height: 46px; font-size: 14px; padding: 4px 6px; }
+.g-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+.g-tabs .pill { min-height: 44px; font-size: 13px; padding: 2px 4px; white-space: nowrap; }
+.g-tabs .pill.on, .g-acts .pill.on { background: #ffd6e2; }
+.g-card { background: #fff; border: 2.5px solid var(--line); border-radius: 18px; padding: 10px; }
+.g-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.g-head b { font: 700 16px var(--body); } .g-head small { font: 600 12px var(--body); opacity: .8; white-space: nowrap; }
+.g-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.g-acts .pill { min-height: 46px; font-size: 14px; padding: 4px 6px; }
+.g-ferts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.g-ferts .pill { min-height: 40px; font-size: 12px; padding: 2px 10px; }
+.g-tip { margin: 6px 0 0; font-size: 12px; }
+.g-body .mut-line { font-size: 12px; margin-top: 6px; }
+#patioPanel .g-grid { grid-template-columns: repeat(4, 1fr); }
