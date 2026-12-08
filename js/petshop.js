@@ -4,15 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081323';
-import { COWS } from './data.js?v=202612081323';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081323';
-import { PETS, petSVG } from './pets.js?v=202612081323';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081323';
-import { cowSVG } from './art.js?v=202612081323';
-import { kennelSVG, PAW } from './petshopart.js?v=202612081323';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081323';
-import { play } from './audio.js?v=202612081323';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081336';
+import { COWS } from './data.js?v=202612081336';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081336';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081336';
+import { FURNITURE } from './data.js?v=202612081336';
+import { F2 } from './furniture2.js?v=202612081336';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081336';
+import { cowSVG } from './art.js?v=202612081336';
+import { kennelSVG, PAW, PAW_RUG } from './petshopart.js?v=202612081336';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081336';
+import { play } from './audio.js?v=202612081336';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -93,6 +95,21 @@ const kindsOpen = (s) => [...KINDS_OK, ...Object.keys(CARE_KINDS).filter((k) => 
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 const SPECIES_HINT = { dog: 'a pup', cat: 'a kitty', rabbit: 'a bunny', hamster: 'a hamster', bird: 'a little bird' };
 
+// ---------- favourite things ----------
+// Every pet has one hidden favourite: a toy (free to offer) or a treat (uses one of your pet treats).
+// Finding it makes them much happier, and their bio shows it from then on.
+export const TOYS = [
+  { id: 'yarn', name: 'Ball of yarn', icon: '🧶' }, { id: 'squeaky', name: 'Squeaky bone', icon: '🦴' }, { id: 'feather', name: 'Feather wand', icon: '🪶' },
+  { id: 'crinkle', name: 'Crinkle ball', icon: '🎾' }, { id: 'carrot', name: 'Carrot chew', icon: '🥕' }, { id: 'seedbell', name: 'Seed bell', icon: '🌾' },
+];
+const FAV_TREATS = ['bone-biscuit', 'fish-cracker', 'berry-milk'];
+const favName = (id) => (TOYS.find((t) => t.id === id) || TREATS.find((t) => t.id === id) || { name: id }).name;
+const favPool = () => [...TOYS.map((t) => t.id), ...FAV_TREATS];
+
+// The paw-print rug: a Pet Gallery prize (sticker "Pet whisperer", 15 kinds adopted). Never sold in the shop.
+if (!FURNITURE.find((f) => f.id === 'ps-pawrug')) FURNITURE.push({ id: 'ps-pawrug', name: 'Paw-print rug', set: 'calendar', kind: 'rug', hearts: 0, w: 28, exclusive: true });
+F2['ps-pawrug'] = () => PAW_RUG;
+
 // ---------- upgrades ----------
 // Functional upgrades, bought with coins. cost(l) = base * mult^l, rounded.
 export const PS_UPS = [
@@ -100,7 +117,7 @@ export const PS_UPS = [
   { id: 'van', name: 'Rescue van', what: (l) => (l ? `Strays find you ${l * 15}% sooner, up to ${strayLimitAt(l)} a day` : `Up to ${strayLimitAt(0)} strays a day`), max: 4, base: 700, mult: 1.55 },
   { id: 'comfort', name: 'Comfy beds & play yard', what: (l) => (l ? `Pets get happy ${l * 25}% faster` : 'Plain blankets'), max: 4, base: 500, mult: 1.5 },
   { id: 'desk', name: 'Adoption desk', what: (l) => (l ? `Cows visit to adopt ${l * 15}% more often` : 'A clipboard on a crate'), max: 4, base: 800, mult: 1.5 },
-  { id: 'appeal', name: 'Pet of the week board', what: (l) => (l ? `Cows are ${l * 10}% more likely to fall in love, adoption gifts +${l * 10}%` : 'No board yet'), max: 3, base: 1000, mult: 1.6 },
+  { id: 'appeal', name: 'Pet of the week board', what: (l) => (l ? `A Pet of the week spotlight (1.5x gift). Cows ${l * 10}% more likely to fall in love, gifts +${l * 10}%` : 'No board yet'), max: 3, base: 1000, mult: 1.6 },
   { id: 'care', name: 'Care corner', what: (l) => ['Cats and dogs only', 'Groomer: bunnies can come in', 'Vet corner: hamsters too', 'Bird perch: little birds too'][l], max: 3, base: 1500, mult: 2.2 },
 ];
 export const psCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
@@ -119,6 +136,10 @@ const moodStep = (s) => MOOD_MS / (1 + 0.25 * psLvl(s, 'comfort'));
 const ADOPT_MS = 25 * 60 * 1000;
 const adoptEvery = (s) => ADOPT_MS * (1 - 0.15 * psLvl(s, 'desk'));
 export const ADOPT_MOOD = 3;
+const FIRST_ADOPT_MS = 30 * 60 * 1000;
+const FIRST_READY_MS = 20 * 60 * 1000;
+// Postcards from adopted pets arrive the next day.
+const CARD_MS = 18 * 3600 * 1000;
 export const OFFLINE_CAP = 8 * 3600 * 1000;
 
 export function buyPsUp(id) {
@@ -148,11 +169,11 @@ function makeStray(s) {
   const sp = rand(PETS.filter((p) => p.kind === kind));
   const used = usedNames(s);
   const trait = rand(TRAIT_IDS);
-  return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: rand(TRAITS[trait].bio), found: rand(FOUND) };
+  return { id: sp.id, name: rand(NAMES.filter((n) => !used.has(n))) || rand(NAMES), trait, bio: rand(TRAITS[trait].bio), found: rand(FOUND), fav: rand(favPool()) };
 }
 function addPet(s, info, t = Date.now()) {
   const p = s.pshop;
-  const pet = { uid: p.nextUid++, id: info.id, name: info.name, trait: info.trait, bio: info.bio, found: info.found || '', arrived: t, res: !!info.res };
+  const pet = { uid: p.nextUid++, id: info.id, name: info.name, trait: info.trait, bio: info.bio, found: info.found || '', arrived: t, res: !!info.res, fav: info.fav || rand(favPool()) };
   if (info.apt) pet.apt = info.apt;
   p.pets.push(pet);
   return pet;
@@ -164,12 +185,12 @@ export function openPetShop() {
   if (!p.unlocked || p.opened) return false;
   const now = Date.now();
   p.opened = true; p.openedAt = now;
-  addPet(s, KITTEN, now);
+  p.kittenUid = addPet(s, KITTEN, now).uid;
   p.rescued += 1;
   // A second little rescue is waiting at the door a moment later.
   p.stray = { ...PUPPY, at: now };
   p.nextStray = now + strayEvery(s);
-  p.nextAdopt = now + adoptEvery(s);
+  p.nextAdopt = now + FIRST_ADOPT_MS; // the first adoption comes quickly, so the loop shows itself
   play('yay'); confetti(70);
   save(); changed('pshop');
   return true;
@@ -224,6 +245,89 @@ export function moveUpstairs(uid) {
   return { pet, swapped };
 }
 
+// ---------- daily pats and favourite things ----------
+const patted = (pet) => pet.patDay === dayKey();
+// One pat per pet per day: a heart for you and half a mood heart for them.
+export function patPet(uid) {
+  const s = G.state; const pet = s.pshop.pets.find((x) => x.uid === uid);
+  if (!pet || patted(pet)) return false;
+  pet.patDay = dayKey();
+  pet.arrived -= moodStep(s) / 2;
+  s.hearts += 1; changed('hearts');
+  play('pat');
+  save(); changed('pshop');
+  return true;
+}
+// Offer a toy or a treat. Returns 'fav', 'meh' or null (no treat to give).
+export function offerThing(uid, thing) {
+  const s = G.state; const pet = s.pshop.pets.find((x) => x.uid === uid);
+  if (!pet) return null;
+  if (!pet.fav) pet.fav = rand(favPool());
+  const treat = TREATS.find((t) => t.id === thing);
+  if (treat) { if (!(s.pet.treats[thing] > 0)) return null; s.pet.treats[thing] -= 1; }
+  pet.tries = (pet.tries || 0) + 1;
+  if (thing === pet.fav && !pet.favFound) {
+    pet.favFound = true;
+    pet.arrived -= moodStep(s);
+    s.hearts += 2; changed('hearts');
+    play('yay');
+    save(); changed('pshop');
+    return 'fav';
+  }
+  play('tap');
+  save(); changed('pshop');
+  return thing === pet.fav ? 'fav' : 'meh';
+}
+const favHint = (pet) => (FAV_TREATS.includes(pet.fav) ? 'Keeps sniffing the air for a snack...' : ['carrot', 'seedbell'].includes(pet.fav) ? 'Looks like they want something to nibble...' : 'Looks like they want something to play with...');
+
+// ---------- pet of the week ----------
+// With the Pet of the week board, one waiting pet each week gets a spotlight: cows notice them
+// more, and their adoption gift is 1.5x. If they find a home, another pet gets the spotlight.
+const weekKey = (t) => { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); };
+const potwUid = (s) => (psLvl(s, 'appeal') && s.pshop.potw && s.pshop.potw.uid) || null;
+function ensurePotw(s, now) {
+  const p = s.pshop;
+  if (!psLvl(s, 'appeal')) return false;
+  const wk = weekKey(now);
+  const ok = p.potw.week === wk && p.pets.some((x) => x.uid === p.potw.uid && !x.res);
+  if (ok) return false;
+  const waiting = p.pets.filter((x) => !x.res);
+  if (p.potw.week === wk && !p.potw.uid && !waiting.length) return false;
+  const pick = waiting.length ? rand(waiting).uid : null;
+  if (p.potw.week === wk && p.potw.uid === pick) return false;
+  p.potw = { week: wk, uid: pick };
+  return true;
+}
+
+// ---------- postcards ----------
+// The day after an adoption, the new family sends a postcard, sometimes with a little gift.
+const CARD_LINES = {
+  grumpy: 'has claimed the best armchair and glares at it lovingly.', sleepy: 'has napped in every room. Some of them twice.', playful: 'has a toy box now. It is already empty, the toys are everywhere.',
+  shy: 'came out from under the bed today and sat on my hoof!', snacky: 'knows exactly which cupboard the biscuits live in.', fancy: 'has a velvet cushion and a matching bow.',
+  sunny: 'greets the postman every morning. He loves it.', dreamy: 'watches the stars with me every night.', bookish: 'sits on my book every time I read. We are on chapter two.',
+};
+export const mailDue = (s, now = Date.now()) => s.pshop.mail.filter((m) => m.due <= now);
+function readPostcard() {
+  const s = G.state; const p = s.pshop; const now = Date.now();
+  const card = mailDue(s, now)[0];
+  if (!card) return;
+  p.mail = p.mail.filter((m) => m !== card);
+  p.cards = (p.cards || 0) + 1;
+  // A little gift with most postcards: hearts, a pet treat, or a few coins.
+  const r = Math.random(); let gift = '';
+  if (r < 0.45) { s.hearts += 5; gift = `+5 ${ico('heart')}`; }
+  else if (r < 0.75) { const t = rand(TREATS.slice(0, 4)); s.pet.treats[t.id] = (s.pet.treats[t.id] || 0) + 1; gift = `a ${esc(t.name)} for your pets`; }
+  else if (r < 0.9) { const c = 100 + Math.round(Math.random() * 4) * 25; earn(c); gift = `+${money(c)}`; }
+  play('yay');
+  save(); changed('pshop'); changed('hearts'); changed('money');
+  const c = cowById(card.cow);
+  const m = openModal(`<div class="ps-postcard"><div class="ps-pc-art">${c ? cowSVG(c) : ''}${petSVG(findPet(card.id))}</div>
+    <div class="ps-pc-text"><b>Dear Pet Shop,</b><p>${esc(card.name)} ${esc(CARD_LINES[card.trait] || 'is settling in beautifully.')} Thank you for finding us each other!</p><p class="ps-pc-sign">Love, ${esc(card.cowName)} ♥</p></div></div>
+    ${gift ? `<p style="text-align:center">Tucked inside: <b>${gift}</b></p>` : ''}
+    <div class="btns"><button class="pill go" id="pcNext">${mailDue(s).length ? 'Next postcard' : 'Lovely!'}</button></div>`);
+  m.querySelector('#pcNext').onclick = () => { closeModal(); if (mailDue(G.state).length) readPostcard(); };
+}
+
 // ---------- adoptions ----------
 function adopters(s) {
   const pool = [];
@@ -241,11 +345,15 @@ function pickWeighted(list) {
 function adoptionCheck(s, t) {
   const p = s.pshop;
   if (adoptsOn(p, t) >= ADOPT_DAY) return null;
-  const ready = p.pets.filter((x) => !x.res && mood(s, x, t) >= ADOPT_MOOD);
+  // The very first adoption: any settled pet except the kitten (she might want to stay!), and it always happens.
+  const first = !p.adopted;
+  const firstReady = first ? p.pets.filter((x) => !x.res && x.uid !== p.kittenUid && t - x.arrived >= FIRST_READY_MS) : [];
+  const ready = firstReady.length ? firstReady : p.pets.filter((x) => !x.res && mood(s, x, t) >= ADOPT_MOOD);
   if (!ready.length) return null;
-  const pet = pickWeighted(ready.map((x) => ({ x, w: mood(s, x, t) }))).x;
+  const star = potwUid(s);
+  const pet = pickWeighted(ready.map((x) => ({ x, w: mood(s, x, t) * (x.uid === star ? 3 : 1) }))).x;
   const m = mood(s, pet, t);
-  const chance = 0.4 + 0.1 * psLvl(s, 'appeal') + 0.06 * (m - ADOPT_MOOD);
+  const chance = firstReady.length ? 1 : 0.4 + 0.1 * psLvl(s, 'appeal') + 0.06 * (m - ADOPT_MOOD) + (pet.favFound ? 0.1 : 0);
   if (Math.random() >= chance) return null;
   const pool = adopters(s);
   const same = pool.filter((c) => COW_TRAITS[c.cow.id] === pet.trait);
@@ -253,7 +361,8 @@ function adoptionCheck(s, t) {
   const cow = pick.cow;
   const match = COW_TRAITS[cow.id] === pet.trait;
   const rare = !KINDS_OK.includes(findPet(pet.id).kind);
-  const gift = Math.round((120 + 30 * m) * (rare ? 1.5 : 1) * (1 + 0.1 * psLvl(s, 'appeal')) * (match ? 1.25 : 1));
+  const spot = pet.uid === star;
+  const gift = Math.round((120 + 30 * m) * (rare ? 1.5 : 1) * (1 + 0.1 * psLvl(s, 'appeal')) * (match ? 1.25 : 1) * (spot ? 1.5 : 1));
   const hearts = 3 + (match ? 2 : 0);
   earn(gift); s.hearts += hearts;
   p.earned += gift; p.adopted += 1;
@@ -262,8 +371,11 @@ function adoptionCheck(s, t) {
   p.gallery[pet.id] = (p.gallery[pet.id] || 0) + 1;
   if (newSpecies) s.hearts += 5;
   p.pets = p.pets.filter((x) => x.uid !== pet.uid);
-  const entry = { name: pet.name, id: pet.id, trait: pet.trait, cow: cow.id, cowName: cow.name, match, gift, hearts: hearts + (newSpecies ? 5 : 0), t };
+  const entry = { name: pet.name, id: pet.id, trait: pet.trait, cow: cow.id, cowName: cow.name, match, spot, gift, hearts: hearts + (newSpecies ? 5 : 0), t };
   p.log.unshift(entry); if (p.log.length > 20) p.log.length = 20;
+  p.mail.push({ name: pet.name, id: pet.id, trait: pet.trait, cow: cow.id, cowName: cow.name, due: t + CARD_MS });
+  if (p.mail.length > 10) p.mail.splice(0, p.mail.length - 10);
+  if (spot) p.potw.uid = null;
   return entry;
 }
 const cowById = (id) => FLOWER_COWS.find((c) => c.id === id) || COWS.find((c) => c.id === id);
@@ -279,6 +391,12 @@ export function tickPetShop(now = Date.now(), { quiet = false } = {}) {
     if (p.strays < strayLimit(s)) { p.stray = { ...makeStray(s), at: now }; p.strays += 1; if (!quiet) toast(`${ico('heart')} Somebody small is waiting by the Pet Shop door...`); }
     p.nextStray = now + strayEvery(s);
     dirty = true;
+  }
+  if (ensurePotw(s, now)) dirty = true;
+  // Pet Gallery prize: the paw-print rug arrives with the "Pet whisperer" sticker.
+  if (s.stickers && s.stickers.pets15 && !p.rugGiven) {
+    p.rugGiven = true; s.apartment.owned['ps-pawrug'] = (s.apartment.owned['ps-pawrug'] || 0) + 1; dirty = true;
+    if (!quiet) toast('A <b>Paw-print rug</b> arrived for your apartment! Find it in Storage.', 4200);
   }
   const done = [];
   if (p.nextAdopt < now - OFFLINE_CAP) p.nextAdopt = now - OFFLINE_CAP;
@@ -377,8 +495,11 @@ export function renderPetRoom() {
     const pet = p.pets[i];
     const { x, y, z } = kennelPos(i, n);
     const label = pet ? `${esc(pet.name)}, ${pet.res ? 'resident' : MOOD_NAMES[mood(s, pet, now)]}. Tap to visit.` : 'Empty kennel';
-    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
+    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
   }).join('') : '';
+  const due = p.opened ? mailDue(s, now).length : 0;
+  $('#psMail').classList.toggle('hidden', !due);
+  $('#psMail').innerHTML = due ? `<span class="ps-mail-art">💌</span><b>${due}</b>` : '';
   const sty = p.opened && p.stray;
   $('#psStray').classList.toggle('hidden', !sty);
   if (sty) $('#psStray').innerHTML = `<span class="ps-stray-art">${petSVG(findPet(p.stray.id), { mood: 'happy' })}</span><span class="ps-q">?</span>`;
@@ -388,9 +509,10 @@ export function renderPetRoom() {
 let tab = 'adopt';
 const petCard = (s, pet, now = Date.now()) => {
   const sp = findPet(pet.id); const m = mood(s, pet, now);
-  return `<div class="row ps-row"><div class="thumb">${petSVG(sp)}</div><div class="grow"><div class="name">${esc(pet.name)} <small>${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}</small></div>
-    <div class="sub">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}</div><div class="sub">${pet.res ? '⌂ Lives here' : moodHTML(m)}${!pet.res && m < ADOPT_MOOD ? ' · getting comfy' : !pet.res ? ' · ready for a home' : ''}</div></div>
-    <div class="ps-btns">${pet.res ? `<button class="buy pink" data-psup="${pet.uid}">Move upstairs</button><button class="buy" data-psunkeep="${pet.uid}">Find a home</button>` : `<button class="buy" data-pskeep="${pet.uid}">Keep</button>`}</div></div>`;
+  const star = potwUid(s) === pet.uid;
+  return `<div class="row ps-row ${star ? 'ps-star' : ''}"><div class="thumb">${petSVG(sp)}</div><div class="grow"><div class="name">${star ? '⭐ ' : ''}${esc(pet.name)} <small>${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></div>
+    <div class="sub">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}${pet.favFound ? ` Loves: ${esc(favName(pet.fav))}.` : ''}</div><div class="sub">${pet.res ? '⌂ Lives here' : moodHTML(m)}${!pet.res && m < ADOPT_MOOD ? ' · getting comfy' : !pet.res ? ' · ready for a home' : ''}</div></div>
+    <div class="ps-btns"><button class="buy" data-psvisit="${pet.uid}">Visit</button>${pet.res ? `<button class="buy pink" data-psup="${pet.uid}">Move upstairs</button><button class="buy" data-psunkeep="${pet.uid}">Find a home</button>` : `<button class="buy" data-pskeep="${pet.uid}">Keep</button>`}</div></div>`;
 };
 
 export function renderPetPanel() {
@@ -407,7 +529,7 @@ export function renderPetPanel() {
     html += `<div class="fs-today"><span>Kennels: <b>${p.pets.length}/${capacity(s)}</b></span><span>Strays today: <b>${p.strays}/${strayLimit(s)}</b></span><span>Adoptions today: <b>${adoptsOn(p, now)}/${ADOPT_DAY}</b></span></div>`;
     if (adoptsOn(p, now) >= ADOPT_DAY) html += `<p class="hint">That's ${ADOPT_DAY} happy homes today! The cows will be back tomorrow to meet the rest.</p>`;
     if (p.stray) html += `<div class="row ps-row ps-door"><div class="thumb">${petSVG(findPet(p.stray.id))}</div><div class="grow"><div class="name">At the door: ${esc(p.stray.name)}</div><div class="sub">${esc(p.stray.bio)} Found ${esc(p.stray.found || 'nearby')}.</div></div><div class="ps-btns"><button class="buy pink" data-pstake="1" ${fullUp(s) ? 'disabled' : ''}>${fullUp(s) ? 'No room' : 'Take in'}</button><button class="buy" data-psnb="1">Kind neighbour</button></div></div>`;
-    html += `<p class="hint">Pets grow happier the longer they stay. At ${ADOPT_MOOD} hearts, a cow might fall in love and adopt them (up to ${ADOPT_DAY} a day). Tap <b>Keep</b> to make a pet a Resident instead.</p>`;
+    html += `<p class="hint">Pets grow happier the longer they stay. At ${ADOPT_MOOD} hearts, a cow might fall in love and adopt them (up to ${ADOPT_DAY} a day). Tap a pet to pat it once a day and find its favourite toy or treat, which makes it happier sooner. Tap <b>Keep</b> to make a pet a Resident instead.</p>`;
     html += waiting.length ? waiting.map((x) => petCard(s, x, now)).join('') : `<div class="fs-emptybox"><div class="fs-empty-emoji">🐾</div><b>No pets waiting right now.</b><p>Strays turn up by the door every so often. Keep an eye out!</p></div>`;
     if (p.log.length) html += `<div class="swatch-head">Happy homes</div>${p.log.slice(0, 5).map((r) => { const c = cowById(r.cow);
       return `<div class="row ps-home"><div class="thumb ps-duo">${c ? cowSVG(c) : ''}${petSVG(findPet(r.id))}</div><div class="grow"><div class="name">${esc(r.name)} <small>went home with ${esc(r.cowName)}</small></div><div class="sub">${r.match ? esc(MATCH_LINES[r.trait]) : 'A perfect fit.'} +${money(r.gift)}</div></div></div>`; }).join('')}`;
@@ -446,19 +568,35 @@ export function galleryHTML(s, inShop = false) {
 }
 
 // ---------- pet cards and the stray at the door ----------
-function openPetCard(uid) {
+function openPetCard(uid, note = '') {
   const s = G.state; const pet = s.pshop.pets.find((x) => x.uid === uid);
   if (!pet) return;
+  if (!pet.fav) pet.fav = rand(favPool());
   const sp = findPet(pet.id); const m = mood(s, pet);
-  play('pat');
-  const pm = openModal(`<div class="hero pet-hero">${petSVG(sp)}</div><h2>${esc(pet.name)}</h2>
-    <p style="text-align:center"><small>${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}</small></p>
-    <p style="text-align:center">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}</p>
-    <p class="pet-love ok" style="text-align:center">${pet.res ? `${esc(pet.name)} lives here now ⌂` : `${moodHTML(m)}${m >= ADOPT_MOOD ? '. Ready for a loving home!' : '. Still settling in.'}`}</p>
+  const star = potwUid(s) === uid;
+  const things = [...TOYS.map((t) => `<button class="ps-toy" data-offer="${t.id}"><span>${t.icon}</span>${esc(t.name)}</button>`),
+    ...TREATS.filter((t) => s.pet.treats[t.id] > 0).map((t) => `<button class="ps-toy" data-offer="${t.id}"><span class="ps-toy-treat">${treatSVG(t.id)}</span>${esc(t.name)} <small>x${s.pet.treats[t.id]}</small></button>`)].join('');
+  const pm = openModal(`<div class="hero pet-hero">${petSVG(sp)}</div><h2>${star ? '⭐ ' : ''}${esc(pet.name)}</h2>
+    <p style="text-align:center"><small>${esc(sp.name)} · ${esc(TRAITS[pet.trait].name)}${star ? ' · Pet of the week' : ''}</small></p>
+    <p style="text-align:center">${esc(pet.bio)}${pet.found ? ` Found ${esc(pet.found)}.` : ''}${pet.favFound ? ` <b>Loves: ${esc(favName(pet.fav))}.</b>` : ''}</p>
+    <p class="pet-love ok" style="text-align:center">${pet.res ? `${esc(pet.name)} lives here now ⌂` : `${moodHTML(m)}${m >= ADOPT_MOOD ? '. Ready for a loving home!' : '. Not quite ready for a new home yet.'}`}</p>
+    ${note ? `<p class="ps-note">${note}</p>` : ''}
+    <div class="pet-care"><button class="pill ${patted(pet) ? 'done' : 'go'}" id="pcPat">${patted(pet) ? '✋ Patted today' : '✋ Pat'}</button></div>
+    <div class="swatch-head">${pet.favFound ? 'Play' : 'Find their favourite'}</div>
+    ${pet.favFound ? '' : `<p class="hint" style="text-align:center">${(pet.tries || 0) >= 3 ? esc(favHint(pet)) : 'Every pet has one favourite toy or treat. Toys are free to try. Treats use one of your pet treats.'}</p>`}
+    <div class="ps-toys">${things}</div>
     <div class="btns"><button class="pill" id="pcClose">Close</button>${pet.res ? `<button class="pill go" id="pcUp">Move upstairs</button>` : `<button class="pill go" id="pcKeep">Keep as resident</button>`}</div>`);
   pm.querySelector('#pcClose').onclick = closeModal;
+  pm.querySelector('#pcPat').onclick = () => { if (patPet(uid)) { psFloat(50, 50, `+1 ${ico('heart')}`); openPetCard(uid, `${esc(pet.name)} leans into the pat. So soft! +1 ${ico('heart')}`); } };
   const up = pm.querySelector('#pcUp'); if (up) up.onclick = () => { closeModal(); askMoveUp(uid); };
   const kp = pm.querySelector('#pcKeep'); if (kp) kp.onclick = () => { closeModal(); keepPet(uid); toast(`${esc(pet.name)} is a Resident now! ⌂`); };
+  pm.querySelectorAll('[data-offer]').forEach((b) => { b.onclick = () => {
+    const thing = b.dataset.offer; const was = pet.favFound;
+    const r = offerThing(uid, thing);
+    if (!r) return;
+    const nm = esc(favName(thing).toLowerCase());
+    openPetCard(uid, r === 'fav' ? (was ? `${esc(pet.name)} adores the ${nm}!` : `${esc(pet.name)} LOVES the ${nm}! You found their favourite. Much happier now! +2 ${ico('heart')}`) : `${esc(pet.name)} sniffs the ${nm} politely. Not their favourite.`);
+  }; });
 }
 
 function openStray() {
@@ -493,6 +631,7 @@ export function bindPetShop() {
   $('#pscene').addEventListener('click', (e) => {
     if (e.target.closest('#psOpen')) { if (openPetShop()) toast(`The Pet Shop is open! Say hello to ${esc(KITTEN.name)} the kitten. 🐾`, 4200); return; }
     if (e.target.closest('#psStray')) { openStray(); return; }
+    if (e.target.closest('#psMail')) { readPostcard(); return; }
     const k = e.target.closest('[data-pspet]');
     if (k) { openPetCard(+k.dataset.pspet); return; }
     if (e.target.closest('#psCount')) { const s = G.state; toast(`${s.pshop.pets.length} of ${capacity(s)} kennels in use. ${s.pshop.adopted} pets adopted so far.`); }
@@ -506,6 +645,7 @@ export function bindPetShop() {
     else if (d.pskeep) keepPet(+d.pskeep, true);
     else if (d.psunkeep) keepPet(+d.psunkeep, false);
     else if (d.psup) askMoveUp(+d.psup);
+    else if (d.psvisit) openPetCard(+d.psvisit);
     else if (d.psbuy) { if (buyPsUp(d.psbuy)) toast('Upgraded!'); }
     else if (d.pstheme) buyTheme(d.pstheme);
     else if (d.pspiece) setPiece(d.pspiece, d.id);
