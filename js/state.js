@@ -15,7 +15,7 @@ export function newState(now = Date.now()) {
     upgradesV: 2,
     secrets: {},
     churn: { secs: 0, money: 0, books: 0, hearts: 0, lastCollect: now, lastRewardedCollect: 0 },
-    curious: { nextIn: 120, waiting: false },
+    curious: { nextIn: 120, waiting: false, mode: 'cosy', req: null, streak: 0, best: 0, tricky: 0, recent: [], seen: {} },
     storyNext: 600,
     patsToday: { day: '', count: 0 },
     cowsMet: {},

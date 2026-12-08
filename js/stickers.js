@@ -1,17 +1,17 @@
 // Achievements. Each one gives a sticker for the Sticker Book, plus hearts and review points.
-import { G, save, changed, addReview, E } from './game.js?v=202612081708';
-import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612081708';
-import { KEEPSAKES } from './rarecows.js?v=202612081708';
-import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612081708';
-import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612081708';
-import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612081708';
-import { CAL_ART } from './calendar.js?v=202612081708';
-import { FAIR_ICON } from './shop.js?v=202612081708';
-import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612081708';
-import { play } from './audio.js?v=202612081708';
-import { flowerSVG } from './garden.js?v=202612081708';
-import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612081708';
-import { PETS, petSVG } from './pets.js?v=202612081708';
+import { G, save, changed, addReview, E } from './game.js?v=202612081730';
+import { COWS, RARE_COWS, SHELVES, CURIOUS } from './data.js?v=202612081730';
+import { KEEPSAKES } from './rarecows.js?v=202612081730';
+import { ICONS, cowSVG, furnitureSVG } from './art.js?v=202612081730';
+import { CAKES, cakeSVG, cupSVG, REGULARS, REGULAR_CARD_AT } from './minigames.js?v=202612081730';
+import { paperSwatch, PAPERS, giftPerfects } from './giftwrap.js?v=202612081730';
+import { CAL_ART } from './calendar.js?v=202612081730';
+import { FAIR_ICON } from './shop.js?v=202612081730';
+import { $, esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612081730';
+import { play } from './audio.js?v=202612081730';
+import { flowerSVG } from './garden.js?v=202612081730';
+import { FLOWER_COWS, CLUE_COW } from './flowershop.js?v=202612081730';
+import { PETS, petSVG } from './pets.js?v=202612081730';
 
 const OUT = '#6b4a3f';
 // Rare and Legendary cows only (Ultra Rare visitors have their own sticker).
@@ -47,6 +47,7 @@ export const STICKERS = [
   { id: 'rarefan', name: 'Super fan', goal: 'Pat Rare or Legendary cows 25 times', bg: '#dff3e6', art: () => big(ICONS.heart), prog: (s) => [Object.values(s.rarePats || {}).reduce((a, b) => a + b, 0), 25], hearts: 30 },
   { id: 'keepsakes', name: 'Treasure keeper', goal: 'Collect every rare cow keepsake', bg: '#fff1c4', art: () => emb(furnitureSVG('kp-golden'), 10, 8, 40, 44), prog: (s) => [KEEPSAKES.filter((k) => s.apartment.owned[k.id]).length, KEEPSAKES.length], hearts: 40 },
   { id: 'perfect', name: 'Book matchmaker', goal: 'Give 25 perfect recommendations', bg: '#dceaff', art: () => emb(cowSVG(CURIOUS), 8, 8, 44, 44), prog: (s) => [s.totals.perfect, 25], hearts: 20 },
+  { id: 'bookworm', name: 'Bookworm', goal: 'Make 5 perfect Tricky book picks in a row', bg: '#ece4fb', art: () => big(ICONS.books), prog: (s) => [Math.min(5, (s.curious && s.curious.best) || 0), 5], hearts: 25 },
   { id: 'shelves', name: 'Full house', goal: 'Unlock every shelf', bg: '#f3e6d6', art: () => big(ICONS.books), test: allShelves, prog: (s) => [SHELVES.filter((sh) => E.isUnlocked(s, sh.id)).length, SHELVES.length], hearts: 20 },
   { id: 'star5', name: 'Five-star shop', goal: 'Reach 5 stars', bg: '#fff1c4', art: () => big(ICONS.star), prog: (s) => [E.starInfo(s.reviewPoints).stars, 5], hearts: 20 },
   { id: 'star10', name: 'Super star shop', goal: 'Reach 10 stars', bg: '#ffe1ec', art: () => big(ICONS.starSuper), prog: (s) => [E.starInfo(s.reviewPoints).stars, 10], hearts: 80 },

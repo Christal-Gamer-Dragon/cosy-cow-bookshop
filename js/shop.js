@@ -1,27 +1,28 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612081708';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612081708';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612081708';
-import { furnitureSVG } from './art.js?v=202612081708';
-import { floralOpen } from './floral.js?v=202612081708';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, REQUESTS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612081708';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612081708';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612081708';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612081708';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612081708';
+import { buyToyShelf } from './game.js?v=202612081730';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612081730';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612081730';
+import { furnitureSVG } from './art.js?v=202612081730';
+import { floralOpen } from './floral.js?v=202612081730';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612081730';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612081730';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612081730';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612081730';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612081730';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612081708';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612081708';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612081708';
-import { COUNTERS } from './counters.js?v=202612081708';
-import { CHURNS } from './churns.js?v=202612081708';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612081708';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612081708';
-import { play } from './audio.js?v=202612081708';
-import { bookHTML } from './garden.js?v=202612081708';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612081708';
-import { galleryHTML } from './petshop.js?v=202612081708';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612081730';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES } from './bookreq.js?v=202612081730';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612081730';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612081730';
+import { COUNTERS } from './counters.js?v=202612081730';
+import { CHURNS } from './churns.js?v=202612081730';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612081730';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612081730';
+import { play } from './audio.js?v=202612081730';
+import { bookHTML } from './garden.js?v=202612081730';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612081730';
+import { galleryHTML } from './petshop.js?v=202612081730';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -398,46 +399,165 @@ export function clearCows() {
 }
 
 // ---------- Curious Cow recommendation ----------
+// Flow: pick Cosy or Tricky -> request with today's shelf of 6 (or browse the genre shelves) -> peek -> recommend.
+// The request is kept in the save (s.curious.req), so reloading does not reroll it.
+const STREAK_BONUS = 5;
 function openRecommendation(cow) {
   const s = G.state;
-  if (!cow.request) cow.request = REQUESTS[Math.floor(Math.random() * REQUESTS.length)];
-  const req = cow.request;
-  const list = BOOKS.map((b) => `
-    <button class="book-btn" data-book="${b.id}">${bookCoverSVG(b)}
-      <div><div class="t">${esc(b.title)}</div><div class="g">${esc(b.genre)}</div><div class="b">${esc(b.blurb)}</div></div>
-    </button>`).join('');
+  if (s.curious.req && bookById(s.curious.req.target)) return showRequest(cow);
+  const c = s.curious;
   const m = openModal(`
-    <div class="hero">${cowSVG(CURIOUS)}</div>
-    <div class="request">"${esc(req.text)}"</div>
-    <p class="small" style="text-align:center">Pick a book from the house list for this Curious Cow.</p>
-    <div class="book-list">${list}</div>
+    <div class="hero">${cowSVG(CURIOUS, 'happy')}</div>
+    <h2>A Curious Cow wants a book!</h2>
+    <p class="small" style="text-align:center">How tricky should her request be?</p>
+    <button class="rq-mode cosy${c.mode !== 'tricky' ? ' last' : ''}" data-mode="cosy">
+      <span class="h">Cosy request <span class="pay">${ico('coin')} normal</span></span>
+      <span class="p">Friendly clues, clue tags to help you, and you can read every blurb.</span></button>
+    <button class="rq-mode tricky${c.mode === 'tricky' ? ' last' : ''}" data-mode="tricky">
+      <span class="h">Tricky request <span class="pay">${ico('coin')} ×${E.TRICKY_MULT} · +3 ${ico('heart')}</span></span>
+      <span class="p">Riddle clues, a "no thanks" clue, look-alike books, and blurbs stay hidden unless you use your peek.</span></button>
+    <p class="rq-streak">${c.streak ? `Bookworm streak: <b>${c.streak} perfect Tricky pick${c.streak === 1 ? '' : 's'}</b> in a row!` : 'Get 5 perfect Tricky picks in a row for a Bookworm bonus.'}
+      ${c.best ? `<br><span class="small">Best streak: ${c.best}</span>` : ''}</p>
     <div class="btns"><button class="pill" id="recLater">Maybe later</button></div>`);
-  $$('[data-book]', m).forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.book;
-    const quality = id === req.perfect ? 'perfect' : req.close.includes(id) ? 'close' : 'other';
-    const r = recommend(quality);
-    s.curious.waiting = false;
-    s.curious.nextIn = E.curiousInterval(s);
-    const book = BOOKS.find((x) => x.id === id);
-    const line = quality === 'perfect' ? 'Moo! That is exactly what I wanted!'
-      : quality === 'close' ? 'Ooh, that sounds lovely. Close enough!'
-        : 'Hmm, not quite what I meant, but I will give it a try!';
-    play(quality === 'perfect' ? 'yay' : 'coin');
-    openModal(`
-      <div class="hero">${cowSVG(CURIOUS, quality === 'other' ? 'normal' : 'happy')}</div>
-      <h2>${quality === 'perfect' ? 'Perfect pick!' : quality === 'close' ? 'Nice pick!' : 'Thank you!'}</h2>
-      <p style="text-align:center">"${line}"</p>
-      <p class="small" style="text-align:center">You recommended <b>${esc(book.title)}</b>.</p>
-      <div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts}</span></div>
-      <div class="btns"><button class="pill go" id="recDone">Yay!</button></div>`);
-    $('#recDone').onclick = () => closeModal();
-    cow.curious = false; // stops it being tappable again
-    bubble(cow, null);
-    setFace(cow, 'happy');
-    leave(cow);
-    changed('money');
+  $$('[data-mode]', m).forEach((b) => b.addEventListener('click', () => {
+    const mode = b.dataset.mode;
+    c.mode = mode;
+    c.req = makeRequest(mode, c.recent || []);
+    save();
+    play('tap');
+    showRequest(cow);
   }));
   $('#recLater', m).onclick = () => closeModal();
+}
+
+function showRequest(cow, view = 'shelf', sel = null) {
+  const s = G.state;
+  const c = s.curious;
+  const req = c.req;
+  const tricky = req.mode === 'tricky';
+  const isNew = (b) => b.added && !c.seen[b.id];
+  const tile = (id) => {
+    const b = bookById(id);
+    return `<button class="rq-tile${id === sel ? ' sel' : ''}" data-pick="${id}">${isNew(b) ? '<span class="rq-new">NEW</span>' : ''}${bookCoverSVG(b)}
+      <span class="t">${esc(b.title)}</span><span class="g">${esc(b.genre)}</span></button>`;
+  };
+  const head = tricky
+    ? `<div class="rq-ribbon">${ico('star')} Tricky request · ×${E.TRICKY_MULT} ${ico('coin')}</div>
+       <div class="rq-riddle"><p>${esc(req.intro)}</p><ol>${req.lines.map((l, i) => `<li class="${req.no && i === req.lines.length - 1 ? 'no' : ''}">${esc(l)}</li>`).join('')}</ol>
+       ${req.hinted ? `<p class="rq-hint">${esc(hintText(req))}</p>` : ''}</div>`
+    : `<div class="request">"${esc(req.text)}"</div>
+       <div class="rq-clues">${clueChips(req).map((k) => `<span class="rq-clue${k.no ? ' no' : ''}">${esc(k.text)}</span>`).join('')}</div>`;
+  let body;
+  if (view === 'shelf') {
+    body = `<div class="rq-lbl">${tricky ? 'Pick carefully' : "Today's shelf"} <small>${tricky ? 'blurbs hidden' : `6 of ${BOOKS.length} books`}</small></div>
+      <div class="rq-grid">${req.shelf.map(tile).join('')}</div>
+      <div class="rq-row"><button class="pill small" id="rqAll">Browse the whole house list</button>
+        ${tricky ? `<button class="pill small" id="rqHint" ${req.hinted ? 'disabled' : ''}>${req.hinted ? 'Hint used' : 'Ask her for a hint'}</button>` : ''}</div>
+      ${tricky ? `<div class="rq-rw"><div><span>Perfect pick</span><span>${ico('coin')} ×${E.TRICKY_MULT} · +8 ${ico('heart')} · streak +1</span></div>
+        <div><span>Close pick</span><span>${ico('coin')} half · +2 ${ico('heart')}</span></div><div><span>Miss</span><span>small tip, streak resets</span></div></div>
+        <p class="small" id="rqPeekNote" style="text-align:center">${req.peeks ? 'You have 1 peek: tap a book, then read its blurb.' : 'Peek used.'}</p>` : ''}`;
+  } else {
+    body = `<input type="text" class="rq-search" id="rqSearch" placeholder="Search the house list..." autocomplete="off">
+      <div class="chips" id="rqChips"><button class="chip-btn on" data-g="all">All</button>${GENRE_SHELVES.map((g) => `<button class="chip-btn" data-g="${g.id}">${esc(g.name)}</button>`).join('')}</div>
+      <div id="rqShelves"></div>
+      <div class="rq-row"><button class="pill small" id="rqBack">Back to today's shelf</button></div>`;
+  }
+  const m = openModal(`
+    <div class="hero rq-hero">${cowSVG(CURIOUS)}</div>
+    ${head}
+    ${body}
+    <div class="rq-peek hidden" id="rqPeek"></div>
+    <div class="btns"><button class="pill" id="recLater">Maybe later</button></div>`);
+
+  const peek = (id) => {
+    const b = bookById(id);
+    sel = id;
+    $$('[data-pick]', m).forEach((t) => t.classList.toggle('sel', t.dataset.pick === id));
+    const shown = !tricky || req.peeked.includes(id);
+    if (!c.seen[id]) { c.seen[id] = 1; save(); $$(`[data-pick="${id}"] .rq-new`, m).forEach((n) => n.remove()); }
+    const p = $('#rqPeek', m);
+    p.classList.remove('hidden');
+    p.innerHTML = `<div class="top">${bookCoverSVG(b)}<div><div class="t">${esc(b.title)}</div><div class="g">${esc(b.genre)}</div></div></div>
+      ${shown ? `<div class="b">${esc(b.blurb)}</div>`
+    : `<div class="b hid">The blurb is hidden in Tricky mode.${req.peeks ? '' : ' Your peek is used up.'}</div>${req.peeks ? '<button class="pill small" id="rqPeekUse">Read the blurb (1 peek left)</button>' : ''}`}
+      <div class="btns"><button class="pill" id="rqClose">Back</button><button class="pill go" id="rqRec">Recommend this</button></div>`;
+    $('#rqClose', p).onclick = () => { p.classList.add('hidden'); sel = null; $$('[data-pick]', m).forEach((t) => t.classList.remove('sel')); };
+    $('#rqRec', p).onclick = () => finishRecommendation(cow, id);
+    const use = $('#rqPeekUse', p);
+    if (use) use.onclick = () => { req.peeks = 0; req.peeked.push(id); save(); play('tap'); peek(id); const n = $('#rqPeekNote', m); if (n) n.textContent = 'Peek used.'; };
+    p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  const wireTiles = (root) => $$('[data-pick]', root).forEach((t) => t.addEventListener('click', () => { play('tap'); peek(t.dataset.pick); }));
+
+  if (view === 'shelf') {
+    wireTiles(m);
+    $('#rqAll', m).onclick = () => showRequest(cow, 'all');
+    const h = $('#rqHint', m);
+    if (h) h.onclick = () => { req.hinted = true; save(); showRequest(cow, 'shelf', sel); };
+  } else {
+    let genre = 'all';
+    const drawShelves = () => {
+      const q = $('#rqSearch', m).value.trim().toLowerCase();
+      const html = GENRE_SHELVES.filter((g) => genre === 'all' || g.id === genre).map((g) => {
+        const ids = g.books.filter((id) => { const b = bookById(id); return b && (!q || b.title.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q)); });
+        if (!ids.length) return '';
+        return `<div class="rq-shelf"><h4>${esc(g.name)} <small>${ids.length} book${ids.length === 1 ? '' : 's'}</small></h4>
+          <div class="rq-plank">${ids.map((id) => { const b = bookById(id); return `<button class="rq-bk${id === sel ? ' sel' : ''}" data-pick="${id}">${isNew(b) ? '<span class="rq-new">NEW</span>' : ''}${bookCoverSVG(b)}<span>${esc(b.title)}</span></button>`; }).join('')}</div><div class="rq-wood"></div></div>`;
+      }).join('');
+      const box = $('#rqShelves', m);
+      box.innerHTML = html || '<p class="small" style="text-align:center">No books match that search.</p>';
+      wireTiles(box);
+    };
+    $('#rqSearch', m).addEventListener('input', drawShelves);
+    $$('#rqChips [data-g]', m).forEach((b) => b.addEventListener('click', () => {
+      genre = b.dataset.g;
+      $$('#rqChips [data-g]', m).forEach((x) => x.classList.toggle('on', x === b));
+      drawShelves();
+    }));
+    drawShelves();
+    $('#rqBack', m).onclick = () => showRequest(cow, 'shelf');
+  }
+  $('#recLater', m).onclick = () => closeModal();
+}
+
+function finishRecommendation(cow, id) {
+  const s = G.state;
+  const c = s.curious;
+  const req = c.req;
+  const tricky = req.mode === 'tricky';
+  const { quality, line } = judge(req, id);
+  let bonus = 0;
+  if (tricky) {
+    if (quality === 'perfect') {
+      c.streak = (c.streak || 0) + 1;
+      c.tricky = (c.tricky || 0) + 1;
+      c.best = Math.max(c.best || 0, c.streak);
+      if (c.streak % STREAK_BONUS === 0) { bonus = 25; s.hearts += bonus; }
+    } else c.streak = 0;
+  }
+  c.recent = [req.target, ...(c.recent || []).filter((x) => x !== req.target)].slice(0, 8);
+  c.req = null;
+  c.waiting = false;
+  c.nextIn = E.curiousInterval(s);
+  const r = recommend(quality, req.mode);
+  const book = bookById(id);
+  const right = bookById(req.target);
+  play(quality === 'perfect' ? 'yay' : 'coin');
+  if (bonus) confetti();
+  openModal(`
+    <div class="hero">${cowSVG(CURIOUS, quality === 'other' ? 'normal' : 'happy')}</div>
+    <h2>${quality === 'perfect' ? (tricky ? 'Tricky pick, nailed it!' : 'Perfect pick!') : quality === 'close' ? 'Nice pick!' : 'Thank you!'}</h2>
+    <p style="text-align:center">"${esc(line)}"</p>
+    <p class="small" style="text-align:center">You recommended <b>${esc(book.title)}</b>.${quality !== 'perfect' ? ` She was hoping for <b>${esc(right.title)}</b>.` : ''}</p>
+    <div class="big-reward"><span>${ico('coin')} ${money(r.money)}</span><span>${ico('heart')} ${r.hearts + bonus}</span></div>
+    ${tricky ? `<p class="rq-streak">${quality === 'perfect' ? `Bookworm streak: <b>${c.streak}</b>${bonus ? `<br>Bookworm bonus! +${bonus} ${ico('heart')}` : ''}` : 'Your Bookworm streak starts again.'}</p>` : ''}
+    <div class="btns"><button class="pill go" id="recDone">Yay!</button></div>`);
+  $('#recDone').onclick = () => closeModal();
+  cow.curious = false; // stops it being tappable again
+  bubble(cow, null);
+  setFace(cow, 'happy');
+  leave(cow);
+  changed('money');
 }
 
 // ---------- churn ----------

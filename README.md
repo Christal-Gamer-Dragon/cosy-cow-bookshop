@@ -4,7 +4,7 @@ A cosy idle bookshop game with pastel cow customers. Made for iPhone (works in a
 
 Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 
-- Stock 11 shelves of cow books, ring the bell, pat your customers, and help Curious Cows find the perfect book.
+- Stock 11 shelves of cow books, ring the bell, pat your customers, and help Curious Cows find the perfect book (30 books, fresh clues every visit, and a Tricky mode that pays 2.5x).
 - Collect the Milk Churn once a day to bring in what the shop earned while you were away.
 - Spend hearts on fruity furniture for your upstairs studio apartment.
 - Sell 5 flowers to unlock the Pet Shop: rescue strays, watch them grow happier, and help cows adopt them.

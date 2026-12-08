@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612081708';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612081730';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -132,8 +132,11 @@ export function curiousInterval(s) {
   return base * (1 - 0.15 * upgradeLevel(s, 'glasses'));
 }
 
-export function recommendationReward(s, quality) {
+// Tricky requests pay 2.5x coins and more hearts for a perfect pick.
+export const TRICKY_MULT = 2.5;
+export function recommendationReward(s, quality, mode = 'cosy') {
   const fiveMin = activeMoneyPerMinute(s) * 3 * (1 + 0.3 * upgradeLevel(s, 'glasses'));
+  if (quality === 'perfect' && mode === 'tricky') return { money: fiveMin * TRICKY_MULT, hearts: 8, points: 15 };
   if (quality === 'perfect') return { money: fiveMin, hearts: 5, points: 10 };
   if (quality === 'close') return { money: fiveMin / 2, hearts: 2, points: 4 };
   return { money: fiveMin / 10, hearts: 1, points: 1 };
