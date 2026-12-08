@@ -17,6 +17,7 @@ import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=2026
 import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612081853';
 import { welcomeBack } from './letter.js?v=202612081853';
 import { renderLinks } from './links.js?v=202612081853';
+import { openMap, renderMapDot } from './townmap.js?v=202612081853';
 
 let view = 'shop';
 let last = performance.now();
@@ -122,6 +123,7 @@ function frame(now) {
     }
     if (view === 'shop') renderLinks();
     renderBadges();
+    renderMapDot();
     // Count hearts gained today for the stats screen.
     if (lastHearts != null && G.state.hearts > lastHearts) bumpDay('hearts', Math.round(G.state.hearts - lastHearts));
     lastHearts = G.state.hearts;
@@ -168,6 +170,11 @@ async function boot() {
   bindShop();
   bindApartment();
   $('#settingsBtn').addEventListener('click', openSettings);
+  $('#mapBtn').addEventListener('click', () => openMap((where) => {
+    if (where === 'games') openGames(renderBadges);
+    else if (where === 'pets') { if (G.state.pshop.unlocked) showView('pets'); else lockedArrowTap(); }
+    else showView(where);
+  }));
   document.querySelector('.chip.rate').addEventListener('click', openStats);
   $('#upBtn').addEventListener('click', () => showView('apt'));
   $('#toPatio').addEventListener('click', () => showView('patio'));
