@@ -1,28 +1,28 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612082315';
-import { loadBest, askPersist } from './save.js?v=202612082315';
-import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612082315';
-import { ICONS, setCowStyle } from './art.js?v=202612082315';
-import { sound } from './audio.js?v=202612082315';
-import { music } from './music.js?v=202612082315';
-import { openCalendar, canClaim } from './calendar.js?v=202612082315';
-import { checkStickers } from './stickers.js?v=202612082315';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612082315';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612082315';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612082315';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612082315';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612082315';
-import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612082315';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612082315';
-import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612082315';
-import { welcomeBack } from './letter.js?v=202612082315';
-import { renderLinks } from './links.js?v=202612082315';
-import { openMap, renderMapDot } from './townmap.js?v=202612082315';
-import { renderFest, openStall } from './festivals.js?v=202612082315';
-import { openBakery } from './bakery.js?v=202612082315';
-import { openStore } from './store.js?v=202612082315';
-import { openProjects } from './town.js?v=202612082315';
-import { openTeaHouse, tickTea } from './teahouse.js?v=202612082315';
+import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612082322';
+import { loadBest, askPersist } from './save.js?v=202612082322';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612082322';
+import { ICONS, setCowStyle } from './art.js?v=202612082322';
+import { sound } from './audio.js?v=202612082322';
+import { music } from './music.js?v=202612082322';
+import { openCalendar, canClaim } from './calendar.js?v=202612082322';
+import { checkStickers } from './stickers.js?v=202612082322';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612082322';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612082322';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612082322';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612082322';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612082322';
+import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612082322';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612082322';
+import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612082322';
+import { welcomeBack } from './letter.js?v=202612082322';
+import { renderLinks } from './links.js?v=202612082322';
+import { openMap, renderMapDot } from './townmap.js?v=202612082322';
+import { renderFest, openStall } from './festivals.js?v=202612082322';
+import { openBakery } from './bakery.js?v=202612082322';
+import { openStore } from './store.js?v=202612082322';
+import { openProjects } from './town.js?v=202612082322';
+import { openTeaHouse, tickTea } from './teahouse.js?v=202612082322';
 
 let view = 'shop';
 let last = performance.now();
@@ -243,6 +243,7 @@ async function boot() {
   if (guideDone) { state.settings.tourDone = true; state.settings.guideSeen = true; }
   if (!state.settings.tourDone) startTour(() => setTimeout(cloudPrompt, 400));
   else if (!state.settings.guideSeen) setTimeout(() => startTour(() => { if (letterDue) showLetter(); else awayToasts(); }), 600);
+  else if (!state.settings.townNews) setTimeout(() => startTour(() => { if (letterDue) showLetter(); else awayToasts(); }, ['town', 'shops', 'projects']), 600);
   else if (letterDue) showLetter();
   else { awayToasts(); if (!state.settings.cloudCode && !state.settings.cloudPrompted && state.totals.cows > 20) cloudPrompt(); }
   // Stickers are checked every few seconds, but not while the first-time guide is open.

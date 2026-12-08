@@ -1,20 +1,21 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612082315';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612082315';
-import { newState } from './state.js?v=202612082315';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612082315';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612082315';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612082315';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612082315';
-import { sound, play } from './audio.js?v=202612082315';
-import { music, TRACKS } from './music.js?v=202612082315';
-import { CHURNS } from './churns.js?v=202612082315';
-import { COUNTERS } from './counters.js?v=202612082315';
-import { slotSVG } from './garden.js?v=202612082315';
-import { F2 } from './furniture2.js?v=202612082315';
-import { cakeSVG, CAKES } from './minigames.js?v=202612082315';
-import { petSVG, PETS } from './pets.js?v=202612082315';
-import { furnitureSVG } from './art.js?v=202612082315';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612082322';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612082322';
+import { newState } from './state.js?v=202612082322';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612082322';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612082322';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612082322';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612082322';
+import { sound, play } from './audio.js?v=202612082322';
+import { music, TRACKS } from './music.js?v=202612082322';
+import { CHURNS } from './churns.js?v=202612082322';
+import { COUNTERS } from './counters.js?v=202612082322';
+import { slotSVG } from './garden.js?v=202612082322';
+import { F2 } from './furniture2.js?v=202612082322';
+import { cakeSVG, CAKES } from './minigames.js?v=202612082322';
+import { petSVG, PETS } from './pets.js?v=202612082322';
+import { furnitureSVG } from './art.js?v=202612082322';
+import { buildingSVG } from './townmap.js?v=202612082322';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -158,8 +159,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612082315').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612082315').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612082322').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612082322').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -236,7 +237,7 @@ function confirmReset() {
 // ---------- how to play ----------
 // A friendly guide shown on first start (and once to existing players after big updates).
 // It can be opened again from Settings > How to play.
-export function startTour(after) {
+export function startTour(after, only) {
   const tip = (icon, bold, text) => `<div class="tour-tip"><span class="tour-ico">${icon}</span><div><b>${bold}</b><br>${text}</div></div>`;
   const I = (k) => ICONS[k];
   const pet = (id) => petSVG(PETS.find((p) => p.id === id) || PETS.find((p) => p.kind === (id.startsWith('cat') ? 'cat' : 'dog')));
@@ -247,21 +248,29 @@ export function startTour(after) {
       tips: [tip(I('heart'), 'Tap a cow', 'Happy cows give hearts for decorating.'), tip(I('megaphone'), 'Advertise', 'Bring a new customer in right now. The TV advertisement upgrade makes it ready sooner.'), tip(I('churn'), 'Collect the Milk Churn', 'Sales pour in for up to 12 hours. Tap it to collect!')] },
     { bg: 'butter', art: cowSVG(CURIOUS, 'happy'), title: 'Grow your shop',
       tips: [tip(I('books'), 'New shelves', 'New books bring new cow friends.'), tip(I('star'), 'Upgrades and stars', 'More stars bring more cows.'), tip(I('heart'), 'Curious Cows', 'Recommend a book for bonus hearts and fill your Cowlection.')] },
+    { id: 'town', bg: 'sky', art: `<div class="tour-duo">${buildingSVG('bakery')}${buildingSVG('shop')}${buildingSVG('flowers')}</div>`, title: 'Get around town',
+      tips: [tip('🗺️', 'The town map', 'Tap Town on any screen, then tap a place to visit it. A pink dot means something is waiting for you there.'), tip(I('stairs'), 'Home is upstairs', 'Your apartment is above the bookshop. Tap the stairs button next to Town to go up, and Shop to come back down.')] },
     { bg: 'lav', art: cakeSVG(CAKES[0]), title: 'Play in the Games corner',
       tips: [tip(I('console'), 'Four cute games', 'Book Stack, Gift Wrap, Cake Match and Coffee Rush.'), tip(I('bell'), 'Daily games', 'The pink bell means you have games left today.'), tip(I('gift'), 'Daily gifts', 'Log in each day to open the gift calendar.')] },
     { bg: 'peach', art: `<div class="tour-duo">${furnitureSVG('star-bed')}${pet('dog-corgi')}</div>`, title: 'Make it home',
-      tips: [tip(I('stairs'), 'Your apartment', 'Go Upstairs and buy furniture sets with hearts.'), tip(pet('cat-calico'), 'Adopt pets', 'Have a dog, a cat and an axolotl! They wander, nap and eat treats 3 times a day.'), tip(I('flower'), 'The patio', 'Grow flowers that boost your sales.')] },
+      tips: [tip(I('stairs'), 'Your apartment', 'Head upstairs and decorate with furniture sets bought with hearts.'), tip(pet('cat-calico'), 'Adopt pets', 'Have a dog, a cat and an axolotl! They wander, nap and eat treats 3 times a day.'), tip(I('flower'), 'The garden', 'Grow flowers out back to sell in the Flower Shop.')] },
     { bg: 'mint', art: I('flower'), title: 'Grow a patio garden',
       tips: [tip('🪴', 'Plant and tend', 'Buy a pot and a seed. Water once, and tap the plant to tend it for faster growth.'), tip('🌦️', 'Weather and critters', 'Each day has its own weather. Visiting critters bring little gifts, so tap them!'), tip('🧬', 'Surprise blooms', 'Fertilizers and seed packets help flowers cross-pollinate into rare kinds. Collect them all in the Flower Collection Book.')] },
     { bg: 'pink', art: furnitureSVG('daisy-pot'), title: 'Run the Flower Shop',
-      tips: [tip('💐', 'Fill the display', 'Put your flowers out to sell, and collect coins from the register.'), tip('🎀', 'Bouquets and requests', 'Make bouquets, fill special orders and get to know the regulars.'), tip('🔎', 'Themes and the Clue Cow', 'Pick a shop theme, and solve the Clue Cow\'s riddle for a bonus.')] },
+      tips: [tip('💐', 'Fill the display', 'Put your flowers out to sell, and collect coins from the register.'), tip('🎀', 'Five tabs', 'Flowers is your display and bouquets, Orders has special requests, Seeds restocks the garden, Regulars are your flower friends, and Shop has upgrades and themes.'), tip('🔎', 'The Clue Cow', 'Solve the Clue Cow\'s riddle for a bonus.')] },
     { bg: 'peach', art: `<div class="tour-duo">${pet('cat-orange')}${pet('dog-corgi')}</div>`, title: 'Open the Pet Shop',
       tips: [tip('🐾', 'Unlock it', 'Sell 5 flowers and a stray kitten finds the empty shop next to the Flower Shop. Opening it is free.'), tip('🏡', 'Rescue and rehome', 'Take in strays at the door. The longer they stay, the happier they get, and cows fall in love and adopt them.'), tip('⌂', 'Keep your favourites', 'Keep a pet as a Resident, or move it upstairs to your apartment. Fill the Pet Gallery!')] },
+    { id: 'shops', bg: 'butter', art: `<div class="tour-duo">${buildingSVG('bakery')}${buildingSVG('store')}</div>`, title: 'Bakery and Home Store',
+      tips: [tip('🥐', 'Butter & Bun Bakery', 'Butterbun bakes 4 treats every morning. Each one powers up a business you run, like faster flowers or bonus hearts.'), tip('🛋️', 'Hay Loft Home Store', 'One collection of 5 apartment pieces is on display each day, 40 in all. They are paid in coins and found nowhere else.')] },
+    { id: 'projects', bg: 'mint', art: `<div class="tour-duo">${buildingSVG('tea')}${buildingSVG('library')}</div>`, title: 'Build up the town',
+      tips: [tip('🏗️', 'Town projects', 'Once 5 shelves are open and you have sold a flower, put coins into the fountain, tea house, library, bandstand and clock tower. Each one gives a lasting perk.'), tip('🍵', 'The tea house', 'Build it to run a second café. Serve your Coffee Rush drinks, collect the teapot, and mix themes, walls and floors.')] },
     { bg: 'butter', art: furnitureSVG('dz-easel'), title: 'Design rooms',
       tips: [tip('📦', 'Unpack the box', 'In Room Designer, tap the box, then drag each piece into the room. Toss what does not fit the vibe.'), tip('⭐', 'Match the brief', 'Stay on budget and use the liked colour and style for more stars.'), tip('🎁', 'Gifts and golden boxes', 'Happy clients send rare gifts, and a golden box pays double.')] },
     { bg: 'sky', art: ICONS.gear, title: 'Your shop is safe',
       tips: [tip(I('gear'), 'Saves by itself', 'In Settings, turn on cloud save and music, or open this guide again.'), tip(I('heart'), 'Moving phones?', 'Turn on cloud save first, so your shop comes with you.')] },
-  ];
+  ].filter((st) => !only || only.includes(st.id));
+  if (only) steps[0] = { ...steps[0], title: `New in town! ${steps[0].title}` };
+  G.state.settings.townNews = true;
   // Count the guide as seen as soon as it opens, on this save and on this phone, so it can never
   // pop up again by surprise (even if it gets closed some other way, the app reloads, or a save is restored).
   G.state.settings.tourDone = true;

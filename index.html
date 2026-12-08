@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="fonts/cherry-bomb-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sour-gummy-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=202612082315">
+  <link rel="stylesheet" href="css/style.css?v=202612082322">
 </head>
 <body>
   <div id="app">
@@ -53,8 +53,8 @@
         <div class="actionbar">
           <button class="pill bell" id="bellBtn" aria-label="Advertise: bring in another customer now"><span class="ico" data-icon="megaphone"></span><span>Advertise</span><span class="cooldown" id="bellCd"></span></button>
           <button class="pill churn-pill" id="churnBtn"><span class="ico" data-icon="churn"></span><span id="churnText">Churn</span></button>
-          <button class="pill upstairs nav-gone" id="upBtn"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
           <button class="pill town-pill" data-town="1"><span aria-hidden="true">🗺️</span><span>Town</span></button>
+          <button class="pill upstairs up-mini" id="upBtn" aria-label="Upstairs to my apartment" title="Upstairs"><span class="ico" data-icon="stairs"></span></button>
         </div>
 
         <nav class="tabs" role="tablist">
@@ -104,7 +104,7 @@
           <div class="floaters" id="pfloaters"></div>
           <div class="ps-closed hidden" id="psClosed"></div>
           <button class="fs-arrow left nav-gone" id="fromPets" aria-label="Back to the Flower Shop"><b>&lsaquo;</b><span class="ico" data-icon="flower"></span></button>
-          <button class="ps-up" id="psUp" aria-label="Go upstairs to the apartment"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
+          <button class="ps-up nav-gone" id="psUp" aria-label="Go upstairs to the apartment"><span class="ico" data-icon="stairs"></span><span>Upstairs</span></button>
         </div>
         <nav class="tabs" id="psTabs" role="tablist">
           <button class="tab active" data-pstab="adopt" role="tab">Adopt</button>
@@ -133,7 +133,7 @@
 
       <section id="aptView" class="view hidden">
         <div class="nav-row">
-          <button class="pill nav nav-gone" id="downBtn"><span class="ico" data-icon="stairs"></span><span>Shop</span></button>
+          <button class="pill nav" id="downBtn" aria-label="Downstairs to the bookshop"><span class="ico" data-icon="stairs"></span><span>Shop</span></button>
           <span class="nav-title">My apartment</span>
           <button class="pill nav town-pill" data-town="1"><span aria-hidden="true">🗺️</span><span>Town</span></button>
           <button class="pill nav patio-pill nav-gone" id="toPatio"><span class="ico" data-icon="flower"></span><span>Garden</span></button>
@@ -196,6 +196,6 @@
     <div class="toast hidden" id="toast"></div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </div>
-  <script type="module" src="js/main.js?v=202612082315"></script>
+  <script type="module" src="js/main.js?v=202612082322"></script>
 </body>
 </html>
