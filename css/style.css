@@ -1519,3 +1519,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pth-moon .ps-deco { filter: drop-shadow(0 0 6px rgba(255,226,138,.7)); }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .ps-row .thumb, .ps-home .thumb { width: 56px; height: 60px; flex: none; display: grid; place-items: center; }
+
+/* Block Tower (Toy Shelf game) */
+.sbook.sblock { border-radius: 6px; }
+.sbook.sblock span { font: 800 16px var(--head); color: #fff; text-shadow: 0 1px 0 rgba(107,74,63,.6); }

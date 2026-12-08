@@ -1,18 +1,27 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
 // Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612081305';
-import { BOOKS } from './data.js?v=202612081305';
-import { money, ico, esc, confetti } from './ui.js?v=202612081305';
-import { play } from './audio.js?v=202612081305';
-import { addHelp } from './gamehelp.js?v=202612081305';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612081306';
+import { BOOKS } from './data.js?v=202612081306';
+import { money, ico, esc, confetti } from './ui.js?v=202612081306';
+import { play } from './audio.js?v=202612081306';
+import { addHelp } from './gamehelp.js?v=202612081306';
+const BLOCK_COLORS = ['#ff8fa3', '#ffd36e', '#9fdc8a', '#7cc8f0', '#b49af0', '#ffb36b'];
+
+// Two versions of the game: Book Stack, and Block Tower (unlocked by the Toy Shelf).
+const MODES = {
+  books: { day: 'stackDay', plays: 'stackPlays', best: 'stackBest', title: 'Book Stack', unit: 'books', one: 'book', what: 'book', help: 'stack' },
+  blocks: { day: 'blockDay', plays: 'blockPlays', best: 'blockBest', title: 'Block Tower', unit: 'blocks', one: 'block', what: 'toy block', help: 'stack' },
+};
+let M = MODES.books;
 
 export const REWARDED_PLAYS = 3;
 const BOOK_H = 28;
 
-export function playsLeft() {
+export function playsLeft(mode) {
+  const m = mode ? MODES[mode] : M;
   const g = G.state.games;
-  return g.stackDay === dayKey() ? Math.max(0, REWARDED_PLAYS - g.stackPlays) : REWARDED_PLAYS;
+  return g[m.day] === dayKey() ? Math.max(0, REWARDED_PLAYS - (g[m.plays] || 0)) : REWARDED_PLAYS;
 }
 
 // Bonus for a new best score: a few extra hearts and 25% more coins.
@@ -24,12 +33,14 @@ export function stackReward(score) {
 
 let game = null;
 
-export function openBookStack(onClose) {
+export function openBookStack(onClose, mode = 'books') {
+  M = MODES[mode] || MODES.books;
+  if (G.state.games[M.best] == null) G.state.games[M.best] = 0;
   const wrap = document.createElement('div');
-  wrap.className = 'stack-wrap';
+  wrap.className = 'stack-wrap' + (M.unit === 'blocks' ? ' blocks' : '');
   wrap.innerHTML = `<div class="stack-top"><button class="pill small" id="stackClose">Close</button>
-      <div class="stack-score"><span id="stackScore">0</span><small>books</small></div>
-      <div class="stack-best">Best<br><b id="stackBest">${G.state.games.stackBest}</b></div></div>
+      <div class="stack-score"><span id="stackScore">0</span><small>${M.unit}</small></div>
+      <div class="stack-best">Best<br><b id="stackBest">${G.state.games[M.best]}</b></div></div>
     <div class="stack-field" id="stackField"><div class="stack-pile" id="stackPile"></div><div class="stack-msg" id="stackMsg"></div></div>
     <div class="stack-foot" id="stackFoot"></div>`;
   document.body.appendChild(wrap);
@@ -41,8 +52,8 @@ export function openBookStack(onClose) {
 
 function showIntro(wrap, close) {
   const left = playsLeft();
-  wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>Book Stack</h2>
-    <p>Tap anywhere to drop the sliding book onto the pile. Line it up neatly: any part that hangs over the edge falls off!</p>
+  wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>${M.title}</h2>
+    <p>Tap anywhere to drop the sliding ${M.what} onto the pile. Line it up neatly: any part that hangs over the edge falls off!</p>
     <p class="small">${left ? `${left} of ${REWARDED_PLAYS} daily games left. Beat your best for a bonus!` : `No daily games left. Come back tomorrow!`}</p>
     ${left ? '<button class="pill go big-go" id="stackGo">Start</button>' : '<button class="pill big-go" id="stackGo">Close</button>'}</div>`;
   wrap.querySelector('#stackFoot').textContent = '';
@@ -53,6 +64,13 @@ function bookEl(b, i) {
   const book = BOOKS[i % BOOKS.length];
   const el = document.createElement('div');
   el.className = 'sbook';
+  if (M.unit === 'blocks') {
+    el.className = 'sbook sblock';
+    el.style.background = BLOCK_COLORS[i % BLOCK_COLORS.length];
+    el.style.width = b.w + 'px'; el.style.left = b.x + 'px'; el.style.bottom = i * BOOK_H + 'px';
+    el.innerHTML = `<span>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]}</span>`;
+    return el;
+  }
   el.style.background = book.cover;
   el.style.width = b.w + 'px';
   el.style.left = b.x + 'px';
@@ -65,8 +83,8 @@ function start(wrap, close) {
   if (playsLeft() <= 0) { showIntro(wrap, close); return; }
   // The game counts as soon as it starts, so closing early doesn't give extra tries.
   const g0 = G.state.games;
-  if (g0.stackDay !== dayKey()) { g0.stackDay = dayKey(); g0.stackPlays = 0; }
-  g0.stackPlays += 1;
+  if (g0[M.day] !== dayKey()) { g0[M.day] = dayKey(); g0[M.plays] = 0; }
+  g0[M.plays] += 1;
   save();
   const field = wrap.querySelector('#stackField');
   const pile = wrap.querySelector('#stackPile');
@@ -166,8 +184,8 @@ function finish(wrap, close) {
   const s = G.state;
   const g = s.games;
   const score = game.score;
-  const best = score > g.stackBest && g.stackBest > 0;
-  if (score > g.stackBest) g.stackBest = score;
+  const best = score > g[M.best] && g[M.best] > 0;
+  if (score > g[M.best]) g[M.best] = score;
   let rewardHTML = '';
   if (score > 0) {
     const r = stackReward(score);
@@ -179,10 +197,10 @@ function finish(wrap, close) {
   }
   save();
   changed('money');
-  wrap.querySelector('#stackBest').textContent = g.stackBest;
+  wrap.querySelector('#stackBest').textContent = g[M.best];
   setTimeout(() => {
     if (!wrap.isConnected) return;
-    wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>${score} ${score === 1 ? 'book' : 'books'}!</h2>
+    wrap.querySelector('#stackMsg').innerHTML = `<div class="stack-card"><h2>${score} ${score === 1 ? M.one : M.unit}!</h2>
       ${best && score > 0 ? '<p><b>New best!</b></p>' : ''}${rewardHTML}
       <p class="small">${playsLeft() ? `${playsLeft()} daily ${playsLeft() === 1 ? 'game' : 'games'} left.` : 'That was your last daily game. Come back tomorrow!'}</p>
       <div class="btns"><button class="pill" id="stackDone">Close</button>${playsLeft() ? '<button class="pill go" id="stackAgain">Play again</button>' : ''}</div></div>`;

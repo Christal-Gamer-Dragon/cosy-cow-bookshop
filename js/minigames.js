@@ -1,17 +1,17 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612081305';
-import { COWS, SHELVES, FURNITURE } from './data.js?v=202612081305';
-import { cowSVG, furnitureSVG } from './art.js?v=202612081305';
-import { heart } from './cowstyles.js?v=202612081305';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612081305';
-import { play } from './audio.js?v=202612081305';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612081305';
-import { addHelp } from './gamehelp.js?v=202612081305';
-import { CAFE_MILESTONES } from './cafeprizes.js?v=202612081305';
-import { PROP_ICON } from './shopprops.js?v=202612081305';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612081305';
-import { openRoomDesigner, designCap } from './designer.js?v=202612081305';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612081306';
+import { COWS, SHELVES, FURNITURE } from './data.js?v=202612081306';
+import { cowSVG, furnitureSVG } from './art.js?v=202612081306';
+import { heart } from './cowstyles.js?v=202612081306';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612081306';
+import { play } from './audio.js?v=202612081306';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612081306';
+import { addHelp } from './gamehelp.js?v=202612081306';
+import { CAFE_MILESTONES } from './cafeprizes.js?v=202612081306';
+import { PROP_ICON } from './shopprops.js?v=202612081306';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612081306';
+import { openRoomDesigner, designCap } from './designer.js?v=202612081306';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -27,7 +27,7 @@ export function playsLeftFor(key) {
 }
 
 export function totalPlaysLeft() {
-  return stackPlaysLeft() + playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee') + playsLeftFor('design');
+  return stackPlaysLeft('books') + playsLeftFor('gift') + playsLeftFor('match') + playsLeftFor('coffee') + playsLeftFor('design');
 }
 
 // score is about 10 to 25 for a good game.
@@ -100,7 +100,7 @@ export function card(api, html, onGo, goLabel = 'Start') {
 }
 
 export function playsLine(key) {
-  const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
+  const left = key === 'stack' ? stackPlaysLeft('books') : playsLeftFor(key);
   return left ? `${left} of ${capFor(key)} daily games left.` : 'No daily games left. Come back tomorrow!';
 }
 
@@ -1309,7 +1309,7 @@ export function openCoffeeRush(onClose) {
 // ---------- the games menu ----------
 export function openGames(onClose) {
   const row = (key, title, what, art, best, bestLabel = 'Best') => {
-    const left = key === 'stack' ? stackPlaysLeft() : playsLeftFor(key);
+    const left = key === 'stack' ? stackPlaysLeft('books') : key === 'blocks' ? stackPlaysLeft('blocks') : playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
       <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
       <span class="game-left ${left ? '' : 'none'}">${left ? `${left} daily ${left === 1 ? 'game' : 'games'} left` : 'Come back tomorrow'}</span></button>`;
@@ -1318,6 +1318,7 @@ export function openGames(onClose) {
   const m = openModal(`<h2>Games corner</h2><p class="hint">Every game gives hearts and coins. You get ${REWARDED_PLAYS} daily games of each (Cake Match gets ${capFor('match')}, and higher levels pay more).</p>
     <div class="game-list">
       ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
+      ${G.state.toyShelf ? row('blocks', 'Block Tower', 'Stack toy blocks as high as you can.', `<svg viewBox="0 0 24 24"><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#7cc8f0" stroke="${OUT}" stroke-width="1.4"/><rect x="12" y="13" width="8" height="8" rx="1.5" fill="#ff8fa3" stroke="${OUT}" stroke-width="1.4"/><rect x="7.5" y="4" width="8" height="8" rx="1.5" fill="#ffd36e" stroke="${OUT}" stroke-width="1.4"/></svg>`, g.blockBest) : ''}
       ${row('gift', 'Gift Wrap', 'Solve a riddle, then pack and wrap the perfect gift.', boxSVG(5, null, PAPERS[0], BOWS[0]), (g.wrap && g.wrap.level) || 1, 'Level')}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
       ${row('coffee', 'Coffee Rush', 'Run a little café, day by day.', cupSVG(['espresso', 'milk'], 'heart'), (g.cafe && g.cafe.day) || 1, 'Day')}
@@ -1330,6 +1331,7 @@ export function openGames(onClose) {
       closeModal();
       const k = b.dataset.game;
       if (k === 'stack') openBookStack(onClose);
+      else if (k === 'blocks') openBookStack(onClose, 'blocks');
       else if (k === 'gift') openGiftWrap(onClose);
       else if (k === 'match') openCakeMatch(onClose);
       else if (k === 'design') openRoomDesigner(onClose);

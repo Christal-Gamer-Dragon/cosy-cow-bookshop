@@ -4,15 +4,15 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081305';
-import { COWS } from './data.js?v=202612081305';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081305';
-import { PETS, petSVG } from './pets.js?v=202612081305';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081305';
-import { cowSVG } from './art.js?v=202612081305';
-import { kennelSVG, PAW } from './petshopart.js?v=202612081305';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081305';
-import { play } from './audio.js?v=202612081305';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081306';
+import { COWS } from './data.js?v=202612081306';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081306';
+import { PETS, petSVG } from './pets.js?v=202612081306';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081306';
+import { cowSVG } from './art.js?v=202612081306';
+import { kennelSVG, PAW } from './petshopart.js?v=202612081306';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081306';
+import { play } from './audio.js?v=202612081306';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
