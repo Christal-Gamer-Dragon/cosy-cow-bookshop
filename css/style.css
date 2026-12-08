@@ -454,6 +454,69 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .apt-tabs { padding-top: 10px; }
 .tab.active, .apt-tabs .tab.active { background: var(--card); }
 .patio-panel { margin-top: 10px; border-radius: 18px 18px 0 0; }
+/* Seasons, weather and the greenhouse on the patio */
+.patio-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.patio.sea-winter .patio-grass { background: radial-gradient(rgba(255,255,255,.7) 2px, transparent 3px) 0 0 / 18px 18px, linear-gradient(#cfe8c4, #b4dba3); }
+.patio.sea-fall .patio-grass { background: radial-gradient(rgba(246,166,78,.55) 2.5px, transparent 3.5px) 0 0 / 26px 26px, linear-gradient(#b8d98a, #9fcb74); }
+.patio.sea-spring .patio-grass { background: radial-gradient(rgba(255,199,220,.8) 2px, transparent 3px) 0 0 / 24px 24px, linear-gradient(#a8dc8c, #8fcf74); }
+.patio.wx-rainy .patio-sky { background: linear-gradient(#a9bfd3, #dbe6ef); }
+.patio.wx-rainy .patio-sky::after { opacity: .15; }
+.patio.wx-rainy.sea-winter .patio-sky { background: linear-gradient(#c9d6e6, #f1f5fa); }
+.patio-frost { position: absolute; left: 0; right: 0; top: 17%; height: 6px; background: repeating-radial-gradient(circle at 6px 3px, #fff 0 4px, transparent 4.5px 12px); opacity: .95; }
+.patio-greenhouse { position: absolute; right: 2%; top: 6%; width: 24%; max-width: 120px; filter: drop-shadow(0 2px 0 rgba(107,74,63,.2)); }
+.patio-greenhouse svg { width: 100%; display: block; }
+.patio-rain i { position: absolute; top: -10%; width: 2px; height: 14px; border-radius: 2px; background: rgba(110, 160, 210, .75); animation: ptRain .9s linear infinite; }
+@keyframes ptRain { from { transform: translate(0, 0); } to { transform: translate(-30px, 460px); } }
+.patio-snow i { position: absolute; top: -6px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(107,74,63,.3); animation: ptSnow linear infinite; }
+@keyframes ptSnow { from { transform: translate(0, 0); } to { transform: translate(20px, 440px); } }
+.patio-bees i { position: absolute; font-style: normal; font-size: 15px; animation: ptBee 6s ease-in-out infinite; }
+@keyframes ptBee { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 25% { transform: translate(26px, -14px) rotate(8deg); } 50% { transform: translate(44px, 4px) scaleX(-1); } 75% { transform: translate(16px, 12px) scaleX(-1) rotate(6deg); } }
+.patio-wind i { position: absolute; left: -8%; font-style: normal; font-size: 15px; animation: ptWind 6s linear infinite; }
+@keyframes ptWind { from { transform: translate(0, 0) rotate(0); } 50% { transform: translate(55vw, -20px) rotate(180deg); } to { transform: translate(110vw, 10px) rotate(360deg); } }
+.season-line { display: flex; gap: 8px; align-items: center; background: #fff3ea; border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px; margin: 8px 0 4px; font: 600 13px/1.3 var(--body); }
+.season-line.sea-winter { background: #eef5ff; } .season-line.sea-spring { background: #ffeef4; } .season-line.sea-summer { background: #fff8d9; }
+.season-ico { font-size: 26px; }
+.garden-btns { flex-wrap: wrap; }
+.gh-toggle { position: absolute; right: 8px; top: 8px; z-index: 20; min-height: 36px; padding: 4px 10px; border: 2.5px solid var(--line); border-radius: 14px; background: rgba(232,250,255,.95); font: 600 13px var(--body); color: var(--ink); }
+.gh-ready { font: 800 13px var(--head); color: #ff5c8a; font-style: normal; }
+.patio.gh-view .patio-fence, .patio.gh-view .patio-fx, .patio.gh-view .patio-sky::after { display: none; }
+.patio.gh-view .patio-sky { inset: 0 0 30% 0; background: linear-gradient(#cdeefe, #effaff); }
+.patio.gh-view .patio-grass { inset: 70% 0 0 0; background: repeating-linear-gradient(90deg, rgba(107,74,63,.18) 0 2px, transparent 2px 60px), linear-gradient(#d9a06c, #c0844f); }
+.gh-interior { position: absolute; inset: 0 0 30% 0; display: none; pointer-events: none; }
+.gh-interior svg { width: 100%; height: 100%; display: block; }
+.patio.gh-view .gh-interior { display: block; }
+/* Flower Shop: out of season, bouquet orders, seed swap */
+#fsTabs .tab { font-size: 12px; padding-left: 1px; padding-right: 1px; }
+.tab-n { display: inline-block; min-width: 16px; font: 800 10px/16px var(--body); font-style: normal; background: #ff8fb1; color: #fff; border-radius: 8px; padding: 0 3px; vertical-align: 1px; }
+.fs-slot .fs-oos { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font: 700 8.5px/1.1 var(--body); background: #eef5ff; border: 1.5px solid var(--line); border-radius: 6px; padding: 1px 3px; white-space: nowrap; }
+.fs-slot.full .fs-flower:has(+ .fs-oos) { filter: grayscale(.5); }
+.cat.oos small { color: #8a6f8f; }
+.ord-card { background: #fff; border: 2.5px solid var(--line); border-radius: 16px; padding: 8px 10px; margin: 8px 0; }
+.ord-head { display: flex; gap: 8px; align-items: center; font: 600 13px/1.3 var(--body); }
+.ord-head .thumb { width: 44px; flex: none; }
+.ord-head .thumb svg { width: 100%; display: block; }
+.ord-head.ord-week { display: block; background: linear-gradient(90deg, #ffe1ec, #fff3d6); margin: -8px -10px 4px; padding: 8px 10px; border-radius: 13px 13px 0 0; }
+.ord-ribbon { display: block; font: 800 12px var(--head); color: #e06b99; }
+.ord-head.ord-week b, .ord-head.ord-week small { display: block; }
+.ord-items { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.ord-item { display: flex; flex-direction: column; align-items: center; width: 74px; font: 600 11px/1.15 var(--body); text-align: center; }
+.ord-item svg { width: 40px; height: 42px; display: block; }
+.ord-item .req-dot { width: 30px; height: 30px; margin: 6px auto; }
+.ord-sea { font-size: 28px; line-height: 42px; }
+.ord-plus { font: 800 16px var(--head); color: #e06b99; }
+.ord-foot { display: flex; align-items: center; gap: 8px; border-top: 2px dashed #f3d6e0; padding-top: 6px; font: 600 12px var(--body); }
+.ord-prev { width: 46px; flex: none; }
+.ord-prev svg { width: 100%; display: block; }
+.ord-need { display: block; font-size: 26px; text-align: center; }
+.ord-btns { display: flex; flex-direction: column; gap: 4px; }
+.ord-btns .buy { min-width: 86px; }
+.swap-row.done { opacity: .6; }
+#fsPanel .row > .thumb { width: 52px; height: 52px; flex: none; display: grid; place-items: center; }
+#fsPanel .row > .thumb svg { width: 100%; height: 100%; }
+.swap-deal { margin: 2px 0; }
+.swap-deal { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.swap-thing { display: inline-flex; align-items: center; gap: 2px; }
+.swap-thing svg { width: 26px; height: 28px; }
 .stack-prop { position: absolute; right: 2%; bottom: 3%; width: 17%; z-index: 145; background: none; border: 0; padding: 0; text-align: center; }
 .stack-prop .stack-art svg { width: 70%; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 2px 0 rgba(107,74,63,.25)); }
 .stack-prop .stack-label { display: inline-block; font: 800 10.5px var(--head); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 1px 6px; white-space: nowrap; margin-top: -2px; }

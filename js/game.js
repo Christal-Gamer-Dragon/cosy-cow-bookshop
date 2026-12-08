@@ -1,12 +1,12 @@
 // The live game: current state plus the actions that change it.
-import * as E from './economy.js?v=202612081839';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081839';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081839';
-import { saveNow, safetyBackup } from './save.js?v=202612081839';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, bookSeen } from './garden.js?v=202612081839';
-import { toast, confetti, money } from './ui.js?v=202612081839';
-import { play } from './audio.js?v=202612081839';
-import { floralOpen } from './floral.js?v=202612081839';
+import * as E from './economy.js?v=202612081848';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612081848';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612081848';
+import { saveNow, safetyBackup } from './save.js?v=202612081848';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots } from './garden.js?v=202612081848';
+import { toast, confetti, money } from './ui.js?v=202612081848';
+import { play } from './audio.js?v=202612081848';
+import { floralOpen } from './floral.js?v=202612081848';
 
 export const G = {
   state: null,
@@ -388,7 +388,7 @@ export function buyPot(i, potId) {
   const p = G.state.patio;
   const pot = POTS.find((x) => x.id === potId);
   if (pot && pot.book && !G.state.garden.book.all) return false;
-  if (!pot || i >= p.unlocked || (p.slots[i] && p.slots[i].pot) || !spend(pot.price)) return false;
+  if (!pot || !slotOpen(G.state, i) || (p.slots[i] && p.slots[i].pot) || !spend(pot.price)) return false;
   p.slots[i] = { pot: potId, seed: null, planted: 0, watered: false };
   play('coin');
   addReview(E.REVIEW.decor);
@@ -400,9 +400,9 @@ export function plantSeed(i, seedId) {
   const slot = G.state.patio.slots[i];
   const seed = SEEDS.find((x) => x.id === seedId);
   const free = (G.state.garden.seeds || {})[seedId] > 0;
-  if (!seed || !slot || slot.seed || !seedUnlocked(G.state, seed) || (!free && !spend(seed.price))) return false;
+  if (!seed || seed.mutant || !slot || slot.seed || !seedUnlocked(G.state, seed) || !seasonOK(G.state, seed) || (!free && !spend(seed.price))) return false;
   if (free) G.state.garden.seeds[seedId] -= 1;
-  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, tended: 0, rain: weatherToday() === 'rainy', gs: 1 - 0.08 * gardenLvl(G.state, 'sunny') });
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) });
   play('pat');
   save(); changed('patio');
   return true;
@@ -456,6 +456,9 @@ export function settleMutations() {
     if (!slot || !slot.seed || slot.rolled || growth(slot) < 1) return;
     const m = mutationChance(s, i);
     slot.rolled = true;
+    // A partner flower next door may turn it a rare colour; otherwise the usual Rainbow or Ruby roll.
+    const col = colourChance(s, i);
+    if (col && Math.random() < col.chance) { slot.mut = col.id; s.garden.colours = (s.garden.colours || 0) + 1; out.push({ i, id: col.id, colour: true }); return; }
     if (Math.random() < m.chance) { slot.mut = Math.random() < m.ruby ? 'ruby' : 'rainbow'; s.garden.mutations = (s.garden.mutations || 0) + 1; out.push({ i, id: slot.mut }); }
   });
   if (out.length) save();
@@ -494,6 +497,21 @@ export function harvest(i) {
   play('yay'); confetti(bonus || mut ? 70 : 25);
   save(); changed('patio'); changed('hearts');
   return { n, id, bonus, mut, sun, book };
+}
+
+// Rainy (or snowy) days water every growing plant that has not been watered yet.
+export function rainWater(now = Date.now()) {
+  if (weatherToday(now) !== 'rainy') return 0;
+  let n = 0;
+  for (const slot of G.state.patio.slots) {
+    if (!slot || !slot.seed || slot.watered || growth(slot, now) >= 1) continue;
+    const g = growth(slot, now);
+    slot.watered = true; slot.rainWatered = true;
+    slot.planted = now - g * growMs(slot);
+    n += 1;
+  }
+  if (n) { G.state.garden.rainWaters = (G.state.garden.rainWaters || 0) + n; save(); changed('patio'); }
+  return n;
 }
 
 // Tap a growing plant: it jumps ahead a little, then needs a rest before the next tend.
@@ -551,7 +569,7 @@ export function checkBook(s) {
     const list = SEEDS.filter((x) => x.rarity === r);
     if (list.length && list.every((x) => bookSeen(s, x.id))) { b[r] = Date.now(); s.hearts += 20; s.garden.packets.mystery = (s.garden.packets.mystery || 0) + 1; out.push(`${name} page complete! +20 hearts and a Mystery seed packet`); }
   }
-  if (!b.all && BOOK_SECTIONS.every(([r]) => b[r])) { b.all = Date.now(); s.hearts += 100; s.garden.packets.dust = (s.garden.packets.dust || 0) + 3; out.push("The whole book is complete! +100 hearts, 3 Pollen-dusted packets and the Golden collector's pot"); }
+  if (!b.all && BOOK_CORE.every((r) => b[r])) { b.all = Date.now(); s.hearts += 100; s.garden.packets.dust = (s.garden.packets.dust || 0) + 3; out.push("The whole book is complete! +100 hearts, 3 Pollen-dusted packets and the Golden collector's pot"); }
   return out;
 }
 
@@ -561,6 +579,7 @@ export function buyGardenUp(id) {
   const l = gardenLvl(s, id);
   if (!u || l >= u.max || !spend(upCost(u, l))) return false;
   s.garden.up[id] = l + 1;
+  ensureGhSlots(s);
   play('yay');
   save(); changed('patio'); changed('money');
   return true;

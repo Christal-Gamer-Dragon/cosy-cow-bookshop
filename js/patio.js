@@ -1,10 +1,13 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, changed, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap } from './game.js?v=202612081839';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS } from './garden.js?v=202612081839';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612081839';
+import { G, changed, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612081848';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612081848';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612081848';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
+// Inside the Glass greenhouse: four pots on the potting bench (slots 8 to 11).
+const GH_POS = [[18, 90], [39, 90], [61, 90], [82, 90]];
+let ghView = false;
 let sel = 0; let repotOpen = false;
 let lastSig = '';
 
@@ -17,21 +20,37 @@ function fenceSVG() {
 // Show the chance for the selected plant, so upgrades and neighbours are easy to see.
 function mutLine(s, i) {
   const m = mutationChance(s, i);
-  return `${ico('star')} Cross-pollination chance: <b>${(m.chance * 100).toFixed(1)}%</b>${m.chance < m.full ? ` (${(m.full * 100).toFixed(1)}% for 8h+ flowers)` : ''} &middot; ${m.neighbours} mixed neighbour${m.neighbours === 1 ? '' : 's'} &middot; Ruby odds ${Math.round(m.ruby * 100)}%`;
+  const slot = s.patio.slots[i]; const col = colourChance(s, i);
+  const recipe = COLOURS.find((c) => c.base === (slot && slot.seed));
+  const cl = col ? `<br>🎨 Rare colour chance: <b>${Math.round(col.chance * 100)}%</b> (${bookSeen(s, col.id) ? esc(COLOURS.find((c) => c.id === col.id).name) : 'a colour you have not found yet'}!)`
+    : recipe ? `<br>🎨 Grow it next to ${esc(recipe.hint)} for a chance at a rare colour.` : '';
+  return `${ico('star')} Cross-pollination chance: <b>${(m.chance * 100).toFixed(1)}%</b>${m.chance < m.full ? ` (${(m.full * 100).toFixed(1)}% for 8h+ flowers)` : ''} &middot; ${m.neighbours} mixed neighbour${m.neighbours === 1 ? '' : 's'} &middot; Ruby odds ${Math.round(m.ruby * 100)}%${cl}`;
 }
 
 export function renderPatio() {
-  const w = WEATHER[weatherToday()];
+  const w = gardenWeather();
+  const rained = rainWater();
+  if (rained) toast(`${w.icon} ${w.sea === 'winter' ? 'The melting snow' : 'The rain'} watered ${rained} plant${rained === 1 ? '' : 's'} for you!`, 3200);
   $('#patioWeather').innerHTML = `${w.icon} <b>${w.name}</b>${(G.state.garden.critterUntil || 0) > Date.now() ? ' · 🐝 +1%' : ''}`;
   $('#patioWeather').title = w.what;
-  for (const m of settleMutations()) toast(`Sparkle! A pot cross-pollinated into a <b>${m.id === 'ruby' ? 'Ruby Gem Flower' : 'Rainbow Flower'}</b>!`, 4000);
+  for (const m of settleMutations()) toast(m.colour ? `🎨 A rare colour! A pot bloomed into <b>${esc(SEEDS.find((x) => x.id === m.id).name)}</b>!` : `Sparkle! A pot cross-pollinated into a <b>${m.id === 'ruby' ? 'Ruby Gem Flower' : 'Rainbow Flower'}</b>!`, 4000);
   const p = G.state.patio;
   $('#patio .patio-fence').innerHTML ||= fenceSVG();
+  ensureGhSlots(G.state);
+  const hasGh = gardenLvl(G.state, 'glass') >= 1;
+  if (!hasGh) ghView = false;
+  $('#patio').classList.toggle('gh-view', ghView);
+  let tg = $('#patio').querySelector('.gh-toggle');
+  if (hasGh && !tg) { tg = document.createElement('button'); tg.className = 'gh-toggle'; $('#patio').appendChild(tg);
+    tg.onclick = () => { ghView = !ghView; sel = ghView ? GH_FIRST : 0; repotOpen = false; renderPatio(); renderPatioPanel(); }; }
+  if (tg) tg.innerHTML = ghView ? '🌼 <b>Patio</b>' : `🏡 <b>Greenhouse</b>${p.slots.slice(GH_FIRST).some((x) => x && x.seed && growth(x) >= 1) ? ' <i class="gh-ready">!</i>' : ''}`;
+  if (hasGh && !$('#patio').querySelector('.gh-interior')) { const gi = document.createElement('div'); gi.className = 'gh-interior'; gi.setAttribute('aria-hidden', 'true'); gi.innerHTML = GH_INSIDE; $('#patio').insertBefore(gi, $('#patioSlots')); }
+  renderPatioFx(w);
   let html = '';
-  POS.forEach(([x, y], i) => {
+  (ghView ? GH_POS.map((xy, k) => [xy, GH_FIRST + k]) : POS.map((xy, i) => [xy, i])).forEach(([[x, y], i]) => {
     const slot = p.slots[i];
     const g = growth(slot);
-    const locked = i >= p.unlocked;
+    const locked = !slotOpen(G.state, i);
     const ready = slot && slot.seed && g >= 1;
     html += `<button class="pslot ${i === sel ? 'sel' : ''} ${locked ? 'locked' : ''} ${ready ? 'ready' : ''} ${ready && slot.mut ? 'mut mut-' + slot.mut : ''}" data-slot="${i}" style="left:${x}%;top:${y}%">
       ${slotSVG(locked ? null : slot, g)}${locked ? `<span class="lockt">${i === p.unlocked ? money(SLOT_COSTS[i]) : 'Locked'}</span>` : ''}${ready ? '<span class="sparkle">!</span>' : ''}</button>`;
@@ -48,11 +67,12 @@ export function renderPatioPanel() {
   const s = G.state;
   const p = s.patio;
   const slot = p.slots[sel];
-  const n = sel + 1;
+  const n = sel >= GH_FIRST ? `G${sel - GH_FIRST + 1}` : sel + 1;
   const total = Object.values(s.garden.inv).reduce((a, b) => a + b, 0);
-  let html = `<div class="btns garden-btns"><button class="pill" data-inv="1">${ico('flower')} Flower Inventory (${total})</button><button class="pill" data-gups="1">${ico('star')} Garden upgrades</button></div>
+  let html = `<div class="btns garden-btns"><button class="pill" data-inv="1">${ico('flower')} Flower Inventory (${total})</button><button class="pill" data-gups="1">${ico('star')} Garden upgrades</button><button class="pill" data-colours="1">🎨 Rare colours</button></div>
+    ${seasonLine(s)}
     <p class="hint">Tap a spot on the patio. Flowers grow in real time, even when the game is closed. Tap a bloom to harvest it into your Flower Inventory.</p>`;
-  if (sel >= p.unlocked) {
+  if (!slotOpen(s, sel)) {
     html += sel === p.unlocked
       ? `<div class="row"><div class="grow"><div class="name">Spot ${n}</div><div class="sub">Clear this spot for more pots.</div></div>
          <button class="buy pink" data-unlockslot="${sel}" data-cost="${SLOT_COSTS[sel]}" ${s.money < SLOT_COSTS[sel] ? 'disabled' : ''}>Open ${money(SLOT_COSTS[sel])}</button></div>`
@@ -62,7 +82,8 @@ export function renderPatioPanel() {
   } else if (!slot.seed) {
     html += packetRows(s, 'mystery');
     const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
-    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.filter((sd) => !sd.mutant).map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || (s.money < sd.price && !(s.garden.seeds[sd.id] > 0)) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${s.garden.seeds[sd.id] > 0 ? `Free x${s.garden.seeds[sd.id]}` : money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>`;
+    html += `<div class="swatch-head">Plant something in spot ${n}</div><div class="cat-grid">${SEEDS.filter((sd) => !sd.mutant && !sd.season).map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || (s.money < sd.price && !(s.garden.seeds[sd.id] > 0)) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${s.garden.seeds[sd.id] > 0 ? `Free x${s.garden.seeds[sd.id]}` : money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>`;
+    html += seasonalSeeds(s, gs);
   } else {
     const seed = SEEDS.find((x) => x.id === slot.seed);
     const g = growth(slot);
@@ -70,8 +91,8 @@ export function renderPatioPanel() {
       html += `<div class="row"><div class="grow"><div class="name">${esc(seed.name)}</div>
         <div class="growbar"><div style="width:${Math.round(g * 100)}%"></div></div>
         <div class="sub" id="growLeft">Blooms in ${duration(timeLeft(slot))}</div></div>
-        <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.watered ? 'Watered' : 'Water'}</button></div>
-        <p class="hint">Watering once makes it grow 25% faster.</p>
+        <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.rainWatered ? (gardenWeather().sea === 'winter' ? 'Snow-watered' : 'Rain-watered') : slot.watered ? 'Watered' : 'Water'}</button></div>
+        <p class="hint">Watering once makes it grow 25% faster. On rainy days the rain waters everything for you.</p>
         <div class="row"><div class="grow"><div class="name">💧 Tend</div><div class="sub">Tap the plant on the patio for +${Math.round(tendBoost(s) * 100)}% growth. ${canTend(s, slot) ? '<b>Ready!</b>' : `Rested again in ${duration((slot.tended + tendCooldownMs(s) - Date.now()) / 1000)}`}</div></div>
           <button class="buy pink" data-tend="${sel}" ${canTend(s, slot) ? '' : 'disabled'}>Tend</button></div>
         <div class="mut-line">${mutLine(s, sel)}</div>${packetRows(s, 'dust', slot)}
@@ -124,10 +145,11 @@ function critterTick() {
   if (document.querySelector('#patio .critter')) return;
   critterIn -= 1;
   if (critterIn > 0) return;
-  critterIn = (180 + Math.random() * 180) / (1 + 0.2 * gardenLvl(G.state, 'border'));
+  const sunny = weatherToday() === 'sunny';
+  critterIn = (180 + Math.random() * 180) / (1 + 0.2 * gardenLvl(G.state, 'border')) / (sunny ? 2 : 1);
   critterArrives();
   const b = document.createElement('button');
-  const bee = Math.random() < 0.5;
+  const bee = Math.random() < (sunny ? 0.8 : 0.5);
   b.className = 'critter ' + (bee ? 'bee' : 'fly');
   b.setAttribute('aria-label', bee ? 'A bee! Tap it' : 'A butterfly! Tap it');
   b.textContent = bee ? '🐝' : '🦋';
@@ -175,7 +197,7 @@ function openGardenUps() {
 }
 
 export function bindPatio() {
-  $('#patioWeather').addEventListener('click', () => { const w = WEATHER[weatherToday()]; toast(`${w.icon} <b>${w.name} today:</b> ${esc(w.what)}.`, 4000); });
+  $('#patioWeather').addEventListener('click', () => { const w = gardenWeather(); toast(`${w.icon} <b>${w.name} today:</b> ${esc(w.what)}.`, 4500); });
   $('#patioSlots').addEventListener('click', (e) => {
     const b = e.target.closest('[data-slot]');
     if (!b) return;
@@ -191,6 +213,7 @@ export function bindPatio() {
     const d = b.dataset;
     if (d.inv) { openFlowerInventory(); return; }
     if (d.gups) { openGardenUps(); return; }
+    if (d.colours) { openColours(); return; }
     if (d.unlockslot) unlockSlot(+d.unlockslot);
     else if (d.pot) buyPot(sel, d.pot);
     else if (d.repotopen) { repotOpen = !repotOpen; changed('patio'); }
@@ -206,4 +229,62 @@ export function bindPatio() {
     else if (d.harvest) doHarvest(+d.harvest);
     renderPatio(); renderPatioPanel();
   });
+}
+
+// ---------- seasons, weather and the greenhouse on the patio ----------
+function seasonLine(s) {
+  const sea = seasonNow(); const S = SEASONS[sea]; const nx = SEASONS[nextSeason(sea)];
+  const now = SEEDS.filter((x) => x.season === sea && !x.mutant).map((x) => esc(x.name)).join(' and ');
+  return `<div class="season-line sea-${sea}"><span class="season-ico">${S.icon}</span><div><b>${S.name} seeds are in:</b> ${now}. In season they sell for +20%.<br><small>${nx.icon} ${nx.name} seeds arrive in ${nx.from}.${gardenLvl(s, 'glass') ? ' Your Glass greenhouse grows every season all year.' : ' A Glass greenhouse (Garden upgrades) grows them all year.'}</small></div></div>`;
+}
+
+function seasonalSeeds(s, gs) {
+  const sea = seasonNow();
+  const order = ['spring', 'summer', 'fall', 'winter'];
+  const list = SEEDS.filter((sd) => sd.season && !sd.mutant).sort((a, b) => (a.season === sea ? -1 : 0) - (b.season === sea ? -1 : 0) || order.indexOf(a.season) - order.indexOf(b.season));
+  return `<div class="swatch-head">Seasonal seeds <small>${SEASONS[sea].icon} ${SEASONS[sea].name} now</small></div><div class="cat-grid">${list.map((sd) => { const open = seasonOK(s, sd); const free = s.garden.seeds[sd.id] > 0; const S = SEASONS[sd.season];
+    return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${free ? 0 : sd.price}"` : ''} ${!open || (s.money < sd.price && !free) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}<i class="rar-tag" style="background:${RARITY.seasonal}">${S.icon} ${S.name.toLowerCase()}</i>${esc(sd.name)}<br>${open ? `<b>${free ? `Free x${s.garden.seeds[sd.id]}` : money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}${sd.season !== sea ? '<br><small>🏡 Greenhouse</small>' : ''}` : `<small>Back in ${S.name.toLowerCase()} (from ${S.from})${free ? ` &middot; x${s.garden.seeds[sd.id]} saved` : ''}</small>`}</button>`; }).join('')}</div>`;
+}
+
+const GREENHOUSE = `<svg viewBox="0 0 120 90"><path d="M6 88 V40 L60 8 L114 40 V88Z" fill="rgba(220,245,255,.6)" stroke="#6b4a3f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M6 40 H114 M33 24 V88 M60 8 V88 M87 24 V88 M6 64 H114" stroke="#fff" stroke-width="3"/><path d="M6 40 H114 M60 8 V88" stroke="#6b4a3f" stroke-width="1.4" opacity=".5"/>
+  <path d="M46 88 V60 H74 V88" fill="rgba(190,235,250,.7)" stroke="#6b4a3f" stroke-width="2.4"/><circle cx="69" cy="75" r="1.8" fill="#6b4a3f"/>
+  <path d="M14 86 q4 -14 8 0 M22 86 q3 -10 6 0 M92 86 q4 -14 8 0 M100 86 q3 -10 6 0" stroke="#6cbf5c" stroke-width="2.4" fill="#8fd16f"/><circle cx="18" cy="74" r="3" fill="#ff8fb1"/><circle cx="96" cy="74" r="3" fill="#e8384f"/><circle cx="104" cy="78" r="2.4" fill="#ffd36e"/>
+  <path d="M16 46 L26 42 M90 44 L102 48" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg>`;
+
+// Inside the greenhouse: glass panes, a shelf of seedlings and hanging pots.
+const GH_INSIDE = `<svg viewBox="0 0 400 200" preserveAspectRatio="none"><g stroke="#fff" stroke-width="5" opacity=".95"><path d="M100 0 V200 M200 0 V200 M300 0 V200 M0 70 H400"/></g><g stroke="#9fc7da" stroke-width="1.5" opacity=".7"><path d="M100 0 V200 M200 0 V200 M300 0 V200 M0 70 H400"/></g>
+  <path d="M30 20 L60 46 M120 14 L140 32 M240 22 L262 42 M330 12 L356 36" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  ${[60, 200, 340].map((x) => `<path d="M${x} 0 V36" stroke="#6b4a3f" stroke-width="2"/><path d="M${x - 16} 36 H${x + 16} L${x + 12} 58 H${x - 12}Z" fill="#e08a5a" stroke="#6b4a3f" stroke-width="2.4" stroke-linejoin="round"/><path d="M${x - 12} 50 q-6 20 -2 34 M${x - 4} 56 q-2 18 2 30 M${x + 8} 52 q8 16 4 32" stroke="#6cbf5c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="${x - 14}" cy="84" r="4" fill="#8fd16f" stroke="#6b4a3f" stroke-width="1.4"/><circle cx="${x + 12}" cy="84" r="4" fill="#8fd16f" stroke="#6b4a3f" stroke-width="1.4"/>`).join('')}
+  <rect x="0" y="150" width="400" height="12" fill="#c98a5a" stroke="#6b4a3f" stroke-width="2.4"/>
+  ${[30, 90, 150, 250, 310, 370].map((x, i) => `<path d="M${x - 11} 136 H${x + 11} L${x + 8} 150 H${x - 8}Z" fill="${i % 2 ? '#f0a070' : '#fff'}" stroke="#6b4a3f" stroke-width="2"/><path d="M${x} 136 V124 M${x} 128 q-7 -6 -10 -2 q4 5 10 2 M${x} 126 q7 -6 10 -2 q-4 5 -10 2" stroke="#6cbf5c" stroke-width="2" fill="#8fd16f"/>`).join('')}</svg>`;
+
+function renderPatioFx(w) {
+  const el = $('#patio'); el.classList.remove('wx-sunny', 'wx-rainy', 'wx-breezy', 'sea-spring', 'sea-summer', 'sea-fall', 'sea-winter');
+  el.classList.add('wx-' + w.id, 'sea-' + w.sea);
+  let fx = el.querySelector('.patio-fx');
+  if (!fx) { fx = document.createElement('div'); fx.className = 'patio-fx'; fx.setAttribute('aria-hidden', 'true'); el.insertBefore(fx, $('#patioSlots')); }
+  const key = w.id + w.sea + gardenLvl(G.state, 'glass');
+  if (fx.dataset.key === key) return;
+  fx.dataset.key = key;
+  let h = gardenLvl(G.state, 'glass') ? `<div class="patio-greenhouse">${GREENHOUSE}</div>` : '';
+  if (w.id === 'rainy' && w.sea === 'winter') h += `<div class="patio-snow">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${((i * 0.7) % 6).toFixed(1)}s;animation-duration:${5 + (i % 4)}s"></i>`).join('')}</div>`;
+  else if (w.id === 'rainy') h += `<div class="patio-rain">${Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 0.13) % 1).toFixed(2)}s"></i>`).join('')}</div>`;
+  if (w.id === 'sunny') h += `<div class="patio-bees">${[[18, 52, 0], [58, 46, 1.6], [80, 58, 3.1]].map(([x, y, d]) => `<i style="left:${x}%;top:${y}%;animation-delay:${d}s">🐝</i>`).join('')}</div>`;
+  if (w.id === 'breezy') h += `<div class="patio-wind">${Array.from({ length: 6 }, (_, i) => `<i style="top:${12 + ((i * 41) % 70)}%;animation-delay:${(i * 0.9) % 5}s">${{ fall: '🍂', spring: '🌸', summer: '🍃', winter: '❄️' }[w.sea]}</i>`).join('')}</div>`;
+  if (w.sea === 'winter') h += '<div class="patio-frost"></div>';
+  fx.innerHTML = h;
+}
+
+// The rare colour book: which pairs make which colours.
+function openColours() {
+  const s = G.state;
+  const found = COLOURS.filter((c) => bookSeen(s, c.id)).length;
+  const nm = (id) => esc(SEEDS.find((x) => x.id === id).name);
+  const cells = COLOURS.map((c) => { const got = bookSeen(s, c.id); const S = c.season && SEASONS[c.season];
+    return `<div class="cat inv-cell ${got ? '' : 'inv-empty'}">${got ? flowerSVG(c.id) : '<b class="inv-q">?</b>'}${S ? `<i class="rar-tag" style="background:${RARITY.seasonal}">${S.icon} ${S.name.toLowerCase()}</i>` : ''}${got ? esc(c.name) : 'Undiscovered'}<br><small>${got ? `${nm(c.base)} + ${nm(c.partner)}` : `${nm(c.base)} next to ${esc(c.hint)}`}</small><small>Worth ${money(c.value)}</small></div>`; }).join('');
+  openModal(`<h2>🎨 Rare colours</h2><p class="hint" style="text-align:center">${found} of ${COLOURS.length} found. When a flower finishes growing with the right partner in the next pot (left, right, above or below), it may bloom in a rare colour. Sunny days, bees, Pollinator mix and the Bee hive all help.</p>
+    <div class="cat-grid inv-grid">${cells}</div><div class="btns"><button class="pill" id="colClose">Close</button></div>`);
+  $('#modal').classList.add('wide');
+  $('#colClose').onclick = closeModal;
 }

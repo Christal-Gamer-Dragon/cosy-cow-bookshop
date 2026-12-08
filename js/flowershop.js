@@ -1,10 +1,10 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081839';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked } from './garden.js?v=202612081839';
-import { cowSVG } from './art.js?v=202612081839';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081839';
-import { play } from './audio.js?v=202612081839';
+import { G, save, changed, earn, addReview, dayKey } from './game.js?v=202612081848';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl } from './garden.js?v=202612081848';
+import { cowSVG } from './art.js?v=202612081848';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081848';
+import { play } from './audio.js?v=202612081848';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -88,6 +88,10 @@ const FRESH_MS = 30 * 60 * 1000;
 export const OFFLINE_CAP = 8 * 3600; // like the churn, time away only counts up to a limit
 
 const seed = (id) => SEEDS.find((x) => x.id === id);
+// Seasonal flowers only sell in their season, unless Glass greenhouse level 2 keeps them fresh all year.
+export const canSell = (s, id) => { const sd = seed(id); return !sd || !sd.season || sd.season === seasonNow() || gardenLvl(s, 'glass') >= 2; };
+const slotSells = (s, sl) => !!sl && partsOf(sl).every((id) => canSell(s, id));
+const backIn = (id) => { const sd = seed(id); return sd && sd.season ? `Sells in ${SEASONS[sd.season].name.toLowerCase()}` : ''; };
 export const slotCount = (s) => 3 + fsLvl(s, 'stands');
 const arrival = (s) => BASE_ARRIVAL * (1 - 0.08 * fsLvl(s, 'mat'));
 
@@ -133,11 +137,11 @@ export function freshness(s, sl, now = Date.now()) {
 // Daily demand: one flower is in season each day (same for everyone, picked from the real date).
 export const SEASON_BONUS = 0.25;
 export function inSeason(day = dayKey()) {
-  const pool = SEEDS.filter((x) => !x.mutant && x.id !== 'riddlebloom' && !x.id.endsWith('-blue'));
+  const pool = SEEDS.filter((x) => !x.mutant && !x.season && x.id !== 'riddlebloom' && !x.id.endsWith('-blue'));
   let h = 7; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return pool[h % pool.length].id;
 }
-export const FLOWER_COLORS = { daisy: ['white', 'yellow'], tulip: ['pink', 'yellow'], lavender: ['purple'], sunflower: ['yellow'], strawberry: ['red', 'white'], rose: ['pink'], peony: ['pink'], blackrose: ['black'], 'blackrose-blue': ['blue'], starlily: ['yellow'], moonbloom: ['white', 'blue'], riddlebloom: ['purple', 'pink'], rainbow: ['pink', 'yellow', 'blue', 'purple', 'red', 'white'], ruby: ['red'] };
+export const FLOWER_COLORS = { daffodil: ['yellow'], cherry: ['pink', 'white'], marigold: ['yellow', 'red'], hibiscus: ['pink', 'red'], aster: ['purple'], mums: ['yellow'], snowdrop: ['white'], poinsettia: ['red'], 'tulip-purple': ['purple'], 'daisy-pink': ['pink'], 'lavender-white': ['white'], 'sunflower-red': ['red'], 'rose-gold': ['yellow'], 'peony-lilac': ['purple'], 'daffodil-pink': ['pink'], 'hibiscus-blue': ['blue'], 'mums-copper': ['red', 'yellow'], 'poinsettia-white': ['white'], daisy: ['white', 'yellow'], tulip: ['pink', 'yellow'], lavender: ['purple'], sunflower: ['yellow'], strawberry: ['red', 'white'], rose: ['pink'], peony: ['pink'], blackrose: ['black'], 'blackrose-blue': ['blue'], starlily: ['yellow'], moonbloom: ['white', 'blue'], riddlebloom: ['purple', 'pink'], rainbow: ['pink', 'yellow', 'blue', 'purple', 'red', 'white'], ruby: ['red'] };
 const REQ_CHANCE = 0.3;
 const REQ_TIP = 0.3;
 const reqMatch = (req, sl) => !!req && !!sl && partsOf(sl).some((id) => (req.kind === 'flower' ? id === req.v : (FLOWER_COLORS[id] || []).includes(req.v)));
@@ -145,7 +149,7 @@ const reqText = (req) => (req.kind === 'flower' ? seed(req.v).name : `something 
 // Some customers ask for a flower or a colour. Usually something you have, so it can be filled.
 function rollRequest(s) {
   if (Math.random() >= REQ_CHANCE) return null;
-  const have = [...s.fshop.slots.filter(Boolean).flatMap(partsOf), ...SEEDS.filter((x) => s.garden.inv[x.id] > 0).map((x) => x.id)];
+  const have = [...s.fshop.slots.filter(Boolean).flatMap(partsOf), ...SEEDS.filter((x) => s.garden.inv[x.id] > 0).map((x) => x.id)].filter((id) => canSell(s, id));
   const id = have.length && Math.random() < 0.7 ? have[Math.floor(Math.random() * have.length)] : SEEDS.filter((x) => !x.mutant && seedUnlocked(s, x))[Math.floor(Math.random() * 8)].id;
   if (Math.random() < 0.5) return { kind: 'flower', v: id };
   const cs = FLOWER_COLORS[id] || ['pink'];
@@ -155,7 +159,7 @@ function rollRequest(s) {
 export const FRIEND_AT = [5, 15, 30, 60, 100];
 export const FRIEND_NAMES = ['New face', 'Friendly', 'Good friend', 'Close friend', 'Dear friend', 'Best friend'];
 export const friendLvl = (s, id) => FRIEND_AT.filter((n) => (s.fshop.met[id] || 0) >= n).length;
-function friendGift(s, kind) {
+export function friendGift(s, kind) {
   const l = friendLvl(s, kind.id); const got = s.fshop.friendGot[kind.id] || 0;
   if (l <= got) return;
   s.fshop.friendGot[kind.id] = l;
@@ -173,7 +177,7 @@ export const petTip = (s) => Math.min(0.05, 0.01 * (((s.pshop && s.pshop.pets) |
 
 export function salePrice(s, slot, kind, now = Date.now(), req = null) {
   const parts = partsOf(slot);
-  let base = parts.reduce((a, id) => a + seed(id).value * (1 + themeBonus(s, id) + (id === inSeason() ? SEASON_BONUS : 0)), 0);
+  let base = parts.reduce((a, id) => a + seed(id).value * (1 + themeBonus(s, id) + (id === inSeason() ? SEASON_BONUS : 0) + (peakNow(id) ? SEASONAL_BONUS : 0)), 0);
   if (isBq(slot)) base *= 1 + (BQ_BONUS[parts.length] || 0);
   const fresh = fsLvl(s, 'mister') && now - slot.t < FRESH_MS ? 0.08 * fsLvl(s, 'mister') : 0;
   const price = base * (1 + 0.06 * fsLvl(s, 'ribbons') + fresh) * freshness(s, slot, now);
@@ -186,6 +190,8 @@ export function salePrice(s, slot, kind, now = Date.now(), req = null) {
 // Which display spot a customer goes for: what she asked for, then a favourite, then anything.
 function chooseSlot(s, kind, req, spots) {
   const sl = s.fshop.slots;
+  spots = spots.filter((k) => slotSells(s, sl[k]));
+  if (!spots.length) return null;
   return spots.find((k) => reqMatch(req, sl[k])) ?? spots.find((k) => partsOf(sl[k]).some((id) => kind.favs.includes(id))) ?? spots[Math.floor(Math.random() * spots.length)];
 }
 
@@ -196,6 +202,7 @@ export function placeFlower(id, at = null) {
   const i = at != null && !f.slots[at] ? at : f.slots.findIndex((x) => !x);
   if (i < 0) return false;
   if (id === 'bouquet') return false;
+  if (typeof id === 'number' ? !f.bqInv[id] || !f.bqInv[id].every((x) => canSell(s, x)) : !canSell(s, id)) return false;
   if (typeof id === 'number') { if (!f.bqInv[id]) return false; f.slots[i] = { id: 'bouquet', parts: f.bqInv.splice(id, 1)[0], t: Date.now() }; }
   else { if (!(s.garden.inv[id] > 0)) return false; s.garden.inv[id] -= 1; f.slots[i] = { id, t: Date.now() }; }
   play('pat');
@@ -218,11 +225,11 @@ function restock(s, i, lastId) {
   if (!lv) return;
   const inv = s.garden.inv;
   const fill = (k, id) => { if (id && inv[id] > 0) { inv[id] -= 1; s.fshop.slots[k] = { id, t: Date.now() }; } };
-  if (i != null && lastId && lastId !== 'bouquet') fill(i, lastId);
+  if (i != null && lastId && lastId !== 'bouquet' && canSell(s, lastId)) fill(i, lastId);
   if (lv >= 2) {
     s.fshop.slots.forEach((x, k) => {
       if (x) return;
-      const best = SEEDS.filter((sd) => inv[sd.id] > 0 && !s.fshop.slots[k]).sort((a, b) => b.value - a.value)[0];
+      const best = SEEDS.filter((sd) => inv[sd.id] > 0 && !s.fshop.slots[k] && canSell(s, sd.id)).sort((a, b) => b.value - a.value)[0];
       if (best) fill(k, best.id);
     });
   }
@@ -309,7 +316,7 @@ export function fshopIdle(dt) {
   let n = 0; let got = 0;
   while (f.acc >= every) {
     f.acc -= every;
-    const filled = f.slots.map((x, k) => (x ? k : -1)).filter((k) => k >= 0);
+    const filled = f.slots.map((x, k) => (slotSells(s, x) ? k : -1)).filter((k) => k >= 0);
     if (!filled.length || tillFull(s)) { f.acc = 0; break; }
     const kind = FLOWER_COWS[Math.floor(Math.random() * FLOWER_COWS.length)];
     const req = rollRequest(s);
@@ -355,13 +362,15 @@ export function renderFlowerRoom() {
   const now = Date.now();
   $('#fsSlots').innerHTML = f.slots.map((sl, i) => { const fr = sl ? freshness(s, sl, now) : 1;
     return `<button class="fs-slot ${sl ? 'full' : ''} ${fr < 0.9 ? 'wilt2' : fr < 0.96 ? 'wilt1' : ''}" data-fslot="${i}" style="left:${slotX(i, n)}%;top:${SLOT_Y}%" aria-label="${sl ? `${esc(slotName(sl))}, ${Math.round(fr * 100)}% fresh, tap to take back` : 'Empty display spot, tap to place a flower'}">
-    ${sl ? `<span class="fs-flower">${slotArt(sl)}</span>` : '<span class="fs-empty">Place a flower here</span>'}${vaseSVG(th.id)}</button>`; }).join('') + clueDecoHTML(s);
-  const sd = seed(inSeason());
-  $('#fsSeason').innerHTML = `In season: <b>${esc(sd.name)}</b> +${Math.round(SEASON_BONUS * 100)}%`;
+    ${sl ? `<span class="fs-flower">${slotArt(sl)}</span>${slotSells(s, sl) ? '' : '<span class="fs-oos">Out of season</span>'}` : '<span class="fs-empty">Place a flower here</span>'}${vaseSVG(th.id)}</button>`; }).join('') + clueDecoHTML(s);
+  const sd = seed(inSeason()); const S = SEASONS[seasonNow()];
+  $('#fsSeason').innerHTML = `${S.icon} ${S.name} &middot; Today's pick: <b>${esc(sd.name)}</b> +${Math.round(SEASON_BONUS * 100)}%`;
   const cap = tillCap(s);
   $('#fsReg').innerHTML = fsLvl(s, 'cashier') ? `<span class="reg-art">🐮💰</span><small>Auto</small>` : `<span class="reg-art">💰</span><b>${money(f.till)}</b><i class="reg-bar"><span style="width:${Math.min(100, Math.round((100 * f.till) / cap))}%"></span></i>`;
   $('#fsReg').classList.toggle('full', tillFull(s));
   $('#fsReg').classList.toggle('has', f.till >= 0.5);
+  const ot = document.querySelector('#fsTabs [data-fstab="orders"]');
+  if (ot) { ensureOrders(s); const n = f.orders.length + (f.bqw.done ? 0 : 1); ot.innerHTML = `Orders${n ? ` <i class="tab-n">${n}</i>` : ''}`; }
 }
 
 function fFloat(x, y, html, cls = '') {
@@ -374,7 +383,7 @@ function fFloat(x, y, html, cls = '') {
 function spawn() {
   const s = G.state;
   if (!cows.some((c) => c.clue) && Math.random() < CLUE_CHANCE && SEEDS.some((sd) => s.garden.inv[sd.id] > 0)) { spawnClue(); return; }
-  const free = s.fshop.slots.map((x, k) => (x && !reserved.has(k) ? k : -1)).filter((k) => k >= 0);
+  const free = s.fshop.slots.map((x, k) => (x && !reserved.has(k) && slotSells(s, x) ? k : -1)).filter((k) => k >= 0);
   const kind = FLOWER_COWS[Math.floor(Math.random() * FLOWER_COWS.length)];
   // Nothing to buy (or the register is full): now and then a cow pops in, looks around and leaves politely.
   if (!free.length || tillFull(s)) { if (Math.random() < 0.5) spawnBrowser(kind, tillFull(s) && free.length ? 'full' : 'empty'); return; }
@@ -497,7 +506,7 @@ function openPicker(i) {
   if (!inv.length && !bqs.length) {
     openModal(`<h2>Nothing to display yet</h2>${emptyShopHTML}<div class="btns"><button class="pill" id="pkClose">Close</button></div>`);
   } else {
-    openModal(`<h2>Place a flower here</h2><div class="cat-grid">${bqs.map((p, k) => `<button class="cat fs-inv" data-pickbq="${k}">${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}${inv.map((sd) => `<button class="cat fs-inv" data-pick="${sd.id}">${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${money(salePrice(s, { id: sd.id, t: Date.now() }, null).price)}</button>`).join('')}</div><div class="btns"><button class="pill" id="pkClose">Close</button></div>`);
+    openModal(`<h2>Place a flower here</h2><div class="cat-grid">${bqs.map((p, k) => `<button class="cat fs-inv" data-pickbq="${k}" ${p.every((x) => canSell(s, x)) ? '' : 'disabled'}>${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}${inv.map((sd) => `<button class="cat fs-inv" data-pick="${sd.id}" ${canSell(s, sd.id) ? '' : 'disabled'}>${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${canSell(s, sd.id) ? money(salePrice(s, { id: sd.id, t: Date.now() }, null).price) : `<small>${backIn(sd.id)}</small>`}</button>`).join('')}</div><div class="btns"><button class="pill" id="pkClose">Close</button></div>`);
   }
   $('#pkClose').onclick = closeModal;
   $('#modal').onclick = (e) => {
@@ -513,10 +522,11 @@ export function renderFlowerPanel() {
   if (tab === 'display') {
     const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
     const empty = f.slots.filter((x) => !x).length;
-    html += `<div class="fs-today"><span>Today in season: <b>${esc(seed(inSeason()).name)}</b> +${Math.round(SEASON_BONUS * 100)}%</span><span>Register: <b>${fsLvl(s, 'cashier') ? 'auto' : `${money(f.till)} / ${money(tillCap(s))}`}</b></span></div>`;
+    const sea = seasonNow(); const S = SEASONS[sea];
+    html += `<div class="fs-today"><span>${S.icon} <b>${S.name}</b> flowers +${Math.round(SEASONAL_BONUS * 100)}%: ${SEEDS.filter((x) => peakNow(x.id) && !x.mutant).map((x) => esc(x.name)).join(', ')}</span><span>Today's pick: <b>${esc(seed(inSeason()).name)}</b> +${Math.round(SEASON_BONUS * 100)}%</span><span>Register: <b>${fsLvl(s, 'cashier') ? 'auto' : `${money(f.till)} / ${money(tillCap(s))}`}</b></span></div>`;
     html += `<p class="hint">Tap a flower to put it on display (${empty} empty spot${empty === 1 ? '' : 's'}). Tap a displayed flower in the room to take it back. Flowers sell best fresh! Cows tip extra for favourites and requests.</p>`;
-    if (f.bqInv.length) html += `<div class="swatch-head">Bouquets</div><div class="cat-grid">${f.bqInv.map((p, k) => `<button class="cat fs-inv" data-placebq="${k}" ${empty ? '' : 'disabled'}>${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}</div>`;
-    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-place="${sd.id}" ${empty ? '' : 'disabled'}>${flowerSVG(sd.id)}<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${money(salePrice(s, { id: sd.id, t: Date.now() }, null).price)}</button>`).join('')}</div>`
+    if (f.bqInv.length) html += `<div class="swatch-head">Bouquets</div><div class="cat-grid">${f.bqInv.map((p, k) => `<button class="cat fs-inv" data-placebq="${k}" ${empty && p.every((x) => canSell(s, x)) ? '' : 'disabled'}>${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}</div>`;
+    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => { const ok = canSell(s, sd.id); return `<button class="cat fs-inv ${ok ? '' : 'oos'}" data-place="${sd.id}" ${empty && ok ? '' : 'disabled'}>${flowerSVG(sd.id)}<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity === 'colour' ? 'rare colour' : sd.rarity}</i>${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${ok ? money(salePrice(s, { id: sd.id, t: Date.now() }, null).price) : `<small>${backIn(sd.id)}</small>`}</button>`; }).join('')}</div>`
       : f.bqInv.length ? '' : emptyShopHTML;
     const cl = f.clue;
     html += `<div class="stats"><div>Clue Cow riddles: <b>${cl.right}</b></div><div>Clue points: <b>${cl.points}</b>${cl.points < 10 ? ' of 10 for Riddlebloom' : ''}</div><div>Flowers sold: <b>${f.sold.toLocaleString()}</b></div><div>Flower money: <b>${money(f.earned)}</b></div><div>Customers: <b>${f.served.toLocaleString()}</b></div><div>Favourites: <b>${f.favs.toLocaleString()}</b></div></div>`;
@@ -531,8 +541,11 @@ export function renderFlowerPanel() {
       <div class="bq-btns"><button class="buy pink" data-tie="1" ${bqPick.length >= 2 && f.bqInv.length < BQ_MAX ? '' : 'disabled'}>Tie it!</button><button class="buy" data-clearbq="1" ${bqPick.length ? '' : 'disabled'}>Clear</button></div></div>`;
     html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-bqadd="${sd.id}" ${left(sd.id) > 0 && bqPick.length < 3 ? '' : 'disabled'}>${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${left(sd.id)}</b></button>`).join('')}</div>` : emptyShopHTML;
     if (f.bqInv.length) html += `<div class="swatch-head">Your bouquets (${f.bqInv.length}/${BQ_MAX})</div>${f.bqInv.map((p, k) => `<div class="row"><div class="thumb">${bouquetSVG(p)}</div><div class="grow"><div class="name">${p.map((id) => esc(seed(id).name)).join(' + ')}</div></div><button class="buy" data-untie="${k}">Untie</button></div>`).join('')}`;
+  } else if (tab === 'orders') {
+    html += ordersHTML(s);
   } else if (tab === 'regulars') {
-    html += `<p class="hint">Cows who keep coming back become friends. Each friendship level adds 4% to their tips, and they bring a small gift when they level up.</p>`;
+    html += swapHTML(s);
+    html += `<div class="swatch-head">Your regulars</div><p class="hint">Cows who keep coming back become friends. Each friendship level adds 4% to their tips, and they bring a small gift when they level up.</p>`;
     html += FLOWER_COWS.map((c) => { const n = f.met[c.id] || 0; const l = friendLvl(s, c.id); const nx = FRIEND_AT[l];
       return `<div class="row ${n ? '' : 'unmet'}"><div class="thumb">${cowSVG(c)}</div><div class="grow"><div class="name">${n ? esc(c.name) : '???'} <small>${FRIEND_NAMES[l]}</small></div>
         <div class="sub friend-hearts">${'♥'.repeat(l)}${'♡'.repeat(5 - l)} · ${n} visits${nx ? ` · ${nx - n} more to level ${l + 1}` : ' · Max!'}${l ? ` · +${l * 4}% tips` : ''}</div></div></div>`; }).join('');
@@ -582,6 +595,10 @@ export function bindFlowerShop() {
     else if (d.fsup) { if (buyFsUp(d.fsup)) toast('Upgraded!'); }
     else if (d.look) buyLook(d.look, d.id);
     else if (d.theme) setTheme(d.theme);
+    else if (d.fillorder) { const r = fillOrder(+d.fillorder); if (r) orderDone(r); }
+    else if (d.skiporder) { skipOrder(+d.skiporder); }
+    else if (d.fillweek) { const r = fillWeekly(); if (r) orderDone(r); }
+    else if (d.swap) { const r = doSwap(+d.swap); if (r) toast(`Swapped! <b>${esc(r.cow)}</b> gave you ${r.n} packet${r.n === 1 ? '' : 's'} of ${esc(r.seed)} seeds. Plant them for free on the patio.`, 4200); }
   });
 }
 
@@ -605,6 +622,14 @@ export const CLUES = [
   { a: 'blackrose-blue', q: 'A rose the deep blue of the midnight sky.' },
   { a: 'starlily', q: 'My petals have five sharp points, as if a star fell into the garden.' },
   { a: 'moonbloom', q: 'I want something that blooms when the sun goes down and glows like the moon.' },
+  { a: 'daffodil', q: 'A yellow trumpet that toots the start of spring.' },
+  { a: 'cherry', q: 'Pink blossoms on a brown branch. Everyone picnics under me in spring.' },
+  { a: 'marigold', q: 'A little orange pom-pom of summer. Garden bugs stay away from me.' },
+  { a: 'hibiscus', q: 'A big tropical flower with a long stamen poking out, like a summer holiday.' },
+  { a: 'aster', q: 'Little purple stars that bloom as the evenings get cool in fall.' },
+  { a: 'mums', q: 'Round and full of thin golden petals. Every porch has a pot of me in fall.' },
+  { a: 'snowdrop', q: 'A tiny white bell that hangs its head and pokes up through the snow.' },
+  { a: 'poinsettia', q: 'My red "petals" are really leaves, and I am the star of the holidays.' },
 ];
 export const CLUE_GIFTS = [
   { id: 'clue-plaid', kind: 'wall', name: 'Detective plaid wallpaper' },
@@ -643,7 +668,7 @@ function clueLeave(c) {
 function pickClue(s) {
   const inv = s.garden.inv;
   const have = CLUES.filter((c) => inv[c.a] > 0);
-  const can = CLUES.filter((c) => seedUnlocked(s, seed(c.a)));
+  const can = CLUES.filter((c) => plantableNow(s, seed(c.a)));
   const pool = have.length && (Math.random() < 0.75 || !can.length) ? have : can;
   return pool[Math.floor(Math.random() * pool.length)];
 }
@@ -742,3 +767,204 @@ export function flowerCowlectionHTML(s) {
     return `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div><div class="sub">${n ? `${n} visits · ${FRIEND_NAMES[friendLvl(s, c.id)]}. Loves ${favs}. ${esc(c.blurb)}` : `Loves ${favs}`}</div></div>`; }).join('')}</div>`;
 }
 
+
+// ---------- bouquet orders ----------
+// Cows leave orders for a mix of flowers, like the bookshop's book requests: a flower, a colour or
+// "something from this season". A new order arrives every 90 minutes (up to 3 waiting), even while you are away.
+export const ORDER_EVERY = 90 * 60 * 1000;
+export const ORDERS_MAX = 3;
+const ORDER_PAY = 1.6;
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+const COLOR_WORDS = ['pink', 'yellow', 'purple', 'white', 'red'];
+export function itemText(it) {
+  if (it.k === 'f') return seed(it.v).name;
+  if (it.k === 'c') return `something ${it.v}`;
+  return `a ${SEASONS[it.v].name.toLowerCase()} flower`;
+}
+const itemMatch = (it, id) => (it.k === 'f' ? id === it.v : it.k === 'c' ? (FLOWER_COLORS[id] || []).includes(it.v) : seed(id).season === it.v);
+function itemArt(it) {
+  if (it.k === 'f') return flowerSVG(it.v);
+  if (it.k === 'c') return `<span class="req-dot c-${it.v}"></span>`;
+  return `<span class="ord-sea">${SEASONS[it.v].icon}</span>`;
+}
+// Which flowers from the inventory would fill this order: specific flowers first, then seasons, then colours,
+// always using the least valuable flower that fits. Returns the ids, or null if it can't be filled yet.
+export function planOrder(s, items) {
+  const left = { ...s.garden.inv }; const out = [];
+  const rank = { f: 0, s: 1, c: 2 };
+  for (const it of [...items].sort((a, b) => rank[a.k] - rank[b.k])) {
+    const pick = SEEDS.filter((sd) => left[sd.id] > 0 && itemMatch(it, sd.id)).sort((a, b) => a.value - b.value)[0];
+    if (!pick) return null;
+    left[pick.id] -= 1; out.push(pick.id);
+  }
+  return out;
+}
+function orderPool(s) {
+  const grown = s.garden.grown || {};
+  return SEEDS.filter((x) => plantableNow(s, x) && x.id !== 'riddlebloom' && (x.price <= 150 || grown[x.id] > 0));
+}
+function newOrder(s) {
+  const met = FLOWER_COWS.filter((c) => s.fshop.met[c.id]);
+  const cow = rnd(met.length ? met : FLOWER_COWS.slice(0, 4));
+  const pool = orderPool(s);
+  const n = Math.random() < 0.4 ? 3 : 2;
+  const items = [];
+  const fav = cow.favs.map(seed).find((x) => x && plantableNow(s, x));
+  items.push(fav && Math.random() < 0.6 ? { k: 'f', v: fav.id } : { k: 'f', v: rnd(pool).id });
+  while (items.length < n) {
+    const r = Math.random();
+    if (r < 0.5) items.push({ k: 'f', v: rnd(pool).id });
+    else if (r < 0.8) items.push({ k: 'c', v: rnd(COLOR_WORDS) });
+    else if (!items.some((x) => x.k === 's')) items.push({ k: 's', v: seasonNow() });
+  }
+  return { cow: cow.id, items, t: Date.now() };
+}
+export function ensureOrders(s, now = Date.now()) {
+  const f = s.fshop;
+  if (!f.orderAt) { f.orders.push(newOrder(s)); f.orderAt = now + ORDER_EVERY; }
+  let k = 0;
+  while (now >= f.orderAt && k++ < 10) {
+    if (f.orders.length < ORDERS_MAX) f.orders.push(newOrder(s));
+    f.orderAt += ORDER_EVERY;
+    if (f.orders.length >= ORDERS_MAX && now >= f.orderAt) f.orderAt = now + ORDER_EVERY;
+  }
+}
+// Pay for an order: what the flowers are worth, plus a little extra for the arranging.
+function payFor(s, ids, mult) {
+  return ids.reduce((a, id) => a + seed(id).value * (1 + themeBonus(s, id) + (peakNow(id) ? SEASONAL_BONUS : 0)), 0) * mult * (1 + 0.06 * fsLvl(s, 'ribbons'));
+}
+function useFlowers(s, ids) { ids.forEach((id) => { s.garden.inv[id] -= 1; }); }
+export function fillOrder(k) {
+  const s = G.state; const f = s.fshop; const o = f.orders[k];
+  if (!o) return null;
+  const ids = planOrder(s, o.items);
+  if (!ids) return null;
+  const kind = FLOWER_COWS.find((c) => c.id === o.cow) || FLOWER_COWS[0];
+  useFlowers(s, ids);
+  const pay = payFor(s, ids, ORDER_PAY) * (1 + 0.04 * friendLvl(s, kind.id) + petTip(s));
+  const hearts = 2 + ids.length;
+  earn(pay); s.hearts += hearts;
+  f.orders.splice(k, 1); f.ordersDone += 1;
+  f.sold += ids.length; f.earned += pay; f.served += 1;
+  f.met[kind.id] = (f.met[kind.id] || 0) + 1;
+  friendGift(s, kind);
+  if (f.orders.length === ORDERS_MAX - 1 && f.orderAt < Date.now()) f.orderAt = Date.now() + ORDER_EVERY;
+  addReview(2);
+  play('yay'); save(); changed('fshop'); changed('money'); changed('hearts');
+  return { who: kind.name, ids, pay, hearts };
+}
+export function skipOrder(k) {
+  const f = G.state.fshop;
+  if (!f.orders[k]) return;
+  f.orders.splice(k, 1);
+  save(); changed('fshop');
+}
+
+// ---------- bouquet of the week ----------
+// One special recipe a week (Monday to Sunday), the same for everyone, with a flower from the season.
+export function weekKey(t = Date.now()) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); }
+const WEEK_NAMES = ['Sweetheart', 'Sunshine', 'Cosy cottage', 'Meadow', 'Moo-velous', 'Teatime', 'Daydream', 'Little treasure'];
+export function weeklyRecipe(t = Date.now()) {
+  const wk = weekKey(t);
+  let h = 17; for (const ch of 'bqw' + wk) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16;
+  const sea = seasonNow(new Date(wk + 'T12:00:00').getTime());
+  const seasonal = SEEDS.filter((x) => x.season === sea && !x.mutant);
+  const basics = ['daisy', 'tulip', 'lavender', 'sunflower', 'strawberry', 'rose'];
+  const items = [{ k: 'f', v: seasonal[h % seasonal.length].id }, { k: 'f', v: basics[(h >>> 3) % basics.length] }, { k: 'c', v: COLOR_WORDS[(h >>> 7) % COLOR_WORDS.length] }];
+  return { week: wk, sea, items, name: `${SEASONS[sea].name} ${WEEK_NAMES[(h >>> 11) % WEEK_NAMES.length]} bouquet` };
+}
+function weekState(s) { const r = weeklyRecipe(); if (s.fshop.bqw.week !== r.week) s.fshop.bqw = { week: r.week, done: false }; return r; }
+export function fillWeekly() {
+  const s = G.state; const f = s.fshop; const r = weekState(s);
+  if (f.bqw.done) return null;
+  const ids = planOrder(s, r.items);
+  if (!ids) return null;
+  useFlowers(s, ids);
+  const pay = payFor(s, ids, 3);
+  earn(pay); s.hearts += 25;
+  s.garden.packets.mystery = (s.garden.packets.mystery || 0) + 1;
+  f.bqw.done = true; f.weeklies += 1;
+  f.sold += ids.length; f.earned += pay;
+  addReview(5);
+  play('yay'); confetti(80); save(); changed('fshop'); changed('money'); changed('hearts');
+  return { who: 'the whole town', ids, pay, hearts: 25, weekly: r.name };
+}
+function orderDone(r) {
+  toast(r.weekly ? `🎀 The <b>${esc(r.weekly)}</b> is the talk of the town! +${money(r.pay)}, +${r.hearts} ${ico('heart')} and a Mystery seed packet.` : `💐 <b>${esc(r.who)}</b> loves her bouquet! +${money(r.pay)} and +${r.hearts} ${ico('heart')}.`, 4200);
+  if (!r.weekly) confetti(30);
+}
+
+function orderCard(s, items, ids, head, btn, extra = '') {
+  return `<div class="ord-card">${head}<div class="ord-items">${items.map((it) => `<span class="ord-item">${itemArt(it)}<small>${esc(itemText(it))}</small></span>`).join('<b class="ord-plus">+</b>')}</div>
+    <div class="ord-foot"><div class="ord-prev">${ids ? bouquetSVG(ids.slice(0, 3)) : '<span class="ord-need">🌱</span>'}</div><div class="grow">${ids ? `<small>Uses ${ids.map((id) => esc(seed(id).name)).join(', ')}</small>` : `<small><b>Not enough flowers yet.</b> Grow what's missing on the patio.</small>`}${extra}</div>${btn}</div></div>`;
+}
+function ordersHTML(s) {
+  const f = s.fshop; ensureOrders(s);
+  const r = weekState(s);
+  const wIds = planOrder(s, r.items);
+  let html = `<p class="hint">Cows leave bouquet orders, like book requests. Fill one from your Flower Inventory and she pays ${Math.round((ORDER_PAY - 1) * 100)}% more than the flowers would sell for, plus hearts. A new order arrives every 90 minutes, up to ${ORDERS_MAX}.</p>`;
+  html += orderCard(s, r.items, f.bqw.done ? null : wIds, `<div class="ord-head ord-week"><span class="ord-ribbon">🎀 Bouquet of the week</span><b>${esc(r.name)}</b><small>Everyone in town wants one. Pays 3x, plus 25 ${ico('heart')} and a Mystery seed packet. New recipe every Monday.</small></div>`,
+    f.bqw.done ? '<button class="buy" disabled>Done this week!</button>' : `<button class="buy pink" data-fillweek="1" ${wIds ? '' : 'disabled'}>Tie it ${wIds ? money(payFor(s, wIds, 3)) : ''}</button>`);
+  if (!f.orders.length) html += '<p class="hint" style="text-align:center">No orders waiting. The next one is on its way!</p>';
+  f.orders.forEach((o, k) => {
+    const kind = FLOWER_COWS.find((c) => c.id === o.cow) || FLOWER_COWS[0];
+    const ids = planOrder(s, o.items);
+    html += orderCard(s, o.items, ids, `<div class="ord-head"><span class="thumb">${cowSVG(kind)}</span><div><b>${esc(kind.name)}</b> <small>${FRIEND_NAMES[friendLvl(s, kind.id)]}</small><br><small>"Could you tie me a bouquet with ${o.items.map((it) => esc(itemText(it))).join(', ').replace(/, ([^,]*)$/, ' and $1')}?"</small></div></div>`,
+      `<div class="ord-btns"><button class="buy pink" data-fillorder="${k}" ${ids ? '' : 'disabled'}>Fill ${ids ? money(payFor(s, ids, ORDER_PAY) * (1 + 0.04 * friendLvl(s, kind.id) + petTip(s))) : ''}</button><button class="buy" data-skiporder="${k}">Not today</button></div>`);
+  });
+  const wait = Math.max(0, f.orderAt - Date.now());
+  if (f.orders.length < ORDERS_MAX) html += `<p class="hint" style="text-align:center">Next order in about ${Math.max(1, Math.round(wait / 60000))} min.</p>`;
+  html += `<div class="stats"><div>Orders filled: <b>${f.ordersDone}</b></div><div>Bouquets of the week: <b>${f.weeklies}</b></div></div>`;
+  return html;
+}
+
+// ---------- seed swap ----------
+// Each day, up to three regulars you have met offer seed packets for a few of your flowers.
+function makeOffers(s) {
+  const met = FLOWER_COWS.filter((c) => s.fshop.met[c.id]).sort(() => Math.random() - 0.5).slice(0, 3);
+  const giveable = SEEDS.filter((x) => !x.mutant && !x.season && seedUnlocked(s, x) && x.price <= 150);
+  return met.map((cow) => {
+    const r = Math.random(); let get; let n = 2;
+    const seasonal = SEEDS.filter((x) => x.season && !x.mutant && (x.season === seasonNow() || gardenLvl(s, 'glass') >= 1));
+    const fav = cow.favs.map(seed).find((x) => x && plantableNow(s, x) && x.price >= 60);
+    const rare = SEEDS.filter((x) => (x.id === 'peony' || x.id === 'starlily') && plantableNow(s, x));
+    if (r < 0.55 || (!fav && !rare.length)) get = rnd(seasonal);
+    else if (r < 0.85 && fav) get = fav;
+    else { get = rnd(rare.length ? rare : seasonal); }
+    if (get.price >= 250) n = 1;
+    // Ask for flowers worth a little more than the seeds, so a swap always feels fair.
+    const fair = giveable.filter((x) => x.id !== get.id && x.value <= get.price * n * 1.4);
+    const have = fair.filter((x) => s.garden.inv[x.id] > 0);
+    const give = rnd(have.length ? have : fair.length ? fair : giveable.slice(0, 1));
+    const gn = Math.max(1, Math.min(5, Math.round((get.price * n * 1.3) / give.value)));
+    return { cow: cow.id, get: get.id, n, give: give.id, gn, done: false };
+  });
+}
+function swapState(s) {
+  const f = s.fshop; const d = dayKey();
+  if (f.swap.day !== d) f.swap = { day: d, offers: makeOffers(s) };
+  return f.swap;
+}
+export function doSwap(k) {
+  const s = G.state; const o = swapState(s).offers[k];
+  if (!o || o.done || !(s.garden.inv[o.give] >= o.gn)) return null;
+  s.garden.inv[o.give] -= o.gn;
+  s.garden.seeds[o.get] = (s.garden.seeds[o.get] || 0) + o.n;
+  o.done = true; s.fshop.swaps += 1;
+  const kind = FLOWER_COWS.find((c) => c.id === o.cow);
+  s.fshop.met[kind.id] = (s.fshop.met[kind.id] || 0) + 1;
+  friendGift(s, kind);
+  play('yay'); save(); changed('fshop'); changed('patio');
+  return { cow: kind.name, seed: seed(o.get).name, n: o.n };
+}
+function swapHTML(s) {
+  const sw = swapState(s);
+  if (!sw.offers.length) return '<div class="swatch-head">🌱 Seed swap</div><p class="hint">Once you have met some regulars, they will offer seed swaps here every day.</p>';
+  return `<div class="swatch-head">🌱 Seed swap <small>new offers every day</small></div><p class="hint">Your regulars swap seed packets for a few of your flowers. Swapped seeds plant for free, and every swap counts as a visit for friendship.</p>` +
+    sw.offers.map((o, k) => { const kind = FLOWER_COWS.find((c) => c.id === o.cow); const g = seed(o.get); const have = s.garden.inv[o.give] || 0;
+      return `<div class="row swap-row ${o.done ? 'done' : ''}"><div class="thumb">${cowSVG(kind)}</div><div class="grow"><div class="name">${esc(kind.name)} <small>${g.season ? `${SEASONS[g.season].icon} ${SEASONS[g.season].name.toLowerCase()} seeds` : ''}</small></div>
+        <div class="sub swap-deal"><span class="swap-thing">${flowerSVG(o.give)}<b>${o.gn} ${esc(seed(o.give).name)}</b></span> &rarr; <span class="swap-thing">${flowerSVG(o.get)}<b>${o.n} packet${o.n === 1 ? '' : 's'} of ${esc(g.name)} seeds</b></span></div>
+        <div class="sub">${o.done ? 'Swapped today. Thank you!' : `You have ${have}`}</div></div>
+        <button class="buy pink" data-swap="${k}" ${o.done || have < o.gn ? 'disabled' : ''}>${o.done ? 'Done' : 'Swap'}</button></div>`; }).join('');
+}
