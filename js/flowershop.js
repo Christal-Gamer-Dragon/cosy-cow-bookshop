@@ -1,21 +1,21 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket } from './game.js?v=202612081943';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612081943';
-import { cowSVG } from './art.js?v=202612081943';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081943';
-import { play } from './audio.js?v=202612081943';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket } from './game.js?v=202612081944';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612081944';
+import { cowSVG } from './art.js?v=202612081944';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612081944';
+import { play } from './audio.js?v=202612081944';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
 export const FLOWER_COWS = [
-  { id: 'fc-petunia', name: 'Petunia', base: '#ffffff', spot: '#f7a8c4', snout: '#ffc9d9', acc: 'strawberry', favs: ['rose', 'strawberry'], blurb: 'Buys roses "for a friend". The friend is her.' },
-  { id: 'fc-buttercup', name: 'Buttercup', base: '#fffbe8', spot: '#ffd36e', snout: '#ffe0b8', acc: 'banana', favs: ['sunflower'], blurb: 'Turns to face the sun. Also the snack table.' },
-  { id: 'fc-clover', name: 'Clover', base: '#f4fff2', spot: '#8fd16f', snout: '#ffd6c9', acc: 'leaf', favs: ['daisy'], blurb: 'Makes daisy chains for every calf in town.' },
-  { id: 'fc-bluebell', name: 'Bluebell', base: '#f3f8ff', spot: '#a9c8f5', snout: '#ffd0dc', acc: 'blueberry', favs: ['tulip'], blurb: 'Can name every tulip. They all answer to "Tulip".' },
-  { id: 'fc-peaches', name: 'Peaches', base: '#fff6ef', spot: '#ffb08a', snout: '#ffc9b5', acc: 'peach', favs: ['peony'], blurb: 'Says peonies smell like a hug.' },
-  { id: 'fc-thistle', name: 'Professor Thistle', base: '#f6f3fb', spot: '#9a8fb0', snout: '#f2cfd8', acc: 'glasses', favs: ['lavender'], blurb: 'Writing a 900-page book on lavender. Chapter one: purple.' },
-  { id: 'fc-nightshade', name: 'Nightshade', base: '#3a3045', spot: '#1f1a26', snout: '#c9a7d8', acc: 'spider-dangle', favs: ['blackrose', 'blackrose-blue'], blurb: 'Only shops after dusk. Very polite about it.' },
+  { id: 'fc-petunia', name: 'Petunia', base: '#ffffff', spot: '#f7a8c4', snout: '#ffc9d9', acc: 'petunia', favs: ['rose', 'strawberry'], blurb: 'Buys roses "for a friend". The friend is her.' },
+  { id: 'fc-buttercup', name: 'Buttercup', base: '#fffbe8', spot: '#ffd36e', snout: '#ffe0b8', acc: 'buttercup', favs: ['sunflower'], blurb: 'Turns to face the sun. Also the snack table.' },
+  { id: 'fc-clover', name: 'Clover', base: '#f4fff2', spot: '#8fd16f', snout: '#ffd6c9', acc: 'clover', favs: ['daisy'], blurb: 'Makes daisy chains for every calf in town.' },
+  { id: 'fc-bluebell', name: 'Bluebell', base: '#f3f8ff', spot: '#a9c8f5', snout: '#ffd0dc', acc: 'bluebell', favs: ['tulip'], blurb: 'Can name every tulip. They all answer to "Tulip".' },
+  { id: 'fc-peaches', name: 'Peaches', base: '#fff6ef', spot: '#ffb08a', snout: '#ffc9b5', acc: 'peachblossom', favs: ['peony'], blurb: 'Says peonies smell like a hug.' },
+  { id: 'fc-thistle', name: 'Professor Thistle', base: '#f6f3fb', spot: '#9a8fb0', snout: '#f2cfd8', acc: 'thistle', favs: ['lavender'], blurb: 'Writing a 900-page book on lavender. Chapter one: purple.' },
+  { id: 'fc-nightshade', name: 'Nightshade', base: '#3a3045', spot: '#1f1a26', snout: '#c9a7d8', acc: 'nightshade', favs: ['blackrose', 'blackrose-blue'], blurb: 'Only shops after dusk. Very polite about it.' },
   { id: 'fc-stella', name: 'Stella', base: '#fdfbff', spot: '#c6b3f0', snout: '#ffd6e4', acc: 'starclip', favs: ['starlily', 'moonbloom'], blurb: 'Wishes on every star. And every Starlily.' },
 ];
 
