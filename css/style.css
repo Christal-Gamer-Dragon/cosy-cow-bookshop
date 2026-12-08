@@ -1547,6 +1547,50 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-reward-sw { width: 100px; height: 80px; border: 2.5px solid var(--line); border-radius: 12px; }
 .ps-reward-tag { margin-top: 3px; font: 700 10px var(--body); background: #fff3f8; border-radius: 8px; padding: 1px 4px; }
 .ps-reward-tag.got { background: #e6f6dc; }
+.ps-clue { text-align: center; font-weight: 700; background: #fff8d6; border: 2px dashed var(--line); border-radius: 12px; padding: 6px 8px; margin: 4px 0 6px; }
+.ps-toy { position: relative; }
+.ps-toy small { font-size: 10px; opacity: .75; }
+.ps-toy.tried { opacity: .5; }
+.ps-toy i { position: absolute; right: 6px; top: 4px; font-style: normal; color: #d9534f; font-size: 14px; }
+.ps-toy:disabled { opacity: .55; }
+/* Gothic Romance */
+.pw-goth .wall, .fs-swatch.pw-goth { background: radial-gradient(circle at 50% 50%, rgba(201,167,216,.28) 3px, transparent 3.5px) 0 0 / 26px 26px, repeating-linear-gradient(90deg, #3a2030 0 13px, #33192a 13px 26px); }
+.pw-goth .wall::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: radial-gradient(circle at 50% 0, transparent 6px, #f6ecf2 6.5px 8px, transparent 8.5px) 0 0 / 16px 14px repeat-x; opacity: .85; }
+.pf-goth .floor, .fs-swatch.pf-goth, .ps-sw-floor.pf-goth { background: conic-gradient(#1f1a20 25%, #6b2f45 0 50%, #1f1a20 0 75%, #6b2f45 0) 0 0 / 30px 30px; }
+.psg-goth { background: #1f1a20; color: #e0708a; border-color: #c9a7d8; font-style: italic; }
+.ps-sw-sign.psg-bg-goth { background: #3a2030; }
+.pth-goth .ps-light { background: radial-gradient(circle at 20% 30%, rgba(255,190,120,.28), transparent 22%), radial-gradient(circle at 80% 30%, rgba(255,190,120,.22), transparent 20%), linear-gradient(rgba(20,8,20,.15), rgba(20,8,20,.05)); }
+.pth-goth .ps-deco { filter: drop-shadow(0 0 5px rgba(224,112,138,.6)); }
+.ps-furn-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.ps-furn { position: absolute; }
+.ps-furn svg { width: 100%; display: block; }
+.ps-desk { background: none !important; border: 0 !important; top: 76% !important; height: 24% !important; width: 26% !important; }
+.ps-desk svg { width: 100%; height: 100%; display: block; }
+.ps-count { top: 66%; left: 3%; }
+/* Seaside Cove */
+.pw-seaside .wall, .fs-swatch.pw-seaside { background: repeating-linear-gradient(90deg, #dff3fb 0 18px, #fdf6e3 18px 36px); }
+.pw-seaside .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: radial-gradient(circle at 50% 100%, #4fa3c9 6px, transparent 6.5px) 0 0 / 18px 14px repeat-x; opacity: .7; }
+.pf-seaside .floor, .fs-swatch.pf-seaside, .ps-sw-floor.pf-seaside { background: repeating-linear-gradient(90deg, #f1d9a8 0 28px, #e8cb92 28px 30px); }
+.psg-seaside { background: #fdf6e3; color: #2f7fa3; border-color: #4fa3c9; }
+.ps-sw-sign.psg-bg-seaside { background: #dff3fb; }
+.pth-seaside .ps-light { background: radial-gradient(circle at 50% 0%, rgba(190,235,255,.4), transparent 55%); }
+/* Strawberry Patch */
+.pw-berry .wall, .fs-swatch.pw-berry { background: radial-gradient(circle at 50% 50%, #e8505b 3px, transparent 3.5px) 0 0 / 30px 30px, linear-gradient(rgba(232,80,91,.12) 50%, transparent 0) 0 0 / 16px 16px, linear-gradient(90deg, rgba(232,80,91,.12) 50%, transparent 0) 0 0 / 16px 16px, #fff3ec; }
+.pf-berry .floor, .fs-swatch.pf-berry, .ps-sw-floor.pf-berry { background: conic-gradient(#f6c1b8 25%, #fff3ec 0 50%, #f6c1b8 0 75%, #fff3ec 0) 0 0 / 30px 30px; }
+.psg-berry { background: #fff3ec; color: #b83a48; border-color: #e8505b; }
+.ps-sw-sign.psg-bg-berry { background: #ffe0dc; }
+.pth-berry .ps-light { background: radial-gradient(circle at 25% 10%, rgba(255,200,200,.35), transparent 45%); }
+.ps-lay, .ps-ken { height: 60px; overflow: hidden; }
+.ps-lay .ps-furn svg { width: 100%; }
+.ps-ken svg { position: absolute; left: 50%; bottom: 4px; width: 46%; transform: translateX(-50%); }
+
+/* Each kennel slot holds the kennel and a little paint button to change its style. */
+.ps-kslot { position: absolute; width: clamp(54px, 15%, 86px); transform: translate(-50%, -100%); }
+.ps-kslot .ps-kennel { position: relative; width: 100%; transform: none; }
+.ps-kennel:not(.full) { cursor: pointer; opacity: .8; }
+.ps-kbrush { position: absolute; left: -6px; top: 22%; z-index: 3; width: 22px; height: 22px; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: #fff; font-size: 11px; line-height: 1; box-shadow: 0 2px 0 rgba(107,74,63,.2); }
+.ps-up { position: absolute; right: 6px; bottom: 6px; z-index: 300; display: flex; align-items: center; gap: 4px; padding: 5px 10px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--lav); color: var(--ink); font: 700 13px var(--body); box-shadow: 0 3px 0 rgba(107,74,63,.25); }
+.ps-up .ico { width: 18px; height: 18px; }
 
 /* ---------- the park (past the apartment) ---------- */
 .room .park-arrow { top: auto; bottom: 40%; right: 6px; }
