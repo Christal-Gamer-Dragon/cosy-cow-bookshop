@@ -1,8 +1,8 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, changed, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612082304';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612082304';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612082304';
+import { G, changed, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612082315';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612082315';
+import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612082315';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 // Inside the Glass greenhouse: four pots on the potting bench (slots 8 to 11).
@@ -43,7 +43,7 @@ export function renderPatio() {
   let tg = $('#patio').querySelector('.gh-toggle');
   if (hasGh && !tg) { tg = document.createElement('button'); tg.className = 'gh-toggle'; $('#patio').appendChild(tg);
     tg.onclick = () => { ghView = !ghView; sel = ghView ? GH_FIRST : 0; repotOpen = false; renderPatio(); renderPatioPanel(); }; }
-  if (tg) tg.innerHTML = ghView ? '🌼 <b>Patio</b>' : `🏡 <b>Greenhouse</b>${p.slots.slice(GH_FIRST).some((x) => x && x.seed && growth(x) >= 1) ? ' <i class="gh-ready">!</i>' : ''}`;
+  if (tg) tg.innerHTML = ghView ? '🌼 <b>Garden</b>' : `🏡 <b>Greenhouse</b>${p.slots.slice(GH_FIRST).some((x) => x && x.seed && growth(x) >= 1) ? ' <i class="gh-ready">!</i>' : ''}`;
   if (hasGh && !$('#patio').querySelector('.gh-interior')) { const gi = document.createElement('div'); gi.className = 'gh-interior'; gi.setAttribute('aria-hidden', 'true'); gi.innerHTML = GH_INSIDE; $('#patio').insertBefore(gi, $('#patioSlots')); }
   renderPatioFx(w);
   let html = '';
@@ -71,7 +71,7 @@ export function renderPatioPanel() {
   const total = Object.values(s.garden.inv).reduce((a, b) => a + b, 0);
   let html = `<div class="btns garden-btns"><button class="pill" data-inv="1">${ico('flower')} Flower Inventory (${total})</button><button class="pill" data-gups="1">${ico('star')} Garden upgrades</button><button class="pill" data-colours="1">🎨 Rare colours</button></div>
     ${seasonLine(s)}
-    <p class="hint">Tap a spot on the patio. Flowers grow in real time, even when the game is closed. Tap a bloom to harvest it into your Flower Inventory.</p>`;
+    <p class="hint">Tap a spot in the garden. Flowers grow in real time, even when the game is closed. Tap a bloom to harvest it into your Flower Inventory.</p>`;
   if (!slotOpen(s, sel)) {
     html += sel === p.unlocked
       ? `<div class="row"><div class="grow"><div class="name">Spot ${n}</div><div class="sub">Clear this spot for more pots.</div></div>
@@ -93,7 +93,7 @@ export function renderPatioPanel() {
         <div class="sub" id="growLeft">Blooms in ${duration(timeLeft(slot))}</div></div>
         <button class="buy" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>${slot.rainWatered ? (gardenWeather().sea === 'winter' ? 'Snow-watered' : 'Rain-watered') : slot.watered ? 'Watered' : 'Water'}</button></div>
         <p class="hint">Watering once makes it grow 25% faster. On rainy days the rain waters everything for you.</p>
-        <div class="row"><div class="grow"><div class="name">💧 Tend</div><div class="sub">Tap the plant on the patio for +${Math.round(tendBoost(s) * 100)}% growth. ${canTend(s, slot) ? '<b>Ready!</b>' : `Rested again in ${duration((slot.tended + tendCooldownMs(s) - Date.now()) / 1000)}`}</div></div>
+        <div class="row"><div class="grow"><div class="name">💧 Tend</div><div class="sub">Tap the plant in the garden for +${Math.round(tendBoost(s) * 100)}% growth. ${canTend(s, slot) ? '<b>Ready!</b>' : `Rested again in ${duration((slot.tended + tendCooldownMs(s) - Date.now()) / 1000)}`}</div></div>
           <button class="buy pink" data-tend="${sel}" ${canTend(s, slot) ? '' : 'disabled'}>Tend</button></div>
         <div class="mut-line">${mutLine(s, sel)}</div>${packetRows(s, 'dust', slot)}
         <div class="swatch-head">Fertilizers <small>(one of each per plant)</small></div>
@@ -231,7 +231,7 @@ export function bindPatio() {
   });
 }
 
-// ---------- seasons, weather and the greenhouse on the patio ----------
+// ---------- seasons, weather and the greenhouse in the garden ----------
 function seasonLine(s) {
   const sea = seasonNow(); const S = SEASONS[sea]; const nx = SEASONS[nextSeason(sea)];
   const now = SEEDS.filter((x) => x.season === sea && !x.mutant).map((x) => esc(x.name)).join(' and ');

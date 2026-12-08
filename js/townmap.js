@@ -1,17 +1,17 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612082304';
-import { $, money, openModal, closeModal } from './ui.js?v=202612082304';
-import { play } from './audio.js?v=202612082304';
-import { readyBlooms } from './patio.js?v=202612082304';
-import { tillCap } from './flowershop.js?v=202612082304';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082304';
-import { basketHearts } from './park.js?v=202612082304';
-import { myPets, feedsLeft } from './petlife.js?v=202612082304';
-import { totalPlaysLeft } from './minigames.js?v=202612082304';
-import { dayKey } from './game.js?v=202612082304';
-import { showcase, showcaseNew } from './store.js?v=202612082304';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082304';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082304';
+import { G, E } from './game.js?v=202612082315';
+import { $, money, openModal, closeModal } from './ui.js?v=202612082315';
+import { play } from './audio.js?v=202612082315';
+import { readyBlooms } from './patio.js?v=202612082315';
+import { tillCap } from './flowershop.js?v=202612082315';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082315';
+import { basketHearts } from './park.js?v=202612082315';
+import { myPets, feedsLeft } from './petlife.js?v=202612082315';
+import { totalPlaysLeft } from './minigames.js?v=202612082315';
+import { dayKey } from './game.js?v=202612082315';
+import { showcase, showcaseNew } from './store.js?v=202612082315';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082315';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082315';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -32,7 +32,7 @@ export function places() {
     { id: 'shop', icon: '📚', name: 'Bookshop', ready: capFrac >= 0.999 || s.curious.waiting,
       text: s.curious.waiting ? 'A Curious Cow is waiting' : capFrac >= 0.999 ? `Milk Churn is full: ${money(c.money)}` : c.money >= 1 ? `${money(c.money)} in the churn` : 'Cows are browsing' },
     { id: 'games', icon: '🎮', name: 'Games corner', ready: games > 0, quiet: true, text: games ? `${plural(games, 'daily game')} left` : 'All played today' },
-    { id: 'patio', icon: '🌱', name: 'Back patio', ready: blooms > 0, text: blooms ? `${plural(blooms, 'flower')} ready to pick` : 'Flowers are growing' },
+    { id: 'patio', icon: '🌱', name: 'Garden', ready: blooms > 0, text: blooms ? `${plural(blooms, 'flower')} ready to pick` : 'Flowers are growing' },
     { id: 'flowers', icon: '🌷', name: 'Flower Shop', ready: till >= tillCap(s) || (!f.slots.some(Boolean) && (Object.values(s.garden.inv).some((n) => n > 0) || f.bqInv.length > 0)),
       text: !f.slots.some(Boolean) ? 'The stands are empty' : till >= tillCap(s) ? 'The register is full' : till >= 1 ? `${money(till)} in the register` : 'Open and selling' },
     { id: 'pets', icon: '🐾', name: 'Pet Shop', locked: !p.unlocked, ready: p.unlocked && (!p.opened || !!p.stray),
@@ -181,7 +181,7 @@ function mapSVG(list) {
   g += tap('flowers', at(206, 198, B.flowers()) + label(241, 188, 'Flowers', R.flowers.ready));
   g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(286, 196, B.pets(R.pets.locked))}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
   g += tap('store', at(16, 336, B.store()) + label(62, 434, 'Home Store', R.store.ready));
-  g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Back patio', R.patio.ready)}`);
+  g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Garden', R.patio.ready)}`);
   g += spot(P.fountain, 250, 340, 92, 66, 296, 418);
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);
   g += spot(P.library, 134, 478, 92, 84, 180, 576);
