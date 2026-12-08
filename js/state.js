@@ -24,6 +24,8 @@ export function newState(now = Date.now()) {
     dayStats: {},
     calendar: { claimed: 0, lastDay: '' },
     fairs: 0,
+    // Links between places: flowers in the bookshop vase, today's shop pet pats.
+    links: { vase: null, vases: 0, petDay: '', petPats: 0 },
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },

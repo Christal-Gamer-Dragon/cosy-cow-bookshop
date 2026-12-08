@@ -70,7 +70,7 @@ export function earn(amount) {
 // A cow pays for its book(s) into the Milk Churn. Returns { amount, heart, books }.
 export function sale(shelfId, extraTip = 0) {
   const s = G.state;
-  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.fireMult(s) * E.bakeryMult(s) * E.decorMult(s) * E.fairMult(s);
+  let amount = E.shelfPrice(s, shelfId) * E.tipMult(s) * E.fireMult(s) * E.bakeryMult(s) * E.decorMult(s) * E.fairMult(s) * E.linkMult(s);
   let books = 1;
   if (Math.random() < E.secondBookChance(s)) { amount *= 2; books = 2; }
   amount += extraTip;

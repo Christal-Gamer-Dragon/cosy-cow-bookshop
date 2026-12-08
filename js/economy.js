@@ -88,6 +88,15 @@ export function fairDaysLeft(s, now = Date.now()) {
 }
 export function canHostFair(s) { return !nextLockedShelf(s) && starInfo(s.reviewPoints).stars >= 5 && fairDaysLeft(s) === 0; }
 
+// Town links: a pet keeping you company in the bookshop (+5%) and fresh flowers in the counter vase
+// (+10% for a bouquet, +5% for a single stem) brighten every sale.
+export const SHOP_PET_BONUS = 0.05;
+export const hasShopPet = (s) => Object.values(s.pets || {}).some((p) => p && p.id);
+export const vaseFresh = (s, now = Date.now()) => !!(s.links && s.links.vase && s.links.vase.until > now);
+export function linkMult(s, now = Date.now()) {
+  return 1 + (hasShopPet(s) ? SHOP_PET_BONUS : 0) + (vaseFresh(s, now) ? s.links.vase.bonus || 0 : 0);
+}
+
 export function decorMult(s) {
   return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s);
 }
@@ -96,7 +105,7 @@ export function decorMult(s) {
 export function avgSale(s) {
   const shelves = unlockedShelves(s);
   const mean = shelves.reduce((a, sh) => a + shelfPrice(s, sh.id), 0) / shelves.length;
-  return mean * tipMult(s) * fireMult(s) * bakeryMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s);
+  return mean * tipMult(s) * fireMult(s) * bakeryMult(s) * (1 + secondBookChance(s)) * decorMult(s) * fairMult(s) * linkMult(s);
 }
 
 export function arrivalSeconds(s) {

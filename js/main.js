@@ -16,6 +16,7 @@ import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612081853'
 import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612081853';
 import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612081853';
 import { welcomeBack } from './letter.js?v=202612081853';
+import { renderLinks } from './links.js?v=202612081853';
 
 let view = 'shop';
 let last = performance.now();
@@ -69,7 +70,7 @@ function showView(v) {
   else if (v === 'park') { renderPark(); renderParkPanel(); }
   else if (v === 'flowers') { renderFlowerRoom(); renderFlowerPanel(); checkPetUnlock(); }
   else if (v === 'pets') { renderPetRoom(); renderPetPanel(); }
-  else { renderBookcase(); renderPanel(); }
+  else { renderBookcase(); renderPanel(); renderLinks(); }
 }
 
 onChange((what) => {
@@ -119,6 +120,7 @@ function frame(now) {
       tickPatio();
       document.querySelectorAll('#patioPanel [data-cost]').forEach((b) => { b.disabled = G.state.money < +b.dataset.cost; });
     }
+    if (view === 'shop') renderLinks();
     renderBadges();
     // Count hearts gained today for the stats screen.
     if (lastHearts != null && G.state.hearts > lastHearts) bumpDay('hearts', Math.round(G.state.hearts - lastHearts));

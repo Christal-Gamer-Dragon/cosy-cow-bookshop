@@ -1902,3 +1902,15 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .letter-rows i { font-size: 12.5px; opacity: .8; }
 .letter-rows .ico { width: 15px; height: 15px; vertical-align: -2px; display: inline-block; }
 .letter-sign { text-align: right; font-style: italic; font-size: 13px; margin: 4px 2px 0; }
+
+/* ---------- town links: counter vase and shop pet ---------- */
+.shop-vase { position: absolute; left: 8%; bottom: 22%; width: 9%; height: 15%; z-index: 148; padding: 0; border: 0; background: none; }
+.shop-vase svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.shop-vase.empty { opacity: .8; }
+.vase-plus { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--line); font: 800 14px/14px var(--head); color: var(--pink-d); animation: bob 1.6s ease-in-out infinite; --tx: -50%; }
+.shop-pet { position: absolute; left: 58%; bottom: 3%; width: 13%; height: 17%; z-index: 120; padding: 0; border: 0; background: none; }
+.shop-pet svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
+.shop-pet-bed { position: absolute; left: -12%; right: -12%; bottom: -4%; height: 34%; background: #ffd6e2; border: 2.5px solid var(--line); border-radius: 50%; z-index: 0; }
+.shop-pet.wiggle svg { animation: petWiggle .45s ease; }
+@keyframes petWiggle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-8deg) scale(1.05); } 65% { transform: rotate(6deg); } }
+.modal .hero .shop-vase-hero, .modal .hero > svg { max-height: 110px; }
