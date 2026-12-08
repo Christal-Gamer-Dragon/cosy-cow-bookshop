@@ -1,16 +1,16 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612082322';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612082322';
-import { furnitureSVG } from './art.js?v=202612082322';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612082322';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612082322';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612082322';
-import { play } from './audio.js?v=202612082322';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612082322';
-import { floralOpen } from './floral.js?v=202612082322';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612082322';
-import { fromApartment, toApartment, park } from './park.js?v=202612082322';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612082322';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612082334';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612082334';
+import { furnitureSVG } from './art.js?v=202612082334';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612082334';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612082334';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612082334';
+import { play } from './audio.js?v=202612082334';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612082334';
+import { floralOpen } from './floral.js?v=202612082334';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612082334';
+import { fromApartment, toApartment, park } from './park.js?v=202612082334';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612082334';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -232,7 +232,7 @@ function gridHTML() {
   const pets = myPets();
   const pet = pets[0] && pets[0].p;
   let html = `<p class="hint">Pick a collection to shop. Each placed item adds 1% to shop earnings, and a full set adds 5% more.</p><div class="set-grid">`;
-  html += `<button class="set-card pets" data-view="supplies"><div class="set-thumb">${treatSVG('honey-cookie')}</div><b>Pet supplies</b><span class="set-prog">Treats · you have ${Object.values(s.pet.treats).reduce((x, y) => x + y, 0)}</span></button>`;
+  html += `<button class="set-card pets" data-view="supplies"><div class="set-thumb">${furnitureSVG('petbed-donut', COWS)}</div><b>Pet supplies</b><span class="set-prog">Pet beds · ${groupItems({ id: 'petbeds', group: true }).filter((f) => (s.apartment.owned[f.id] || 0) > 0).length} of ${groupItems({ id: 'petbeds', group: true }).length} owned</span></button>`;
   html += `<button class="set-card pets" data-view="pets"><span class="badge-new">New!</span><div class="set-thumb">${petSVG(pet || PETS.find((p) => p.id === 'cat-calico'))}</div><b>Pets</b><span class="set-prog">${pets.length ? pets.map((x) => `${esc(x.st.name)} ${fedToday(x.kind)}/${FEEDS_PER_DAY}`).join(' · ') + ' treats' : 'Adopt a friend'}</span></button>`;
   { const sp = spiritState(); const sh = SPIRITS.find((x) => x.id === sp.shown) || SPIRITS.find((x) => x.id === 'puffscale');
     html += `<button class="set-card spirits" data-view="spirits"><span class="badge-new">New!</span><div class="set-thumb">${spiritSVG(sh)}</div><b>Spirits</b><span class="set-prog">${sp.owned.length} of ${SPIRITS.length} collected${(() => { const r = SPIRITS.filter((x) => SPIRIT_GOALS[x.id] && !sp.owned.includes(x.id) && spiritReady(s, x.id)).length; return r ? ` · ${r} ready!` : ''; })()}</span></button>`; }
@@ -290,9 +290,11 @@ function treatsHTML() {
     <button class="buy" data-treat="${t.id}" ${s.money < t.coins ? 'disabled' : ''}>${ico('coin')} ${t.coins}</button></div>`).join('');
   return html;
 }
-// Pet supplies: just the treats, so they are easy to find.
+// Pet supplies: the pet beds, all in one place.
 function suppliesHTML() {
-  return `<button class="pill small back-btn" data-view="grid">‹ All collections</button><p class="hint">Treats for all your pets, wherever they are. Each pet upstairs can have 3 a day for hearts. Tap a pet in the room to give one.</p>${treatsHTML()}`;
+  // Pet beds for your pets to nap in (treats are sold in the Pet Shop's Supplies tab and under Pets).
+  const beds = groupItems({ id: 'petbeds', group: true });
+  return `<button class="pill small back-btn" data-view="grid">‹ All collections</button><p class="hint">Cosy beds for your pets. Place one upstairs or put it out in the park, and your pets will curl up in it for naps. Looking for treats? They're in the Pet Shop's <b>Supplies</b> tab.</p>${beds.map(itemRow).join('')}`;
 }
 
 function catalogHTML() {

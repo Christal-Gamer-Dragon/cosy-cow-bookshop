@@ -4,18 +4,18 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { giveTokens } from './festcal.js?v=202612082322';
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612082322';
-import { COWS } from './data.js?v=202612082322';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612082322';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612082322';
-import { FURNITURE } from './data.js?v=202612082322';
-import { F2 } from './furniture2.js?v=202612082322';
-import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612082322';
-import { cowSVG } from './art.js?v=202612082322';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612082322';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612082322';
-import { play } from './audio.js?v=202612082322';
+import { giveTokens } from './festcal.js?v=202612082334';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612082334';
+import { COWS } from './data.js?v=202612082334';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612082334';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612082334';
+import { FURNITURE } from './data.js?v=202612082334';
+import { F2 } from './furniture2.js?v=202612082334';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612082334';
+import { cowSVG } from './art.js?v=202612082334';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612082334';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612082334';
+import { play } from './audio.js?v=202612082334';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
