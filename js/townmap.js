@@ -1,13 +1,13 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612081946';
-import { $, money, openModal, closeModal } from './ui.js?v=202612081946';
-import { play } from './audio.js?v=202612081946';
-import { readyBlooms } from './patio.js?v=202612081946';
-import { tillCap } from './flowershop.js?v=202612081946';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612081946';
-import { basketHearts } from './park.js?v=202612081946';
-import { myPets, feedsLeft } from './petlife.js?v=202612081946';
-import { totalPlaysLeft } from './minigames.js?v=202612081946';
+import { G, E } from './game.js?v=202612082229';
+import { $, money, openModal, closeModal } from './ui.js?v=202612082229';
+import { play } from './audio.js?v=202612082229';
+import { readyBlooms } from './patio.js?v=202612082229';
+import { tillCap } from './flowershop.js?v=202612082229';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082229';
+import { basketHearts } from './park.js?v=202612082229';
+import { myPets, feedsLeft } from './petlife.js?v=202612082229';
+import { totalPlaysLeft } from './minigames.js?v=202612082229';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

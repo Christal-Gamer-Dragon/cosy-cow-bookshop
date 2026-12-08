@@ -1,9 +1,9 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612081946';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612082229';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
-  awayPerHour: 35,         // books sold per hour while you are away, at 1 star (about a third of active play)
+  awayPerHour: 12.5,       // books sold per hour while you are away, at 1 star (about 12% of active play)
   churnCapSeconds: 43200,  // the Milk Churn holds 12 hours, plus 4 more for each Creamier Churn level
   saleHeartChance: 0.10,
   restockStep: 0.2,
@@ -115,7 +115,7 @@ export function arrivalSeconds(s) {
 
 export function awayBooksPerHour(s) {
   const star = starInfo(s.reviewPoints);
-  return TUNING.awayPerHour * star.mult * (1 + 0.15 * upgradeLevel(s, 'churn'));
+  return TUNING.awayPerHour * star.mult * (1 + 0.5 * upgradeLevel(s, 'churn')); // up to about 30% of active play
 }
 
 // How long the Milk Churn keeps filling while you are away: 12 hours, up to 24 with the Creamier Churn.
