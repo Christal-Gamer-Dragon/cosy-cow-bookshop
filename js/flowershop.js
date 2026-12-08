@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612082229';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket } from './game.js?v=202612082229';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612082229';
-import { cowSVG } from './art.js?v=202612082229';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612082229';
-import { play } from './audio.js?v=202612082229';
+import { giveTokens } from './festcal.js?v=202612082304';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612082304';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612082304';
+import { cowSVG } from './art.js?v=202612082304';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612082304';
+import { play } from './audio.js?v=202612082304';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -94,7 +94,7 @@ export const canSell = (s, id) => { const sd = seed(id); return !sd || !sd.seaso
 const slotSells = (s, sl) => !!sl && partsOf(sl).every((id) => canSell(s, id));
 const backIn = (id) => { const sd = seed(id); return sd && sd.season ? `Sells in ${SEASONS[sd.season].name.toLowerCase()}` : ''; };
 export const slotCount = (s) => 3 + fsLvl(s, 'stands');
-const arrival = (s) => BASE_ARRIVAL * (1 - 0.08 * fsLvl(s, 'mat'));
+const arrival = (s) => BASE_ARRIVAL * (1 - 0.08 * fsLvl(s, 'mat')) * (s.buffs && s.buffs.flowerFast > Date.now() ? 0.5 : 1);
 
 function ensureSlots(s) {
   const f = s.fshop;
@@ -185,6 +185,8 @@ export function salePrice(s, slot, kind, now = Date.now(), req = null) {
   const fav = !!kind && !!kind.favs && parts.some((id) => kind.favs.includes(id));
   const asked = reqMatch(req, slot);
   const tip = price * (0.05 * fsLvl(s, 'jar') + (fav ? 0.25 + 0.15 * fsLvl(s, 'sign') : 0) + (asked ? REQ_TIP : 0) + (kind && kind.favs ? 0.04 * friendLvl(s, kind.id) : 0) + petTip(s));
+  if (s.buffs && s.buffs.flowerPrice > now) price *= 1.2; // lavender shortbread from the bakery
+  price *= E.townSales(s, 'flowers');
   return { price, tip, fav, asked };
 }
 

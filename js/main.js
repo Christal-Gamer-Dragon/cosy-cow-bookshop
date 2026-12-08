@@ -1,24 +1,28 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612082229';
-import { loadBest, askPersist } from './save.js?v=202612082229';
-import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612082229';
-import { ICONS, setCowStyle } from './art.js?v=202612082229';
-import { sound } from './audio.js?v=202612082229';
-import { music } from './music.js?v=202612082229';
-import { openCalendar, canClaim } from './calendar.js?v=202612082229';
-import { checkStickers } from './stickers.js?v=202612082229';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612082229';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612082229';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612082229';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612082229';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612082229';
-import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612082229';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612082229';
-import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612082229';
-import { welcomeBack } from './letter.js?v=202612082229';
-import { renderLinks } from './links.js?v=202612082229';
-import { openMap, renderMapDot } from './townmap.js?v=202612082229';
-import { renderFest, openStall } from './festivals.js?v=202612082229';
+import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612082304';
+import { loadBest, askPersist } from './save.js?v=202612082304';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612082304';
+import { ICONS, setCowStyle } from './art.js?v=202612082304';
+import { sound } from './audio.js?v=202612082304';
+import { music } from './music.js?v=202612082304';
+import { openCalendar, canClaim } from './calendar.js?v=202612082304';
+import { checkStickers } from './stickers.js?v=202612082304';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability } from './shop.js?v=202612082304';
+import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612082304';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612082304';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612082304';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612082304';
+import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612082304';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612082304';
+import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612082304';
+import { welcomeBack } from './letter.js?v=202612082304';
+import { renderLinks } from './links.js?v=202612082304';
+import { openMap, renderMapDot } from './townmap.js?v=202612082304';
+import { renderFest, openStall } from './festivals.js?v=202612082304';
+import { openBakery } from './bakery.js?v=202612082304';
+import { openStore } from './store.js?v=202612082304';
+import { openProjects } from './town.js?v=202612082304';
+import { openTeaHouse, tickTea } from './teahouse.js?v=202612082304';
 
 let view = 'shop';
 let last = performance.now();
@@ -157,6 +161,7 @@ async function boot() {
   const fsAway = fresh ? { n: 0 } : fshopIdle(Math.min(Math.max(OFFLINE_CAP, E.churnCap(state)), awaySecs));
   // The Pet Shop: strays and adoptions catch up too. Existing saves with 5+ flowers sold unlock it now.
   const psAway = fresh ? [] : tickPetShop(Date.now(), { quiet: true });
+  if (!fresh) tickTea();
   // Everything that happened goes in one welcome-back letter. Short breaks just get the old toasts.
   const letterDue = !fresh && awaySecs > 5 * 60;
   const awayToasts = () => {
@@ -173,11 +178,17 @@ async function boot() {
   bindApartment();
   $('#settingsBtn').addEventListener('click', openSettings);
   $('#festBar').addEventListener('click', openStall);
-  $('#mapBtn').addEventListener('click', () => openMap((where) => {
+  const goMap = () => openMap((where) => {
     if (where === 'games') openGames(renderBadges);
+    else if (where === 'bakery') openBakery();
+    else if (where === 'store') openStore();
+    else if (where === 'projects') openProjects();
+    else if (where === 'tea') openTeaHouse();
     else if (where === 'pets') { if (G.state.pshop.unlocked) showView('pets'); else lockedArrowTap(); }
     else showView(where);
-  }));
+  });
+  $('#mapBtn').addEventListener('click', goMap);
+  document.querySelectorAll('[data-town]').forEach((b) => b.addEventListener('click', goMap));
   document.querySelector('.chip.rate').addEventListener('click', openStats);
   $('#upBtn').addEventListener('click', () => showView('apt'));
   $('#toPatio').addEventListener('click', () => showView('patio'));

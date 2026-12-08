@@ -1971,3 +1971,88 @@ body[data-fest="spooky"] .fest-bar { background: linear-gradient(90deg, #fff0e0,
 .fr-letter b { font-family: var(--head); color: var(--pink-d); font-size: 13px; }
 .fr-letter p { margin: 4px 0; line-height: 1.4; }
 .fr-letter span { display: block; text-align: right; font-style: italic; font-size: 12.5px; }
+
+/* ---------- illustrated town map ---------- */
+.modal.town-modal { padding-left: 10px; padding-right: 10px; }
+.town-wrap { border: 3px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: 6px; }
+.town-svg { display: block; width: 100%; height: auto; }
+.tm-spot { cursor: pointer; }
+.tm-spot:active { opacity: .75; }
+.town-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.town-chip { background: #ffeef4; border: 2px solid var(--line); border-radius: 99px; padding: 3px 9px; font: 600 12.5px var(--body); color: var(--ink); }
+
+/* ---------- bakery ---------- */
+.bk-scene { border: 3px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0 4px; }
+.bk-scene svg { display: block; width: 100%; height: auto; }
+.bk-row .thumb svg { width: 52px; height: 52px; }
+.bk-tag { display: inline-block; font-size: 11px; background: #ece4fb; border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px; margin-right: 2px; }
+
+/* ---------- home store ---------- */
+.store-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.store-grid .store-item:nth-child(n+4) { grid-column: span 1; }
+.store-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 4px; text-align: center; font-size: 12px; }
+.store-item.owned { background: #eefaf2; }
+.store-item b { font-family: var(--head); color: var(--pink-d); font-size: 12.5px; line-height: 1.15; }
+.store-item .buy { font-size: 12px; padding: 3px 8px; }
+.store-art { height: 58px; width: 100%; display: grid; place-items: center; }
+.store-art svg { max-height: 58px; max-width: 100%; }
+.store-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.store-col { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 5px 6px; font-size: 11px; text-align: center; }
+.store-col.today { background: #fff6e0; }
+.store-col b { font-family: var(--head); color: var(--pink-d); font-size: 12px; display: block; }
+.store-slots { display: flex; gap: 2px; justify-content: center; margin: 3px 0; }
+.store-slot { width: 26px; height: 26px; border: 1.5px solid #f0dcd2; border-radius: 7px; display: grid; place-items: center; background: #fffaf0; font-weight: 800; color: #c9b0a6; overflow: hidden; }
+.store-slot svg { width: 22px; height: 22px; }
+.store-slot.sil svg { filter: brightness(0) opacity(.2); }
+.store-slot.got { background: #eefaf2; border-color: #8fcf98; }
+
+/* ---------- town projects ---------- */
+.proj { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 8px; margin-top: 8px; font-size: 12.5px; }
+.proj.lock { opacity: .6; }
+.proj.done { background: #eefaf2; }
+.proj b { font-family: var(--head); color: var(--pink-d); font-size: 14.5px; }
+.proj-ico { flex: none; width: 52px; height: 52px; border: 2.5px solid var(--line); border-radius: 14px; display: grid; place-items: center; font-size: 26px; }
+.proj-bar { display: block; height: 10px; border: 2px solid var(--line); border-radius: 99px; background: #fff3f6; overflow: hidden; margin: 5px 0 3px; }
+.proj-bar span { display: block; height: 100%; background: var(--pink); }
+.proj-stages { display: flex; flex-wrap: wrap; gap: 3px; font-size: 10.5px; }
+.proj-stages span { border: 1.5px solid var(--line); border-radius: 99px; padding: 0 5px; background: #fff; }
+.proj-stages span.on { background: #ffd6e5; }
+.proj-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.proj-btns > span { font-weight: 800; font-size: 12px; width: 100%; }
+.proj-done { font-size: 64px; text-align: center; }
+
+/* ---------- tea house ---------- */
+.tea-scene { position: relative; height: 190px; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0; background: var(--tea-wall); }
+.tea-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: var(--tea-floor); border-top: 2.5px solid var(--line); }
+.tea-sign { position: absolute; left: 8px; top: 8px; z-index: 2; background: var(--tea-sign); color: #fff; border: 2.5px solid var(--line); border-radius: 12px; padding: 3px 10px; font: 400 13px var(--head); white-space: nowrap; }
+.tea-table { position: absolute; bottom: 10px; width: 27%; height: 64%; z-index: 1; }
+.tea-cow { position: absolute; left: 4%; bottom: 26%; width: 70%; }
+.tea-cow svg { width: 100%; height: auto; display: block; }
+.tea-top { position: absolute; left: 10%; right: 0; bottom: 18%; height: 12%; background: var(--tea-table); border: 2.5px solid var(--line); border-radius: 50%; z-index: 2; }
+.tea-top::after { content: ''; position: absolute; left: 46%; top: 90%; width: 8%; height: 140%; background: var(--line); }
+.tea-cup { position: absolute; right: 6%; bottom: 25%; width: 30%; z-index: 3; }
+.tea-cup svg { width: 100%; height: auto; display: block; }
+.tea-pot { position: absolute; right: 6px; top: 6px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 1px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 3px 7px; font: 600 11px var(--body); color: var(--ink); font-size: 20px; }
+.tea-pot b { font-size: 11.5px; }
+.tea-pot .reg-bar { width: 52px; }
+.tea-pot.full { animation: glow 1.4s ease-in-out infinite; }
+.tea-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tea-drink { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 2.5px solid #f0dcd2; border-radius: 12px; padding: 5px 3px; font: 600 11px var(--body); color: var(--ink); }
+.tea-drink svg { width: 36px; height: 38px; }
+.tea-drink b { font-size: 11.5px; line-height: 1.15; }
+.tea-drink.on { border-color: var(--line); background: #ffeef4; box-shadow: 0 0 0 2px var(--pink); }
+.tea-theme { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tea-theme.on { box-shadow: 0 0 0 3px var(--pink); }
+.tea-theme small { font-size: 10.5px; line-height: 1.2; }
+.tea-swatch { position: relative; width: 100%; height: 40px; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; display: block; }
+.tea-swatch i { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; border-top: 2px solid var(--line); }
+.tea-mix { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-weight: 800; font-size: 12.5px; }
+.tea-mix span { width: 44px; }
+.tea-chip { width: 34px; height: 28px; border: 2px solid var(--line); border-radius: 8px; }
+.tea-chip.on { box-shadow: 0 0 0 3px var(--pink); }
+
+/* Getting around is all through the town map now. */
+.nav-gone { display: none !important; }
+.nav-row .nav-title { flex: 1; }
+.town-pill { position: relative; background: #e6f0ff; }
+.town-pill.ready::after { content: ''; position: absolute; top: -4px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--pink); border: 2px solid var(--line); }

@@ -30,6 +30,12 @@ export function newState(now = Date.now()) {
     fest: { key: '', tokens: 0, earned: 0, dayGift: '', total: 0 },
     // Friendship with each regular cow kind: { [cowId]: { pts, lvl, unread } }.
     friends: {},
+    // Bakery power-ups ({ key: until }), today's bakes, town projects and the tea house.
+    buffs: {},
+    bakery: { day: '', bought: [] , total: 0 },
+    store: { bought: 0 },
+    town: { active: 'fountain', paid: {}, built: {} },
+    tea: { built: false, menu: [], pot: 0, t: 0, up: {}, served: 0, earned: 0 },
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },

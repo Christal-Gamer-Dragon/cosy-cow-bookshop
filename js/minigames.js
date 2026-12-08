@@ -1,17 +1,17 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612082229';
-import { COWS, SHELVES, FURNITURE } from './data.js?v=202612082229';
-import { cowSVG, furnitureSVG } from './art.js?v=202612082229';
-import { heart } from './cowstyles.js?v=202612082229';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612082229';
-import { play } from './audio.js?v=202612082229';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612082229';
-import { addHelp } from './gamehelp.js?v=202612082229';
-import { CAFE_MILESTONES } from './cafeprizes.js?v=202612082229';
-import { PROP_ICON } from './shopprops.js?v=202612082229';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612082229';
-import { openRoomDesigner, designCap } from './designer.js?v=202612082229';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612082304';
+import { COWS, SHELVES, FURNITURE } from './data.js?v=202612082304';
+import { cowSVG, furnitureSVG } from './art.js?v=202612082304';
+import { heart } from './cowstyles.js?v=202612082304';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612082304';
+import { play } from './audio.js?v=202612082304';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612082304';
+import { addHelp } from './gamehelp.js?v=202612082304';
+import { CAFE_MILESTONES } from './cafeprizes.js?v=202612082304';
+import { PROP_ICON } from './shopprops.js?v=202612082304';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612082304';
+import { openRoomDesigner, designCap } from './designer.js?v=202612082304';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
@@ -812,7 +812,7 @@ Object.assign(ING, {
 const TOPPINGS = ['cream', 'ice', 'cinnamon', 'sprinkles'];
 
 // Recipes, in the order you build them. "day" is the café day they first appear.
-const DRINKS = [
+export const DRINKS = [
   { id: 'espresso', name: 'Espresso', parts: ['espresso'], day: 1 },
   { id: 'latte', name: 'Latte', parts: ['espresso', 'milk'], day: 1 },
   { id: 'mocha', name: 'Mocha', parts: ['espresso', 'chocolate', 'milk'], day: 2 },

@@ -1,13 +1,14 @@
 // "While you were away": one cosy letter from the shop cows that covers every corner of town,
 // with a single Collect all button, instead of a pop-up and a toast for each place.
-import { G, save, changed, collectChurn, E } from './game.js?v=202612082229';
-import { COWS, FURNITURE } from './data.js?v=202612082229';
-import { cowSVG } from './art.js?v=202612082229';
-import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612082229';
-import { play } from './audio.js?v=202612082229';
-import { collectTill } from './flowershop.js?v=202612082229';
-import { readyBlooms } from './patio.js?v=202612082229';
-import { basketHearts, takeBasket } from './park.js?v=202612082229';
+import { G, save, changed, collectChurn, E } from './game.js?v=202612082304';
+import { COWS, FURNITURE } from './data.js?v=202612082304';
+import { cowSVG } from './art.js?v=202612082304';
+import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612082304';
+import { play } from './audio.js?v=202612082304';
+import { collectTill } from './flowershop.js?v=202612082304';
+import { readyBlooms } from './patio.js?v=202612082304';
+import { basketHearts, takeBasket } from './park.js?v=202612082304';
+import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612082304';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
 
@@ -43,6 +44,7 @@ export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
     if (p.stray) bits.push(p.stray.rare ? 'Something <b>rare</b> is waiting by the door.' : 'A little stray is waiting by the door.');
     rows.push({ icon: '🐾', place: 'Pet Shop', text: bits.join(' ') });
   }
+  if (teaOpen(s)) { tickTea(); if (s.tea.pot >= 1) rows.push({ icon: '🍵', place: 'Tea house', text: `<b>${money(s.tea.pot)}</b> in the teapot.` }); }
   const blooms = readyBlooms();
   if (blooms) rows.push({ icon: '🌱', place: 'Patio', text: `${blooms} flower${blooms === 1 ? ' is' : 's are'} ready to pick.` });
   const basket = s.park && s.park.pets && s.park.pets.length ? basketHearts() : 0;
@@ -50,7 +52,7 @@ export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
   if (s.curious.waiting) rows.push({ icon: '🔍', place: 'Bookshop', text: 'A Curious Cow is waiting by the door for a book recommendation.' });
   const gift = awaySecs >= 7 * 86400 ? giveGift() : null;
   if (gift) rows.push({ icon: '🎁', place: 'Apartment', text: `You were missed! <b>${esc(gift.name)}</b> is waiting in your Storage.` });
-  return { rows, total: { money: c.money + till, hearts: Math.floor(c.hearts) + basket } };
+  return { rows, total: { money: c.money + till + (teaOpen(s) ? s.tea.pot || 0 : 0), hearts: Math.floor(c.hearts) + basket } };
 }
 
 export function welcomeBack(awaySecs, extras) {
@@ -73,7 +75,8 @@ export function welcomeBack(awaySecs, extras) {
     const got = collectChurn() || { money: 0, hearts: 0 };
     const fromTill = collectTill();
     const fromBasket = takeBasket();
-    const coins = (got.money || 0) + fromTill;
+    const fromTea = teaOpen(G.state) ? collectPot() : 0;
+    const coins = (got.money || 0) + fromTill + fromTea;
     const hearts = (got.hearts || 0) + fromBasket;
     play('yay'); confetti(40);
     const cs = $('#churnScene');
