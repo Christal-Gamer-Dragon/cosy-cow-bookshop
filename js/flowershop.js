@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612082304';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612082304';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612082304';
-import { cowSVG } from './art.js?v=202612082304';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612082304';
-import { play } from './audio.js?v=202612082304';
+import { giveTokens } from './festcal.js?v=202612082315';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612082315';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612082315';
+import { cowSVG } from './art.js?v=202612082315';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612082315';
+import { play } from './audio.js?v=202612082315';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -181,7 +181,7 @@ export function salePrice(s, slot, kind, now = Date.now(), req = null) {
   let base = parts.reduce((a, id) => a + seed(id).value * (1 + themeBonus(s, id) + (id === inSeason() ? SEASON_BONUS : 0) + (peakNow(id) ? SEASONAL_BONUS : 0)), 0);
   if (isBq(slot)) base *= 1 + (BQ_BONUS[parts.length] || 0);
   const fresh = fsLvl(s, 'mister') && now - slot.t < FRESH_MS ? 0.08 * fsLvl(s, 'mister') : 0;
-  const price = base * (1 + 0.06 * fsLvl(s, 'ribbons') + fresh) * freshness(s, slot, now);
+  let price = base * (1 + 0.06 * fsLvl(s, 'ribbons') + fresh) * freshness(s, slot, now);
   const fav = !!kind && !!kind.favs && parts.some((id) => kind.favs.includes(id));
   const asked = reqMatch(req, slot);
   const tip = price * (0.05 * fsLvl(s, 'jar') + (fav ? 0.25 + 0.15 * fsLvl(s, 'sign') : 0) + (asked ? REQ_TIP : 0) + (kind && kind.favs ? 0.04 * friendLvl(s, kind.id) : 0) + petTip(s));
@@ -366,7 +366,7 @@ export function renderFlowerRoom() {
   const now = Date.now();
   $('#fsSlots').innerHTML = f.slots.map((sl, i) => { const fr = sl ? freshness(s, sl, now) : 1;
     return `<button class="fs-slot ${sl ? 'full' : ''} ${fr < 0.9 ? 'wilt2' : fr < 0.96 ? 'wilt1' : ''}" data-fslot="${i}" style="left:${slotX(i, n)}%;top:${SLOT_Y}%" aria-label="${sl ? `${esc(slotName(sl))}, ${Math.round(fr * 100)}% fresh, tap to take back` : 'Empty display spot, tap to place a flower'}">
-    ${sl ? `<span class="fs-flower">${slotArt(sl)}</span>${slotSells(s, sl) ? '' : '<span class="fs-oos">Out of season</span>'}` : '<span class="fs-empty">Place a flower here</span>'}${vaseSVG(th.id)}</button>`; }).join('') + clueDecoHTML(s);
+    ${sl ? `<span class="fs-flower">${slotArt(sl)}</span>${slotSells(s, sl) ? '' : '<span class="fs-oos">Out of season</span>'}` : '<span class="fs-empty" aria-hidden="true">+</span>'}${vaseSVG(th.id)}</button>`; }).join('') + clueDecoHTML(s);
   const sd = seed(inSeason()); const S = SEASONS[seasonNow()];
   $('#fsSeason').innerHTML = `${S.icon} ${S.name} &middot; Today's pick: <b>${esc(sd.name)}</b> +${Math.round(SEASON_BONUS * 100)}%`;
   const cap = tillCap(s);
@@ -501,8 +501,8 @@ export function clearFlowerCows() {
 // ---------- panel ----------
 let tab = 'display';
 let bqPick = [];
-const patioBtn = '<button class="pill go" data-gopatio="1">🌱 Go to the patio</button>';
-const emptyShopHTML = `<div class="fs-emptybox"><div class="fs-empty-emoji">🌷🐮🌼</div><b>The flower buckets are empty!</b><p>Grow flowers on the back patio and harvest them. They will be waiting here for your customers.</p>${patioBtn}</div>`;
+const patioBtn = '<button class="pill go" data-gopatio="1">🌱 Go to the garden</button>';
+const emptyShopHTML = `<div class="fs-emptybox"><div class="fs-empty-emoji">🌷🐮🌼</div><b>The flower buckets are empty!</b><p>Grow flowers in the garden and harvest them. They will be waiting here for your customers.</p>${patioBtn}</div>`;
 
 // Tapping an empty display spot: pick a flower or bouquet for it.
 function openPicker(i) {
@@ -521,8 +521,11 @@ function openPicker(i) {
 }
 export function renderFlowerPanel() {
   const s = G.state; const f = s.fshop;
-  document.querySelectorAll('#fsTabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.fstab === tab));
-  let html = '';
+  // Five tabs; Flowers and Shop each have two pages, picked with the pills at the top.
+  const group = { bouquets: 'display', decor: 'upgrades' }[tab] || tab;
+  document.querySelectorAll('#fsTabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.fstab === group));
+  const SUBS = { display: [['display', '🌷 On display'], ['bouquets', '💐 Tie bouquets']], upgrades: [['upgrades', '⭐ Upgrades'], ['decor', '🎨 Decor']] }[group];
+  let html = SUBS ? `<div class="fs-subtabs">${SUBS.map(([id, label]) => `<button class="fs-sub ${tab === id ? 'on' : ''}" data-fssub="${id}">${label}</button>`).join('')}</div>` : '';
   if (tab === 'display') {
     const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
     const empty = f.slots.filter((x) => !x).length;
@@ -592,6 +595,7 @@ export function bindFlowerShop() {
     if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.gopatio) { $('#toPatio').click(); return; }
+    if (d.fssub) { tab = d.fssub; renderFlowerPanel(); return; }
     if (d.place) placeFlower(d.place);
     else if (d.placebq) placeFlower(+d.placebq);
     else if (d.bqadd) { if (bqPick.length < 3) bqPick.push(d.bqadd); renderFlowerPanel(); }
@@ -604,11 +608,11 @@ export function bindFlowerShop() {
     else if (d.fillorder) { const r = fillOrder(+d.fillorder); if (r) orderDone(r); }
     else if (d.skiporder) { skipOrder(+d.skiporder); }
     else if (d.fillweek) { const r = fillWeekly(); if (r) orderDone(r); }
-    else if (d.buyseed) { if (buySeeds(d.buyseed)) toast(`Bought a packet of <b>${esc(seed(d.buyseed).name)}</b> seeds! Plant it for free on the patio.`, 2600); }
+    else if (d.buyseed) { if (buySeeds(d.buyseed)) toast(`Bought a packet of <b>${esc(seed(d.buyseed).name)}</b> seeds! Plant it for free in the garden.`, 2600); }
     else if (d.fsfert) { if (buyFert(d.fsfert)) { toast('Added to your garden supplies!', 2000); renderFlowerPanel(); } }
     else if (d.fspk) { if (buyPacket(d.fspk)) { toast('Added to your garden supplies!', 2000); renderFlowerPanel(); } }
-    else if (d.swapbuy) { const r = doSwap(+d.swapbuy, true); if (r) toast(`<b>${esc(r.cow)}</b> sold you ${r.n} packet${r.n === 1 ? '' : 's'} of ${esc(r.seed)} seeds. Plant them for free on the patio.`, 4200); }
-    else if (d.swap) { const r = doSwap(+d.swap); if (r) toast(`Swapped! <b>${esc(r.cow)}</b> gave you ${r.n} packet${r.n === 1 ? '' : 's'} of ${esc(r.seed)} seeds. Plant them for free on the patio.`, 4200); }
+    else if (d.swapbuy) { const r = doSwap(+d.swapbuy, true); if (r) toast(`<b>${esc(r.cow)}</b> sold you ${r.n} packet${r.n === 1 ? '' : 's'} of ${esc(r.seed)} seeds. Plant them for free in the garden.`, 4200); }
+    else if (d.swap) { const r = doSwap(+d.swap); if (r) toast(`Swapped! <b>${esc(r.cow)}</b> gave you ${r.n} packet${r.n === 1 ? '' : 's'} of ${esc(r.seed)} seeds. Plant them for free in the garden.`, 4200); }
   });
 }
 
@@ -792,9 +796,12 @@ export function itemText(it) {
   return `a ${SEASONS[it.v].name.toLowerCase()} flower`;
 }
 const itemMatch = (it, id) => (it.k === 'f' ? id === it.v : it.k === 'c' ? (FLOWER_COLORS[id] || []).includes(it.v) : seed(id).season === it.v);
+const COLOR_HEX = { pink: '#ff9fc4', yellow: '#ffd36e', purple: '#b79ad6', white: '#ffffff', red: '#ff5c7a', blue: '#7fb2ee' };
+// "Something white": a plain little flower in that colour, with a ? so it reads as "any flower".
+const colourBloom = (c) => `<svg viewBox="0 0 40 42"><path d="M20 40 V24" stroke="#6cbf5c" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(20 17)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="5.2" ry="7.6" transform="rotate(${a}) translate(0 -7)" fill="${COLOR_HEX[c] || '#ff9fc4'}" stroke="#6b4a3f" stroke-width="1.6"/>`).join('')}<circle r="5" fill="#fff8d6" stroke="#6b4a3f" stroke-width="1.4"/><text y="3.6" text-anchor="middle" font-size="9" font-weight="800" fill="#6b4a3f" font-family="sans-serif">?</text></g></svg>`;
 function itemArt(it) {
   if (it.k === 'f') return flowerSVG(it.v);
-  if (it.k === 'c') return `<span class="req-dot c-${it.v}"></span>`;
+  if (it.k === 'c') return colourBloom(it.v);
   return `<span class="ord-sea">${SEASONS[it.v].icon}</span>`;
 }
 // Which flowers from the inventory would fill this order: specific flowers first, then seasons, then colours,
@@ -907,7 +914,7 @@ function orderDone(r) {
 
 function orderCard(s, items, ids, head, btn, extra = '') {
   return `<div class="ord-card">${head}<div class="ord-items">${items.map((it) => `<span class="ord-item">${itemArt(it)}<small>${esc(itemText(it))}</small></span>`).join('<b class="ord-plus">+</b>')}</div>
-    <div class="ord-foot"><div class="ord-prev">${ids ? bouquetSVG(ids.slice(0, 3)) : '<span class="ord-need">🌱</span>'}</div><div class="grow">${ids ? `<small>Uses ${ids.map((id) => esc(seed(id).name)).join(', ')}</small>` : `<small><b>Not enough flowers yet.</b> Grow what's missing on the patio.</small>`}${extra}</div>${btn}</div></div>`;
+    <div class="ord-foot"><div class="ord-prev">${ids ? bouquetSVG(ids.slice(0, 3)) : '<span class="ord-need">🌱</span>'}</div><div class="grow">${ids ? `<small>Uses ${ids.map((id) => esc(seed(id).name)).join(', ')}</small>` : `<small><b>Not enough flowers yet.</b> Grow what's missing in the garden.</small>`}${extra}</div>${btn}</div></div>`;
 }
 function ordersHTML(s) {
   const f = s.fshop; ensureOrders(s);
@@ -984,7 +991,7 @@ function swapHTML(s) {
 
 // ---------- seed shop ----------
 // Buy seed packets and garden supplies here, even when every pot is full. Packets wait in your seed box
-// and plant for free on the patio.
+// and plant for free in the garden.
 export function buySeeds(id) {
   const s = G.state; const sd = seed(id);
   if (!sd || !plantableNow(s, sd) || s.money < sd.price) return false;
@@ -1000,7 +1007,7 @@ function seedShopHTML(s) {
   const regular = SEEDS.filter((sd) => !sd.mutant && !sd.season);
   const seasonal = SEEDS.filter((sd) => !sd.mutant && sd.season).sort((a, b) => (b.season === sea) - (a.season === sea));
   const box = SEEDS.filter((sd) => s.garden.seeds[sd.id] > 0).reduce((a, sd) => a + s.garden.seeds[sd.id], 0);
-  return `<p class="hint">Stock up on seed packets, even when every pot is full. They wait in your seed box (${box} now) and plant for free on the patio.</p>
+  return `<p class="hint">Stock up on seed packets, even when every pot is full. They wait in your seed box (${box} now) and plant for free in the garden.</p>
     <div class="swatch-head">${S.icon} Seasonal seeds <small>${S.name} now</small></div><div class="cat-grid">${seasonal.map(cell).join('')}</div>
     <div class="swatch-head">Seeds</div><div class="cat-grid">${regular.map(cell).join('')}</div>
     <div class="swatch-head">Garden supplies</div>

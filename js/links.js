@@ -1,13 +1,13 @@
 // Little links between the places in town:
 // - one of your pets comes down to keep you company in the bookshop (a different one each day),
 // - flowers from the patio or a bouquet from the Flower Shop go in the vase on the bookshop counter.
-import { G, save, changed, dayKey, E } from './game.js?v=202612082304';
-import { $, esc, money, ico, openModal, closeModal, toast } from './ui.js?v=202612082304';
-import { play } from './audio.js?v=202612082304';
-import { petSVG } from './pets.js?v=202612082304';
-import { myPets } from './petlife.js?v=202612082304';
-import { SEEDS, flowerSVG } from './garden.js?v=202612082304';
-import { bouquetSVG } from './flowershop.js?v=202612082304';
+import { G, save, changed, dayKey, E } from './game.js?v=202612082315';
+import { $, esc, money, ico, openModal, closeModal, toast } from './ui.js?v=202612082315';
+import { play } from './audio.js?v=202612082315';
+import { petSVG } from './pets.js?v=202612082315';
+import { myPets } from './petlife.js?v=202612082315';
+import { SEEDS, flowerSVG } from './garden.js?v=202612082315';
+import { bouquetSVG } from './flowershop.js?v=202612082315';
 
 const OUT = '#6b4a3f';
 export const PET_PATS = 10;      // shop-pet pats a day that give hearts
@@ -83,7 +83,7 @@ function openVase() {
   const none = !bqs.length && !stems.length;
   const m = openModal(`<div class="hero">${vaseSVG().replace('0 0 60 80', '4 30 52 50')}</div><h2>The counter vase</h2>
     <p style="text-align:center">Fresh flowers make the bookshop extra cosy. A bouquet adds <b>+${VASE_BQ.bonus * 100}%</b> to every sale for ${VASE_BQ.hours} hours, a single flower <b>+${VASE_STEM.bonus * 100}%</b> for ${VASE_STEM.hours} hours.</p>
-    ${none ? '<p class="hint" style="text-align:center">Grow flowers on the back patio, or tie a bouquet in the Flower Shop, then bring them here.</p>' : ''}
+    ${none ? '<p class="hint" style="text-align:center">Grow flowers in the garden, or tie a bouquet in the Flower Shop, then bring them here.</p>' : ''}
     ${bqs.length ? `<div class="swatch-head">Your bouquets</div><div class="cat-grid">${bqs.map((p, k) => `<button class="cat fs-inv" data-vbq="${k}">${bouquetSVG(p)}Bouquet<br><b>+${VASE_BQ.bonus * 100}%</b></button>`).join('')}</div>` : ''}
     ${stems.length ? `<div class="swatch-head">Your flowers</div><div class="cat-grid">${stems.map((sd) => `<button class="cat fs-inv" data-vstem="${sd.id}">${flowerSVG(sd.id)}${esc(sd.name)} x${s.garden.inv[sd.id]}<br><b>+${VASE_STEM.bonus * 100}%</b></button>`).join('')}</div>` : ''}
     <div class="btns"><button class="pill" id="vaseClose">${none ? 'OK' : 'Not now'}</button></div>`);
