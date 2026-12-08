@@ -186,6 +186,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pill.churn-pill { background: #e8eef5; }
 .pill.churn-pill.full { background: var(--mint); animation: glow 1.4s ease-in-out infinite; }
 .pill.upstairs { background: var(--lav); }
+.actionbar .pill.up-mini { flex: 0 0 auto; width: 52px; padding: 9px 0; justify-content: center; }
 .pill.small { padding: 6px 10px; font-size: 13px; }
 .pill:disabled { opacity: .55; }
 .cooldown { position: absolute; left: 0; bottom: 0; height: 4px; background: rgba(107, 74, 63, .35); width: 0; }

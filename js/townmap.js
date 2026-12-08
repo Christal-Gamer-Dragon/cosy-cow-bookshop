@@ -1,17 +1,17 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612082315';
-import { $, money, openModal, closeModal } from './ui.js?v=202612082315';
-import { play } from './audio.js?v=202612082315';
-import { readyBlooms } from './patio.js?v=202612082315';
-import { tillCap } from './flowershop.js?v=202612082315';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082315';
-import { basketHearts } from './park.js?v=202612082315';
-import { myPets, feedsLeft } from './petlife.js?v=202612082315';
-import { totalPlaysLeft } from './minigames.js?v=202612082315';
-import { dayKey } from './game.js?v=202612082315';
-import { showcase, showcaseNew } from './store.js?v=202612082315';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082315';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082315';
+import { G, E } from './game.js?v=202612082318';
+import { $, money, openModal, closeModal } from './ui.js?v=202612082318';
+import { play } from './audio.js?v=202612082318';
+import { readyBlooms } from './patio.js?v=202612082318';
+import { tillCap } from './flowershop.js?v=202612082318';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612082318';
+import { basketHearts } from './park.js?v=202612082318';
+import { myPets, feedsLeft } from './petlife.js?v=202612082318';
+import { totalPlaysLeft } from './minigames.js?v=202612082318';
+import { dayKey } from './game.js?v=202612082318';
+import { showcase, showcaseNew } from './store.js?v=202612082318';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612082318';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612082318';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
