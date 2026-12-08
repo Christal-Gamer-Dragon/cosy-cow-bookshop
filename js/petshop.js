@@ -4,17 +4,17 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612081658';
-import { COWS } from './data.js?v=202612081658';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081658';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081658';
-import { FURNITURE } from './data.js?v=202612081658';
-import { F2 } from './furniture2.js?v=202612081658';
-import { petSlots, CARE_KINDS } from './petlife.js?v=202612081658';
-import { cowSVG } from './art.js?v=202612081658';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081658';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081658';
-import { play } from './audio.js?v=202612081658';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612081705';
+import { COWS } from './data.js?v=202612081705';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612081705';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612081705';
+import { FURNITURE } from './data.js?v=202612081705';
+import { F2 } from './furniture2.js?v=202612081705';
+import { petSlots, CARE_KINDS } from './petlife.js?v=202612081705';
+import { cowSVG } from './art.js?v=202612081705';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612081705';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612081705';
+import { play } from './audio.js?v=202612081705';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -533,13 +533,28 @@ export const PS_LAYOUTS = [
   { id: 'grooming', name: 'Grooming nook', what: 'A bubbly tub, shampoo shelf and fluffy towels' },
 ];
 export const PS_KENNELS = [
-  { id: 'house', name: 'Little houses' }, { id: 'kennel', name: 'Rescue kennels' },
-  { id: 'hutch', name: 'Hutches' }, { id: 'crate', name: 'Cosy crates' },
+  { id: 'house', name: 'Little houses', one: 'Little house' }, { id: 'kennel', name: 'Rescue kennels', one: 'Rescue kennel' },
+  { id: 'hutch', name: 'Hutches', one: 'Hutch' }, { id: 'crate', name: 'Cosy crates', one: 'Cosy crate' },
 ];
+// Each kennel can have its own style. A tap on the 🎨 (or on an empty kennel) moves it to the next style.
+// Kennels without their own pick use the style chosen in Decor.
+const kennelStyleAt = (p, i) => {
+  const own = p.kennelStyles && p.kennelStyles[i];
+  if (own && PS_KENNELS.some((x) => x.id === own)) return own;
+  return PS_KENNELS.some((x) => x.id === p.kennel) ? p.kennel : 'house';
+};
+export function cycleKennel(i) {
+  const p = G.state.pshop;
+  const ids = PS_KENNELS.map((x) => x.id);
+  const next = ids[(ids.indexOf(kennelStyleAt(p, i)) + 1) % ids.length];
+  p.kennelStyles = { ...(p.kennelStyles || {}), [i]: next };
+  play('tap'); save(); changed('pshop');
+  return PS_KENNELS.find((x) => x.id === next).one;
+}
 export function setLook(kind, id) {
   const p = G.state.pshop;
   if (kind === 'room' && PS_LAYOUTS.some((x) => x.id === id)) p.room = id;
-  else if (kind === 'kennel' && PS_KENNELS.some((x) => x.id === id)) p.kennel = id;
+  else if (kind === 'kennel' && PS_KENNELS.some((x) => x.id === id)) { p.kennel = id; p.kennelStyles = {}; }
   else return false;
   play('tap'); save(); changed('pshop');
   return true;
@@ -556,6 +571,8 @@ export function setPiece(kind, id) {
 // ---------- the room ----------
 let view = () => 'shop';
 export function setPetView(fn) { view = fn; }
+let goUpstairs = () => {};
+export function setPetUpstairs(fn) { goUpstairs = fn; }
 // Kennels sit in up to two rows of three, between the adoption desk and the door.
 const kennelPos = (i, n) => {
   const rows = n > 3 ? 2 : 1; const per = Math.ceil(n / rows); const row = Math.floor(i / per); const k = i % per;
@@ -591,7 +608,8 @@ export function renderPetRoom() {
     const pet = p.pets[i];
     const { x, y, z } = kennelPos(i, n);
     const label = pet ? `${esc(pet.name)}, ${pet.res ? 'resident' : MOOD_NAMES[mood(s, pet, now)]}. Tap to visit.` : 'Empty kennel';
-    return `<button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : 'disabled'} style="left:${x}%;top:${y}%;z-index:${z}" aria-label="${label}">${kennelSVG(th.id, p.kennel || 'house')}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button>`;
+    const ks = kennelStyleAt(p, i);
+    return `<div class="ps-kslot" style="left:${x}%;top:${y}%;z-index:${z}"><button class="ps-kbrush" data-pskstyle="${i}" aria-label="Change this kennel's style">🎨</button><button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : `data-pskstyle="${i}"`} aria-label="${pet ? label : 'Empty kennel. Tap to change its style.'}">${kennelSVG(th.id, ks)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button></div>`;
   }).join('') : '';
   const due = p.opened ? mailDue(s, now).length : 0;
   $('#psMail').classList.toggle('hidden', !due);
@@ -645,7 +663,7 @@ export function renderPetPanel() {
         <span class="fs-swatch ps-sw pw-${t.id}"><span class="ps-sw-floor pf-${t.id}"></span><span class="ps-sw-k">${kennelSVG(t.id)}</span></span>${esc(t.name)}<br><small>${esc(t.what)}</small><br><b>${p.theme === t.id ? 'In use' : has ? 'Use' : money(t.price)}</b></button>`; }).join('')}</div>`;
     const k = KENNEL_LOOKS[p.theme] || KENNEL_LOOKS.cottage;
     html += `<div class="swatch-head">Room layout</div><p class="hint">Free to switch. The furniture takes its colours from your theme.</p><div class="cat-grid">${PS_LAYOUTS.map((l) => `<button class="cat fs-look ${(p.room || 'classic') === l.id ? 'sel' : ''}" data-pslook="room" data-id="${l.id}"><span class="fs-swatch ps-sw ps-lay pw-${p.wall}"><span class="ps-sw-floor pf-${p.floor}"></span>${ROOM_LAYOUTS[l.id](k)}</span>${esc(l.name)}<br><small>${esc(l.what)}</small></button>`).join('')}</div>`;
-    html += `<div class="swatch-head">Kennel style</div><div class="cat-grid">${PS_KENNELS.map((x) => `<button class="cat fs-look ${(p.kennel || 'house') === x.id ? 'sel' : ''}" data-pslook="kennel" data-id="${x.id}"><span class="fs-swatch ps-sw ps-ken pf-${p.floor}">${kennelSVG(p.theme, x.id)}</span>${esc(x.name)}</button>`).join('')}</div>`;
+    html += `<div class="swatch-head">Kennel style</div><p class="hint">Sets every kennel at once. To mix styles, tap the 🎨 on any kennel in the shop.</p><div class="cat-grid">${PS_KENNELS.map((x) => `<button class="cat fs-look ${(p.kennel || 'house') === x.id ? 'sel' : ''}" data-pslook="kennel" data-id="${x.id}"><span class="fs-swatch ps-sw ps-ken pf-${p.floor}">${kennelSVG(p.theme, x.id)}</span>${esc(x.name)}</button>`).join('')}</div>`;
     const owned = PS_THEMES.filter((t) => p.themes.includes(t.id));
     if (owned.length > 1) {
       const grid = (kind, cls) => `<div class="cat-grid">${owned.map((t) => `<button class="cat fs-look ${p[kind] === t.id ? 'sel' : ''}" data-pspiece="${kind}" data-id="${t.id}"><span class="fs-swatch ${cls}${t.id}">${kind === 'sign' ? `<span class="ps-sign mini psg-${t.id}">Pet Shop</span>` : ''}</span>${esc(t.name)}<br><b>${p[kind] === t.id ? 'In use' : 'Use'}</b></button>`).join('')}</div>`;
@@ -736,6 +754,9 @@ export function bindPetShop() {
     if (e.target.closest('#psOpen')) { if (openPetShop()) toast(`The Pet Shop is open! Say hello to ${esc(KITTEN.name)} the kitten. 🐾`, 4200); return; }
     if (e.target.closest('#psStray')) { openStray(); return; }
     if (e.target.closest('#psMail')) { readPostcard(); return; }
+    const ks = e.target.closest('[data-pskstyle]');
+    if (ks) { const name = cycleKennel(+ks.dataset.pskstyle); toast(`${name} 🐾`); return; }
+    if (e.target.closest('#psUp')) { goUpstairs(); return; }
     const k = e.target.closest('[data-pspet]');
     if (k) { openPetCard(+k.dataset.pspet); return; }
     if (e.target.closest('#psCount')) { const s = G.state; toast(`${s.pshop.pets.length} of ${capacity(s)} kennels in use. ${s.pshop.adopted} pets adopted so far.`); }
