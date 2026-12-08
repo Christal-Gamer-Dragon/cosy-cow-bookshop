@@ -94,6 +94,21 @@ function accessory(kind) {
       return `<g transform="translate(76 16) rotate(14)"><path d="M0 0 C-5 -8 -13 -6 -12 0 C-13 6 -5 8 0 0Z M0 0 C5 -8 13 -6 12 0 C13 6 5 8 0 0Z" fill="#b79ad6" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/><circle r="2.8" fill="#9a7cc4" stroke="${OUT}" stroke-width="1.4"/></g>`;
     case 'glasses':
       return glassesAt(38, 62, 46) + bookAt(80, 86);
+    // Flower Shop regulars: a flower to match each name.
+    case 'petunia':
+      return `<g transform="translate(76 15) rotate(-12)"><path d="M3 4 L10 14" stroke="#6cbf5c" stroke-width="2.2" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M0 0 C-6 -3 -6 -10 0 -10 C6 -10 6 -3 0 0Z" fill="#f78fc4" stroke="${OUT}" stroke-width="1.4" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#c2468a" stroke="${OUT}" stroke-width="1.1"/><circle r="1.1" fill="#ffe08a"/></g>`;
+    case 'buttercup':
+      return `<g transform="translate(76 15) rotate(10)">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="4.6" ry="5.6" transform="rotate(${a}) translate(0 -5)" fill="#ffd93b" stroke="${OUT}" stroke-width="1.4"/>`).join('')}<circle r="3.4" fill="#f2b13c" stroke="${OUT}" stroke-width="1.1"/>${[0, 120, 240].map((a) => `<circle r=".9" fill="#fff6c4" transform="rotate(${a}) translate(0 -1.6)"/>`).join('')}<path d="M-5 -8 Q-3 -9.5 -1 -9" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
+    case 'clover':
+      return `<g transform="translate(76 15) rotate(15)"><path d="M0 2 Q3 10 8 14" stroke="#4f9a45" stroke-width="2.2" fill="none" stroke-linecap="round"/>${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-7 -2 -8 -10 -3 -11 C-1 -11.5 0 -10 0 -8.5 C0 -10 1 -11.5 3 -11 C8 -10 7 -2 0 0Z" fill="#7cc46c" stroke="${OUT}" stroke-width="1.4" transform="rotate(${a + 45})"/>`).join('')}<circle r="1.6" fill="#5fae52"/></g>`;
+    case 'bluebell':
+      return `<g transform="translate(74 8)"><path d="M-6 -2 Q6 -6 12 6" stroke="#4f9a45" stroke-width="2" fill="none" stroke-linecap="round"/>${[[-2, -1], [5, 0], [11, 6]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 0 V3" stroke="#4f9a45" stroke-width="1.4"/><path d="M-4.5 12 C-5 6 -3.5 3 0 3 C3.5 3 5 6 4.5 12 L3 10.6 L1.5 12.2 L0 10.6 L-1.5 12.2 L-3 10.6Z" fill="#7d93ef" stroke="${OUT}" stroke-width="1.3" stroke-linejoin="round"/><path d="M-2 5.5 Q-2.6 8 -2.4 10" stroke="#c6d2ff" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>`).join('')}</g>`;
+    case 'peachblossom':
+      return `<g transform="translate(76 15) rotate(-8)"><path d="M6 6 C11 4 14 7 13 11 C9 12 7 9 6 6Z" fill="#7cc46c" stroke="${OUT}" stroke-width="1.2"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M0 0 C-5 -3 -5 -10 0 -9.5 C5 -10 5 -3 0 0Z" fill="#ffc2a4" stroke="${OUT}" stroke-width="1.4" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ff8f7a" stroke="${OUT}" stroke-width="1.1"/>${[0, 72, 144, 216, 288].map((a) => `<circle r=".9" fill="#ffe08a" transform="rotate(${a}) translate(0 -4.2)"/>`).join('')}</g>`;
+    case 'thistle':
+      return glassesAt(38, 62, 46) + bookAt(80, 86) + `<g transform="translate(76 13) rotate(12)"><path d="M0 6 V14" stroke="#6cbf5c" stroke-width="2" stroke-linecap="round"/><path d="M-6 6 C-6 13 6 13 6 6Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.4"/><path d="M-5 8 L5 11 M5 8 L-5 11" stroke="#5fae52" stroke-width="1"/>${[-5, -2.5, 0, 2.5, 5].map((x) => `<path d="M${x * .6} 6 L${x} -6" stroke="#a77fd6" stroke-width="2.6" stroke-linecap="round"/>`).join('')}<path d="M-6 -4 Q0 -9 6 -4" stroke="#c9a7f0" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+    case 'nightshade':
+      return `<g transform="translate(76 15) rotate(10)"><path d="M7 7 L12 3 M7 7 Q11 12 8 15" stroke="#4f7d55" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="8" cy="16" r="2.6" fill="#2a1f33" stroke="${OUT}" stroke-width="1"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M0 0 L-3.4 -8.5 L0 -10.5 L3.4 -8.5Z" fill="#8a5fc4" stroke="${OUT}" stroke-width="1.3" stroke-linejoin="round" transform="rotate(${a})"/>`).join('')}<path d="M-1.8 -6 L0 2 L1.8 -6Z" fill="#ffd86b" stroke="${OUT}" stroke-width="1"/><circle r="2.2" fill="#c9a7f0" stroke="${OUT}" stroke-width="1"/></g>`;
     case 'glasses-old':
       return `<g><circle cx="38" cy="46" r="8" fill="rgba(255,255,255,.35)" stroke="${OUT}" stroke-width="2.4"/>
         <circle cx="62" cy="46" r="8" fill="rgba(255,255,255,.35)" stroke="${OUT}" stroke-width="2.4"/>
@@ -118,6 +133,7 @@ function bookAt(x, y) {
 // Accessory placed for a differently shaped cow: hats shift by dx/dy, glasses sit on the given eyes.
 export function accessoryAt(kind, o) {
   if (kind === 'glasses') return glassesAt(o.eyeL, o.eyeR, o.eyeY) + (o.noBook ? '' : bookAt(o.bookX, o.bookY));
+  if (kind === 'thistle') return glassesAt(o.eyeL, o.eyeR, o.eyeY) + (o.noBook ? '' : bookAt(o.bookX, o.bookY)) + `<g transform="translate(${o.dx} ${o.dy})">${accessory('thistle').replace(/^[\s\S]*?(<g transform="translate\(76 13\))/, '$1')}</g>`;
   return `<g transform="translate(${o.dx} ${o.dy})">${accessory(kind)}</g>`;
 }
 
