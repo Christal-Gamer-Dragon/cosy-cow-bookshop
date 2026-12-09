@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612090210';
+import { ICONS } from './art.js?v=202612090511';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -42,6 +42,9 @@ let modalClose = null;
 export function openModal(html, { onClose, dismissable = true } = {}) {
   const wrap = $('#modalWrap');
   const m = $('#modal');
+  // Every popup shares #modal, so clear any click handler the last popup left behind.
+  // (The Furniture shop's handler used to catch the map's "Today" button and redraw the shop.)
+  m.onclick = null;
   m.innerHTML = html;
   fillIcons(m);
   wrap.classList.remove('hidden');
@@ -53,6 +56,7 @@ export function openModal(html, { onClose, dismissable = true } = {}) {
 export function closeModal() {
   $('#modalWrap').classList.add('hidden');
   $('#modal').innerHTML = '';
+  $('#modal').onclick = null;
   const cb = modalClose; modalClose = null;
   if (cb) cb();
 }
