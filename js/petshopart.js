@@ -85,10 +85,32 @@ const at = (x, y, w, svg, z = 3) => `<div class="ps-furn" style="left:${x}%;top:
 const pawDecal = (x, y, r, c) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.55)" opacity=".35"><ellipse cx="0" cy="5" rx="7" ry="6" fill="${c}"/>${[[-8, -3], [-3, -9], [3, -9], [8, -3]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="${c}"/>`).join('')}</g>`;
 const pawTrail = (k) => at(0, 0, 100, `<svg viewBox="0 0 200 130">${[[20, 40, -20], [34, 30, -10], [150, 30, 15], [166, 42, 25], [100, 52, 0]].map(([x, y, r]) => pawDecal(x, y, r, k.roof)).join('')}</svg>`, 1);
 const foodBag = (x, y, c, label) => `<path d="M${x} ${y + 26} V${y + 4} L${x + 3} ${y} H${x + 15} L${x + 18} ${y + 4} V${y + 26}Z" fill="${c}" ${st(1.6)}/><rect x="${x + 3}" y="${y + 9}" width="12" height="10" rx="2" fill="#fffaf2" ${st(1)}/><text x="${x + 9}" y="${y + 16.4}" font-size="6" text-anchor="middle" fill="${OUT}">${label}</text>`;
+// A round rug under the kennels, with a scalloped edge and paw prints, so the pets have a cosy patch of floor.
+const kennelRug = (k) => at(4, 73, 72, `<svg viewBox="0 0 200 64"><ellipse cx="100" cy="35" rx="97" ry="27" fill="rgba(107,74,63,.12)"/>
+    <ellipse cx="100" cy="32" rx="97" ry="27" fill="${k.body}" ${st(2)}/>
+    <ellipse cx="100" cy="32" rx="88" ry="22" fill="none" stroke="${k.trim}" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>
+    <ellipse cx="100" cy="32" rx="74" ry="16" fill="${k.trim}" opacity=".22"/>
+    ${[[52, 30, -20], [100, 34, 0], [148, 30, 20]].map(([x, y, r]) => pawDecal(x, y, r, k.roof)).join('')}</svg>`, 1);
+// A little arched window with tied-back curtains and a pot plant on the sill.
+const shopWindow = (k) => `<svg viewBox="0 0 64 84"><path d="M10 74 V30 Q10 8 32 8 Q54 8 54 30 V74Z" fill="#d8efff" ${st(2.2)}/>
+    <path d="M14 70 V31 Q14 13 32 13 Q50 13 50 31 V70Z" fill="#bfe3f7"/><path d="M18 56 q8 -8 16 0 q6 -6 14 0" fill="#fff" opacity=".85"/>
+    <path d="M32 9 V73 M11 42 H53" stroke="${k.body}" stroke-width="3"/><path d="M32 9 V73 M11 42 H53" ${st(1)}/>
+    <path d="M4 6 Q8 40 4 70 Q14 54 16 40 Q14 20 18 6Z" fill="${k.trim}" ${st(1.6)}/><path d="M60 6 Q56 40 60 70 Q50 54 48 40 Q50 20 46 6Z" fill="${k.trim}" ${st(1.6)}/>
+    <path d="M2 4 H62" stroke="${k.roof}" stroke-width="4" stroke-linecap="round"/><path d="M2 4 H62" ${st(1)}/>
+    <rect x="6" y="72" width="52" height="6" rx="2" fill="${k.roof}" ${st(1.6)}/>
+    <path d="M38 72 L40 62 H50 L52 72Z" fill="#e8a27a" ${st(1.2)}/><path d="M45 62 q-6 -8 -2 -14 M45 62 q2 -10 8 -12 M45 62 q-2 -6 -8 -6" stroke="#6cbf5c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="43" cy="48" r="2.4" fill="#ff8fb1" ${st(.8)}/><circle cx="53" cy="50" r="2.2" fill="#ffd36e" ${st(.8)}/></svg>`;
+// A pot plant hanging from the ceiling on a little rope.
+const hangingPlant = (k) => `<svg viewBox="0 0 30 64"><path d="M15 0 V30 M15 30 L6 40 M15 30 L24 40" stroke="${OUT}" stroke-width="1.2"/>
+    <path d="M5 40 H25 L22 52 H8Z" fill="${k.trim}" ${st(1.6)}/><path d="M6 44 H24" stroke="#fff" stroke-width="1.4" opacity=".6"/>
+    <path d="M9 41 q-6 8 -4 18 M13 41 q-2 10 0 20 M18 41 q2 8 -1 14 M22 41 q6 6 4 16" stroke="#6cbf5c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${[[5, 54], [13, 58], [17, 52], [25, 54], [10, 48]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.6" fill="#8fd16f" ${st(.6)}/>`).join('')}</svg>`;
+// A plain wall shelf. The theme's little ornaments sit on top of it.
+const wallShelf = (k) => `<svg viewBox="0 0 100 12"><rect x="2" y="2" width="96" height="5" rx="2" fill="${k.roof}" ${st(1.6)}/><path d="M14 7 L18 11 M86 7 L82 11" ${st(1.6)}/></svg>`;
 export const ROOM_LAYOUTS = {
-  classic: (k) => pawTrail(k),
+  classic: (k) => pawTrail(k) + kennelRug(k) + at(5, 17, 21, shopWindow(k)) + at(67, 0, 8, hangingPlant(k)) + at(38, 27.5, 24, wallShelf(k)),
   // Pet supplies: a pegboard of leashes and collars, a shelf of pet food and bowls.
-  supplies: (k) => pawTrail(k) + at(3, 20, 25, `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="88" rx="4" fill="#e9c99a" ${st(2.2)}/>
+  supplies: (k) => pawTrail(k) + kennelRug(k) + at(3, 20, 25, `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="88" rx="4" fill="#e9c99a" ${st(2.2)}/>
       ${Array.from({ length: 30 }, (_, i) => `<circle cx="${14 + (i % 6) * 14}" cy="${14 + Math.floor(i / 6) * 16}" r="1.4" fill="#b98a5a"/>`).join('')}
       ${[['#ff8fb1', 18], ['#8fc8f0', 44], ['#9fdc8a', 70]].map(([c, x]) => `<path d="M${x} 14 Q${x - 8} 40 ${x} 58 Q${x + 6} 66 ${x + 2} 74" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="14" r="2.4" fill="#fff" ${st(1)}/><path d="M${x - 2} 74 h8 v6 h-8Z" fill="#d8d4d0" ${st(1)}/>`).join('')}
       ${[[22, 84, '#ffd36e'], [50, 84, '#ff8fa3'], [78, 84, k.roof]].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="5" fill="none" stroke="${c}" stroke-width="3.4"/><circle cx="${x}" cy="${y + 5}" r="2.4" fill="#ffd36e" ${st(.8)}/>`).join('')}</svg>`)
@@ -98,15 +120,15 @@ export const ROOM_LAYOUTS = {
       <path d="M112 38 Q112 44 122 44 Q132 44 132 38Z" fill="#8fc8f0" ${st(1.6)}/><ellipse cx="122" cy="38" rx="10" ry="2.6" fill="#c98a5a" ${st(1)}/>
       <path d="M134 44 L140 24 L146 44" fill="${k.trim}" ${st(1.4)}/><circle cx="140" cy="22" r="3" fill="#ff8fb1" ${st(1)}/></svg>`),
   // Rescue centre: an "Adopt me" chalkboard of pet photos, a garland of paw bunting and a toy basket.
-  rescue: (k) => pawTrail(k) + at(3, 19, 25, `<svg viewBox="0 0 100 96"><rect x="4" y="4" width="92" height="88" rx="5" fill="#c98a5a" ${st(2.2)}/><rect x="10" y="10" width="80" height="76" rx="3" fill="#3f4a44"/>
+  rescue: (k) => pawTrail(k) + kennelRug(k) + at(3, 19, 25, `<svg viewBox="0 0 100 96"><rect x="4" y="4" width="92" height="88" rx="5" fill="#c98a5a" ${st(2.2)}/><rect x="10" y="10" width="80" height="76" rx="3" fill="#3f4a44"/>
       <text x="50" y="26" font-size="12" text-anchor="middle" fill="#fff" font-family="Cherry Bomb One, cursive">Adopt me!</text>
       ${[[28, 50, -6, '#ffd6e2'], [56, 46, 4, '#dff3e6'], [36, 74, 5, '#fff1c4'], [68, 72, -4, '#e6e0ff']].map(([x, y, r, c]) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-11" y="-11" width="22" height="24" rx="1.4" fill="#fff"/><rect x="-8" y="-8" width="16" height="14" fill="${c}"/><path d="M-5 4 q5 -8 10 0Z" fill="#c98a5a"/><circle cx="-3" cy="-1" r="1.4" fill="${OUT}"/><circle cx="3" cy="-1" r="1.4" fill="${OUT}"/><circle cx="0" cy="-11" r="2" fill="#ff8fb1"/></g>`).join('')}
       <path d="M78 90 h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`)
     + at(30, 21, 42, `<svg viewBox="0 0 200 34"><path d="M2 4 Q100 26 198 4" stroke="${OUT}" stroke-width="1.6" fill="none"/>${Array.from({ length: 8 }, (_, i) => { const x = 18 + i * 23.5; const y = 4 + 22 * Math.sin(Math.PI * x / 200) * .9; return `<path d="M${x - 9} ${y} H${x + 9} V${y + 10} L${x} ${y + 16} L${x - 9} ${y + 10}Z" fill="${['#ffd6e2', '#fff1c4', '#dff3e6', '#e6e0ff'][i % 4]}" ${st(1.2)}/>${pawDecal(x, y + 8, 0, k.roof).replace('opacity=".35"', 'opacity=".9"').replace('scale(.55)', 'scale(.42)')}`; }).join('')}</svg>`)
-    + at(76, 72, 13, `<svg viewBox="0 0 50 40"><path d="M4 16 H46 L42 38 H8Z" fill="#e3b77a" ${st(2)}/><path d="M6 22 H44 M7 28 H43 M8 34 H42 M14 16 L16 38 M25 16 V38 M36 16 L34 38" stroke="#c99566" stroke-width="1.2"/>
+    + at(83, 79, 12, `<svg viewBox="0 0 50 40"><path d="M4 16 H46 L42 38 H8Z" fill="#e3b77a" ${st(2)}/><path d="M6 22 H44 M7 28 H43 M8 34 H42 M14 16 L16 38 M25 16 V38 M36 16 L34 38" stroke="#c99566" stroke-width="1.2"/>
       <circle cx="16" cy="12" r="6" fill="#ff8fa3" ${st(1.4)}/><path d="M26 14 L30 2 L34 14Z" fill="#8fc8f0" ${st(1.4)}/><path d="M36 14 q4 -10 8 0" stroke="#ffd36e" stroke-width="3" fill="none"/></svg>`, 4),
   // Aquarium and aviary: a fish tank on a stand, a hanging birdcage and a hamster wheel.
-  aquarium: (k) => pawTrail(k) + at(3, 30, 25, `<svg viewBox="0 0 100 84"><rect x="6" y="56" width="88" height="26" rx="3" fill="${k.roof}" ${st(2)}/><rect x="8" y="4" width="84" height="52" rx="4" fill="#bfe6f7" ${st(2.2)}/>
+  aquarium: (k) => pawTrail(k) + kennelRug(k) + at(3, 30, 25, `<svg viewBox="0 0 100 84"><rect x="6" y="56" width="88" height="26" rx="3" fill="${k.roof}" ${st(2)}/><rect x="8" y="4" width="84" height="52" rx="4" fill="#bfe6f7" ${st(2.2)}/>
       <path d="M10 14 H90" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M12 54 q10 -6 20 0 q10 -6 20 0 q10 -6 20 0 q10 -6 18 0" fill="#f3d3a8"/>
       <path d="M22 54 q-4 -16 2 -28 M26 54 q4 -12 0 -22 M76 54 q-2 -14 4 -24" stroke="#6cbf5c" stroke-width="2.4" fill="none"/>
       <path d="M44 26 q8 -8 16 0 q-8 8 -16 0Z M60 26 l6 -5 v10Z" fill="#ffa24a" ${st(1.2)}/><circle cx="48" cy="25" r="1.2" fill="${OUT}"/>
@@ -118,7 +140,7 @@ export const ROOM_LAYOUTS = {
       <path d="M12 10 V40 M18 10 V40 M24 10 V40 M30 10 V40 M36 10 V40 M42 10 V40 M48 10 V40" stroke="#b9b4b0" stroke-width=".8"/>
       <circle cx="40" cy="27" r="10" fill="none" stroke="${k.trim}" stroke-width="2.4"/><path d="M40 17 V37 M30 27 H50" stroke="${k.trim}" stroke-width="1"/><path d="M12 38 q3 -4 6 0 q3 -4 6 0" stroke="#e8c45a" stroke-width="2" fill="none"/></svg>`),
   // Grooming corner: a clawfoot tub full of bubbles, a towel rack and a shelf of shampoos and brushes.
-  grooming: (k) => pawTrail(k) + at(3, 42, 24, `<svg viewBox="0 0 100 70"><path d="M14 58 L10 68 M86 58 L90 68" ${st(2.6)}/><path d="M6 30 H94 Q94 60 66 60 H34 Q6 60 6 30Z" fill="#fffaf2" ${st(2.4)}/>
+  grooming: (k) => pawTrail(k) + kennelRug(k) + at(3, 42, 24, `<svg viewBox="0 0 100 70"><path d="M14 58 L10 68 M86 58 L90 68" ${st(2.6)}/><path d="M6 30 H94 Q94 60 66 60 H34 Q6 60 6 30Z" fill="#fffaf2" ${st(2.4)}/>
       <path d="M4 30 H96" stroke="${k.roof}" stroke-width="5" stroke-linecap="round"/><path d="M84 30 V12 Q84 6 78 6 H72" ${st(2)} fill="none"/><path d="M70 6 h4 v4 h-4Z" fill="#d8d4d0" ${st(1)}/>
       ${[[24, 26, 9], [38, 22, 11], [54, 24, 10], [68, 27, 8], [16, 30, 6], [46, 14, 5], [62, 12, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st(1.4)}/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .25}" fill="#cfeefe"/>`).join('')}
       <path d="M34 44 Q50 50 66 44" stroke="${k.trim}" stroke-width="2.4" fill="none"/></svg>`)
@@ -126,7 +148,7 @@ export const ROOM_LAYOUTS = {
       ${[[12, '#ff8fb1'], [28, '#8fc8f0'], [44, '#9fdc8a']].map(([x, c]) => `<rect x="${x - 6}" y="18" width="12" height="20" rx="4" fill="${c}" ${st(1.6)}/><rect x="${x - 3}" y="12" width="6" height="6" rx="1" fill="#fff" ${st(1.2)}/><circle cx="${x}" cy="28" r="2.4" fill="#fff"/>`).join('')}
       <rect x="58" y="24" width="24" height="8" rx="3" fill="#c98a5a" ${st(1.4)}/><path d="M60 24 V16 M64 24 V16 M68 24 V16 M72 24 V16 M76 24 V16 M80 24 V16" stroke="${OUT}" stroke-width="1.2"/>
       <path d="M92 38 V8 H124 V38" fill="none" ${st(1.6)}/><path d="M96 8 H120 V30 Q108 36 96 30Z" fill="${k.trim}" ${st(1.6)}/><path d="M96 14 H120 M96 20 H120" stroke="#fff" stroke-width="1.6"/></svg>`)
-    + at(76, 74, 12, `<svg viewBox="0 0 50 40"><ellipse cx="25" cy="36" rx="22" ry="3" fill="rgba(107,74,63,.16)"/><rect x="6" y="18" width="38" height="16" rx="5" fill="#fffaf2" ${st(2)}/><path d="M6 24 H44" stroke="${k.roof}" stroke-width="3"/><rect x="10" y="10" width="30" height="8" rx="3" fill="${k.trim}" ${st(1.6)}/></svg>`, 4),
+    + at(83, 80, 12, `<svg viewBox="0 0 50 40"><ellipse cx="25" cy="36" rx="22" ry="3" fill="rgba(107,74,63,.16)"/><rect x="6" y="18" width="38" height="16" rx="5" fill="#fffaf2" ${st(2)}/><path d="M6 24 H44" stroke="${k.roof}" stroke-width="3"/><rect x="10" y="10" width="30" height="8" rx="3" fill="${k.trim}" ${st(1.6)}/></svg>`, 4),
 };
 
 // A paw print, for teasers and the arrow.
