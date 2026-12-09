@@ -1519,9 +1519,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-kennel { position: absolute; width: clamp(54px, 15%, 86px); transform: translate(-50%, -100%); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .ps-kennel .ps-kennel-art { width: 100%; display: block; }
 .ps-kennel:disabled { opacity: .75; }
-.ps-pet { position: absolute; left: 82%; bottom: -5%; width: 70%; transform: translateX(-50%); animation: bob 2.6s ease-in-out infinite; }
+.ps-pet { position: absolute; left: 50%; bottom: -7%; width: 64%; transform: translateX(-50%); animation: bob 2.6s ease-in-out infinite; }
 .ps-pet svg { width: 100%; display: block; }
-.ps-tag { position: absolute; left: 62%; top: -16px; z-index: 2; transform: translateX(-50%); font: 700 9px/1.2 var(--body); background: rgba(255,255,255,.92); border: 1.5px solid var(--line); border-radius: 8px; padding: 0 4px; white-space: nowrap; color: var(--ink); }
+.ps-tag { position: absolute; left: 50%; top: -16px; z-index: 2; transform: translateX(-50%); font: 700 9px/1.2 var(--body); background: rgba(255,255,255,.92); border: 1.5px solid var(--line); border-radius: 8px; padding: 0 4px; white-space: nowrap; color: var(--ink); }
 .ps-tag i { font-style: normal; color: var(--pink-d); }
 .ps-desk { position: absolute; left: 2%; top: 84%; width: 24%; height: 18%; background: #f3c9a0; border: 2.5px solid var(--line); border-radius: 10px 10px 4px 4px; z-index: 170; }
 .ps-count { position: absolute; right: 4%; top: 7%; z-index: 175; min-height: 34px; padding: 2px 8px; border: 2.5px solid var(--line); border-radius: 12px; background: #fff8d6; font: 700 13px var(--body); color: var(--ink); display: flex; align-items: center; gap: 4px; }
@@ -1655,7 +1655,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* Each kennel slot holds the kennel and a little paint button to change its style. */
 .ps-kslot { position: absolute; width: 16%; min-width: 50px; transform: translate(-50%, -100%); }
 /* A soft round mat under each kennel and its pet, in the theme's trim colour. */
-.ps-mat { position: absolute; left: -10%; right: -22%; bottom: -9%; height: 26%; border-radius: 50%; background: var(--mat, #ffc9d9); opacity: .55; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 1.5px rgba(107,74,63,.18); pointer-events: none; }
+.ps-mat { position: absolute; left: -8%; right: -8%; bottom: -10%; height: 26%; border-radius: 50%; background: var(--mat, #ffc9d9); opacity: .55; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 1.5px rgba(107,74,63,.18); pointer-events: none; }
 .ps-kslot .ps-kennel { position: relative; width: 100%; transform: none; }
 .ps-kennel:not(.full) { cursor: pointer; opacity: .8; }
 .ps-kbrush { position: absolute; left: 0; top: 14%; z-index: 3; width: 22px; height: 22px; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: #fff; font-size: 11px; line-height: 1; box-shadow: 0 2px 0 rgba(107,74,63,.2); }
