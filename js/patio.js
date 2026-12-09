@@ -1,14 +1,14 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612082353';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612082353';
-import { $, esc, money, ico, duration, toast, openModal, closeModal } from './ui.js?v=202612082353';
+import { G, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612090006';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612090006';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612090006';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 // Inside the Glass greenhouse: four pots on the potting bench (slots 8 to 11).
 const GH_POS = [[18, 90], [39, 90], [61, 90], [82, 90]];
 let ghView = false;
-let sel = 0; let repotOpen = false; let tab = 'pot'; let fertOpen = false;
+let sel = 0; let repotOpen = false; let tab = null; let fertOpen = false;
 const short = (secs) => secs < 3600 ? `${Math.max(1, Math.round(secs / 60))}m` : `${Math.floor(secs / 3600)}h ${Math.round((secs % 3600) / 60)}m`;
 let lastSig = '';
 
@@ -79,11 +79,27 @@ export function renderPatioPanel() {
   const nReady = all.filter(([x]) => growth(x) >= 1).length;
   const nWater = all.filter(([x]) => !x.watered && growth(x) < 1).length;
   const nTend = all.filter(([x]) => canTend(s, x)).length;
-  const T = (id, label) => `<button class="pill ${tab === id ? 'on' : ''}" data-tab="${id}">${label}</button>`;
+  const T = (id, label) => `<button class="pill" data-tab="${id}">${label}</button>`;
   let html = `<div class="g-dock"><button class="pill ${nReady ? 'go' : ''}" data-all="harvest" ${nReady ? '' : 'disabled'}>✂️ Harvest ${nReady || ''}</button><button class="pill" data-all="water" ${nWater ? '' : 'disabled'}>💧 Water ${nWater || ''}</button><button class="pill" data-all="tend" ${nTend ? '' : 'disabled'}>✋ Tend ${nTend || 'all'}</button></div>
-    <div class="g-tabs">${T('seeds', '🌱 Seeds')}${T('boosts', '🧪 Boosts')}${T('ups', '⭐ Upgrades')}${T('more', '🌸 Flowers')}</div>
-    <div class="g-body">${tab === 'seeds' ? seedsTab(s) : tab === 'boosts' ? boostsTab(s) : tab === 'ups' ? upsTab(s) : tab === 'more' ? moreTab(s) : potCard(s)}</div>`;
+    <div class="g-tabs">${T('seeds', '🌱 Seeds')}${T('ups', '⭐ Upgrades')}${T('more', '🌸 Flowers')}</div>
+    <p class="hint g-tip">Tap a pot to plant, feed or change it. Drag a pot onto another to swap them.</p>`;
   $('#patioPanel').innerHTML = html;
+  syncSheet(s);
+}
+
+// Seeds, Upgrades, Flowers and each pot open in a popup so the garden stays in view.
+function sheetHTML(s) {
+  const head = { seeds: '🌱 Seeds', ups: '⭐ Garden upgrades', more: '🌸 Flowers' }[tab];
+  const body = tab === 'seeds' ? seedsTab(s) + packetRows(s, 'mystery') : tab === 'ups' ? upsTab(s) : tab === 'more' ? moreTab(s) : potCard(s);
+  return `${head ? `<h2>${head}</h2>` : ''}${body}<div class="btns"><button class="pill" data-close="1">Close</button></div>`;
+}
+function syncSheet(s) {
+  const g = document.getElementById('gSheet');
+  if (!tab) { if (g) closeModal(); return; }
+  if (g) { g.innerHTML = sheetHTML(s); fillIcons(g); return; }
+  if (modalOpen()) return;
+  const m = openModal(`<div id="gSheet">${sheetHTML(s)}</div>`, { onClose: () => { tab = null; } });
+  m.onclick = onPanel;
 }
 
 // The card for the pot you tapped: everything you can do to it, in one place.
@@ -107,19 +123,18 @@ function potCard(s) {
       <button class="buy pink" data-harvest="${sel}">Harvest ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>${repotRow(s, slot)}`;
   }
   const ferts = FERTILIZERS.filter((f) => !slot[fertKey(f.id)]);
-  const dustOk = (s.garden.packets.dust || 0) > 0 && !slot.fertDust;
+  const dustOk = (s.garden.packets.dust || 0) > 0 && !slot.fertDust; const dustPk = PACKETS.find((x) => x.id === 'dust');
   return `<div class="g-card"><div class="g-head"><b>${esc(seed.name)} · spot ${n}</b><small id="growLeft">Blooms in ${duration(timeLeft(slot))}</small></div>
     <div class="growbar"><div style="width:${Math.round(g * 100)}%"></div></div>
     <div class="g-acts"><button class="pill" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>💧 ${slot.rainWatered ? 'Rain-watered' : slot.watered ? 'Watered' : 'Water'}</button>
       <button class="pill" data-tend="${sel}" ${canTend(s, slot) ? '' : 'disabled'}>✋ ${canTend(s, slot) ? `Tend +${Math.round(tendBoost(s) * 100)}%` : `Rest ${short((slot.tended + tendCooldownMs(s) - Date.now()) / 1000)}`}</button>
       <button class="pill ${fertOpen ? 'on' : ''}" data-fertopen="1" ${ferts.length ? '' : 'disabled'}>🧪 ${ferts.length ? 'Fertilize' : 'Fed'}</button>
-      <button class="pill" data-dust="${sel}" ${dustOk ? '' : 'disabled'}>🌈 ${slot.fertDust ? 'Dusted' : `Dust x${s.garden.packets.dust || 0}`}</button>
+      ${!slot.fertDust && !s.garden.packets.dust ? `<button class="pill" data-buypk="dust" ${s.money < dustPk.price ? 'disabled' : ''}>🌈 Dust ${money(dustPk.price)}</button>` : `<button class="pill" data-dust="${sel}" ${dustOk ? '' : 'disabled'}>🌈 ${slot.fertDust ? 'Dusted' : `Dust x${s.garden.packets.dust}`}</button>`}
       <button class="pill" data-repotopen="1">🪴 Change pot</button>
       <button class="pill" data-tab="more">🎨 Colours</button></div>
     ${fertOpen ? `<div class="g-ferts">${ferts.map((f) => { const have = s.garden.supply[f.id] || 0; return `<button class="pill" data-${have ? 'fert' : 'buyfert'}="${f.id}" ${!have && s.money < f.price ? 'disabled' : ''}>${esc(f.name)} ${have ? `x${have}` : money(f.price)}</button>`; }).join('')}</div>` : ''}
     ${repotOpen ? potGrid(s, 'repot', slot.pot) : ''}
-    <div class="mut-line">${mutLine(s, sel)}</div>
-    <p class="hint g-tip">Drag a pot onto another pot to swap them and line up flower partners.</p></div>`;
+    <div class="mut-line">${mutLine(s, sel)}</div></div>`;
 }
 const potGrid = (s, key, skip) => `<div class="cat-grid g-grid">${POTS.filter((pt) => (!pt.book || s.garden.book.all) && pt.id !== skip).map((pt) => `<button class="cat" data-${key}="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
 const repotRow = (s, slot) => `<div class="row"><div class="grow"><div class="name">🪴 ${esc((POTS.find((x) => x.id === slot.pot) || {}).name || 'Pot')}</div><div class="sub">Swap the pot any time. Your plant stays put.</div></div><button class="buy" data-repotopen="1">${repotOpen ? 'Close' : 'Change pot'}</button></div>${repotOpen ? potGrid(s, 'repot', slot.pot) : ''}`;
@@ -137,11 +152,6 @@ function seedsTab(s) {
   const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
   const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap seeds to plant them in <b>spot ${t >= GH_FIRST ? 'G' + (t - GH_FIRST + 1) : t + 1}</b>.</p>`;
   return head + `<div class="cat-grid g-grid">${SEEDS.filter((sd) => !sd.mutant && !sd.season).map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${t < 0 || !open || (s.money < sd.price && !(s.garden.seeds[sd.id] > 0)) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${s.garden.seeds[sd.id] > 0 ? `Free x${s.garden.seeds[sd.id]}` : money(sd.price)}</b> &middot; ${duration(sd.hours * 3600 * gs)}` : `<small>Unlock: ${esc(sd.unlock.text)}</small>`}</button>`; }).join('')}</div>` + seasonalSeeds(s, gs);
-}
-function boostsTab(s) {
-  return packetRows(s, 'mystery') + `<div class="swatch-head">Fertilizers <small>(stock up, then tap a pot and Fertilize)</small></div>` +
-    FERTILIZERS.map((f) => `<div class="row"><div class="grow"><div class="name">${esc(f.name)} <small>x${s.garden.supply[f.id] || 0}</small></div><div class="sub">${esc(f.what)}</div></div><button class="buy pink" data-buyfert="${f.id}" data-cost="${f.price}" ${s.money < f.price ? 'disabled' : ''}>+1 ${money(f.price)}</button></div>`).join('') +
-    `<div class="row pk-row"><div class="grow"><div class="name">🌈 ${esc(PACKETS.find((x) => x.id === 'dust').name)} <small>x${s.garden.packets.dust || 0}</small></div><div class="sub">${esc(PACKETS.find((x) => x.id === 'dust').what)}</div></div><button class="buy pink" data-buypk="dust" data-cost="${PACKETS.find((x) => x.id === 'dust').price}" ${s.money < PACKETS.find((x) => x.id === 'dust').price ? 'disabled' : ''}>+1 ${money(PACKETS.find((x) => x.id === 'dust').price)}</button></div>`;
 }
 function upsTab(s) { return `<div class="gup-list">${gupRows(s).join('')}</div><p class="hint">Cross-pollination base: ${(mutationChance({ ...s, patio: { slots: [] } }, 0).full * 100).toFixed(1)}% before neighbours and fertilizers. Sunny patio speeds up new plantings. Lucky clover level 1 unlocks Starlily seeds.</p>`; }
 function moreTab(s) {
@@ -218,17 +228,6 @@ export function openFlowerInventory(onClose) {
   $('#invClose').onclick = closeModal;
 }
 
-function openGardenUps() {
-  const s = G.state;
-  const rows = gupRows(s);
-  openModal(`<h2>Garden upgrades</h2><div class="gup-list">${rows.join('')}</div><div class="btns"><button class="pill" id="gupClose">Close</button></div>`);
-  $('#gupClose').onclick = closeModal;
-  $('#modal .gup-list').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.disabled) return;
-    if (b.dataset.plot ? unlockSlot(s.patio.unlocked) : buyGardenUp(b.dataset.gup)) { toast('Upgraded!'); openGardenUps(); renderPatio(); renderPatioPanel(); }
-  };
-}
 function gupRows(s) {
   return [`<div class="row"><div class="grow"><div class="name">More plots</div><div class="sub">${s.patio.unlocked} of ${SLOT_COSTS.length} pot spots open</div></div>
     ${s.patio.unlocked >= SLOT_COSTS.length ? '<button class="buy" disabled>Max</button>' : `<button class="buy pink" data-plot="1" ${s.money < SLOT_COSTS[s.patio.unlocked] ? 'disabled' : ''}>${money(SLOT_COSTS[s.patio.unlocked])}</button>`}</div>`]
@@ -279,7 +278,7 @@ function bindDrag() {
     d0.el.style.visibility = 'hidden';
     const t = document.elementFromPoint(e.clientX, e.clientY); d0.el.style.visibility = '';
     const tb = t && t.closest('[data-slot]');
-    if (tb && swapSlots(d0.i, +tb.dataset.slot)) { sel = +tb.dataset.slot; tab = 'pot'; toast('🔀 Swapped! Neighbours can cross-pollinate when they bloom.'); }
+    if (tb && swapSlots(d0.i, +tb.dataset.slot)) { sel = +tb.dataset.slot; toast('🔀 Swapped! Neighbours can cross-pollinate when they bloom.'); }
     renderPatio(); renderPatioPanel();
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
@@ -297,17 +296,20 @@ export function bindPatio() {
     else if (canTend(G.state, slot) && tend(sel)) { const k = sel; setTimeout(() => { const el = document.querySelector(`[data-slot="${k}"]`); if (el) el.classList.add('tended'); }, 0); toast(`💧 Tended! +${Math.round(tendBoost(G.state) * 100)}% growth.`, 1600); }
     renderPatio(); renderPatioPanel();
   });
-  $('#patioPanel').addEventListener('click', (e) => {
+  $('#patioPanel').addEventListener('click', onPanel);
+}
+
+function onPanel(e) {
+    if (e.currentTarget.id === 'modal' && !e.target.closest('#gSheet')) return;
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;
-    if (d.tab) { tab = tab === d.tab && d.tab !== 'seeds' ? 'pot' : d.tab; renderPatioPanel(); return; }
+    if (d.close) { closeModal(); return; }
+    if (d.tab) { tab = d.tab; renderPatioPanel(); $('#modal').scrollTop = 0; return; }
     if (d.all) { allAction(d.all); renderPatio(); renderPatioPanel(); return; }
     if (d.fertopen) { fertOpen = !fertOpen; repotOpen = false; renderPatioPanel(); return; }
     if (d.plot || d.gup) { if (d.plot ? unlockSlot(G.state.patio.unlocked) : buyGardenUp(d.gup)) toast('Upgraded!'); renderPatio(); renderPatioPanel(); return; }
-    if (d.inv) { openFlowerInventory(); return; }
-    if (d.gups) { openGardenUps(); return; }
-    if (d.colours) { openColours(); return; }
+    if (d.inv || d.colours) { tab = null; d.inv ? openFlowerInventory() : openColours(); return; }
     if (d.unlockslot) unlockSlot(+d.unlockslot);
     else if (d.pot) buyPot(sel, d.pot);
     else if (d.repotopen) { repotOpen = !repotOpen; fertOpen = false; changed('patio'); }
@@ -322,7 +324,6 @@ export function bindPatio() {
     else if (d.fert) { if (fertilize(sel, d.fert)) { fertOpen = false; toast(`Fertilized with ${FERTILIZERS.find((x) => x.id === d.fert).name}!`); } }
     else if (d.harvest) doHarvest(+d.harvest);
     renderPatio(); renderPatioPanel();
-  });
 }
 
 // ---------- seasons, weather and the greenhouse in the garden ----------

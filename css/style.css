@@ -2078,7 +2078,7 @@ main, .view { flex: none; }
 .pslot.drop { outline: 3px dashed var(--pink-d); outline-offset: 2px; border-radius: 16px; }
 .g-dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
 .g-dock .pill { min-height: 46px; font-size: 14px; padding: 4px 6px; }
-.g-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+.g-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
 .g-tabs .pill { min-height: 44px; font-size: 13px; padding: 2px 4px; white-space: nowrap; }
 .g-tabs .pill.on, .g-acts .pill.on { background: #ffd6e2; }
 .g-card { background: #fff; border: 2.5px solid var(--line); border-radius: 18px; padding: 10px; }
