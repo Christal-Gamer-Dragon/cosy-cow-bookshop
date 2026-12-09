@@ -1308,7 +1308,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ff-clue-parquet .floor, .fs-swatch.ff-clue-parquet { background: #c99566; background-image: linear-gradient(45deg, rgba(107,74,63,.25) 25%, transparent 25% 75%, rgba(107,74,63,.25) 75%); background-size: 28px 28px; }
 
 /* Cross-pollination */
-.pslot.mut::before { content: '✦ ✧ ✦'; position: absolute; left: 50%; top: -6%; --tx: -50%; transform: translateX(-50%); font-size: 14px; color: #ffd86b; text-shadow: 0 0 4px #fff; animation: bob 1s ease-in-out infinite; white-space: nowrap; }
+.pslot.mut::before { content: '✦ ✧ ✦'; position: absolute; left: 50%; top: -6%; transform: translateX(-50%); font-size: 14px; color: #ffd86b; text-shadow: 0 0 4px #fff; animation: bob 1s ease-in-out infinite; white-space: nowrap; }
 .pslot.mut-rainbow svg { filter: drop-shadow(0 0 5px rgba(255, 216, 107, .9)); }
 .pslot.mut-ruby svg { filter: drop-shadow(0 0 6px rgba(224, 48, 79, .85)); }
 .pslot.mut-ruby::before { color: #ff5c7a; }
@@ -1519,7 +1519,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ps-kennel { position: absolute; width: clamp(54px, 15%, 86px); transform: translate(-50%, -100%); padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .ps-kennel .ps-kennel-art { width: 100%; display: block; }
 .ps-kennel:disabled { opacity: .75; }
-.ps-pet { position: absolute; left: 50%; bottom: -6%; width: 78%; --tx: -50%; transform: translateX(-50%); animation: bob 2.6s ease-in-out infinite; }
+.ps-pet { position: absolute; left: 50%; bottom: -6%; width: 78%; transform: translateX(-50%); animation: bob 2.6s ease-in-out infinite; }
 .ps-pet svg { width: 100%; display: block; }
 .ps-tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font: 700 9px/1.2 var(--body); background: rgba(255,255,255,.92); border: 1.5px solid var(--line); border-radius: 8px; padding: 0 4px; white-space: nowrap; color: var(--ink); }
 .ps-tag i { font-style: normal; color: var(--pink-d); }
