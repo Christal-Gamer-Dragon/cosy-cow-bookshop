@@ -270,7 +270,7 @@ export function takeIn() {
   save(); changed('pshop');
   return true;
 }
-// Saying no is fine: a kind neighbour takes them home. No guilt, no penalty.
+// Saying no is fine: the stray finds a loving home nearby. No guilt, no penalty.
 export function sendToNeighbour() {
   const s = G.state; const p = s.pshop;
   if (!p.stray) return false;
@@ -644,7 +644,7 @@ export function renderPetPanel() {
     const waiting = p.pets.filter((x) => !x.res);
     html += `<div class="fs-today"><span>Kennels: <b>${p.pets.length}/${capacity(s)}</b></span><span>Strays today: <b>${p.strays}/${strayLimit(s)}</b></span><span>Adoptions today: <b>${adoptsOn(p, now)}/${ADOPT_DAY}</b></span></div>`;
     if (adoptsOn(p, now) >= ADOPT_DAY) html += `<p class="hint">That's ${ADOPT_DAY} happy homes today! The cows will be back tomorrow to meet the rest.</p>`;
-    if (p.stray) html += `<div class="row ps-row ps-door"><div class="thumb">${petSVG(findPet(p.stray.id))}</div><div class="grow"><div class="name">At the door: ${esc(p.stray.name)}</div><div class="sub">${esc(p.stray.bio)} Found ${esc(p.stray.found || 'nearby')}.</div></div><div class="ps-btns"><button class="buy pink" data-pstake="1" ${fullUp(s) ? 'disabled' : ''}>${fullUp(s) ? 'No room' : 'Take in'}</button><button class="buy" data-psnb="1">Kind neighbour</button></div></div>`;
+    if (p.stray) html += `<div class="row ps-row ps-door"><div class="thumb">${petSVG(findPet(p.stray.id))}</div><div class="grow"><div class="name">At the door: ${esc(p.stray.name)}</div><div class="sub">${esc(p.stray.bio)} Found ${esc(p.stray.found || 'nearby')}.</div></div><div class="ps-btns"><button class="buy pink" data-pstake="1" ${fullUp(s) ? 'disabled' : ''}>${fullUp(s) ? 'No room' : 'Take in'}</button><button class="buy" data-psnb="1">Find them a home</button></div></div>`;
     html += `<p class="hint">Pets grow happier the longer they stay. At ${ADOPT_MOOD} hearts, a cow might fall in love and adopt them (up to ${ADOPT_DAY} a day). Tap a pet to pat it once a day and find its favourite toy or treat, which makes it happier sooner. Tap <b>Keep</b> to make a pet a Resident instead.</p>`;
     html += waiting.length ? waiting.map((x) => petCard(s, x, now)).join('') : `<div class="fs-emptybox"><div class="fs-empty-emoji">🐾</div><b>No pets waiting right now.</b><p>Strays turn up by the door every so often. Keep an eye out!</p></div>`;
     if (p.log.length) html += `<div class="swatch-head">Happy homes</div>${p.log.slice(0, 5).map((r) => { const c = cowById(r.cow);
@@ -734,9 +734,9 @@ function openStray() {
   const m = openModal(`<div class="hero pet-hero">${petSVG(findPet(st.id))}</div><h2>${st.rare ? '✨ ' : ''}${esc(st.name)} is at the door</h2>${st.rare ? `<p class="ps-note">A rare ${esc(findPet(st.id).name.toLowerCase())}! You won't find one anywhere else.</p>` : ''}
     <p style="text-align:center"><small>${esc(findPet(st.id).name)} · ${esc(TRAITS[st.trait].name)}</small></p>
     <p style="text-align:center">${esc(st.bio)} Found ${esc(st.found || 'nearby')}.</p>
-    ${full ? `<p class="hint" style="text-align:center">The kennels are full. A kind neighbour would love to look after ${esc(st.name)}, or you can make room first.</p>` : ''}
-    <div class="btns"><button class="pill" id="stNb">Kind neighbour</button><button class="pill go" id="stIn" ${full ? 'disabled' : ''}>Take in</button></div>`);
-  m.querySelector('#stNb').onclick = () => { closeModal(); sendToNeighbour(); toast(`A kind neighbour took ${esc(st.name)} home. +1 ${ico('heart')}`); };
+    ${full ? `<p class="hint" style="text-align:center">The kennels are full. You can find ${esc(st.name)} a loving home nearby, or make room first.</p>` : ''}
+    <div class="btns"><button class="pill" id="stNb">Find them a home</button><button class="pill go" id="stIn" ${full ? 'disabled' : ''}>Take in</button></div>`);
+  m.querySelector('#stNb').onclick = () => { closeModal(); sendToNeighbour(); toast(`${esc(st.name)} found a loving home nearby. +1 ${ico('heart')}`); };
   m.querySelector('#stIn').onclick = () => { closeModal(); if (takeIn()) toast(`Welcome, ${esc(st.name)}! 🐾`); };
 }
 
@@ -772,7 +772,7 @@ export function bindPetShop() {
     if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.pstake) { if (takeIn()) toast('Welcome to the Pet Shop! 🐾'); }
-    else if (d.psnb) { const n = G.state.pshop.stray && G.state.pshop.stray.name; if (sendToNeighbour()) toast(`A kind neighbour took ${esc(n)} home. +1 ${ico('heart')}`); }
+    else if (d.psnb) { const n = G.state.pshop.stray && G.state.pshop.stray.name; if (sendToNeighbour()) toast(`${esc(n)} found a loving home nearby. +1 ${ico('heart')}`); }
     else if (d.pskeep) keepPet(+d.pskeep, true);
     else if (d.psunkeep) keepPet(+d.psunkeep, false);
     else if (d.psup) askMoveUp(+d.psup);
