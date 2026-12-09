@@ -4,18 +4,18 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { giveTokens } from './festcal.js?v=202612091324';
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612091324';
-import { COWS } from './data.js?v=202612091324';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612091324';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091324';
-import { FURNITURE } from './data.js?v=202612091324';
-import { F2 } from './furniture2.js?v=202612091324';
-import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612091324';
-import { cowSVG } from './art.js?v=202612091324';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612091324';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612091324';
-import { play } from './audio.js?v=202612091324';
+import { giveTokens } from './festcal.js?v=202612091331';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612091331';
+import { COWS } from './data.js?v=202612091331';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612091331';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091331';
+import { FURNITURE } from './data.js?v=202612091331';
+import { F2 } from './furniture2.js?v=202612091331';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612091331';
+import { cowSVG } from './art.js?v=202612091331';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612091331';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612091331';
+import { play } from './audio.js?v=202612091331';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -166,7 +166,8 @@ function showRewardNews() {
 // Functional upgrades, bought with coins. cost(l) = base * mult^l, rounded.
 export const PS_UPS = [
   { id: 'kennels', name: 'Kennels & cat trees', what: (l) => `Room for ${capAt(l)} pets`, max: 4, base: 600, mult: 1.6 },
-  { id: 'van', name: 'Rescue van', what: (l) => (l ? `Strays find you ${l * 15}% sooner, up to ${strayLimitAt(l)} a day` : `Up to ${strayLimitAt(0)} strays a day`), max: 4, base: 700, mult: 1.55 },
+  { id: 'van', name: 'Rescue van', what: (l) => (l ? `Strays find you ${l * 15}% sooner${vanStrays(l) ? `, +${vanStrays(l)} stray${vanStrays(l) === 1 ? '' : 's'} a day` : ''}` : 'Strays find you about once an hour'), max: 4, base: 700, mult: 1.55 },
+  { id: 'foster', name: 'Foster helpers', what: (l) => (l ? `+${l * FOSTER_STEP} strays a day, and cows adopt up to ${ADOPT_DAY + l * FOSTER_STEP} a day` : 'Just you looking after everyone'), max: 3, base: 1200, mult: 1.75 },
   { id: 'comfort', name: 'Comfy beds & play yard', what: (l) => (l ? `Pets get happy ${l * 25}% faster` : 'Plain blankets'), max: 4, base: 500, mult: 1.5 },
   { id: 'desk', name: 'Adoption desk', what: (l) => (l ? `Cows visit to adopt ${l * 15}% more often` : 'A clipboard on a crate'), max: 4, base: 800, mult: 1.5 },
   { id: 'appeal', name: 'Pet of the week board', what: (l) => (l ? `A Pet of the week spotlight (1.5x gift). Cows ${l * 10}% more likely to fall in love, gifts +${l * 10}%` : 'No board yet'), max: 3, base: 1000, mult: 1.6 },
@@ -176,11 +177,16 @@ export const psCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 
 export const psLvl = (s, id) => s.pshop.up[id] || 0;
 const capAt = (l) => 2 + l;
 export const capacity = (s) => capAt(psLvl(s, 'kennels'));
-const strayLimitAt = (l) => 5 + Math.floor(l / 2);
-const strayLimit = (s) => strayLimitAt(psLvl(s, 'van'));
+// Daily stray limit: 5, plus 1 for every two Rescue van levels, plus 2 per Foster helpers level.
+// Foster helpers also raise the daily adoption limit by the same amount, so the extra pets
+// you take in can find homes the same day instead of piling up in the kennels.
+const FOSTER_STEP = 2;
+const vanStrays = (l) => Math.floor(l / 2);
+export const strayLimit = (s) => 5 + vanStrays(psLvl(s, 'van')) + FOSTER_STEP * psLvl(s, 'foster');
 const STRAY_MS = 60 * 60 * 1000;
 // Cows adopt at most 5 pets a day, so the shop never empties too fast and there is always a reason to come back.
 export const ADOPT_DAY = 5;
+export const adoptLimit = (s) => ADOPT_DAY + FOSTER_STEP * psLvl(s, 'foster');
 const adoptsOn = (p, t) => (p.adoptDay === dayKey(t) ? p.adoptsToday || 0 : 0);
 const strayEvery = (s) => STRAY_MS * (1 - 0.15 * psLvl(s, 'van'));
 const MOOD_MS = 40 * 60 * 1000;
@@ -408,7 +414,7 @@ function pickWeighted(list) {
 // One adoption check at time t. Returns the adoption, or null.
 function adoptionCheck(s, t) {
   const p = s.pshop;
-  if (adoptsOn(p, t) >= ADOPT_DAY) return null;
+  if (adoptsOn(p, t) >= adoptLimit(s)) return null;
   // The very first adoption: any settled pet except the kitten (she might want to stay!), and it always happens.
   const first = !p.adopted;
   const firstReady = first ? p.pets.filter((x) => !x.res && x.uid !== p.kittenUid && t - x.arrived >= FIRST_READY_MS) : [];
@@ -642,10 +648,10 @@ export function renderPetPanel() {
   const now = Date.now();
   if (tab === 'adopt') {
     const waiting = p.pets.filter((x) => !x.res);
-    html += `<div class="fs-today"><span>Kennels: <b>${p.pets.length}/${capacity(s)}</b></span><span>Strays today: <b>${p.strays}/${strayLimit(s)}</b></span><span>Adoptions today: <b>${adoptsOn(p, now)}/${ADOPT_DAY}</b></span></div>`;
-    if (adoptsOn(p, now) >= ADOPT_DAY) html += `<p class="hint">That's ${ADOPT_DAY} happy homes today! The cows will be back tomorrow to meet the rest.</p>`;
+    html += `<div class="fs-today"><span>Kennels: <b>${p.pets.length}/${capacity(s)}</b></span><span>Strays today: <b>${p.strays}/${strayLimit(s)}</b></span><span>Adoptions today: <b>${adoptsOn(p, now)}/${adoptLimit(s)}</b></span></div>`;
+    if (adoptsOn(p, now) >= adoptLimit(s)) html += `<p class="hint">That's ${adoptLimit(s)} happy homes today! The cows will be back tomorrow to meet the rest.</p>`;
     if (p.stray) html += `<div class="row ps-row ps-door"><div class="thumb">${petSVG(findPet(p.stray.id))}</div><div class="grow"><div class="name">At the door: ${esc(p.stray.name)}</div><div class="sub">${esc(p.stray.bio)} Found ${esc(p.stray.found || 'nearby')}.</div></div><div class="ps-btns"><button class="buy pink" data-pstake="1" ${fullUp(s) ? 'disabled' : ''}>${fullUp(s) ? 'No room' : 'Take in'}</button><button class="buy" data-psnb="1">Kind neighbour</button></div></div>`;
-    html += `<p class="hint">Pets grow happier the longer they stay. At ${ADOPT_MOOD} hearts, a cow might fall in love and adopt them (up to ${ADOPT_DAY} a day). Tap a pet to pat it once a day and find its favourite toy or treat, which makes it happier sooner. Tap <b>Keep</b> to make a pet a Resident instead.</p>`;
+    html += `<p class="hint">Pets grow happier the longer they stay. At ${ADOPT_MOOD} hearts, a cow might fall in love and adopt them (up to ${adoptLimit(s)} a day). Tap a pet to pat it once a day and find its favourite toy or treat, which makes it happier sooner. Tap <b>Keep</b> to make a pet a Resident instead.</p>`;
     html += waiting.length ? waiting.map((x) => petCard(s, x, now)).join('') : `<div class="fs-emptybox"><div class="fs-empty-emoji">🐾</div><b>No pets waiting right now.</b><p>Strays turn up by the door every so often. Keep an eye out!</p></div>`;
     if (p.log.length) html += `<div class="swatch-head">Happy homes</div>${p.log.slice(0, 5).map((r) => { const c = cowById(r.cow);
       return `<div class="row ps-home"><div class="thumb ps-duo">${c ? cowSVG(c) : ''}${petSVG(findPet(r.id))}</div><div class="grow"><div class="name">${esc(r.name)} <small>went home with ${esc(r.cowName)}</small></div><div class="sub">${r.match ? esc(MATCH_LINES[r.trait]) : 'A perfect fit.'} +${money(r.gift)}</div></div></div>`; }).join('')}`;

@@ -1,16 +1,16 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612091324';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612091324';
-import { furnitureSVG } from './art.js?v=202612091324';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612091324';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612091324';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612091324';
-import { play } from './audio.js?v=202612091324';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091324';
-import { floralOpen } from './floral.js?v=202612091324';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612091324';
-import { fromApartment, toApartment, park } from './park.js?v=202612091324';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612091324';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612091331';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612091331';
+import { furnitureSVG } from './art.js?v=202612091331';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612091331';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612091331';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612091331';
+import { play } from './audio.js?v=202612091331';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091331';
+import { floralOpen } from './floral.js?v=202612091331';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612091331';
+import { fromApartment, toApartment, park } from './park.js?v=202612091331';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612091331';
 
 let mode = 'storage';
 let decorKind = 'wall';
