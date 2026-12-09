@@ -1,19 +1,19 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612091331';
-import { $, money, openModal, closeModal } from './ui.js?v=202612091331';
-import { play } from './audio.js?v=202612091331';
-import { readyBlooms } from './patio.js?v=202612091331';
-import { tillCap } from './flowershop.js?v=202612091331';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612091331';
-import { basketHearts } from './park.js?v=202612091331';
-import { myPets, feedsLeft } from './petlife.js?v=202612091331';
-import { totalPlaysLeft } from './minigames.js?v=202612091331';
-import { dayKey } from './game.js?v=202612091331';
-import { showcase, showcaseNew } from './store.js?v=202612091331';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612091331';
-import { canClaim } from './calendar.js?v=202612091331';
-import { bakesLeft } from './bakery.js?v=202612091331';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612091331';
+import { G, E } from './game.js?v=202612091337';
+import { $, money, openModal, closeModal } from './ui.js?v=202612091337';
+import { play } from './audio.js?v=202612091337';
+import { readyBlooms } from './patio.js?v=202612091337';
+import { tillCap } from './flowershop.js?v=202612091337';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612091337';
+import { basketHearts } from './park.js?v=202612091337';
+import { myPets, feedsLeft } from './petlife.js?v=202612091337';
+import { totalPlaysLeft } from './minigames.js?v=202612091337';
+import { dayKey } from './game.js?v=202612091337';
+import { showcase, showcaseNew } from './store.js?v=202612091337';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612091337';
+import { canClaim } from './calendar.js?v=202612091337';
+import { bakesLeft } from './bakery.js?v=202612091337';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612091337';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

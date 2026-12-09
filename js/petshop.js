@@ -4,18 +4,18 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { giveTokens } from './festcal.js?v=202612091331';
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612091331';
-import { COWS } from './data.js?v=202612091331';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612091331';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091331';
-import { FURNITURE } from './data.js?v=202612091331';
-import { F2 } from './furniture2.js?v=202612091331';
-import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612091331';
-import { cowSVG } from './art.js?v=202612091331';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612091331';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612091331';
-import { play } from './audio.js?v=202612091331';
+import { giveTokens } from './festcal.js?v=202612091337';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612091337';
+import { COWS } from './data.js?v=202612091337';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612091337';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091337';
+import { FURNITURE } from './data.js?v=202612091337';
+import { F2 } from './furniture2.js?v=202612091337';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612091337';
+import { cowSVG } from './art.js?v=202612091337';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612091337';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612091337';
+import { play } from './audio.js?v=202612091337';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -533,7 +533,7 @@ export function buyTheme(id) {
 }
 // Free looks for the room: furniture layout and kennel style.
 export const PS_LAYOUTS = [
-  { id: 'classic', name: 'Simple', what: 'Just the theme and a trail of paw prints' },
+  { id: 'classic', name: 'Simple', what: 'A sunny window, a hanging plant and a paw-print rug' },
   { id: 'supplies', name: 'Pet supplies', what: 'A pegboard of leads and collars, plus food bags and bowls' },
   { id: 'rescue', name: 'Rescue corner', what: 'An "Adopt me!" board, paw bunting and a toy basket' },
   { id: 'aquarium', name: 'Fish & feathers', what: 'A bubbling fish tank, a birdcage and a hamster home' },
@@ -580,11 +580,21 @@ let view = () => 'shop';
 export function setPetView(fn) { view = fn; }
 let goUpstairs = () => {};
 export function setPetUpstairs(fn) { goUpstairs = fn; }
-// Kennels sit in up to two rows of three, between the adoption desk and the door.
-const kennelPos = (i, n) => {
-  const rows = n > 3 ? 2 : 1; const per = Math.ceil(n / rows); const row = Math.floor(i / per); const k = i % per;
-  const inRow = row === rows - 1 ? n - per * (rows - 1) : per;
-  return { x: 30 + (44 * (k + 0.5)) / inRow + (row ? 0 : rows > 1 ? -3 : 0), y: rows > 1 ? (row ? 96 : 78) : 90, z: 120 + row * 10 };
+// Kennels sit on the floor in two rows: a front row across the rug and, from 4 pets, a back
+// row along the wall. The desk sits against the back wall, the door and stray keep the right side,
+// and each kennel gets the same breathing room however many there are. w is the slot width in %.
+const KROWS = { front: { a: 11, b: 55, y: 97, gap: 22 }, back: { a: 32, b: 68, y: 79, gap: 18 } };
+const spread = (k, c, r) => {
+  if (c <= 1) return (r.a + r.b) / 2;
+  const gap = Math.min(r.gap, (r.b - r.a) / (c - 1));
+  return (r.a + r.b) / 2 + (k - (c - 1) / 2) * gap;
+};
+export const kennelPos = (i, n) => {
+  const back = n > 3 ? Math.floor(n / 2) : 0; const front = n - back;
+  const w = n <= 3 ? 19 : n <= 6 ? 16 : 13;
+  // The back row fills first so the front row (nearest you) holds the newest arrivals.
+  if (i < back) return { x: spread(i, back, KROWS.back), y: KROWS.back.y, z: 120, w: w * 0.9 };
+  return { x: spread(i - back, front, KROWS.front), y: KROWS.front.y, z: 130, w };
 };
 
 function psFloat(x, y, html, cls = '') {
@@ -613,10 +623,10 @@ export function renderPetRoom() {
   const n = Math.max(cap, p.pets.length);
   $('#psKennels').innerHTML = p.opened ? Array.from({ length: n }, (_, i) => {
     const pet = p.pets[i];
-    const { x, y, z } = kennelPos(i, n);
+    const { x, y, z, w } = kennelPos(i, n);
     const label = pet ? `${esc(pet.name)}, ${pet.res ? 'resident' : MOOD_NAMES[mood(s, pet, now)]}. Tap to visit.` : 'Empty kennel';
     const ks = kennelStyleAt(p, i);
-    return `<div class="ps-kslot" style="left:${x}%;top:${y}%;z-index:${z}"><button class="ps-kbrush" data-pskstyle="${i}" aria-label="Change this kennel's style">🎨</button><button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : `data-pskstyle="${i}"`} aria-label="${pet ? label : 'Empty kennel. Tap to change its style.'}">${kennelSVG(th.id, ks)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button></div>`;
+    return `<div class="ps-kslot" style="left:${x}%;top:${y}%;z-index:${z};width:${w}%"><span class="ps-mat" aria-hidden="true"></span><button class="ps-kbrush" data-pskstyle="${i}" aria-label="Change this kennel's style">🎨</button><button class="ps-kennel ${pet ? 'full' : ''}" ${pet ? `data-pspet="${pet.uid}"` : `data-pskstyle="${i}"`} aria-label="${pet ? label : 'Empty kennel. Tap to change its style.'}">${kennelSVG(th.id, ks)}${pet ? `<span class="ps-pet ${pet.res ? 'res' : ''}">${petSVG(findPet(pet.id), { mood: mood(s, pet, now) <= 1 ? 'sleepy' : 'happy' })}</span><span class="ps-tag">${pet.res ? '⌂ ' : pet.uid === potwUid(s) ? '⭐ ' : pet.rare ? '✨ ' : ''}${esc(pet.name)}${pet.res ? '' : ` <i>${'♥'.repeat(mood(s, pet, now))}</i>`}</span>` : ''}</button></div>`;
   }).join('') : '';
   const due = p.opened ? mailDue(s, now).length : 0;
   $('#psMail').classList.toggle('hidden', !due);
