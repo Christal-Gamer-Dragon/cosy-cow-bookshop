@@ -1,15 +1,15 @@
 // Butter & Bun Bakery: Butterbun bakes a new menu every morning. Four bakes from a rotation of 16,
 // each a power-up for one of the places you run. Each bake can be bought once a day, for coins
 // that grow with your shop, so bakes stay a treat.
-import { G, save, changed, dayKey, E } from './game.js?v=202612090511';
-import { cowSVG } from './art.js?v=202612090511';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612090511';
-import { play } from './audio.js?v=202612090511';
-import { growMs, growth } from './garden.js?v=202612090511';
-import { addBasket } from './park.js?v=202612090511';
-import { tickPetShop } from './petshop.js?v=202612090511';
-import { teaOpen } from './teahouse.js?v=202612090511';
-import { festivalNow, giveTokens } from './festcal.js?v=202612090511';
+import { G, save, changed, dayKey, E } from './game.js?v=202612091324';
+import { cowSVG } from './art.js?v=202612091324';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612091324';
+import { play } from './audio.js?v=202612091324';
+import { growMs, growth, SEEDS, plantableNow } from './garden.js?v=202612091324';
+import { addBasket } from './park.js?v=202612091324';
+import { tickPetShop } from './petshop.js?v=202612091324';
+import { teaOpen } from './teahouse.js?v=202612091324';
+import { festivalNow, giveTokens } from './festcal.js?v=202612091324';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -49,27 +49,42 @@ const has = {
 };
 const PLACE = { shop: '📚 Bookshop', flowers: '🌷 Flower Shop', pets: '🐾 Pet Shop', patio: '🌱 Patio', park: '🌳 Park', tea: '🍵 Tea house', fest: '🎉 Festival' };
 
-// mins = price in minutes of your active bookshop earnings.
+// mins = price in minutes of your active bookshop earnings, so bakes grow with your shop.
+// cap = the most a bake ever costs, for bakes that hand out things with a fixed coin value
+// (seeds, pet treats), so they never cost far more than buying the same things in town.
 export const BAKES = [
-  { id: 'swirl', art: 'bun', name: 'Cinnamon swirls', place: 'shop', mins: 10, what: 'Every bookshop sale +15% for 2 hours.', use: buff('shopSales', 2 * H) },
-  { id: 'milkbread', art: 'bread', name: 'Strawberry milk bread', place: 'shop', mins: 6, what: 'Pats give +1 extra heart for 30 minutes.', use: buff('patHeart', H / 2) },
-  { id: 'moonpie', art: 'moon', name: 'Moon pie', place: 'shop', mins: 4, what: 'A Curious Cow comes in right away.', use: () => { const c = G.state.curious; if (!c.waiting) c.nextIn = 1; } },
+  { id: 'swirl', art: 'bun', name: 'Cinnamon swirls', place: 'shop', mins: 8, what: 'Every bookshop sale +15% for 2 hours.', use: buff('shopSales', 2 * H) },
+  { id: 'milkbread', art: 'bread', name: 'Strawberry milk bread', place: 'shop', mins: 4, what: 'Pats give +1 extra heart for 30 minutes.', use: buff('patHeart', H / 2) },
+  { id: 'moonpie', art: 'moon', name: 'Moon pie', place: 'shop', mins: 3, what: 'A Curious Cow comes in right away.', use: () => { const c = G.state.curious; if (!c.waiting) c.nextIn = 1; } },
   { id: 'butter', art: 'cookie', name: 'Butter cookies', place: 'shop', mins: 5, what: 'An hour of away sales goes straight into the Milk Churn.', use: () => E.fillChurn(G.state, 3600) },
-  { id: 'macaron', art: 'macaron', name: 'Rose macarons', place: 'flowers', mins: 6, what: 'Flower Shop customers come twice as fast for 1 hour.', use: buff('flowerFast', H) },
-  { id: 'shortbread', art: 'shortbread', name: 'Lavender shortbread', place: 'flowers', mins: 6, what: 'Flowers sell for 20% more for 2 hours.', use: buff('flowerPrice', 2 * H) },
-  { id: 'daisytart', art: 'tart', name: 'Daisy custard tarts', place: 'flowers', mins: 4, what: 'Two random seeds for your patio.', use: () => { const g = G.state.garden; for (const id of ['daisy', 'tulip']) g.seeds[id] = (g.seeds[id] || 0) + 1; } },
-  { id: 'pupcake', art: 'pup', name: 'Pup-cake box', place: 'pets', mins: 4, what: '3 pet treats for your pets.', use: () => { const t = G.state.pet.treats; t['bone-biscuit'] = (t['bone-biscuit'] || 0) + 3; } },
-  { id: 'fishpuff', art: 'fish', name: 'Fishy cream puffs', place: 'pets', mins: 5, what: 'A stray turns up at the Pet Shop door right now.', use: () => { const p = G.state.pshop; if (!p.stray) { p.nextStray = 0; p.strays = Math.max(0, (p.strays || 0) - 1); tickPetShop(); } } },
-  { id: 'eclair', art: 'eclair', name: 'Adoption éclairs', place: 'pets', mins: 6, what: 'Cows are much more likely to adopt for 4 hours.', use: buff('adopt', 4 * H) },
-  { id: 'honeybun', art: 'honey', name: 'Honey bee buns', place: 'patio', mins: 5, what: 'Every growing pot jumps a quarter of the way to bloom.', use: () => { for (const sl of G.state.patio.slots) if (sl && sl.seed && growth(sl) < 1) sl.planted -= growMs(sl) * 0.25; } },
-  { id: 'jelly', art: 'jelly', name: 'Raindrop jellies', place: 'patio', mins: 3, what: 'Waters every pot in the garden.', use: () => { for (const sl of G.state.patio.slots) if (sl && sl.seed) sl.watered = true; } },
-  { id: 'scone', art: 'scone', name: 'Picnic scones', place: 'park', mins: 4, what: '8 hearts straight into the park toy basket.', use: () => addBasket(8) },
-  { id: 'duckroll', art: 'roll', name: 'Duck bread rolls', place: 'park', mins: 3, what: 'The ducks are delighted: +5 hearts for you.', use: () => { G.state.hearts += 5; } },
-  { id: 'earlgrey', art: 'earlgrey', name: 'Earl Grey biscuits', place: 'tea', mins: 8, what: 'Tea house customers come twice as fast for 2 hours.', use: buff('teaFast', 2 * H) },
-  { id: 'gingerbread', art: 'ginger', name: 'Festival gingerbread', place: 'fest', mins: 5, what: '10 festival tokens.', use: () => giveTokens(G.state, 10) },
+  { id: 'macaron', art: 'macaron', name: 'Rose macarons', place: 'flowers', mins: 3, what: 'Flower Shop customers come twice as fast for 1 hour.', use: buff('flowerFast', H) },
+  { id: 'shortbread', art: 'shortbread', name: 'Lavender shortbread', place: 'flowers', mins: 3, what: 'Flowers sell for 20% more for 2 hours.', use: buff('flowerPrice', 2 * H) },
+  { id: 'daisytart', art: 'tart', name: 'Daisy custard tarts', place: 'flowers', mins: 2, cap: 250, what: 'Three random seeds for your patio, from any you can plant right now.', use: randomSeeds(3) },
+  { id: 'pupcake', art: 'pup', name: 'Pup-cake box', place: 'pets', mins: 2, cap: 300, what: '3 Party pupcakes for your pets (+6 hearts each).', use: () => { const t = G.state.pet.treats; t.pupcake = (t.pupcake || 0) + 3; } },
+  { id: 'fishpuff', art: 'fish', name: 'Fishy cream puffs', place: 'pets', mins: 3, what: 'A stray turns up at the Pet Shop door right now.', use: () => { const p = G.state.pshop; if (!p.stray) { p.nextStray = 0; p.strays = Math.max(0, (p.strays || 0) - 1); tickPetShop(); } } },
+  { id: 'eclair', art: 'eclair', name: 'Adoption éclairs', place: 'pets', mins: 4, what: 'Cows are much more likely to adopt for 4 hours.', use: buff('adopt', 4 * H) },
+  { id: 'honeybun', art: 'honey', name: 'Honey bee buns', place: 'patio', mins: 3, what: 'Every growing pot jumps a quarter of the way to bloom.', use: () => { for (const sl of G.state.patio.slots) if (sl && sl.seed && growth(sl) < 1) sl.planted -= growMs(sl) * 0.25; } },
+  { id: 'jelly', art: 'jelly', name: 'Raindrop jellies', place: 'patio', mins: 2, what: 'Waters every pot in the garden.', use: () => { for (const sl of G.state.patio.slots) if (sl && sl.seed) sl.watered = true; } },
+  { id: 'scone', art: 'scone', name: 'Picnic scones', place: 'park', mins: 3, what: '12 hearts straight into the park toy basket.', use: () => addBasket(12) },
+  { id: 'duckroll', art: 'roll', name: 'Duck bread rolls', place: 'park', mins: 2, what: 'The ducks are delighted: +10 hearts for you.', use: () => { G.state.hearts += 10; } },
+  { id: 'earlgrey', art: 'earlgrey', name: 'Earl Grey biscuits', place: 'tea', mins: 6, what: 'Tea house customers come twice as fast for 2 hours.', use: buff('teaFast', 2 * H) },
+  { id: 'gingerbread', art: 'ginger', name: 'Festival gingerbread', place: 'fest', mins: 4, what: '10 festival tokens.', use: () => giveTokens(G.state, 10) },
 ];
 
-export const bakePrice = (s, b) => Math.max(150, Math.round(E.activeMoneyPerMinute(s) * b.mins / 10) * 10);
+// Random seeds from the ones you could plant today (no mutants, nothing still locked).
+// Returns a note for the toast so you can see what you got.
+function randomSeeds(n) {
+  return () => {
+    const s = G.state; const g = s.garden;
+    const pool = SEEDS.filter((sd) => plantableNow(s, sd));
+    if (!pool.length) return '';
+    const got = [];
+    for (let i = 0; i < n; i++) { const sd = pool[Math.floor(Math.random() * pool.length)]; g.seeds[sd.id] = (g.seeds[sd.id] || 0) + 1; got.push(sd.name); }
+    return `You got ${got.join(', ')}.`;
+  };
+}
+
+export const bakePrice = (s, b) => Math.min(b.cap || Infinity, Math.max(150, Math.round(E.activeMoneyPerMinute(s) * b.mins / 10) * 10));
 
 // Four bakes each morning, chosen with a seed from the date, from places you run, spread over places.
 function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
@@ -116,10 +131,10 @@ export function openBakery() {
     const b = BAKES.find((x) => x.id === btn.dataset.bake); const p = bakePrice(s, b);
     if (bk.bought.includes(b.id) || s.money < p) return;
     s.money -= p; bk.bought.push(b.id); bk.total = (bk.total || 0) + 1;
-    b.use();
+    const note = b.use();
     play('yay'); confetti(18);
     save(); changed('money'); changed('hearts'); changed('patio'); changed('pshop'); changed('park'); changed('fshop');
     openBakery();
-    toast(`Yum! <b>${esc(b.name)}</b>: ${esc(b.what)}`, 3600);
+    toast(`Yum! <b>${esc(b.name)}</b>: ${esc(typeof note === 'string' && note ? note : b.what)}`, 3600);
   }; });
 }
