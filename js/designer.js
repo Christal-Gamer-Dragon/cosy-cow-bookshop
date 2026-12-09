@@ -1,12 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612090132';
-import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612090132';
-import { cowSVG, furnitureSVG } from './art.js?v=202612090132';
-import { money, esc, confetti } from './ui.js?v=202612090132';
-import { play } from './audio.js?v=202612090132';
-import { DZ_STYLES } from './dzitems.js?v=202612090132';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612090132';
+import { G, save, changed, earn, E } from './game.js?v=202612090149';
+import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612090149';
+import { cowSVG, furnitureSVG } from './art.js?v=202612090149';
+import { money, esc, confetti } from './ui.js?v=202612090149';
+import { play } from './audio.js?v=202612090149';
+import { DZ_STYLES } from './dzitems.js?v=202612090149';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612090149';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.

@@ -4,15 +4,15 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612090132';
-import { FURNITURE, COWS } from './data.js?v=202612090132';
-import { furnitureSVG, ICONS } from './art.js?v=202612090132';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612090132';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612090132';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612090132';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612090132';
-import { weatherToday } from './garden.js?v=202612090132';
-import { play } from './audio.js?v=202612090132';
+import { G, save, changed, dayKey } from './game.js?v=202612090149';
+import { FURNITURE, COWS } from './data.js?v=202612090149';
+import { furnitureSVG, ICONS } from './art.js?v=202612090149';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612090149';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612090149';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612090149';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612090149';
+import { weatherToday } from './garden.js?v=202612090149';
+import { play } from './audio.js?v=202612090149';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
