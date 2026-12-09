@@ -1,12 +1,12 @@
 // The tea house: a little café you build as a town project, then run.
 // Pick 3 drinks from the recipes you have unlocked in Coffee Rush. Cows come in all day (and while
 // you are away), and their money collects in the teapot until you tap it.
-import { G, save, changed, earn, E } from './game.js?v=202612090149';
-import { COWS } from './data.js?v=202612090149';
-import { cowSVG } from './art.js?v=202612090149';
-import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612090149';
-import { play } from './audio.js?v=202612090149';
-import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612090149';
+import { G, save, changed, earn, E } from './game.js?v=202612090210';
+import { COWS } from './data.js?v=202612090210';
+import { cowSVG } from './art.js?v=202612090210';
+import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612090210';
+import { play } from './audio.js?v=202612090210';
+import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612090210';
 
 export const MENU_SIZE = 3;
 export const TEA_UPS = [
@@ -39,8 +39,10 @@ const cafeDay = (s) => (s.games && s.games.cafe && s.games.cafe.day) || 1;
 export const unlockedDrinks = (s = G.state) => DRINKS.filter((d) => d.day <= cafeDay(s));
 const drink = (id) => DRINKS.find((d) => d.id === id);
 
-// Prices grow with your bookshop's star rating, so the tea house stays worth running.
-export const drinkPrice = (s, d) => (4 + 3 * d.parts.length) * E.starInfo(s.reviewPoints).mult * (1 + 0.15 * lvl(s, 'cups')) * E.townSales(s, 'tea');
+// Prices grow with your bookshop, so the tea house stays worth running: a basic tea house takes
+// about 20 to 35% of what the bookshop makes an hour while you play (it runs all day, even while away).
+const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+export const drinkPrice = (s, d) => (4 + 3 * d.parts.length) * shopScale(s) * (1 + 0.15 * lvl(s, 'cups')) * E.townSales(s, 'tea');
 export const perHour = (s) => (20 + 10 * lvl(s, 'tables')) * (s.buffs && s.buffs.teaFast > Date.now() ? 2 : 1);
 const potCapHours = (s) => 8 + 4 * lvl(s, 'pot');
 // Regulars visit more and tip 10% extra when their favourite drink is on the menu.

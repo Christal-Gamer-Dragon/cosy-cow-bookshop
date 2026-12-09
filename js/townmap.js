@@ -1,17 +1,19 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612090149';
-import { $, money, openModal, closeModal } from './ui.js?v=202612090149';
-import { play } from './audio.js?v=202612090149';
-import { readyBlooms } from './patio.js?v=202612090149';
-import { tillCap } from './flowershop.js?v=202612090149';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612090149';
-import { basketHearts } from './park.js?v=202612090149';
-import { myPets, feedsLeft } from './petlife.js?v=202612090149';
-import { totalPlaysLeft } from './minigames.js?v=202612090149';
-import { dayKey } from './game.js?v=202612090149';
-import { showcase, showcaseNew } from './store.js?v=202612090149';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612090149';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612090149';
+import { G, E } from './game.js?v=202612090210';
+import { $, money, openModal, closeModal } from './ui.js?v=202612090210';
+import { play } from './audio.js?v=202612090210';
+import { readyBlooms } from './patio.js?v=202612090210';
+import { tillCap } from './flowershop.js?v=202612090210';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612090210';
+import { basketHearts } from './park.js?v=202612090210';
+import { myPets, feedsLeft } from './petlife.js?v=202612090210';
+import { totalPlaysLeft } from './minigames.js?v=202612090210';
+import { dayKey } from './game.js?v=202612090210';
+import { showcase, showcaseNew } from './store.js?v=202612090210';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612090210';
+import { canClaim } from './calendar.js?v=202612090210';
+import { bakesLeft } from './bakery.js?v=202612090210';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612090210';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -167,7 +169,7 @@ function mapSVG(list) {
   const tap = (id, inner) => `<g class="tm-spot" data-go="${id}" role="button" tabindex="0" aria-label="${(R[id] && R[id].name) || id}">${inner}</g>`;
   const spot = (p, x, y, w, h, lx, ly) => {
     if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', ART[p.id](x, y) + label(lx, ly, p.id === 'tea' ? 'Tea house' : shortName(p), p.id === 'tea' && R.tea && R.tea.ready));
-    if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, shortName(p), false));
+    if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, `${shortName(p)} ${Math.floor(progress(p) * 100)}%`, false));
     return tap('projects', lot(x, y, w, h));
   };
   const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
@@ -192,18 +194,39 @@ function mapSVG(list) {
   return `<svg class="town-svg" viewBox="0 0 360 600" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 
-export function openMap(go) {
+// Everything worth doing today, in one list. Daily things tick off once done; the rest show
+// whether anything is waiting to collect.
+export function todayList() {
+  const s = G.state; const list = places(); const P = Object.fromEntries(list.map((x) => [x.id, x]));
+  const rows = [];
+  const add = (id, icon, name, ready, text, daily = false) => rows.push({ id, icon, name, ready: !!ready, text, daily });
+  add('calendar', '🎁', 'Daily gift', canClaim(), canClaim() ? 'Open today\'s gift' : 'Opened today', true);
+  const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
+  add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
+  add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
+  for (const id of ['shop', 'patio', 'flowers', 'pets', 'apt', 'tea', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  const act = activeProject(s);
+  if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
+  return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first
+}
+export const todayCount = () => todayList().filter((r) => r.ready).length;
+
+export function openMap(go, view = 'map') {
   play('pat');
   const list = places();
-  const waiting = list.filter((x) => x.ready && !x.locked && !x.quiet);
-  const m = openModal(`<h2>Around town</h2>
-    <p class="small" style="text-align:center;margin-top:-4px">Tap a place to go there. A pink dot means something is waiting for you.</p>
-    <div class="town-wrap">${mapSVG(list)}</div>
-    ${waiting.length ? `<div class="town-chips">${waiting.map((x) => `<button class="town-chip" data-go="${x.id}">${x.icon} ${x.text}</button>`).join('')}</div>` : ''}
+  const n = todayCount();
+  const rows = todayList();
+  const body = view === 'today'
+    ? `<div class="today-list">${rows.map((r) => `<button class="today-row ${r.ready ? 'ready' : r.daily ? 'done' : 'calm'}" data-go="${r.id}"><span class="today-ico">${r.icon}</span><span class="today-txt"><b>${r.name}</b><small>${r.text}</small></span>${r.ready ? '<span class="today-go">Go</span>' : r.daily ? '<span class="today-go">✓</span>' : ''}</button>`).join('')}</div>`
+    : `<p class="small" style="text-align:center;margin-top:-4px">Tap a place to go there. A pink dot means something is waiting for you.</p><div class="town-wrap">${mapSVG(list)}</div>`;
+  const m = openModal(`<h2>${view === 'today' ? 'Today' : 'Around town'}</h2>
+    <div class="seg"><button class="seg-btn ${view === 'map' ? 'on' : ''}" data-view="map">🗺️ Map</button><button class="seg-btn ${view === 'today' ? 'on' : ''}" data-view="today">📋 Today${n ? ` <i class="seg-n">${n}</i>` : ''}</button></div>
+    ${body}
     <div class="btns"><button class="pill" id="mapProjects">🏗️ Town projects</button><button class="pill" id="mapClose">Close</button></div>`, { onClose: () => $('#modal').classList.remove('town-modal') });
   m.classList.add('town-modal');
   m.querySelector('#mapClose').onclick = closeModal;
   m.querySelector('#mapProjects').onclick = () => { closeModal(); openProjects(); };
+  m.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (b.dataset.view !== view) openMap(go, b.dataset.view); }; });
   m.querySelectorAll('[data-go]').forEach((b) => { b.addEventListener('click', () => { const id = b.dataset.go; closeModal(); go(id); }); });
 }
 

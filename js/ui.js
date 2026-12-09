@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612090149';
+import { ICONS } from './art.js?v=202612090210';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -59,15 +59,30 @@ export function closeModal() {
 export function modalOpen() { return !$('#modalWrap').classList.contains('hidden'); }
 
 // ---------- toast ----------
+// Toasts take turns: a new one waits until the one on screen has had its moment.
 let toastTimer = null;
-export function toast(text, ms = 2600) {
+let toastBusy = false;
+const toastQueue = [];
+function showToast(text, ms) {
   const t = $('#toast');
   t.innerHTML = text;
   fillIcons(t);
   t.classList.remove('hidden');
   t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+  toastBusy = true;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+  // When others are waiting, keep each one up long enough to read, then move on.
+  const step = () => {
+    if (toastQueue.length) { const [nt, nms] = toastQueue.shift(); showToast(nt, nms); return; }
+    t.classList.add('hidden'); toastBusy = false;
+  };
+  toastTimer = setTimeout(step, toastQueue.length ? Math.min(ms, 2200) : ms);
+}
+export function toast(text, ms = 2600) {
+  if (!toastBusy) { showToast(text, ms); return; }
+  if ($('#toast').innerHTML === text || toastQueue.some(([q]) => q === text)) return;
+  toastQueue.push([text, ms]);
+  if (toastQueue.length > 4) toastQueue.shift();
 }
 
 // ---------- confetti ----------
