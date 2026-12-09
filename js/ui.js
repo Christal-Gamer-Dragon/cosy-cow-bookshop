@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612090132';
+import { ICONS } from './art.js?v=202612090149';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -109,3 +109,22 @@ export async function copyText(text) {
     return ok;
   } catch { return false; }
 }
+
+// While a full-screen game (Book Stack, the other minigames, Room Designer) is open, hold the page
+// still. Since the whole page scrolls, a drag or quick tap near the edge could otherwise nudge the
+// page underneath and shift the game.
+let lockedAt = null;
+function syncGameLock() {
+  const open = !!document.querySelector('.stack-wrap');
+  if (open && lockedAt === null) {
+    lockedAt = window.scrollY;
+    document.documentElement.classList.add('game-lock');
+    document.body.style.top = `-${lockedAt}px`;
+  } else if (!open && lockedAt !== null) {
+    document.documentElement.classList.remove('game-lock');
+    document.body.style.top = '';
+    window.scrollTo(0, lockedAt);
+    lockedAt = null;
+  }
+}
+new MutationObserver(syncGameLock).observe(document.body, { childList: true });

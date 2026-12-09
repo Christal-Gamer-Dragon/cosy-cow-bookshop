@@ -2091,3 +2091,8 @@ main, .view { flex: none; }
 .g-tip { margin: 6px 0 0; font-size: 12px; }
 .g-body .mut-line { font-size: 12px; margin-top: 6px; }
 #patioPanel .g-grid { grid-template-columns: repeat(4, 1fr); }
+
+/* Hold the page still while a full-screen game is open (see syncGameLock in ui.js). */
+html.game-lock, html.game-lock body { overflow: hidden; overscroll-behavior: none; }
+html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
+.stack-wrap { overscroll-behavior: contain; }
