@@ -4,18 +4,18 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { giveTokens } from './festcal.js?v=202612091337';
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612091337';
-import { COWS } from './data.js?v=202612091337';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612091337';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091337';
-import { FURNITURE } from './data.js?v=202612091337';
-import { F2 } from './furniture2.js?v=202612091337';
-import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612091337';
-import { cowSVG } from './art.js?v=202612091337';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612091337';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612091337';
-import { play } from './audio.js?v=202612091337';
+import { giveTokens } from './festcal.js?v=202612091930';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612091930';
+import { COWS } from './data.js?v=202612091930';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612091930';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612091930';
+import { FURNITURE } from './data.js?v=202612091930';
+import { F2 } from './furniture2.js?v=202612091930';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612091930';
+import { cowSVG } from './art.js?v=202612091930';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612091930';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612091930';
+import { play } from './audio.js?v=202612091930';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -533,11 +533,11 @@ export function buyTheme(id) {
 }
 // Free looks for the room: furniture layout and kennel style.
 export const PS_LAYOUTS = [
-  { id: 'classic', name: 'Simple', what: 'A sunny window, a hanging plant and a paw-print rug' },
-  { id: 'supplies', name: 'Pet supplies', what: 'A pegboard of leads and collars, plus food bags and bowls' },
-  { id: 'rescue', name: 'Rescue corner', what: 'An "Adopt me!" board, paw bunting and a toy basket' },
-  { id: 'aquarium', name: 'Fish & feathers', what: 'A bubbling fish tank, a birdcage and a hamster home' },
-  { id: 'grooming', name: 'Grooming nook', what: 'A bubbly tub, shampoo shelf and fluffy towels' },
+  { id: 'classic', name: 'Simple', what: 'A sunny window, pet portraits, plants and a paw-print rug' },
+  { id: 'supplies', name: 'Pet supplies', what: 'Leads and collars, a toy shelf, food sacks and a striped runner' },
+  { id: 'rescue', name: 'Rescue corner', what: 'An "Adopt me!" board, a Home wreath, paw trim and a heart rug' },
+  { id: 'aquarium', name: 'Fish & feathers', what: 'A fish tank, goldfish bowl, birdcage, perch and a pond rug' },
+  { id: 'grooming', name: 'Grooming nook', what: 'A bubbly tub, a bulb mirror, spa tiles and a fluffy bath mat' },
 ];
 export const PS_KENNELS = [
   { id: 'house', name: 'Little houses', one: 'Little house' }, { id: 'kennel', name: 'Rescue kennels', one: 'Rescue kennel' },

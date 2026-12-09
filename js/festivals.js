@@ -1,12 +1,12 @@
 // Town-wide festivals: a banner under the top bar, festival tokens from every corner of town,
 // a festival stall with a limited furniture set, and a little weather of petals, snow or bats in the shop.
-import { G, save, changed, dayKey } from './game.js?v=202612091337';
-import { FURNITURE, SETS } from './data.js?v=202612091337';
-import { F2 } from './furniture2.js?v=202612091337';
-import { heart } from './cowstyles.js?v=202612091337';
-import { $, esc, openModal, closeModal, toast, confetti } from './ui.js?v=202612091337';
-import { play } from './audio.js?v=202612091337';
-import { FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612091337';
+import { G, save, changed, dayKey } from './game.js?v=202612091930';
+import { FURNITURE, SETS } from './data.js?v=202612091930';
+import { F2 } from './furniture2.js?v=202612091930';
+import { heart } from './cowstyles.js?v=202612091930';
+import { $, esc, openModal, closeModal, toast, confetti } from './ui.js?v=202612091930';
+import { play } from './audio.js?v=202612091930';
+import { FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612091930';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
