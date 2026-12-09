@@ -265,7 +265,8 @@ export function renderPark() {
   const stars = dp === 'night' || dp === 'dusk' ? Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 36 + 3}%;animation-delay:${(i % 4) * 0.5}s"></i>`).join('') : '';
   const snow = wx.id === 'snow' ? `<div class="pk-snow" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 4)}s"></i>`).join('')}</div>` : '';
   const seasonal = sea === 'winter' ? SNOWMAN : sea === 'fall' ? LEAVES : FLOWERS(sea);
-  const place = (cls, [x, y], art, w, extra = '') => `<div class="pk-thing ${cls}" style="left:${x}%;top:${y}%;width:${w}%;z-index:${20 + Math.round(y * 2)}" ${extra}>${art}</div>`;
+  // Flat ground things (the blanket) sit under everyone, so pets never vanish beneath them.
+  const place = (cls, [x, y], art, w, extra = '') => `<div class="pk-thing ${cls}" style="left:${x}%;top:${y}%;width:${w}%;z-index:${cls === 'pk-blanket' ? 20 : 20 + Math.round(y * 2)}" ${extra}>${art}</div>`;
   const n = Math.floor(k.basket);
   $('#parkBack').innerHTML = `<div class="pk-sky"><span class="pk-sun"></span>${stars}</div><div class="pk-hills"></div><div class="pk-fence"></div><div class="pk-grass"></div><div class="pk-path"></div>
     <div class="pk-tree t1">${treeSVG(sea)}</div><div class="pk-tree t2">${treeSVG(sea, true)}</div>${has('lights') ? `<div class="pk-lights">${LIGHTS()}</div>` : ''}${snow}${weatherFX(wx)}${skyExtras(wx, sea, dp)}`;
@@ -362,7 +363,7 @@ function wander(w) {
   if (r < 0.7) {
     const spots = [SPOT.bench.map((v, i) => (i ? v + 12 : v)), SPOT.seasonal.map((v, i) => (i ? v + 10 : v - 8))];
     if (has('pond')) spots.push([SPOT.pond[0] + 14, SPOT.pond[1] + 6]);
-    if (has('tunnel')) spots.push([SPOT.tunnel[0], SPOT.tunnel[1] - 1]);
+    if (has('tunnel')) spots.push([SPOT.tunnel[0], SPOT.tunnel[1] + 4]); // just in front of the tunnel, not hidden behind it
     const [x, y] = rand(spots); moveTo(w, x, y); return;
   }
   moveTo(w, Math.max(8, Math.min(92, pp._x + (Math.random() * 50 - 25))), Math.max(66, Math.min(98, pp._y + (Math.random() * 16 - 8))));
