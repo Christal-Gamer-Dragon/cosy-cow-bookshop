@@ -1,8 +1,8 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612090006';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612090006';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612090006';
+import { G, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612090132';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612090132';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612090132';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 // Inside the Glass greenhouse: four pots on the potting bench (slots 8 to 11).
@@ -83,7 +83,9 @@ export function renderPatioPanel() {
   let html = `<div class="g-dock"><button class="pill ${nReady ? 'go' : ''}" data-all="harvest" ${nReady ? '' : 'disabled'}>✂️ Harvest ${nReady || ''}</button><button class="pill" data-all="water" ${nWater ? '' : 'disabled'}>💧 Water ${nWater || ''}</button><button class="pill" data-all="tend" ${nTend ? '' : 'disabled'}>✋ Tend ${nTend || 'all'}</button></div>
     <div class="g-tabs">${T('seeds', '🌱 Seeds')}${T('ups', '⭐ Upgrades')}${T('more', '🌸 Flowers')}</div>
     <p class="hint g-tip">Tap a pot to plant, feed or change it. Drag a pot onto another to swap them.</p>`;
-  $('#patioPanel').innerHTML = html;
+  const pp = $('#patioPanel');
+  // Only touch the DOM when something changed: rebuilding on every sale swallowed taps on phones.
+  if (pp._html !== html) { pp.innerHTML = html; pp._html = html; }
   syncSheet(s);
 }
 
@@ -96,7 +98,7 @@ function sheetHTML(s) {
 function syncSheet(s) {
   const g = document.getElementById('gSheet');
   if (!tab) { if (g) closeModal(); return; }
-  if (g) { g.innerHTML = sheetHTML(s); fillIcons(g); return; }
+  if (g) { const h = sheetHTML(s); if (g._html !== h) { g.innerHTML = h; g._html = h; fillIcons(g); } return; }
   if (modalOpen()) return;
   const m = openModal(`<div id="gSheet">${sheetHTML(s)}</div>`, { onClose: () => { tab = null; } });
   m.onclick = onPanel;
@@ -316,7 +318,7 @@ function onPanel(e) {
     else if (d.repot) { if (repot(sel, d.repot)) repotOpen = false; }
     else if (d.seed) { const t = plantTarget(G.state); if (t >= 0 && plantSeed(t, d.seed)) { sel = t; tab = 'pot'; toast('Planted! Check back later to see it grow.'); } }
     else if (d.water) waterPlant(+d.water);
-    else if (d.buyfert) buyFert(d.buyfert);
+    else if (d.buyfert) { if (buyFert(d.buyfert) && fertilize(sel, d.buyfert)) { fertOpen = false; toast(`Bought and used ${FERTILIZERS.find((x) => x.id === d.buyfert).name}!`); } }
     else if (d.tend) tend(+d.tend);
     else if (d.buypk) buyPacket(d.buypk);
     else if (d.dust) { if (dustPlant(+d.dust)) toast('Sprinkled! Cross-pollination +3% for this plant.'); }

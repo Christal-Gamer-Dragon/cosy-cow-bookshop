@@ -1,5 +1,5 @@
 // Art for the Hay Loft Home Store: 40 store-only pieces in 8 collections of 5.
-import { heart } from './cowstyles.js?v=202612090006';
+import { heart } from './cowstyles.js?v=202612090132';
 
 const O = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
