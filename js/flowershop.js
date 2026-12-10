@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612101400';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612101400';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612101400';
-import { cowSVG } from './art.js?v=202612101400';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612101400';
-import { play } from './audio.js?v=202612101400';
+import { giveTokens } from './festcal.js?v=202612101850';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612101850';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612101850';
+import { cowSVG } from './art.js?v=202612101850';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612101850';
+import { play } from './audio.js?v=202612101850';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -31,11 +31,13 @@ export const FS_UPS = [
   { id: 'mister', name: 'Misting bottle', what: (l) => `Flowers sold within 30 min of display: +${l * 8}%`, max: 4, base: 800, mult: 1.5 },
   { id: 'fridge', name: 'Flower fridge', what: (l) => `Flowers wilt ${l * 25}% slower`, max: 3, base: 900, mult: 1.5 },
   { id: 'register', name: 'Bigger register', what: (l) => `Register holds ${money(tillCapAt(l))}`, max: 5, base: 800, mult: 1.5 },
-  { id: 'cashier', name: 'Cashier calf', what: (l) => (l ? 'Collects the register for you, every sale' : 'You collect the register by tapping it'), max: 1, base: 12000, mult: 1, needs: ['register', 3] },
-  { id: 'helper', name: 'Helper calf', what: (l) => (l >= 2 ? 'Fills every empty spot with your best flowers' : l ? 'Refills a sold spot with the same flower' : 'No helper yet'), max: 2, base: 2500, mult: 1.6 },
+  { id: 'cashier', name: 'Cashier calf', what: (l) => (l ? 'Collects the register for you, every sale' : 'You collect the register by tapping it'), max: 1, base: 12000, mult: 1, needs: ['register', 3], toggle: true },
+  { id: 'helper', name: 'Helper calf', what: (l) => (l >= 2 ? 'Fills every empty spot with your best flowers' : l ? 'Refills a sold spot with the same flower' : 'No helper yet'), max: 2, base: 2500, mult: 1.6, toggle: true },
 ];
 export const fsCost = (u, l) => Math.round(u.base * Math.pow(u.mult, l) / 50) * 50;
 export const fsLvl = (s, id) => s.fshop.up[id] || 0;
+// Helper upgrades (Cashier and Helper calf) can be switched off. Old saves have no 'off' list, so they stay on.
+export const fsOn = (s, id) => fsLvl(s, id) > 0 && !(s.fshop.off && s.fshop.off[id]);
 
 // Wallpapers and floors for the flower room. Unlocked with money or by a sticker.
 export const FS_WALLS = [
@@ -105,7 +107,7 @@ function ensureSlots(s) {
 // Sales pile up in the register until you tap it. When it is full, customers wait for you to empty it.
 export const tillCapAt = (l) => Math.round(2000 * Math.pow(1.6, l) / 50) * 50;
 export const tillCap = (s) => tillCapAt(fsLvl(s, 'register'));
-const tillFull = (s) => !fsLvl(s, 'cashier') && s.fshop.till >= tillCap(s);
+const tillFull = (s) => !fsOn(s, 'cashier') && s.fshop.till >= tillCap(s);
 export function collectTill() {
   const f = G.state.fshop;
   if (f.till < 0.5) return 0;
@@ -224,7 +226,7 @@ export function takeBack(i) {
 
 // The Helper calf refills empty spots from the Flower Inventory.
 function restock(s, i, lastId) {
-  const lv = fsLvl(s, 'helper');
+  const lv = fsOn(s, 'helper') ? fsLvl(s, 'helper') : 0;
   if (!lv) return;
   const inv = s.garden.inv;
   const fill = (k, id) => { if (id && inv[id] > 0) { inv[id] -= 1; s.fshop.slots[k] = { id, t: Date.now() }; } };
@@ -264,7 +266,7 @@ function sell(i, kind, req = null) {
   if (!sl || tillFull(s)) return null;
   const r = salePrice(s, sl, kind, Date.now(), req);
   const total = r.price + r.tip;
-  if (fsLvl(s, 'cashier')) earn(total); else f.till += total;
+  if (fsOn(s, 'cashier')) earn(total); else f.till += total;
   f.sold += partsOf(sl).length; f.earned += total; f.served += 1;
   giveTokens(s, 1, 0.15);
   if (r.fav) f.favs += 1;
@@ -283,12 +285,25 @@ export function buyFsUp(id) {
   if (!u || l >= u.max || s.money < fsCost(u, l) || (u.needs && fsLvl(s, u.needs[0]) < u.needs[1])) return false;
   s.money -= fsCost(u, l);
   s.fshop.up[id] = l + 1;
-  if (id === 'cashier' && s.fshop.till > 0) { earn(s.fshop.till); s.fshop.till = 0; }
+  if (id === 'cashier' && fsOn(s, 'cashier') && s.fshop.till > 0) { earn(s.fshop.till); s.fshop.till = 0; }
   ensureSlots(s);
   if (id === 'helper') restock(s, null, null);
   play('yay');
   save(); changed('fshop'); changed('money');
   return true;
+}
+
+// Switch a bought helper upgrade off or back on. Returns the new state (true = on).
+export function toggleFsUp(id) {
+  const s = G.state; const u = FS_UPS.find((x) => x.id === id);
+  if (!u || !u.toggle || !fsLvl(s, id)) return null;
+  const off = (s.fshop.off = s.fshop.off || {});
+  if (off[id]) delete off[id]; else off[id] = true;
+  const on = !off[id];
+  if (on && id === 'cashier' && s.fshop.till > 0) { earn(s.fshop.till); s.fshop.till = 0; changed('money'); }
+  if (on && id === 'helper') restock(s, null, null);
+  save(); changed('fshop');
+  return on;
 }
 
 export const lookOpen = (s, it) => it.price === 0 || (it.sticker ? !!(s.stickers || {})[it.sticker] : false);
@@ -370,7 +385,7 @@ export function renderFlowerRoom() {
   const sd = seed(inSeason()); const S = SEASONS[seasonNow()];
   $('#fsSeason').innerHTML = `${S.icon} ${S.name} &middot; Today's pick: <b>${esc(sd.name)}</b> +${Math.round(SEASON_BONUS * 100)}%`;
   const cap = tillCap(s);
-  $('#fsReg').innerHTML = fsLvl(s, 'cashier') ? `<span class="reg-art">🐮💰</span><small>Auto</small>` : `<span class="reg-art">💰</span><b>${money(f.till)}</b><i class="reg-bar"><span style="width:${Math.min(100, Math.round((100 * f.till) / cap))}%"></span></i>`;
+  $('#fsReg').innerHTML = fsOn(s, 'cashier') ? `<span class="reg-art">🐮💰</span><small>Auto</small>` : `<span class="reg-art">💰</span><b>${money(f.till)}</b><i class="reg-bar"><span style="width:${Math.min(100, Math.round((100 * f.till) / cap))}%"></span></i>`;
   $('#fsReg').classList.toggle('full', tillFull(s));
   $('#fsReg').classList.toggle('has', f.till >= 0.5);
   const ot = document.querySelector('#fsTabs [data-fstab="orders"]');
@@ -530,7 +545,7 @@ export function renderFlowerPanel() {
     const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
     const empty = f.slots.filter((x) => !x).length;
     const sea = seasonNow(); const S = SEASONS[sea];
-    html += `<div class="fs-today"><span>${S.icon} <b>${S.name}</b> flowers +${Math.round(SEASONAL_BONUS * 100)}%: ${SEEDS.filter((x) => peakNow(x.id) && !x.mutant).map((x) => esc(x.name)).join(', ')}</span><span>Today's pick: <b>${esc(seed(inSeason()).name)}</b> +${Math.round(SEASON_BONUS * 100)}%</span><span>Register: <b>${fsLvl(s, 'cashier') ? 'auto' : `${money(f.till)} / ${money(tillCap(s))}`}</b></span></div>`;
+    html += `<div class="fs-today"><span>${S.icon} <b>${S.name}</b> flowers +${Math.round(SEASONAL_BONUS * 100)}%: ${SEEDS.filter((x) => peakNow(x.id) && !x.mutant).map((x) => esc(x.name)).join(', ')}</span><span>Today's pick: <b>${esc(seed(inSeason()).name)}</b> +${Math.round(SEASON_BONUS * 100)}%</span><span>Register: <b>${fsOn(s, 'cashier') ? 'auto' : `${money(f.till)} / ${money(tillCap(s))}`}</b></span></div>`;
     html += `<p class="hint">Tap a flower to put it on display (${empty} empty spot${empty === 1 ? '' : 's'}). Tap a displayed flower in the room to take it back. Flowers sell best fresh! Cows tip extra for favourites and requests.</p>`;
     if (f.bqInv.length) html += `<div class="swatch-head">Bouquets</div><div class="cat-grid">${f.bqInv.map((p, k) => `<button class="cat fs-inv" data-placebq="${k}" ${empty && p.every((x) => canSell(s, x)) ? '' : 'disabled'}>${bouquetSVG(p)}Bouquet<br><b>${money(salePrice(s, { id: 'bouquet', parts: p, t: Date.now() }, null).price)}</b></button>`).join('')}</div>`;
     html += inv.length ? `<div class="cat-grid">${inv.map((sd) => { const ok = canSell(s, sd.id); return `<button class="cat fs-inv ${ok ? '' : 'oos'}" data-place="${sd.id}" ${empty && ok ? '' : 'disabled'}>${flowerSVG(sd.id)}<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity === 'colour' ? 'rare colour' : sd.rarity}</i>${esc(sd.name)}<br><b>x${s.garden.inv[sd.id]}</b> &middot; ${ok ? money(salePrice(s, { id: sd.id, t: Date.now() }, null).price) : `<small>${backIn(sd.id)}</small>`}</button>`; }).join('')}</div>`
@@ -561,7 +576,8 @@ export function renderFlowerPanel() {
   } else if (tab === 'upgrades') {
     html += FS_UPS.map((u) => { const l = fsLvl(s, u.id); const c = fsCost(u, l); const locked = u.needs && fsLvl(s, u.needs[0]) < u.needs[1];
       return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>Lv ${l}/${u.max}</small></div><div class="sub">${esc(u.what(l))}${l < u.max ? ` &rarr; ${esc(u.what(l + 1))}` : ''}${locked ? ` <b>(needs ${esc(FS_UPS.find((x) => x.id === u.needs[0]).name)} Lv ${u.needs[1]})</b>` : ''}</div></div>
-        ${l >= u.max ? '<button class="buy" disabled>Max</button>' : locked ? '<button class="buy" disabled>Locked</button>' : `<button class="buy pink" data-fsup="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
+        ${u.toggle && l ? `<button class="buy fs-tog ${fsOn(s, u.id) ? 'on' : 'off'}" data-fstog="${u.id}" aria-pressed="${fsOn(s, u.id)}">${fsOn(s, u.id) ? 'On' : 'Off'}</button>` : ''}
+        ${l >= u.max ? (u.toggle ? '' : '<button class="buy" disabled>Max</button>') : locked ? '<button class="buy" disabled>Locked</button>' : `<button class="buy pink" data-fsup="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${money(c)}</button>`}</div>`; }).join('');
   } else {
     const grid = (kind, list, owned, cur) => `<div class="cat-grid">${list.map((it) => { const has = owned.includes(it.id);
       return `<button class="cat fs-look ${cur === it.id ? 'sel' : ''}" data-look="${kind}" data-id="${it.id}" ${!has && !it.sticker && !it.clue ? `data-cost="${it.price}"` : ''} ${(!has && it.price && s.money < it.price) || (!has && it.sticker && !lookOpen(s, it)) || (!has && it.clue) ? 'disabled' : ''}>
@@ -585,7 +601,7 @@ export function bindFlowerShop() {
   });
   $('#fsReg').addEventListener('click', () => {
     const amt = collectTill();
-    if (!amt) { toast(fsLvl(G.state, 'cashier') ? 'Your Cashier calf collects for you!' : 'The register is empty. Sell some flowers!'); return; }
+    if (!amt) { toast(fsOn(G.state, 'cashier') ? 'Your Cashier calf collects for you!' : 'The register is empty. Sell some flowers!'); return; }
     for (let k = 0; k < 6; k++) setTimeout(() => fFloat(14 + Math.random() * 16, 72 - Math.random() * 10, ico('coin'), 'coin-pop'), k * 70);
     fFloat(24, 62, `+${money(amt)}`);
   });
@@ -603,6 +619,7 @@ export function bindFlowerShop() {
     else if (d.tie) { if (makeBouquet(bqPick)) { bqPick = []; toast('Bouquet tied with a pink bow!'); } }
     else if (d.untie) untieBouquet(+d.untie);
     else if (d.fsup) { if (buyFsUp(d.fsup)) toast('Upgraded!'); }
+    else if (d.fstog) { const on = toggleFsUp(d.fstog); if (on != null) toast(`${esc(FS_UPS.find((x) => x.id === d.fstog).name)} is ${on ? 'back at work!' : 'taking a break. Switch it on any time.'}`); }
     else if (d.look) buyLook(d.look, d.id);
     else if (d.theme) setTheme(d.theme);
     else if (d.fillorder) { const r = fillOrder(+d.fillorder); if (r) orderDone(r); }
