@@ -539,6 +539,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tray .cat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .tray .tthumb { width: 100%; height: 54px; display: grid; place-items: center; }
 .tray .tthumb svg { width: auto; max-width: 90%; height: 100%; }
+/* Apartment storage: a sideways tray just under the room, so you never scroll away from the room to pick something. */
+.tray-hint { margin: 4px 0 0; font-size: 12.5px; line-height: 1.3; }
+.tray-chips { padding-bottom: 6px; }
+.tray-chips .chip-btn.on { background: #ffd6e5; color: var(--ink); }
+.tray-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 86px; grid-template-rows: auto; gap: 7px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; }
+.tray-strip.two-rows { grid-template-rows: auto auto; }
+.tray-strip .cat { position: relative; scroll-snap-align: start; padding: 4px 3px 6px; gap: 2px; font-size: 11.5px; line-height: 1.15; min-height: 84px; justify-content: flex-start; }
+.tray-strip .tthumb { height: 42px; }
+.tray-strip .tname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tray-strip .tcount { position: absolute; top: 3px; right: 4px; background: #ffd6e5; border: 2px solid var(--line); border-radius: 999px; padding: 0 5px; font-size: 11px; }
 .modal .section-title { scroll-margin-top: 56px; }
 
 .counter-opt .price { display: block; font-style: normal; font: 700 11px var(--body); color: #c2577e; margin-top: 2px; }
