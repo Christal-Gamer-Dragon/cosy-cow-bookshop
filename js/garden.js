@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612091930';
+import { heart } from './cowstyles.js?v=202612100436';
 
-import { bluify } from './midnight.js?v=202612091930';
+import { bluify } from './midnight.js?v=202612100436';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -40,6 +40,9 @@ export const SEEDS = [
   { id: 'rainbow', name: 'Rainbow Flower', price: 0, hours: 8, rarity: 'mutant', value: 3000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'ruby', name: 'Ruby Gem Flower', price: 0, hours: 8, rarity: 'mutant', value: 6000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'riddlebloom', name: 'Riddlebloom', price: 900, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
+  // Mythic: the rarest flowers you can buy. A long 16-hour grow (before upgrades or fertilizer) for a very big sale.
+  { id: 'aurora', name: 'Aurora Orchid', price: 2000, hours: 16, rarity: 'mythic', value: 5200 },
+  { id: 'lotus', name: 'Celestial Lotus', price: 2500, hours: 16, rarity: 'mythic', value: 6500 },
   // Seasonal flowers: their seeds are only sold in their US season (or all year with a Glass greenhouse),
   // and the Flower Shop only sells them in season (all year with Greenhouse level 2). In season they sell for +20%.
   { id: 'daffodil', name: 'Daffodils', price: 45, hours: 2, rarity: 'seasonal', season: 'spring', value: 135 },
@@ -68,7 +71,7 @@ export const COLOURS = [
 ];
 for (const c of COLOURS) SEEDS.push({ id: c.id, name: c.name, price: 0, hours: SEEDS.find((x) => x.id === c.base).hours, rarity: 'colour', value: c.value, mutant: true, colour: true, season: c.season, unlock: { mutant: true, text: 'Cross-pollination only' } });
 
-export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c', mutant: '#ff9e7a', seasonal: '#ffb38a', colour: '#f7a8d8' };
+export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c', mythic: '#8fd3f4', mutant: '#ff9e7a', seasonal: '#ffb38a', colour: '#f7a8d8' };
 
 // ---------- seasons, by the US calendar on your device ----------
 export const SEASONS = {
@@ -169,7 +172,7 @@ export const canTend = (s, slot, now = Date.now()) => !!slot && !!slot.seed && g
 
 // ---------- seed packets ----------
 export const PACKETS = [
-  { id: 'mystery', name: 'Mystery seed packet', price: 400, what: 'Open it for a free rare or legendary seed' },
+  { id: 'mystery', name: 'Mystery seed packet', price: 250, what: 'Open it for a free rare or legendary seed, with a tiny chance of a mythic one' },
   { id: 'dust', name: 'Pollen-dusted packet', price: 250, what: 'Sprinkle on a growing plant: +3% cross-pollination' },
 ];
 
@@ -187,6 +190,8 @@ export const BOOK_BLURBS = {
   starlily: 'A star that fell into the garden and decided to stay.',
   moonbloom: 'Glows softly at night so nobody trips over the watering can.',
   riddlebloom: 'Clue Cow\'s pride. Nobody knows how it grows, which is the point.',
+  aurora: 'Shimmers green, pink and blue, like the northern lights moved into a flowerpot.',
+  lotus: 'Opens only once the whole town is asleep, and hums a little lullaby while it does.',
   daffodil: 'Trumpets the arrival of spring. Quite loudly, for a flower.',
   cherry: 'Blooms for a week and makes everyone stop for a picnic.',
   marigold: 'Small, sunny and fiercely orange. Bugs keep their distance.',
@@ -208,7 +213,7 @@ export const BOOK_BLURBS = {
   rainbow: 'Two flowers fell in love and made every colour at once.',
   ruby: 'Sparkles like a gem. Do not try to put it in a ring.',
 };
-export const BOOK_SECTIONS = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['legendary', 'Legendary'], ['mutant', 'Mutations'], ['seasonal', 'Seasonal'], ['colour', 'Rare colours']];
+export const BOOK_SECTIONS = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['legendary', 'Legendary'], ['mythic', 'Mythic'], ['mutant', 'Mutations'], ['seasonal', 'Seasonal'], ['colour', 'Rare colours']];
 // The whole-book prize only needs the first five pages, so the new pages never take it away.
 export const BOOK_CORE = ['common', 'uncommon', 'rare', 'legendary', 'mutant'];
 // The Flower Collection Book, shown in the Cowlection.
@@ -380,6 +385,19 @@ function bloomSVG(seed) {
         ${[0, 90, 180, 270].map((a) => `<path d="M0 0 C-5 -4 -5 -10 0 -11 C5 -10 5 -4 0 0Z" transform="rotate(${a})" fill="#ff9fbd" stroke="${OUT}" stroke-width="1.2"/>`).join('')}
         <circle r="4.2" fill="#ffd86b" stroke="${OUT}" stroke-width="1.2"/><path d="M-1.6 -1.4 Q-1.6 -3 0 -3 Q1.7 -3 1.7 -1.5 Q1.7 -.4 0 .2 V1" stroke="${OUT}" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cy="2.3" r=".6" fill="${OUT}"/></g>
         <path d="M47 20 q3 -4 6 0 q-3 4 -6 0Z M9 34 q2.5 -3 5 0 q-2.5 3 -5 0Z" fill="#b79ad6"/>`;
+    case 'aurora':
+      return `<circle cx="30" cy="28" r="19" fill="#d8f7ef" opacity=".6"/>` + stem(36) + leafPair(58) + leafPair(48) +
+        `<g transform="translate(30 28)">${[['#9fe8d0', -60], ['#a9c8f5', 60], ['#ffb3d9', 180]].map(([c, a]) => `<path d="M0 0 C-11 -4 -12 -18 0 -19 C12 -18 11 -4 0 0Z" transform="rotate(${a})" fill="${c}" stroke="${OUT}" stroke-width="1.4"/><path d="M0 -3 V-15" transform="rotate(${a})" stroke="#fff" stroke-width="1.4" opacity=".8" stroke-linecap="round"/>`).join('')}
+        ${[['#c6a8f0', 0], ['#8fd3f4', 120], ['#b8f0c8', 240]].map(([c, a]) => `<path d="M0 0 C-6 -3 -7 -12 0 -13 C7 -12 6 -3 0 0Z" transform="rotate(${a})" fill="${c}" stroke="${OUT}" stroke-width="1.2"/>`).join('')}
+        <path d="M-4 1 Q0 9 4 1 Q0 -2 -4 1Z" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.1"/><circle cy="-1" r="2" fill="#fff3b0" stroke="${OUT}" stroke-width=".9"/></g>
+        <path d="M48 12 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M10 22 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M47 44 l.7 1.4 1.4 .7 -1.4 .7 -.7 1.4 -.7 -1.4 -1.4 -.7 1.4 -.7Z" fill="#8fd3f4"/>`;
+    case 'lotus':
+      return `<circle cx="30" cy="32" r="20" fill="#efe6ff" opacity=".65"/><ellipse cx="30" cy="50" rx="22" ry="5" fill="#8fd16f" stroke="${OUT}" stroke-width="1.6"/><path d="M30 50 L44 47" stroke="${OUT}" stroke-width="1.2"/>` +
+        `<g transform="translate(30 44)">${[-70, -35, 35, 70].map((a) => `<path d="M0 0 C-6 -6 -6 -18 0 -22 C6 -18 6 -6 0 0Z" transform="rotate(${a})" fill="#e6dcff" stroke="${OUT}" stroke-width="1.3"/>`).join('')}
+        ${[-20, 20].map((a) => `<path d="M0 0 C-6 -7 -6 -20 0 -25 C6 -20 6 -7 0 0Z" transform="rotate(${a})" fill="#ffd0e8" stroke="${OUT}" stroke-width="1.3"/>`).join('')}
+        <path d="M0 0 C-6 -8 -6 -22 0 -28 C6 -22 6 -8 0 0Z" fill="#fff" stroke="${OUT}" stroke-width="1.4"/><path d="M0 -6 V-22" stroke="#ffd0e8" stroke-width="1.6" stroke-linecap="round"/></g>
+        <circle cx="30" cy="12" r="2.4" fill="#fff3b0" stroke="${OUT}" stroke-width="1"/>
+        <path d="M49 18 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2 -2.4 -2.4 -1.2 2.4 -1.2Z M9 26 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M44 6 l.7 1.4 1.4 .7 -1.4 .7 -.7 1.4 -.7 -1.4 -1.4 -.7 1.4 -.7Z" fill="#c6a8f0"/>`;
     // ----- seasonal flowers -----
     case 'daffodil':
       return stem(26, 20) + stem(34, 40) + leafPair(58) + [[20, 40], [40, 32]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="3.6" ry="6.4" transform="rotate(${a}) translate(0 -5.5)" fill="#fff3a0" stroke="${OUT}" stroke-width="1.3"/>`).join('')}
@@ -414,7 +432,7 @@ function bloomSVG(seed) {
 
 // A flower on its own, for the Flower Inventory.
 export function flowerSVG(id) {
-  if (id === 'rainbow' || id === 'ruby') return `<svg viewBox="0 6 60 62" class="mut-${id}">${bloomSVG(id)}</svg>`; return `<svg viewBox="0 6 60 62">${bloomSVG(id)}</svg>`; }
+  if (id === 'rainbow' || id === 'ruby' || id === 'aurora' || id === 'lotus') return `<svg viewBox="0 6 60 62" class="mut-${id}">${bloomSVG(id)}</svg>`; return `<svg viewBox="0 6 60 62">${bloomSVG(id)}</svg>`; }
 
 function growingSVG(stage) {
   if (stage === 0) return `<path d="M30 66 V58" stroke="#6cbf5c" stroke-width="3" stroke-linecap="round"/><path d="M30 60 C26 56 22 58 22 54 C26 52 29 55 30 60Z M30 60 C34 56 38 58 38 54 C34 52 31 55 30 60Z" fill="#8fd16f" stroke="${OUT}" stroke-width="1.4"/>`;

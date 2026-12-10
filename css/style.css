@@ -2118,3 +2118,9 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 /* Kennel mat colours, one soft shade per Pet Shop theme. */
 .pth-cottage { --mat: #ffc9d9; } .pth-meadow { --mat: #fff0a8; } .pth-cloud { --mat: #d6e6ff; } .pth-moon { --mat: #f4d77a; }
 .pth-cowprint { --mat: #ffc9d9; } .pth-goth { --mat: #c9a7d8; } .pth-seaside { --mat: #ffc2b8; } .pth-berry { --mat: #c9eab8; }
+/* Mythic flowers: a soft shimmer */
+.mut-aurora { filter: drop-shadow(0 0 4px rgba(143, 211, 244, .9)); }
+.mut-lotus { filter: drop-shadow(0 0 4px rgba(198, 168, 240, .9)); }
+.fest-swap-btns { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; margin: 6px 0 4px; }
+.fest-swap-btns button { min-width: 0; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-size: 13px; }
+.fest-swap-btns small { font-size: 11px; opacity: .85; }

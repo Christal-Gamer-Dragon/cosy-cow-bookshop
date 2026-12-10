@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612091930';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612091930';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612091930';
-import { cowSVG } from './art.js?v=202612091930';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612091930';
-import { play } from './audio.js?v=202612091930';
+import { giveTokens } from './festcal.js?v=202612100436';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612100436';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612100436';
+import { cowSVG } from './art.js?v=202612100436';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612100436';
+import { play } from './audio.js?v=202612100436';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -138,11 +138,11 @@ export function freshness(s, sl, now = Date.now()) {
 // Daily demand: one flower is in season each day (same for everyone, picked from the real date).
 export const SEASON_BONUS = 0.25;
 export function inSeason(day = dayKey()) {
-  const pool = SEEDS.filter((x) => !x.mutant && !x.season && x.id !== 'riddlebloom' && !x.id.endsWith('-blue'));
+  const pool = SEEDS.filter((x) => !x.mutant && !x.season && x.id !== 'riddlebloom' && x.rarity !== 'mythic' && !x.id.endsWith('-blue'));
   let h = 7; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return pool[h % pool.length].id;
 }
-export const FLOWER_COLORS = { daffodil: ['yellow'], cherry: ['pink', 'white'], marigold: ['yellow', 'red'], hibiscus: ['pink', 'red'], aster: ['purple'], mums: ['yellow'], snowdrop: ['white'], poinsettia: ['red'], 'tulip-purple': ['purple'], 'daisy-pink': ['pink'], 'lavender-white': ['white'], 'sunflower-red': ['red'], 'rose-gold': ['yellow'], 'peony-lilac': ['purple'], 'daffodil-pink': ['pink'], 'hibiscus-blue': ['blue'], 'mums-copper': ['red', 'yellow'], 'poinsettia-white': ['white'], daisy: ['white', 'yellow'], tulip: ['pink', 'yellow'], lavender: ['purple'], sunflower: ['yellow'], strawberry: ['red', 'white'], rose: ['pink'], peony: ['pink'], blackrose: ['black'], 'blackrose-blue': ['blue'], starlily: ['yellow'], moonbloom: ['white', 'blue'], riddlebloom: ['purple', 'pink'], rainbow: ['pink', 'yellow', 'blue', 'purple', 'red', 'white'], ruby: ['red'] };
+export const FLOWER_COLORS = { daffodil: ['yellow'], cherry: ['pink', 'white'], marigold: ['yellow', 'red'], hibiscus: ['pink', 'red'], aster: ['purple'], mums: ['yellow'], snowdrop: ['white'], poinsettia: ['red'], 'tulip-purple': ['purple'], 'daisy-pink': ['pink'], 'lavender-white': ['white'], 'sunflower-red': ['red'], 'rose-gold': ['yellow'], 'peony-lilac': ['purple'], 'daffodil-pink': ['pink'], 'hibiscus-blue': ['blue'], 'mums-copper': ['red', 'yellow'], 'poinsettia-white': ['white'], daisy: ['white', 'yellow'], tulip: ['pink', 'yellow'], lavender: ['purple'], sunflower: ['yellow'], strawberry: ['red', 'white'], rose: ['pink'], peony: ['pink'], blackrose: ['black'], 'blackrose-blue': ['blue'], starlily: ['yellow'], moonbloom: ['white', 'blue'], riddlebloom: ['purple', 'pink'], aurora: ['blue', 'pink', 'purple'], lotus: ['white', 'purple', 'pink'], rainbow: ['pink', 'yellow', 'blue', 'purple', 'red', 'white'], ruby: ['red'] };
 const REQ_CHANCE = 0.3;
 const REQ_TIP = 0.3;
 const reqMatch = (req, sl) => !!req && !!sl && partsOf(sl).some((id) => (req.kind === 'flower' ? id === req.v : (FLOWER_COLORS[id] || []).includes(req.v)));
@@ -818,7 +818,7 @@ export function planOrder(s, items) {
 }
 function orderPool(s) {
   const grown = s.garden.grown || {};
-  return SEEDS.filter((x) => plantableNow(s, x) && x.id !== 'riddlebloom' && (x.price <= 150 || grown[x.id] > 0));
+  return SEEDS.filter((x) => plantableNow(s, x) && x.id !== 'riddlebloom' && x.rarity !== 'mythic' && (x.price <= 150 || grown[x.id] > 0));
 }
 function newOrder(s) {
   const met = FLOWER_COWS.filter((c) => s.fshop.met[c.id]);
