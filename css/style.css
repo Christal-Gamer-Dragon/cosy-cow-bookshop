@@ -1915,9 +1915,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .letter-sign { text-align: right; font-style: italic; font-size: 13px; margin: 4px 2px 0; }
 
 /* ---------- town links: counter vase and shop pet ---------- */
-.shop-vase { position: absolute; left: 8%; bottom: 22%; width: 9%; height: 15%; z-index: 148; padding: 0; border: 0; background: none; }
+/* .counter-top matches .counter's box; .counter-fit is the exact area the counter art fills
+   (100 x 110, scaled to fit and sat on the floor), so the vase stays on the counter top on any screen. */
+.counter-top { position: absolute; left: -1%; bottom: -1%; width: 26%; height: 30%; z-index: 148; pointer-events: none; container-type: size; }
+.counter-fit { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100cqw, 100cqh * 100 / 110); aspect-ratio: 100 / 110; }
+/* In counter units: the vase box is 30 wide, its base (y 76 of 80) on the counter top at y 40, left of the till. */
+.shop-vase { position: absolute; left: -2%; bottom: 61.5%; width: 30%; aspect-ratio: 60 / 80; padding: 0; border: 0; background: none; pointer-events: auto; }
 .shop-vase svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .shop-vase.empty { opacity: .8; }
+/* While the tip jar is in its usual spot on the counter, it takes the little bell's place. */
+.scene.tip-on-counter .counter-bell { display: none; }
 .vase-plus { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--line); font: 800 14px/14px var(--head); color: var(--pink-d); animation: bob 1.6s ease-in-out infinite; --tx: -50%; }
 .shop-pet { position: absolute; left: 58%; bottom: 3%; width: 13%; height: 17%; z-index: 120; padding: 0; border: 0; background: none; }
 .shop-pet svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }

@@ -1,8 +1,8 @@
 // Checkout counter designs for the shop. Each is drawn in a 100 x 110 box, sitting on the floor
 // in the bottom-left corner of the shop, with the till on top.
-import { heart } from './cowstyles.js?v=202612100446';
+import { heart } from './cowstyles.js?v=202612100629';
 
-import { bluify, BLUE } from './midnight.js?v=202612100446';
+import { bluify, BLUE } from './midnight.js?v=202612100629';
 const OUT = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
 
@@ -17,7 +17,7 @@ function till(body, screen, accent) {
 }
 
 function bell(x) {
-  return `<g transform="translate(${x} 36)"><path d="M-6 4 Q-6 -5 0 -5 Q6 -5 6 4Z" fill="#ffd86b" ${st(1.6)}/><rect x="-8" y="3" width="16" height="3" rx="1.5" fill="#c9a24a" ${st(1.3)}/><circle cy="-6.5" r="1.6" fill="#ffd86b" ${st(1.2)}/></g>`;
+  return `<g class="counter-bell" transform="translate(${x} 36)"><path d="M-6 4 Q-6 -5 0 -5 Q6 -5 6 4Z" fill="#ffd86b" ${st(1.6)}/><rect x="-8" y="3" width="16" height="3" rx="1.5" fill="#c9a24a" ${st(1.3)}/><circle cy="-6.5" r="1.6" fill="#ffd86b" ${st(1.2)}/></g>`;
 }
 
 export const COUNTERS = {

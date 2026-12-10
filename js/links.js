@@ -1,13 +1,13 @@
 // Little links between the places in town:
 // - one of your pets comes down to keep you company in the bookshop (a different one each day),
 // - flowers from the patio or a bouquet from the Flower Shop go in the vase on the bookshop counter.
-import { G, save, changed, dayKey, E } from './game.js?v=202612100446';
-import { $, esc, money, ico, openModal, closeModal, toast } from './ui.js?v=202612100446';
-import { play } from './audio.js?v=202612100446';
-import { petSVG } from './pets.js?v=202612100446';
-import { myPets } from './petlife.js?v=202612100446';
-import { SEEDS, flowerSVG } from './garden.js?v=202612100446';
-import { bouquetSVG } from './flowershop.js?v=202612100446';
+import { G, save, changed, dayKey, E } from './game.js?v=202612100629';
+import { $, esc, money, ico, openModal, closeModal, toast } from './ui.js?v=202612100629';
+import { play } from './audio.js?v=202612100629';
+import { petSVG } from './pets.js?v=202612100629';
+import { myPets } from './petlife.js?v=202612100629';
+import { SEEDS, flowerSVG } from './garden.js?v=202612100629';
+import { bouquetSVG } from './flowershop.js?v=202612100629';
 
 const OUT = '#6b4a3f';
 export const PET_PATS = 10;      // shop-pet pats a day that give hearts
@@ -48,9 +48,9 @@ const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 export function renderLinks() {
   const s = G.state; const scene = $('#scene'); if (!scene) return;
-  // Vase
+  // Vase: lives in the counter's own box (#counterTop) so it always stands on the counter top.
   let v = $('#shopVase');
-  if (!v) { v = document.createElement('button'); v.id = 'shopVase'; v.className = 'shop-vase'; v.onclick = openVase; scene.appendChild(v); }
+  if (!v) { v = document.createElement('button'); v.id = 'shopVase'; v.className = 'shop-vase'; v.onclick = openVase; ($('#counterTop') || scene).appendChild(v); }
   const vase = s.links && s.links.vase; const fresh = E.vaseFresh(s);
   const key = fresh ? `f:${vase.parts.join('+')}` : 'empty';
   if (v.dataset.key !== key) {
