@@ -1,27 +1,28 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612101850';
-import { $, money, openModal, closeModal } from './ui.js?v=202612101850';
-import { play } from './audio.js?v=202612101850';
-import { readyBlooms } from './patio.js?v=202612101850';
-import { tillCap } from './flowershop.js?v=202612101850';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612101850';
-import { basketHearts } from './park.js?v=202612101850';
-import { myPets, feedsLeft } from './petlife.js?v=202612101850';
-import { totalPlaysLeft } from './minigames.js?v=202612101850';
-import { dayKey } from './game.js?v=202612101850';
-import { showcase, showcaseNew } from './store.js?v=202612101850';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612101850';
-import { canClaim } from './calendar.js?v=202612101850';
-import { bakesLeft } from './bakery.js?v=202612101850';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612101850';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612101850';
+import { G, E } from './game.js?v=202612102351';
+import { $, money, openModal, closeModal } from './ui.js?v=202612102351';
+import { play } from './audio.js?v=202612102351';
+import { readyBlooms } from './patio.js?v=202612102351';
+import { tillCap } from './flowershop.js?v=202612102351';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612102351';
+import { basketHearts } from './park.js?v=202612102351';
+import { myPets, feedsLeft } from './petlife.js?v=202612102351';
+import { totalPlaysLeft } from './minigames.js?v=202612102351';
+import { dayKey } from './game.js?v=202612102351';
+import { showcase, showcaseNew } from './store.js?v=202612102351';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612102351';
+import { canClaim } from './calendar.js?v=202612102351';
+import { bakesLeft } from './bakery.js?v=202612102351';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612102351';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612102351';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612102351';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 // Each place: what is happening there, and whether it wants you (ready = a dot on the map).
 export function places() {
   const s = G.state;
-  tickTea(); tickKnit();
+  tickTea(); tickKnit(); tickMarket();
   const c = s.churn;
   const capFrac = Math.min(1, c.secs / E.churnCap(s));
   const blooms = readyBlooms();
@@ -46,6 +47,8 @@ export function places() {
     ...(teaOpen(s) ? [{ id: 'tea', icon: '🍵', name: 'Tea house', ready: potFull(s) || !s.tea.menu.length, text: potFull(s) ? 'The teapot is full' : `${money(s.tea.pot || 0)} in the teapot` }] : []),
     ...(knitUnlocked(s) || knitOpen(s) ? [{ id: 'yarn', icon: '🧶', name: 'Woolly Nook', ready: (!knitOpen(s) && s.money >= KNIT_OPEN_COST) || basketFull(s) || ordersWaiting(s) > 0,
       text: !knitOpen(s) ? (s.money >= KNIT_OPEN_COST ? 'Ready for its grand opening!' : `Grand opening: ${money(KNIT_OPEN_COST)}`) : basketFull(s) ? 'The yarn basket is full' : ordersWaiting(s) ? `${plural(ordersWaiting(s), 'custom order')} on the board` : `${money(s.yarn.basket || 0)} in the yarn basket` }] : []),
+    ...(marketUnlocked(s) || marketOpen(s) ? [{ id: 'market', icon: '🧺', name: 'Farmers Market', ready: (!marketOpen(s) && s.money >= MARKET_OPEN_COST) || marketWants(s),
+      text: !marketOpen(s) ? (s.money >= MARKET_OPEN_COST ? 'Ready for its grand opening!' : `Grand opening: ${money(MARKET_OPEN_COST)}`) : listsWaiting(s) ? `${plural(listsWaiting(s), 'shopping list')} waiting` : `${money(tinCoins(s))} in the cash tin` }] : []),
     { id: 'park', icon: '🌳', name: 'Park', ready: basket > 0, text: basket ? `${basket} hearts in the toy basket` : s.park.pets.length ? `${plural(s.park.pets.length, 'pet')} playing` : 'Bring a pet to play' },
   ];
 }
@@ -143,6 +146,17 @@ const B = {
     g += `<path d="M52 82 V62 a10 10 0 0 1 20 0 V82Z" fill="#9fdcc4" ${st(1.8)}/><circle cx="68" cy="72" r="1.3" fill="${O}"/><circle cx="62" cy="60" r="4" fill="#fff" ${st(1.2)}/><text x="62" y="62.5" font-size="5.5" text-anchor="middle">${locked ? '🔒' : '🧶'}</text>`;
     g += `<path d="M80 82 q6 -2 6 -7" stroke="#ff9fbf" stroke-width="1.6" fill="none"/><circle cx="86" cy="73" r="4" fill="#ff9fbf" ${st(1.2)}/>`;
     return g + '</g>'; },
+  // The Farmers Market: an open wooden stall with a green striped awning and crates of produce.
+  market: (locked) => { const w = 120, h = 86; let g = `<g>${shadow(w, h)}`;
+    g += `<path d="M12 30 V86 M108 30 V86" stroke="#b4835a" stroke-width="5"/><path d="M12 30 V86 M108 30 V86" ${st(1.2)}/>`;
+    g += `<rect x="4" y="14" width="112" height="9" rx="3" fill="#b4835a" ${st(1.8)}/>${Array.from({ length: 8 }, (_, i) => `<path d="M${4 + i * 14} 23 h14 v8 a7 4.5 0 0 1 -14 0Z" fill="${i % 2 ? '#fff' : '#8fd16f'}" ${st(1.3)}/>`).join('')}`;
+    g += `<circle cx="60" cy="10" r="10" fill="#fff6e8" ${st(1.8)}/><text x="60" y="14.5" font-size="11" text-anchor="middle">${locked ? '🔒' : '🥕'}</text>`;
+    g += `<rect x="10" y="60" width="100" height="26" rx="3" fill="#e3b47c" ${st()}/><path d="M10 70 H110 M43 60 V86 M77 60 V86" stroke="#c99a6b" stroke-width="1.6"/>`;
+    g += [[18, '#ff9a3c'], [26, '#ff9a3c'], [34, '#ff9a3c'], [52, '#ff5c5c'], [60, '#ff5c5c'], [68, '#ff5c5c'], [86, '#8fd16f'], [94, '#b8e68f'], [102, '#8fd16f']].map(([x, c], i) => `<circle cx="${x}" cy="${57 - (i % 3 === 1 ? 2 : 0)}" r="4.6" fill="${c}" stroke="${O}" stroke-width="1.1"/>`).join('');
+    g += `<g transform="translate(38 40)"><rect width="44" height="12" rx="3" fill="#fff6e8" ${st(1.4)}/><text x="22" y="9" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="7.5" fill="#6cbf5c" text-anchor="middle">FRESH</text></g>`;
+    g += `<ellipse cx="0" cy="80" rx="9" ry="7" fill="#ff9f43" ${st(1.4)}/><path d="M0 73 Q-4 80 0 87 Q4 80 0 73" stroke="#e07a1f" stroke-width="1" fill="none"/><path d="M0 73 q1 -3 3 -4" stroke="#6b8a3f" stroke-width="1.6"/>`;
+    g += `<rect x="112" y="68" width="16" height="18" rx="2" fill="#4a5a4f" ${st(1.3)}/><path d="M115 74 h10 M115 79 h7" stroke="#fff" stroke-width="1.2"/>`;
+    return g + '</g>'; },
   // A little columned library with steps and a book on the pediment.
   library: () => { const w = 92, h = 84; let g = `<g>${shadow(w, h)}`;
     g += `<rect x="8" y="34" width="76" height="40" fill="#f6f0ff" ${st()}/>`;
@@ -202,11 +216,11 @@ function mapSVG(list) {
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);
   g += spot(P.library, 134, 478, 92, 84, 180, 576);
   g += spot(P.clock, 262, 462, 68, 100, 296, 576);
-  // The new street: the Woolly Nook, once the tea house is built (greyed out until then).
-  const knitLocked = !R.yarn;
-  g += tree(36, 640, 1.1, '#ffc9dc') + tree(76, 664, 0.9) + tree(292, 646, 1.1) + tree(330, 668, 0.9, '#ffc9dc');
-  g += `<g transform="translate(250 668)"><rect x="0" y="0" width="34" height="5" rx="2" fill="#e3b47c" ${st(1.3)}/><path d="M3 5 v7 M31 5 v7 M2 -6 h30" ${st(1.4)}/><rect x="1" y="-9" width="32" height="5" rx="2" fill="#e3b47c" ${st(1.3)}/></g>`;
-  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(136, 612, B.yarn(knitLocked))}</g>${label(180, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
+  // The new street: the Woolly Nook, once the tea house is built, and the Farmers Market after it (greyed out until then).
+  const knitLocked = !R.yarn; const marketLocked = !R.market;
+  g += tree(146, 646, 1, '#ffc9dc') + tree(176, 672, 0.85) + tree(346, 644, 0.9) + tree(14, 640, 0.8);
+  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(34, 612, B.yarn(knitLocked))}</g>${label(78, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
+  g += tap('market', `<g ${marketLocked ? 'opacity=".55"' : ''}>${at(206, 614, B.market(marketLocked))}</g>${label(268, 706, 'Market', R.market && R.market.ready)}`);
   g += '<text x="200" y="312" font-size="18">🐮</text><text x="70" y="302" font-size="15">🐄</text>';
   return `<svg class="town-svg" viewBox="0 0 360 720" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
@@ -221,7 +235,7 @@ export function todayList() {
   const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
   add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
   add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
-  for (const id of ['shop', 'patio', 'flowers', 'pets', 'apt', 'tea', 'yarn', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  for (const id of ['shop', 'patio', 'flowers', 'pets', 'apt', 'tea', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first
