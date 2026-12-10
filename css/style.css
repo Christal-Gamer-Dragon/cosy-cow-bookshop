@@ -2152,3 +2152,49 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .fest-swap-btns button { min-width: 0; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-size: 13px; }
 .fest-swap-btns small { font-size: 11px; opacity: .85; }
 .sells-for { color: #3f8a5a; font-weight: 700; }
+
+/* ---------- the Woolly Nook (knitting shop) ---------- */
+.kn-scene { position: relative; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0; background: #f7efff; }
+.kn-scene > svg { display: block; width: 100%; height: auto; }
+.kn-needles { transform-origin: 90px 128px; animation: knNeedle 1.1s ease-in-out infinite; }
+@keyframes knNeedle { 50% { transform: rotate(-5deg) translateY(1px); } }
+.kn-roll { transform-box: fill-box; transform-origin: center; animation: knRoll 3.2s ease-in-out infinite; }
+@keyframes knRoll { 50% { transform: translateX(-8px) rotate(-200deg); } }
+.kn-basket { position: absolute; right: 6px; bottom: 6px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 1px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 3px 7px; font: 600 20px var(--body); color: var(--ink); }
+.kn-basket b { font-size: 11.5px; }
+.kn-basket .reg-bar { width: 52px; }
+.kn-basket.full { animation: glow 1.4s ease-in-out infinite; }
+.kn-goal { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; font-weight: 800; font-size: 12.5px; }
+.kn-goal-row { display: flex; gap: 3px; }
+.kn-goal-row i { width: 20px; height: 20px; border: 2px dashed rgba(107,74,63,.45); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; background: #fff; }
+.kn-goal-row i.on { border: 2px solid var(--line); background: #efe4ff; animation: knPop .3s ease-out; }
+.kn-goal small { font-weight: 600; opacity: .8; }
+.kn-order { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 8px; margin: 0 0 6px; font: 600 12.5px var(--body); color: var(--ink); box-shadow: 0 3px 0 rgba(107,74,63,.18); }
+.kn-order:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107,74,63,.18); }
+.kn-order.big { box-shadow: none; background: #fbf6ff; }
+.kn-order .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kn-order .grow small { opacity: .75; }
+.kn-cow { width: 46px; flex: none; }
+.kn-cow svg { width: 100%; height: auto; display: block; }
+.kn-pay { width: 62px; flex: none; text-align: center; font-weight: 800; }
+.kn-mini svg { width: 100%; height: auto; display: block; }
+.kn-sw { display: inline-flex; gap: 3px; align-items: center; }
+.kn-sw i { width: 16px; height: 16px; border: 2px solid var(--line); border-radius: 50%; }
+.kn-sw b { font-size: 11px; }
+.kn-target { margin: 3px 0; }
+.kn-work { display: flex; flex-direction: column; align-items: center; margin: 8px 0 0; }
+.kn-item { width: 64%; max-width: 260px; }
+.kn-item.kn-scarf { width: 84%; }
+.kn-item svg { width: 100%; height: auto; display: block; }
+.kn-item.wobble { animation: knWobble .55s ease-in-out; }
+@keyframes knWobble { 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
+.kn-count { font-weight: 800; font-size: 12.5px; margin-top: 4px; }
+.kn-balls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.kn-ball { background: #fff; border: 2.5px solid var(--line); border-radius: 50%; aspect-ratio: 1; padding: 4px; box-shadow: 0 3px 0 rgba(107,74,63,.18); }
+.kn-ball:active { transform: translateY(2px) scale(.94); box-shadow: 0 1px 0 rgba(107,74,63,.18); }
+.kn-ball svg { width: 100%; height: 100%; display: block; }
+.kn-done { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+.kn-done .kn-cow { width: 84px; }
+.kn-done .kn-item { width: 46%; animation: knPop .4s ease-out; }
+@keyframes knPop { from { transform: scale(.3); } 70% { transform: scale(1.08); } to { transform: scale(1); } }
+.kn-pitch { margin: 6px 4px; padding-left: 18px; font-size: 13px; line-height: 1.45; }
