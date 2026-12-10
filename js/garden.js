@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612100436';
+import { heart } from './cowstyles.js?v=202612100446';
 
-import { bluify } from './midnight.js?v=202612100436';
+import { bluify } from './midnight.js?v=202612100446';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -22,15 +22,17 @@ export const POTS = [
 ];
 
 // rarity: common, uncommon, rare, legendary. value: what one harvested flower is worth (for flower sales later).
+// Every flower sells for at least 2.5x its seed price, and profit per hour of growing climbs with rarity:
+// about $35-40 an hour for commons, $45-50 uncommon, $60-85 rare, $105-120 legendary and $200+ mythic.
 // unlock: { up: [upgradeId, level] } or { sticker: id }. Seeds without one are always plantable.
 export const SEEDS = [
   { id: 'daisy', name: 'Daisies', price: 20, hours: 1, rarity: 'common', value: 55 },
-  { id: 'tulip', name: 'Tulips', price: 40, hours: 2, rarity: 'common', value: 110 },
-  { id: 'lavender', name: 'Lavender', price: 60, hours: 3, rarity: 'common', value: 165 },
-  { id: 'sunflower', name: 'Sunflower', price: 80, hours: 4, rarity: 'uncommon', value: 230 },
-  { id: 'strawberry', name: 'Strawberry plant', price: 120, hours: 5, rarity: 'uncommon', value: 340 },
-  { id: 'rose', name: 'Pink roses', price: 150, hours: 6, rarity: 'uncommon', value: 430 },
-  { id: 'peony', name: 'Peonies', price: 250, hours: 8, rarity: 'rare', value: 720 },
+  { id: 'tulip', name: 'Tulips', price: 30, hours: 2, rarity: 'common', value: 110 },
+  { id: 'lavender', name: 'Lavender', price: 45, hours: 3, rarity: 'common', value: 165 },
+  { id: 'sunflower', name: 'Sunflower', price: 60, hours: 4, rarity: 'uncommon', value: 230 },
+  { id: 'strawberry', name: 'Strawberry plant', price: 100, hours: 5, rarity: 'uncommon', value: 340 },
+  { id: 'rose', name: 'Pink roses', price: 130, hours: 6, rarity: 'uncommon', value: 430 },
+  { id: 'peony', name: 'Peonies', price: 220, hours: 8, rarity: 'rare', value: 720 },
   { id: 'blackrose', name: 'Black roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
   { id: 'blackrose-blue', name: 'Midnight blue roses', price: 300, hours: 8, set: 'katrina', rarity: 'rare', value: 860 },
   { id: 'starlily', name: 'Starlilies', price: 450, hours: 10, rarity: 'rare', value: 1300, unlock: { up: ['lucky', 1], text: 'Lucky Clover upgrade' } },
@@ -39,7 +41,7 @@ export const SEEDS = [
   // Mutations: never planted, only made by cross-pollination when a flower finishes growing.
   { id: 'rainbow', name: 'Rainbow Flower', price: 0, hours: 8, rarity: 'mutant', value: 3000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'ruby', name: 'Ruby Gem Flower', price: 0, hours: 8, rarity: 'mutant', value: 6000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
-  { id: 'riddlebloom', name: 'Riddlebloom', price: 900, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
+  { id: 'riddlebloom', name: 'Riddlebloom', price: 700, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
   // Mythic: the rarest flowers you can buy. A long 16-hour grow (before upgrades or fertilizer) for a very big sale.
   { id: 'aurora', name: 'Aurora Orchid', price: 2000, hours: 16, rarity: 'mythic', value: 5200 },
   { id: 'lotus', name: 'Celestial Lotus', price: 2500, hours: 16, rarity: 'mythic', value: 6500 },

@@ -1,8 +1,8 @@
 // Checkout counter designs for the shop. Each is drawn in a 100 x 110 box, sitting on the floor
 // in the bottom-left corner of the shop, with the till on top.
-import { heart } from './cowstyles.js?v=202612100436';
+import { heart } from './cowstyles.js?v=202612100446';
 
-import { bluify, BLUE } from './midnight.js?v=202612100436';
+import { bluify, BLUE } from './midnight.js?v=202612100446';
 const OUT = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
 
