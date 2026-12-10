@@ -1,13 +1,13 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612100629';
-import * as E from './economy.js?v=202612100629';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612100629';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612100629';
-import { saveNow, safetyBackup } from './save.js?v=202612100629';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612100629';
-import { toast, confetti, money } from './ui.js?v=202612100629';
-import { play } from './audio.js?v=202612100629';
-import { floralOpen } from './floral.js?v=202612100629';
+import { giveTokens } from './festcal.js?v=202612101249';
+import * as E from './economy.js?v=202612101249';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612101249';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612101249';
+import { saveNow, safetyBackup } from './save.js?v=202612101249';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612101249';
+import { toast, confetti, money } from './ui.js?v=202612101249';
+import { play } from './audio.js?v=202612101249';
+import { floralOpen } from './floral.js?v=202612101249';
 
 export const G = {
   state: null,
@@ -549,10 +549,10 @@ export function buyPacket(id) {
 export function openMystery() {
   const s = G.state; const pk = s.garden.packets;
   if (!(pk.mystery > 0)) return null;
-  // A tiny 3% chance of a mythic seed; otherwise any rare or legendary seed you could grow.
-  const mythic = SEEDS.filter((x) => x.rarity === 'mythic');
+  // A tiny 3% chance of a mythic seed (once mythics are unlocked); otherwise any rare or legendary seed you could grow.
+  const mythic = SEEDS.filter((x) => x.rarity === 'mythic' && seedUnlocked(s, x));
   const pool = SEEDS.filter((x) => !x.mutant && (x.rarity === 'rare' || x.rarity === 'legendary') && seedUnlocked(s, x));
-  const sd = Math.random() < 0.03 ? mythic[Math.floor(Math.random() * mythic.length)] : pool[Math.floor(Math.random() * pool.length)];
+  const sd = mythic.length && Math.random() < 0.03 ? mythic[Math.floor(Math.random() * mythic.length)] : pool[Math.floor(Math.random() * pool.length)];
   pk.mystery -= 1; s.garden.opened += 1;
   s.garden.seeds[sd.id] = (s.garden.seeds[sd.id] || 0) + 1;
   play('yay'); save(); changed('patio');

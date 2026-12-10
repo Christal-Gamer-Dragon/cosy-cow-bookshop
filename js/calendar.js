@@ -1,12 +1,12 @@
 // Daily gift calendar: open the game on any day to claim the next gift. Days don't have to be in a row.
 // Every few days there's an exclusive piece of wall art or furniture you can only get here.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612100629';
-import { FURNITURE } from './data.js?v=202612100629';
-import { ICONS } from './art.js?v=202612100629';
-import { F2 } from './furniture2.js?v=202612100629';
-import { heart } from './cowstyles.js?v=202612100629';
-import { $, money, ico, esc, openModal, closeModal, confetti, toast } from './ui.js?v=202612100629';
-import { play } from './audio.js?v=202612100629';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612101249';
+import { FURNITURE } from './data.js?v=202612101249';
+import { ICONS } from './art.js?v=202612101249';
+import { F2 } from './furniture2.js?v=202612101249';
+import { heart } from './cowstyles.js?v=202612101249';
+import { $, money, ico, esc, openModal, closeModal, confetti, toast } from './ui.js?v=202612101249';
+import { play } from './audio.js?v=202612101249';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;

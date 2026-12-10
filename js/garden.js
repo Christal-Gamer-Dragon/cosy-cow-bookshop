@@ -1,8 +1,8 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612100629';
+import { heart } from './cowstyles.js?v=202612101249';
 
-import { bluify } from './midnight.js?v=202612100629';
+import { bluify } from './midnight.js?v=202612101249';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -42,9 +42,10 @@ export const SEEDS = [
   { id: 'rainbow', name: 'Rainbow Flower', price: 0, hours: 8, rarity: 'mutant', value: 3000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'ruby', name: 'Ruby Gem Flower', price: 0, hours: 8, rarity: 'mutant', value: 6000, mutant: true, unlock: { mutant: true, text: 'Cross-pollination only' } },
   { id: 'riddlebloom', name: 'Riddlebloom', price: 700, hours: 16, rarity: 'legendary', value: 2600, unlock: { clue: 10, text: '10 Clue Cow points' } },
-  // Mythic: the rarest flowers you can buy. A long 16-hour grow (before upgrades or fertilizer) for a very big sale.
-  { id: 'aurora', name: 'Aurora Orchid', price: 2000, hours: 16, rarity: 'mythic', value: 5200 },
-  { id: 'lotus', name: 'Celestial Lotus', price: 2500, hours: 16, rarity: 'mythic', value: 6500 },
+  // Mythic: the rarest flowers you can buy. A long 24-hour grow (before upgrades or fertilizer) for a very big sale.
+  // They stay locked until you've sold 100 flowers, so they can't be rushed early on.
+  { id: 'aurora', name: 'Aurora Orchid', price: 2000, hours: 24, rarity: 'mythic', value: 5200, unlock: { sold: 100, text: 'Sell 100 flowers' } },
+  { id: 'lotus', name: 'Celestial Lotus', price: 2500, hours: 24, rarity: 'mythic', value: 6500, unlock: { sold: 100, text: 'Sell 100 flowers' } },
   // Seasonal flowers: their seeds are only sold in their US season (or all year with a Glass greenhouse),
   // and the Flower Shop only sells them in season (all year with Greenhouse level 2). In season they sell for +20%.
   { id: 'daffodil', name: 'Daffodils', price: 45, hours: 2, rarity: 'seasonal', season: 'spring', value: 135 },
@@ -99,7 +100,16 @@ export function seedUnlocked(s, seed) {
   if (u.mutant) return false;
   if (u.up) return ((s.garden && s.garden.up[u.up[0]]) || 0) >= u.up[1];
   if (u.clue) return ((s.fshop && s.fshop.clue && s.fshop.clue.points) || 0) >= u.clue;
+  if (u.sold) return ((s.fshop && s.fshop.sold) || 0) >= u.sold;
   return !!(s.stickers && s.stickers[u.sticker]);
+}
+
+// What a locked seed card says, with progress where there is some to show (like "Sell 100 flowers (42/100)").
+export function unlockText(s, seed) {
+  const u = seed.unlock;
+  if (!u) return '';
+  if (u.sold) return `${u.text} (${Math.min((s.fshop && s.fshop.sold) || 0, u.sold)}/${u.sold})`;
+  return u.text;
 }
 
 // Eight pot spots. The first four are free; the rest open for money (the "More plots" upgrade).
