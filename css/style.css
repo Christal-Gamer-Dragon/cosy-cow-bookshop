@@ -2208,3 +2208,9 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .kn-done .kn-item { width: 46%; animation: knPop .4s ease-out; }
 @keyframes knPop { from { transform: scale(.3); } 70% { transform: scale(1.08); } to { transform: scale(1); } }
 .kn-pitch { margin: 6px 4px; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+/* flower shop: on/off switch for the Cashier and Helper calves */
+.buy.fs-tog { min-width: 64px; }
+.buy.fs-tog.on { background: var(--mint); color: var(--ink); }
+.buy.fs-tog.off { background: #f1ebe8; color: #a08f88; }
+.buy.fs-tog::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: #fff; }
+.buy.fs-tog.on::before { background: #6cc28a; }
