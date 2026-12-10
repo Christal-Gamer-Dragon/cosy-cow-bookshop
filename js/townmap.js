@@ -1,20 +1,20 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612101314';
-import { $, money, openModal, closeModal } from './ui.js?v=202612101314';
-import { play } from './audio.js?v=202612101314';
-import { readyBlooms } from './patio.js?v=202612101314';
-import { tillCap } from './flowershop.js?v=202612101314';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612101314';
-import { basketHearts } from './park.js?v=202612101314';
-import { myPets, feedsLeft } from './petlife.js?v=202612101314';
-import { totalPlaysLeft } from './minigames.js?v=202612101314';
-import { dayKey } from './game.js?v=202612101314';
-import { showcase, showcaseNew } from './store.js?v=202612101314';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612101314';
-import { canClaim } from './calendar.js?v=202612101314';
-import { bakesLeft } from './bakery.js?v=202612101314';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612101314';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612101314';
+import { G, E } from './game.js?v=202612101325';
+import { $, money, openModal, closeModal } from './ui.js?v=202612101325';
+import { play } from './audio.js?v=202612101325';
+import { readyBlooms } from './patio.js?v=202612101325';
+import { tillCap } from './flowershop.js?v=202612101325';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612101325';
+import { basketHearts } from './park.js?v=202612101325';
+import { myPets, feedsLeft } from './petlife.js?v=202612101325';
+import { totalPlaysLeft } from './minigames.js?v=202612101325';
+import { dayKey } from './game.js?v=202612101325';
+import { showcase, showcaseNew } from './store.js?v=202612101325';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612101325';
+import { canClaim } from './calendar.js?v=202612101325';
+import { bakesLeft } from './bakery.js?v=202612101325';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612101325';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612101325';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
