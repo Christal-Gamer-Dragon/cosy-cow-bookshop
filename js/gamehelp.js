@@ -1,5 +1,5 @@
 // First-time directions for each mini game, shown automatically once and again from the "?" button.
-import { G, save } from './game.js?v=202612100446';
+import { G, save } from './game.js?v=202612100629';
 
 const HELP = {
   furniture: { title: 'How the furniture shop works', steps: [
