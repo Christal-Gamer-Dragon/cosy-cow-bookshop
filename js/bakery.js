@@ -1,15 +1,16 @@
 // Butter & Bun Bakery: Butterbun bakes a new menu every morning. Four bakes from a rotation of 16,
 // each a power-up for one of the places you run. Each bake can be bought once a day, for coins
 // that grow with your shop, so bakes stay a treat.
-import { G, save, changed, dayKey, E } from './game.js?v=202612101308';
-import { cowSVG } from './art.js?v=202612101308';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612101308';
-import { play } from './audio.js?v=202612101308';
-import { growMs, growth, SEEDS, plantableNow } from './garden.js?v=202612101308';
-import { addBasket } from './park.js?v=202612101308';
-import { tickPetShop } from './petshop.js?v=202612101308';
-import { teaOpen } from './teahouse.js?v=202612101308';
-import { festivalNow, giveTokens } from './festcal.js?v=202612101308';
+import { G, save, changed, dayKey, E } from './game.js?v=202612101314';
+import { cowSVG } from './art.js?v=202612101314';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612101314';
+import { play } from './audio.js?v=202612101314';
+import { growMs, growth, SEEDS, plantableNow } from './garden.js?v=202612101314';
+import { addBasket } from './park.js?v=202612101314';
+import { tickPetShop } from './petshop.js?v=202612101314';
+import { teaOpen } from './teahouse.js?v=202612101314';
+import { knitOpen } from './knitshop.js?v=202612101314';
+import { festivalNow, giveTokens } from './festcal.js?v=202612101314';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -34,6 +35,7 @@ const P = {
   scone: `<path d="M10 46 L16 24 Q30 16 44 24 L50 46Z" fill="#e8c18a" ${st()}/><ellipse cx="30" cy="22" rx="12" ry="4" fill="#fff" ${st(1.4)}/><circle cx="30" cy="18" r="4" fill="#e0475a" ${st(1.2)}/>`,
   roll: `<ellipse cx="22" cy="36" rx="14" ry="11" fill="#f2cf8b" ${st()}/><ellipse cx="40" cy="38" rx="13" ry="10" fill="#e8b878" ${st()}/><path d="M16 32 q6 -4 12 0 M34 34 q6 -4 12 0" stroke="#fff" stroke-width="2" fill="none"/>`,
   earlgrey: `<path d="M8 40 H52 L48 46 H12Z" fill="#fff" ${st(1.6)}/>${[[18, 32], [30, 28], [42, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#e8d1b0" ${st(1.6)}/><circle cx="${x}" cy="${y}" r="3" fill="#c6a8f0"/>`).join('')}`,
+  knot: `<path d="M14 40 Q6 28 18 20 Q30 14 34 26 Q38 38 26 42 Q16 44 18 32 Q20 24 30 24 Q46 24 46 36 Q46 46 34 46" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M14 40 Q6 28 18 20 Q30 14 34 26 Q38 38 26 42 Q16 44 18 32 Q20 24 30 24 Q46 24 46 36 Q46 46 34 46" fill="none" stroke="#a8704a" stroke-width="7" stroke-linecap="round"/>${[[18, 22], [34, 28], [24, 40], [44, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')}`,
   ginger: `<circle cx="30" cy="18" r="8" fill="#c97a4a" ${st()}/><path d="M22 26 H38 L44 34 L38 36 L40 50 H32 L30 42 L28 50 H20 L22 36 L16 34Z" fill="#c97a4a" ${st()}/><path d="M24 30 H36" stroke="#fff" stroke-width="1.8" stroke-dasharray="2 2"/><circle cx="27" cy="17" r="1.2" fill="#fff"/><circle cx="33" cy="17" r="1.2" fill="#fff"/>`,
 };
 export const pastrySVG = (id) => `<svg viewBox="0 0 60 60"><ellipse cx="30" cy="52" rx="20" ry="4" fill="rgba(107,74,63,.14)"/>${P[id] || P.bun}</svg>`;
@@ -45,9 +47,10 @@ const has = {
   patio: () => true,
   park: (s) => !!(s.park && s.park.pets && s.park.pets.length),
   tea: (s) => teaOpen(s),
+  yarn: (s) => knitOpen(s),
   fest: () => !!festivalNow(),
 };
-const PLACE = { shop: '📚 Bookshop', flowers: '🌷 Flower Shop', pets: '🐾 Pet Shop', patio: '🌱 Patio', park: '🌳 Park', tea: '🍵 Tea house', fest: '🎉 Festival' };
+const PLACE = { shop: '📚 Bookshop', flowers: '🌷 Flower Shop', pets: '🐾 Pet Shop', patio: '🌱 Patio', park: '🌳 Park', tea: '🍵 Tea house', yarn: '🧶 Woolly Nook', fest: '🎉 Festival' };
 
 // mins = price in minutes of your active bookshop earnings, so bakes grow with your shop.
 // cap = the most a bake ever costs, for bakes that hand out things with a fixed coin value
@@ -68,6 +71,7 @@ export const BAKES = [
   { id: 'scone', art: 'scone', name: 'Picnic scones', place: 'park', mins: 3, what: '12 hearts straight into the park toy basket.', use: () => addBasket(12) },
   { id: 'duckroll', art: 'roll', name: 'Duck bread rolls', place: 'park', mins: 2, what: 'The ducks are delighted: +10 hearts for you.', use: () => { G.state.hearts += 10; } },
   { id: 'earlgrey', art: 'earlgrey', name: 'Earl Grey biscuits', place: 'tea', mins: 6, what: 'Tea house customers come twice as fast for 2 hours.', use: buff('teaFast', 2 * H) },
+  { id: 'cocoaknot', art: 'knot', name: 'Cocoa knots', place: 'yarn', mins: 6, what: 'The Woolly Nook knitting circle knits twice as fast for 2 hours.', use: buff('knitFast', 2 * H) },
   { id: 'gingerbread', art: 'ginger', name: 'Festival gingerbread', place: 'fest', mins: 4, what: '10 festival tokens.', use: () => giveTokens(G.state, 10) },
 ];
 

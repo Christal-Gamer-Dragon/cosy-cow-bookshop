@@ -1,26 +1,27 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612101308';
-import { $, money, openModal, closeModal } from './ui.js?v=202612101308';
-import { play } from './audio.js?v=202612101308';
-import { readyBlooms } from './patio.js?v=202612101308';
-import { tillCap } from './flowershop.js?v=202612101308';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612101308';
-import { basketHearts } from './park.js?v=202612101308';
-import { myPets, feedsLeft } from './petlife.js?v=202612101308';
-import { totalPlaysLeft } from './minigames.js?v=202612101308';
-import { dayKey } from './game.js?v=202612101308';
-import { showcase, showcaseNew } from './store.js?v=202612101308';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612101308';
-import { canClaim } from './calendar.js?v=202612101308';
-import { bakesLeft } from './bakery.js?v=202612101308';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612101308';
+import { G, E } from './game.js?v=202612101314';
+import { $, money, openModal, closeModal } from './ui.js?v=202612101314';
+import { play } from './audio.js?v=202612101314';
+import { readyBlooms } from './patio.js?v=202612101314';
+import { tillCap } from './flowershop.js?v=202612101314';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612101314';
+import { basketHearts } from './park.js?v=202612101314';
+import { myPets, feedsLeft } from './petlife.js?v=202612101314';
+import { totalPlaysLeft } from './minigames.js?v=202612101314';
+import { dayKey } from './game.js?v=202612101314';
+import { showcase, showcaseNew } from './store.js?v=202612101314';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612101314';
+import { canClaim } from './calendar.js?v=202612101314';
+import { bakesLeft } from './bakery.js?v=202612101314';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612101314';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612101314';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 // Each place: what is happening there, and whether it wants you (ready = a dot on the map).
 export function places() {
   const s = G.state;
-  tickTea();
+  tickTea(); tickKnit();
   const c = s.churn;
   const capFrac = Math.min(1, c.secs / E.churnCap(s));
   const blooms = readyBlooms();
@@ -43,6 +44,8 @@ export function places() {
     { id: 'bakery', icon: '🥐', name: 'Bakery', ready: !(s.bakery && s.bakery.day === dayKey() && s.bakery.bought.length), text: 'Fresh bakes today' },
     { id: 'store', icon: '🛋️', name: 'Home Store', ready: showcaseNew() && !(s.store && s.store.seen === dayKey()), text: `Today: ${showcase().name} collection` },
     ...(teaOpen(s) ? [{ id: 'tea', icon: '🍵', name: 'Tea house', ready: potFull(s) || !s.tea.menu.length, text: potFull(s) ? 'The teapot is full' : `${money(s.tea.pot || 0)} in the teapot` }] : []),
+    ...(knitUnlocked(s) || knitOpen(s) ? [{ id: 'yarn', icon: '🧶', name: 'Woolly Nook', ready: (!knitOpen(s) && s.money >= KNIT_OPEN_COST) || basketFull(s) || ordersWaiting(s) > 0,
+      text: !knitOpen(s) ? (s.money >= KNIT_OPEN_COST ? 'Ready for its grand opening!' : `Grand opening: ${money(KNIT_OPEN_COST)}`) : basketFull(s) ? 'The yarn basket is full' : ordersWaiting(s) ? `${plural(ordersWaiting(s), 'custom order')} on the board` : `${money(s.yarn.basket || 0)} in the yarn basket` }] : []),
     { id: 'park', icon: '🌳', name: 'Park', ready: basket > 0, text: basket ? `${basket} hearts in the toy basket` : s.park.pets.length ? `${plural(s.park.pets.length, 'pet')} playing` : 'Bring a pet to play' },
   ];
 }
@@ -131,6 +134,15 @@ const B = {
     g += [8, 84].map((x) => `<path d="M${x} 38 v4" ${st(1.1)}/><ellipse cx="${x}" cy="47" rx="4.5" ry="5.5" fill="#ff9fb8" ${st(1.3)}/><path d="M${x - 4.5} 47 h9" stroke="#fff" stroke-width="1"/>`).join('');
     g += `<text x="46" y="28" font-size="11" text-anchor="middle">🍵</text>`;
     return g + '</g>'; },
+  // The Woolly Nook: a crooked little cottage with a lilac roof, a giant ball of yarn on top and scarves in the window.
+  yarn: (locked) => { const w = 88, h = 82; let g = `<g>${shadow(w, h)}`;
+    g += `<rect x="8" y="36" width="72" height="46" rx="4" fill="#fff6fb" ${st()}/>${[48, 60, 72].map((y) => `<path d="M9 ${y} q8 -3 16 0 t16 0 t16 0 t16 0 t6 0" stroke="#f3d6e6" stroke-width="1.4" fill="none"/>`).join('')}`;
+    g += tiles('M-4 40 Q2 38 8 30 L44 8 L80 30 Q86 38 92 40 Z', '#c6a8f0', '#8f6fc9', 4.5);
+    g += `<g transform="translate(44 6)"><circle r="10" fill="#ff9fbf" ${st(1.8)}/><path d="M-8 -3 Q0 3 8 -6 M-9 3 Q0 9 9 1 M-4 -9 Q-7 0 -2 9" stroke="rgba(107,74,63,.4)" stroke-width="1.3" fill="none"/><path d="M-14 -14 L6 6 M14 -14 L-6 6" stroke="#b4835a" stroke-width="2.4" stroke-linecap="round"/><circle cx="-14" cy="-14" r="2.2" fill="#ffd86b" ${st(1)}/><circle cx="14" cy="-14" r="2.2" fill="#ffd86b" ${st(1)}/></g>`;
+    g += `<rect x="12" y="48" width="26" height="20" rx="3" fill="#fff3b0" ${st(1.6)}/>${['#ff9fbf', '#9fdcc4', '#a9c8f5'].map((c, i) => `<path d="M${16 + i * 7} 50 v12 l2 3 l2 -3 v-12" fill="${c}" stroke="${O}" stroke-width=".9"/>`).join('')}${flowerBox(11, 68, 28, ['#c6a8f0', '#ff9fbf', '#fff'])}`;
+    g += `<path d="M52 82 V62 a10 10 0 0 1 20 0 V82Z" fill="#9fdcc4" ${st(1.8)}/><circle cx="68" cy="72" r="1.3" fill="${O}"/><circle cx="62" cy="60" r="4" fill="#fff" ${st(1.2)}/><text x="62" y="62.5" font-size="5.5" text-anchor="middle">${locked ? '🔒' : '🧶'}</text>`;
+    g += `<path d="M80 82 q6 -2 6 -7" stroke="#ff9fbf" stroke-width="1.6" fill="none"/><circle cx="86" cy="73" r="4" fill="#ff9fbf" ${st(1.2)}/>`;
+    return g + '</g>'; },
   // A little columned library with steps and a book on the pediment.
   library: () => { const w = 92, h = 84; let g = `<g>${shadow(w, h)}`;
     g += `<rect x="8" y="34" width="76" height="40" fill="#f6f0ff" ${st()}/>`;
@@ -174,9 +186,9 @@ function mapSVG(list) {
   };
   const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
   let g = `<defs><pattern id="tmGrass" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#d4f0c4"/><path d="M4 8 l2 -4 l2 4 M16 20 l2 -4 l2 4" stroke="#a9d88f" stroke-width="1.4" fill="none"/></pattern></defs>
-    <rect width="360" height="600" fill="url(#tmGrass)"/>
+    <rect width="360" height="720" fill="url(#tmGrass)"/>
     <path d="M-10 300 C80 285 280 315 370 298" stroke="#f3e2c6" stroke-width="34" fill="none"/><path d="M-10 300 C80 285 280 315 370 298" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="8 8"/>
-    <path d="M-10 452 C100 440 260 462 370 448" stroke="#f3e2c6" stroke-width="26" fill="none"/><path d="M180 290 C182 230 170 180 175 140" stroke="#f3e2c6" stroke-width="20" fill="none"/><path d="M180 310 V448" stroke="#f3e2c6" stroke-width="18"/>`;
+    <path d="M-10 452 C100 440 260 462 370 448" stroke="#f3e2c6" stroke-width="26" fill="none"/><path d="M180 290 C182 230 170 180 175 140" stroke="#f3e2c6" stroke-width="20" fill="none"/><path d="M180 310 V448" stroke="#f3e2c6" stroke-width="18"/><path d="M-10 598 C100 590 260 606 370 596" stroke="#f3e2c6" stroke-width="22" fill="none"/><path d="M180 452 V600" stroke="#f3e2c6" stroke-width="14"/>`;
   g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="#bfe8a8" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(284, 108, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
   g += spot(P.bandstand, 196, 34, 62, 48, 228, 100);
   g += tap('bakery', at(12, 196, B.bakery()) + label(49, 186, 'Bakery', R.bakery.ready));
@@ -190,8 +202,13 @@ function mapSVG(list) {
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);
   g += spot(P.library, 134, 478, 92, 84, 180, 576);
   g += spot(P.clock, 262, 462, 68, 100, 296, 576);
+  // The new street: the Woolly Nook, once the tea house is built (greyed out until then).
+  const knitLocked = !R.yarn;
+  g += tree(36, 640, 1.1, '#ffc9dc') + tree(76, 664, 0.9) + tree(292, 646, 1.1) + tree(330, 668, 0.9, '#ffc9dc');
+  g += `<g transform="translate(250 668)"><rect x="0" y="0" width="34" height="5" rx="2" fill="#e3b47c" ${st(1.3)}/><path d="M3 5 v7 M31 5 v7 M2 -6 h30" ${st(1.4)}/><rect x="1" y="-9" width="32" height="5" rx="2" fill="#e3b47c" ${st(1.3)}/></g>`;
+  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(136, 612, B.yarn(knitLocked))}</g>${label(180, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
   g += '<text x="200" y="312" font-size="18">🐮</text><text x="70" y="302" font-size="15">🐄</text>';
-  return `<svg class="town-svg" viewBox="0 0 360 600" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  return `<svg class="town-svg" viewBox="0 0 360 720" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 
 // Everything worth doing today, in one list. Daily things tick off once done; the rest show
@@ -204,7 +221,7 @@ export function todayList() {
   const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
   add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
   add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
-  for (const id of ['shop', 'patio', 'flowers', 'pets', 'apt', 'tea', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  for (const id of ['shop', 'patio', 'flowers', 'pets', 'apt', 'tea', 'yarn', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first

@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612101308';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612101314';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -96,11 +96,11 @@ export const vaseFresh = (s, now = Date.now()) => !!(s.links && s.links.vase && 
 // Bakery power-ups and finished town projects.
 export const buffOn = (s, key, now = Date.now()) => !!(s.buffs && s.buffs[key] > now);
 export const built = (s, id) => !!(s.town && s.town.built && s.town.built[id]);
-// Town project bonuses to sales: the fountain lifts every shop, the library books, the bandstand flowers and pets.
+// Town project bonuses to sales: the fountain lifts every shop, the library books, the bandstand flowers, pets and knits.
 export function townSales(s, place) {
   let m = 1 + (built(s, 'fountain') ? 0.05 : 0);
   if (place === 'books' && built(s, 'library')) m += 0.1;
-  if ((place === 'flowers' || place === 'pets') && built(s, 'bandstand')) m += 0.1;
+  if ((place === 'flowers' || place === 'pets' || place === 'yarn') && built(s, 'bandstand')) m += 0.1;
   return m;
 }
 export function linkMult(s, now = Date.now()) {
