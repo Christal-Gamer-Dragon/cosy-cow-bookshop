@@ -1,20 +1,20 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612101255';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612101255';
-import { TV_ROOM } from './axolotl.js?v=202612101255';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612101255';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612101255';
-import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612101255';
-import { applyTags } from './furntags.js?v=202612101255';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612101255';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612101255';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612101255';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612101255';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612101255';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612101255';
-import { BEDS } from './beds.js?v=202612101255';
-import { PET_BEDS } from './pets.js?v=202612101255';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612101255';
-import { WINDOWS3 } from './windows3.js?v=202612101255';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612101308';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612101308';
+import { TV_ROOM } from './axolotl.js?v=202612101308';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612101308';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612101308';
+import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612101308';
+import { applyTags } from './furntags.js?v=202612101308';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612101308';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612101308';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612101308';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612101308';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612101308';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612101308';
+import { BEDS } from './beds.js?v=202612101308';
+import { PET_BEDS } from './pets.js?v=202612101308';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612101308';
+import { WINDOWS3 } from './windows3.js?v=202612101308';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [

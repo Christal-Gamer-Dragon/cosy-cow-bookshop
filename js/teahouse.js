@@ -1,12 +1,12 @@
 // The tea house: a little café you build as a town project, then run.
 // Pick 3 drinks from the recipes you have unlocked in Coffee Rush. Cows come in all day (and while
 // you are away), and their money collects in the teapot until you tap it.
-import { G, save, changed, earn, E, dayKey, pat } from './game.js?v=202612101255';
-import { COWS } from './data.js?v=202612101255';
-import { cowSVG } from './art.js?v=202612101255';
-import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612101255';
-import { play } from './audio.js?v=202612101255';
-import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612101255';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612101308';
+import { COWS } from './data.js?v=202612101308';
+import { cowSVG } from './art.js?v=202612101308';
+import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612101308';
+import { play } from './audio.js?v=202612101308';
+import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612101308';
 
 export const MENU_SIZE = 3;
 export const TEA_UPS = [
@@ -101,7 +101,7 @@ export function openTeaHouse() {
     <div class="tea-stamps" id="teaStamps">${stampsHTML(s)}</div>`;
   const choices = unlockedDrinks(s);
   const m = openModal(`<h2>🍵 The tea house</h2>${scene}
-    <p class="hint" style="text-align:center">Tap a cow with a bubble to serve their drink and get a tip. Tap the others for a pat.</p>
+    <p class="hint" style="text-align:center">Tap a cow with a bubble to serve their drink and get a tip. Each cow gives a heart for its first pat.</p>
     <p class="small" style="text-align:center">${Math.round(perHour(s))} customers an hour · ${money(hourlyTake(s))} an hour · the teapot holds ${potCapHours(s)} hours${s.buffs && s.buffs.teaFast > Date.now() ? ' · <b>Earl Grey rush!</b>' : ''}</p>
     <div class="swatch-head">Today's menu (${t.menu.length}/${MENU_SIZE})</div>
     <p class="hint">Unlock more drinks by playing Coffee Rush. ${spD ? `<b>⭐ Today's special: ${esc(spD.name)}</b> sells for ${Math.round(SPECIAL_BONUS * 100)}% more${spOn ? ' and it is on the menu!' : '. Add it to the menu!'} ` : ''}Regulars visit and tip 10% more when their favourite is on the menu${regs.length ? `: ${regs.map((r) => esc(COWS.find((c) => c.id === r.cow).name)).join(', ')} ${regs.length === 1 ? 'is' : 'are'} here!` : '.'}</p>
@@ -144,6 +144,7 @@ export function openTeaHouse() {
 export const SERVE_TIP = 0.15;     // a hand-served drink tips 15% of its price
 export const STAMP_GOAL = 10;      // serve 10 by hand in a day for a stamp-card reward
 const SEATS = 3;
+export const TEA_PAT_HEARTS = 15;
 let seats = null; let liveTimer = null;
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -203,7 +204,7 @@ function step(s) {
     if (x.phase === 'arrive') { x.phase = 'think'; x.until = t + rnd(2500, 6000); }
     else if (x.phase === 'think') { x.phase = 'order'; x.order = orderFor(s, x.cow); x.until = Infinity; }
     else if (x.phase === 'sip') { x.phase = 'leave'; x.until = t + 700; }
-    else if (x.phase === 'leave') { Object.assign(x, { cow: newCow(s, seats.map((y) => y.cow)), phase: 'arrive', until: t + 900, order: null }); }
+    else if (x.phase === 'leave') { Object.assign(x, { cow: newCow(s, seats.map((y) => y.cow)), phase: 'arrive', until: t + 900, order: null, patted: false }); }
     else return;
     drawSeat(i);
   });
@@ -235,7 +236,12 @@ function tapSeat(i) {
     return;
   }
   if (x.phase === 'leave' || x.phase === 'arrive') return;
-  const h = pat(); play('pat');
+  // Each cow gives 1 heart the first time you pat it during its visit, up to TEA_PAT_HEARTS a day.
+  // More pats are just for love (the tea house used to share the bookshop's 2-hearts-a-pat pool).
+  const st = stampsToday(s); st.pats = st.pats || 0;
+  let h = 0;
+  if (!x.patted && st.pats < TEA_PAT_HEARTS) { h = 1; x.patted = true; st.pats += 1; s.hearts += 1; changed('hearts'); save(); }
+  play('pat');
   floatAt(i, h ? `+${h} ${ico('heart')}` : '♥', 'heart');
   if (x.phase === 'order') { x.happy = now() + 1200; }
   drawSeat(i);
