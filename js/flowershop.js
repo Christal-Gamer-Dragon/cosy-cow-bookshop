@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612100436';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612100436';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612100436';
-import { cowSVG } from './art.js?v=202612100436';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612100436';
-import { play } from './audio.js?v=202612100436';
+import { giveTokens } from './festcal.js?v=202612100446';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612100446';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612100446';
+import { cowSVG } from './art.js?v=202612100446';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612100446';
+import { play } from './audio.js?v=202612100446';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -1003,7 +1003,7 @@ export function buySeeds(id) {
 function seedShopHTML(s) {
   const sea = seasonNow(); const S = SEASONS[sea];
   const cell = (sd) => { const open = plantableNow(s, sd); const have = s.garden.seeds[sd.id] || 0; const SS = sd.season && SEASONS[sd.season];
-    return `<button class="cat ${open ? '' : 'seed-locked'}" data-buyseed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${SS ? `<i class="rar-tag" style="background:${RARITY.seasonal}">${SS.icon} ${SS.name.toLowerCase()}</i>` : `<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>`}${esc(sd.name)}<br>${open ? `<b>+1 ${money(sd.price)}</b>${have ? `<br><small>In your seed box: ${have}</small>` : ''}` : `<small>${sd.unlock && !seedUnlocked(s, sd) ? `Unlock: ${esc(sd.unlock.text)}` : `Back in ${SS.name.toLowerCase()} (from ${SS.from})`}</small>`}</button>`; };
+    return `<button class="cat ${open ? '' : 'seed-locked'}" data-buyseed="${sd.id}" ${open ? `data-cost="${sd.price}"` : ''} ${!open || s.money < sd.price ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${SS ? `<i class="rar-tag" style="background:${RARITY.seasonal}">${SS.icon} ${SS.name.toLowerCase()}</i>` : `<i class="rar-tag" style="background:${RARITY[sd.rarity]}">${sd.rarity}</i>`}${esc(sd.name)}<br>${open ? `<b>+1 ${money(sd.price)}</b><br><small class="sells-for">Sells for ${money(sd.value)} &middot; ${sd.hours}h</small>${have ? `<br><small>In your seed box: ${have}</small>` : ''}` : `<small>${sd.unlock && !seedUnlocked(s, sd) ? `Unlock: ${esc(sd.unlock.text)}` : `Back in ${SS.name.toLowerCase()} (from ${SS.from})`}</small>`}</button>`; };
   const regular = SEEDS.filter((sd) => !sd.mutant && !sd.season);
   const seasonal = SEEDS.filter((sd) => !sd.mutant && sd.season).sort((a, b) => (b.season === sea) - (a.season === sea));
   const box = SEEDS.filter((sd) => s.garden.seeds[sd.id] > 0).reduce((a, sd) => a + s.garden.seeds[sd.id], 0);
