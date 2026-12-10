@@ -1,14 +1,14 @@
 // "While you were away": one cosy letter from the shop cows that covers every corner of town,
 // with a single Collect all button, instead of a pop-up and a toast for each place.
-import { G, save, changed, collectChurn, E } from './game.js?v=202612101249';
-import { COWS, FURNITURE } from './data.js?v=202612101249';
-import { cowSVG } from './art.js?v=202612101249';
-import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612101249';
-import { play } from './audio.js?v=202612101249';
-import { collectTill } from './flowershop.js?v=202612101249';
-import { readyBlooms } from './patio.js?v=202612101249';
-import { basketHearts, takeBasket } from './park.js?v=202612101249';
-import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612101249';
+import { G, save, changed, collectChurn, E } from './game.js?v=202612101255';
+import { COWS, FURNITURE } from './data.js?v=202612101255';
+import { cowSVG } from './art.js?v=202612101255';
+import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612101255';
+import { play } from './audio.js?v=202612101255';
+import { collectTill } from './flowershop.js?v=202612101255';
+import { readyBlooms } from './patio.js?v=202612101255';
+import { basketHearts, takeBasket } from './park.js?v=202612101255';
+import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612101255';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
 

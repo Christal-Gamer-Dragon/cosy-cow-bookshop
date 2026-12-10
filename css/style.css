@@ -2035,10 +2035,30 @@ body[data-fest="spooky"] .fest-bar { background: linear-gradient(90deg, #fff0e0,
 .proj-done { font-size: 64px; text-align: center; }
 
 /* ---------- tea house ---------- */
-.tea-scene { position: relative; height: 190px; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0; background: var(--tea-wall); }
+.tea-scene { position: relative; height: 212px; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0; background: var(--tea-wall); }
 .tea-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: var(--tea-floor); border-top: 2.5px solid var(--line); }
 .tea-sign { position: absolute; left: 8px; top: 8px; z-index: 2; background: var(--tea-sign); color: #fff; border: 2.5px solid var(--line); border-radius: 12px; padding: 3px 10px; font: 400 13px var(--head); white-space: nowrap; }
-.tea-table { position: absolute; bottom: 10px; width: 27%; height: 64%; z-index: 1; }
+.tea-table { position: absolute; bottom: 10px; width: 27%; height: 58%; z-index: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tea-table:focus { outline: none; }
+.tea-cow.ph-arrive { animation: teaIn .9s ease-out both; }
+.tea-cow.ph-leave { animation: teaOut .7s ease-in both; }
+.tea-cow.ph-order { animation: bob 2.4s ease-in-out infinite; }
+.tea-cow.patted { animation: teaPat .45s ease-out; }
+@keyframes teaIn { from { opacity: 0; transform: translateX(-30%); } to { opacity: 1; transform: none; } }
+@keyframes teaOut { to { opacity: 0; transform: translateX(30%); } }
+@keyframes teaPat { 40% { transform: scale(1.08, .92); } 70% { transform: scale(.96, 1.05) translateY(-4%); } }
+.tea-bubble { position: absolute; right: 0; top: -12%; width: 40%; aspect-ratio: 1; z-index: 4; display: grid; place-items: center; background: #fff; border: 2.5px solid var(--line); border-radius: 50%; animation: pop .35s ease-out, teaAsk 1.8s ease-in-out .35s infinite; }
+.tea-bubble::after { content: ''; position: absolute; left: 8%; bottom: -6%; width: 18%; height: 18%; background: #fff; border: 2.5px solid var(--line); border-radius: 50%; }
+.tea-bubble svg { width: 78%; height: auto; display: block; }
+@keyframes teaAsk { 50% { transform: translateY(-4px) rotate(-4deg); } }
+.tea-floaters { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.tea-stamps { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 4px; font-weight: 800; font-size: 12.5px; }
+.tea-stamp-row { display: flex; gap: 3px; }
+.tea-stamp-row i { width: 20px; height: 20px; border: 2px dashed rgba(107,74,63,.45); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; background: #fff; }
+.tea-stamp-row i.on { border: 2px solid var(--line); background: #e3f5dc; animation: pop .3s ease-out; }
+.tea-stamps small { font-weight: 600; opacity: .8; }
+.tea-drink { position: relative; }
+.tea-special { position: absolute; top: -8px; right: -4px; font: 800 10px var(--body); font-style: normal; background: #fff1c4; border: 2px solid var(--line); border-radius: 99px; padding: 0 5px; }
 .tea-cow { position: absolute; left: 4%; bottom: 26%; width: 70%; }
 .tea-cow svg { width: 100%; height: auto; display: block; }
 .tea-top { position: absolute; left: 10%; right: 0; bottom: 18%; height: 12%; background: var(--tea-table); border: 2.5px solid var(--line); border-radius: 50%; z-index: 2; }
