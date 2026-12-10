@@ -38,6 +38,8 @@ export function newState(now = Date.now()) {
     tea: { built: false, menu: [], pot: 0, t: 0, up: {}, served: 0, earned: 0 },
     // The Woolly Nook knitting shop: opens after the tea house is built.
     yarn: { open: false, openedAt: 0, t: 0, basket: 0, up: {}, orders: [], orderAt: 0, done: 0, earned: 0, knitted: 0, day: { key: '', n: 0 } },
+    // The Farmers Market: opens after the Woolly Nook. inv is the produce basket from the patio.
+    market: { open: false, openedAt: 0, t: 0, acc: 0, rr: 0, tin: 0, up: {}, inv: {}, grown: {}, crates: [], lists: [], listAt: 0, sold: 0, done: 0, earned: 0, day: { key: '', n: 0 } },
     stickers: {},
     patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },

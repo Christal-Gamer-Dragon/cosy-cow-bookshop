@@ -1,13 +1,14 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612101850';
-import * as E from './economy.js?v=202612101850';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612101850';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612101850';
-import { saveNow, safetyBackup } from './save.js?v=202612101850';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612101850';
-import { toast, confetti, money } from './ui.js?v=202612101850';
-import { play } from './audio.js?v=202612101850';
-import { floralOpen } from './floral.js?v=202612101850';
+import { giveTokens } from './festcal.js?v=202612102351';
+import * as E from './economy.js?v=202612102351';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612102351';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612102351';
+import { saveNow, safetyBackup } from './save.js?v=202612102351';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612102351';
+import { cropOf, cropUnlocked } from './crops.js?v=202612102351';
+import { toast, confetti, money } from './ui.js?v=202612102351';
+import { play } from './audio.js?v=202612102351';
+import { floralOpen } from './floral.js?v=202612102351';
 
 export const G = {
   state: null,
@@ -409,9 +410,10 @@ export function buyPot(i, potId) {
 
 export function plantSeed(i, seedId) {
   const slot = G.state.patio.slots[i];
-  const seed = SEEDS.find((x) => x.id === seedId);
+  const seed = SEEDS.find((x) => x.id === seedId) || cropOf(seedId);
   const free = (G.state.garden.seeds || {})[seedId] > 0;
-  if (!seed || seed.mutant || !slot || slot.seed || !seedUnlocked(G.state, seed) || !seasonOK(G.state, seed) || (!free && !spend(seed.price))) return false;
+  const open = seed && (seed.crop ? cropUnlocked(G.state, seed) : seedUnlocked(G.state, seed) && seasonOK(G.state, seed));
+  if (!seed || seed.mutant || !slot || slot.seed || !open || (!free && !spend(seed.price))) return false;
   if (free) G.state.garden.seeds[seedId] -= 1;
   Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) });
   play('pat');
@@ -465,6 +467,7 @@ export function settleMutations() {
   const s = G.state; const out = [];
   s.patio.slots.forEach((slot, i) => {
     if (!slot || !slot.seed || slot.rolled || growth(slot) < 1) return;
+    if (cropOf(slot.seed)) { slot.rolled = true; return; }
     const m = mutationChance(s, i);
     slot.rolled = true;
     // A partner flower next door may turn it a rare colour; otherwise the usual Rainbow or Ruby roll.
@@ -482,6 +485,7 @@ export function harvest(i) {
   const s = G.state;
   const slot = s.patio.slots[i];
   if (!slot || !slot.seed || growth(slot) < 1) return null;
+  if (cropOf(slot.seed)) return harvestCrop(s, slot);
   const sun = weatherToday() === 'sunny' && SUN_LOVERS.includes(slot.seed) && Math.random() < 0.35 ? 1 : 0;
   const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
   settleMutations();
@@ -509,6 +513,25 @@ export function harvest(i) {
   play('yay'); confetti(bonus || mut ? 70 : 25);
   save(); changed('patio'); changed('hearts');
   return { n, id, bonus, mut, sun, book };
+}
+
+// Fruit and veggies go into the produce basket, to sell at the Farmers Market.
+// A harvest gives the crop's yield, plus Bumper crop and Bloom-boost, plus one more on a sunny day (35%).
+function harvestCrop(s, slot) {
+  const c = cropOf(slot.seed);
+  const sun = weatherToday() === 'sunny' && Math.random() < 0.35 ? 1 : 0;
+  const n = c.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
+  const m = s.market || (s.market = {});
+  m.inv = m.inv || {}; m.grown = m.grown || {};
+  m.inv[c.id] = (m.inv[c.id] || 0) + n;
+  m.grown[c.id] = (m.grown[c.id] || 0) + n;
+  giveTokens(s, 1);
+  s.garden.weathers[weatherToday()] = (s.garden.weathers[weatherToday()] || 0) + 1;
+  if (!slot.rewarded) { s.hearts += BLOOM_REWARD.hearts; addReview(BLOOM_REWARD.points); }
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1, fertDust: false, tended: 0, rain: false });
+  play('yay'); confetti(25);
+  save(); changed('patio'); changed('hearts');
+  return { n, id: c.id, crop: true, sun, bonus: null, mut: null, book: [] };
 }
 
 // Rainy (or snowy) days water every growing plant that has not been watered yet.

@@ -1,8 +1,9 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612101850';
+import { heart } from './cowstyles.js?v=202612102351';
 
-import { bluify } from './midnight.js?v=202612101850';
+import { bluify } from './midnight.js?v=202612102351';
+import { cropOf, cropPlantSVG } from './crops.js?v=202612102351';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -73,6 +74,9 @@ export const COLOURS = [
   { id: 'poinsettia-white', name: 'Snow-white poinsettias', base: 'poinsettia', partner: 'snowdrop', hint: 'a little white winter flower', value: 1000, season: 'winter', map: { '#e8384f': '#fbf7ff', '#c22a40': '#e6e0ee' } },
 ];
 for (const c of COLOURS) SEEDS.push({ id: c.id, name: c.name, price: 0, hours: SEEDS.find((x) => x.id === c.base).hours, rarity: 'colour', value: c.value, mutant: true, colour: true, season: c.season, unlock: { mutant: true, text: 'Cross-pollination only' } });
+
+// A flower or a fruit and veggie crop, for anything that grows in a pot.
+export const plantInfo = (id) => SEEDS.find((x) => x.id === id) || cropOf(id);
 
 export const RARITY = { common: '#9fd8a8', uncommon: '#a9c8f5', rare: '#b79ad6', legendary: '#f2b63c', mythic: '#8fd3f4', mutant: '#ff9e7a', seasonal: '#ffb38a', colour: '#f7a8d8' };
 
@@ -240,6 +244,8 @@ export function bookHTML(s) {
 export const bookSeen = (s, id) => ((s.garden.grown || {})[id] || 0) > 0 || (s.garden.inv[id] || 0) > 0;
 export function mutationChance(s, i) {
   const slots = s.patio.slots; const slot = slots[i];
+  // Fruit and veggies never cross-pollinate.
+  if (slot && slot.seed && cropOf(slot.seed)) return { chance: 0, full: 0, neighbours: 0, ruby: 0 };
   const nb = neighbours(slots, i).filter((x) => x && x.seed && slot && x.seed !== slot.seed).length;
   const lv = (id) => (s.garden.up[id] || 0);
   let c = MUT_BASE + nb * (0.005 + 0.0025 * lv('pgarden')) + 0.005 * lv('hive') + 0.004 * lv('dome');
@@ -279,7 +285,7 @@ export function colourChance(s, i) {
 
 // slot.gs is the Sunny patio speed when it was planted (older plantings have none, so 1).
 export function growMs(slot) {
-  const seed = SEEDS.find((x) => x.id === slot.seed);
+  const seed = plantInfo(slot.seed);
   return seed.hours * 3600 * 1000 * (slot.watered ? 0.75 : 1) * (slot.fertSpeed ? 0.5 : 1) * (slot.gs || 1) * (slot.rain ? 0.9 : 1);
 }
 export function growth(slot, now = Date.now()) {
@@ -348,6 +354,7 @@ const petals = (x, y, n, rx, ry, d, c, center) => `<g transform="translate(${x} 
 function recolour(svg, map) { return Object.entries(map).reduce((a, [f, t]) => a.split(f).join(t), svg); }
 function bloomSVG(seed) {
   if (seed.endsWith('-blue')) return bluify(bloomSVG(seed.slice(0, -5)));
+  if (cropOf(seed)) return cropPlantSVG(seed);
   const col = colourOf(seed);
   if (col) return recolour(bloomSVG(col.base), col.map) + '<path d="M49 18 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z M10 26 l.8 1.6 1.6 .8 -1.6 .8 -.8 1.6 -.8 -1.6 -1.6 -.8 1.6 -.8Z" fill="#ff9fd0"/>';
   switch (seed) {
