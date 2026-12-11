@@ -11,6 +11,7 @@ import { addHelp } from './gamehelp.js?v=202612111600';
 import { CAFE_MILESTONES } from './cafeprizes.js?v=202612111600';
 import { PROP_ICON } from './shopprops.js?v=202612111600';
 import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612111600';
+import { openToyCatch, catchPlaysLeft } from './toycatch.js?v=202612111600';
 import { openRoomDesigner, designCap } from './designer.js?v=202612111600';
 export const REWARDED_PLAYS = 3;
 
@@ -1309,7 +1310,7 @@ export function openCoffeeRush(onClose) {
 // ---------- the games menu ----------
 export function openGames(onClose) {
   const row = (key, title, what, art, best, bestLabel = 'Best') => {
-    const left = key === 'stack' ? stackPlaysLeft('books') : key === 'blocks' ? stackPlaysLeft('blocks') : playsLeftFor(key);
+    const left = key === 'stack' ? stackPlaysLeft('books') : key === 'blocks' ? catchPlaysLeft() : playsLeftFor(key);
     return `<button class="game-card" data-game="${key}"><span class="game-art">${art}</span>
       <span class="game-txt"><b>${title}</b><small>${what}</small><small>${bestLabel}: ${best || 0}</small></span>
       <span class="game-left ${left ? '' : 'none'}">${left ? `${left} daily ${left === 1 ? 'game' : 'games'} left` : 'Come back tomorrow'}</span></button>`;
@@ -1318,7 +1319,7 @@ export function openGames(onClose) {
   const m = openModal(`<h2>Games corner</h2><p class="hint">Every game gives hearts and coins. You get ${REWARDED_PLAYS} daily games of each (Cake Match gets ${capFor('match')}, and higher levels pay more).</p>
     <div class="game-list">
       ${row('stack', 'Book Stack', 'Drop books into a tidy pile.', `<svg viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="5" rx="1.5" fill="#9fd8c4" stroke="${OUT}" stroke-width="1.6"/><rect x="5" y="11" width="15" height="5" rx="1.5" fill="#ffd86b" stroke="${OUT}" stroke-width="1.6"/><rect x="4" y="6" width="14" height="5" rx="1.5" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.6" transform="rotate(-6 11 8)"/></svg>`, g.stackBest)}
-      ${G.state.toyShelf ? row('blocks', 'Block Tower', 'Stack toy blocks as high as you can.', `<svg viewBox="0 0 24 24"><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#7cc8f0" stroke="${OUT}" stroke-width="1.4"/><rect x="12" y="13" width="8" height="8" rx="1.5" fill="#ff8fa3" stroke="${OUT}" stroke-width="1.4"/><rect x="7.5" y="4" width="8" height="8" rx="1.5" fill="#ffd36e" stroke="${OUT}" stroke-width="1.4"/></svg>`, g.blockBest) : ''}
+      ${G.state.toyShelf ? row('blocks', 'Toy Catch', 'Slide the toy chest to catch falling toys.', `<svg viewBox="0 0 24 24"><circle cx="7" cy="5" r="3" fill="#ff8fa3" stroke="${OUT}" stroke-width="1.3"/><path d="M16 2.5 l1.3 2.6 2.8.3 -2.1 1.9.6 2.8 -2.6 -1.4 -2.6 1.4.6 -2.8 -2.1 -1.9 2.8 -.3Z" fill="#ffd84a" stroke="${OUT}" stroke-width="1.1" stroke-linejoin="round"/><path d="M3 13 H21 L19.5 21 H4.5Z" fill="#ffb3c7" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/><rect x="2" y="11" width="20" height="3" rx="1" fill="#ff8fb1" stroke="${OUT}" stroke-width="1.4"/></svg>`, g.catchBest) : ''}
       ${row('gift', 'Gift Wrap', 'Solve a riddle, then pack and wrap the perfect gift.', boxSVG(5, null, PAPERS[0], BOWS[0]), (g.wrap && g.wrap.level) || 1, 'Level')}
       ${row('match', 'Cake Match', 'Swap and match fruit cakes, level by level.', cakeSVG(CAKES[0]), g.matchLevel || 1, 'Level')}
       ${row('coffee', 'Coffee Rush', 'Run a little café, day by day.', cupSVG(['espresso', 'milk'], 'heart'), (g.cafe && g.cafe.day) || 1, 'Day')}
@@ -1331,7 +1332,7 @@ export function openGames(onClose) {
       closeModal();
       const k = b.dataset.game;
       if (k === 'stack') openBookStack(onClose);
-      else if (k === 'blocks') openBookStack(onClose, 'blocks');
+      else if (k === 'blocks') openToyCatch(onClose);
       else if (k === 'gift') openGiftWrap(onClose);
       else if (k === 'match') openCakeMatch(onClose);
       else if (k === 'design') openRoomDesigner(onClose);
