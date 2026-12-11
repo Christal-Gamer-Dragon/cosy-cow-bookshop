@@ -3,9 +3,9 @@
 // into the next room, lamps, beams, skylights, panelling, a fireplace and a staircase.
 // Furniture keeps its place: positions are measured in studio widths (0 to 100 is the studio), and a
 // bigger home just adds more room to the right.
-import { G, save, changed } from './game.js?v=202612111659';
-import { esc, money, ico, confetti, toast } from './ui.js?v=202612111659';
-import { play } from './audio.js?v=202612111659';
+import { G, save, changed } from './game.js?v=202612111707';
+import { esc, money, ico, confetti, toast } from './ui.js?v=202612111707';
+import { play } from './audio.js?v=202612111707';
 
 // w: how many studio widths wide. cost: coins. look: the built-in features drawn in the room.
 export const HOMES = [

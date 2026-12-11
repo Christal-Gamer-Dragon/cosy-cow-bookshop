@@ -1,10 +1,10 @@
 // Town projects: big coin goals that fix up the street, one at a time. Each one appears on the
 // town map for good and brings a perk. They unlock once 5 bookshop shelves are open and a flower
 // has been sold, and they are kept through Book Fairs.
-import { G, save, changed, E } from './game.js?v=202612111659';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111659';
-import { play } from './audio.js?v=202612111659';
-import { openTea } from './teahouse.js?v=202612111659';
+import { G, save, changed, E } from './game.js?v=202612111707';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111707';
+import { play } from './audio.js?v=202612111707';
+import { openTea } from './teahouse.js?v=202612111707';
 
 export const PROJECTS = [
   { id: 'fountain', name: 'Fountain square', icon: '⛲', bg: '#d6ecff', cost: 50000, stages: ['Scaffolding', 'Stonework', 'Water on'],
@@ -17,6 +17,17 @@ export const PROJECTS = [
     perk: 'Flowers and pets sell for 10% more, and the park toy basket fills 25% faster.' },
   { id: 'clock', name: 'Clock tower', icon: '🕰️', bg: '#ece4fb', cost: 500000, stages: ['Scaffolding', 'Brickwork', 'The bells ring'],
     perk: 'The town\'s crown jewel: the Milk Churn holds 4 more hours and fills a little faster.' },
+  // The grand buildings: big goals for a busy town, worth millions each. They sit on Grand Avenue, at the bottom of the map.
+  { id: 'theatre', name: 'Grand theatre', icon: '🎭', bg: '#ffe0e6', cost: 1000000, grand: true, stages: ['Foundations', 'Velvet seats', 'Opening night'],
+    perk: 'Every shop sells for 5% more.' },
+  { id: 'bookwing', name: 'Bookshop wing', icon: '📖', bg: '#ffe3ec', cost: 2500000, grand: true, stages: ['Knock through', 'New shelves', 'Ribbon cutting'],
+    perk: 'Your bookshop grows a new wing: books sell for 10% more, and 2 more cows can shop at once.' },
+  { id: 'glasshouse', name: 'Botanical glasshouse', icon: '🌿', bg: '#dff3e4', cost: 5000000, grand: true, stages: ['Iron frame', 'Glass panes', 'First blooms'],
+    perk: 'Flowers and produce sell for 15% more, and new plantings grow 10% faster.' },
+  { id: 'wheel', name: 'Big wheel', icon: '🎡', bg: '#fff3d6', cost: 7500000, grand: true, stages: ['Footings', 'The great wheel', 'First ride'],
+    perk: 'Every shop sells for 5% more, and the Milk Churn earns 15% more while you are away.' },
+  { id: 'hall', name: 'Grand hall', icon: '🏛️', bg: '#fff1c4', cost: 10000000, grand: true, stages: ['Marble steps', 'Golden dome', 'The grand gala'],
+    perk: 'The crown of the town, with a golden cow on the steps: every shop sells for 10% more.' },
 ];
 export const UNLOCK_SHELVES = 5;
 const town = (s = G.state) => { if (!s.town || typeof s.town !== 'object') s.town = { active: 'fountain', paid: {}, built: {} }; s.town.paid = s.town.paid || {}; s.town.built = s.town.built || {}; return s.town; };
@@ -51,11 +62,12 @@ function contribute(amount) {
 
 export function openProjects() {
   const s = G.state; const t = town(s); const act = activeProject(s); const open = projectsOpen(s);
-  const rows = PROJECTS.map((p) => {
+  const rows = PROJECTS.map((p, n) => {
     const done = !!t.built[p.id]; const cur = act === p; const f = progress(p, s); const st = stageOf(p, s);
     const left = p.cost - (t.paid[p.id] || 0);
     const step = Math.max(1000, Math.round(p.cost / 10 / 100) * 100);
-    return `<div class="proj ${done ? 'done' : cur && open ? 'cur' : 'lock'}"><span class="proj-ico" style="background:${p.bg}">${p.icon}</span><div class="grow">
+    const head = p.grand && !(PROJECTS[n - 1] || {}).grand ? '<div class="swatch-head proj-grand-head">✨ Grand Avenue</div>' : '';
+    return `${head}<div class="proj ${done ? 'done' : cur && open ? 'cur' : 'lock'}"><span class="proj-ico" style="background:${p.bg}">${p.icon}</span><div class="grow">
       <b>${esc(p.name)}</b><div class="sub">${esc(p.perk)}</div>
       <i class="proj-bar"><span style="width:${Math.round(f * 100)}%"></span></i>
       <div class="proj-stages">${p.stages.map((x, i) => `<span class="${st > i ? 'on' : ''}">${esc(x)}</span>`).join('')}</div>
@@ -67,7 +79,7 @@ export function openProjects() {
   const m = openModal(`<h2>🏗️ Town projects</h2>
     <p class="small" style="text-align:center">Put spare coins into fixing up the street. Each project appears on the town map for good, and stays through Book Fairs.</p>
     ${open ? '' : `<p class="hint" style="text-align:center">🔒 Projects open once your bookshop has ${UNLOCK_SHELVES} shelves (${E.unlockedShelves(s).length} now) and you have sold a flower in the Flower Shop${(s.fshop.sold || 0) >= 1 ? ' ✓' : ''}.</p>`}
-    ${rows}<p class="hint" style="text-align:center">One project at a time. The next one starts when the last is finished.</p>
+    ${rows}<p class="hint" style="text-align:center">One project at a time. The next one starts when the last is finished. The grand buildings go up on Grand Avenue, at the bottom of the town map.</p>
     <div class="btns"><button class="pill" id="projClose">Close</button></div>`);
   m.querySelector('#projClose').onclick = closeModal;
   m.querySelectorAll('[data-give]').forEach((b) => { b.onclick = () => contribute(b.dataset.give === 'all' ? G.state.money : +b.dataset.give); });

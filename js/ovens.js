@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111659';
-import { COWS } from './data.js?v=202612111659';
-import { cowSVG } from './art.js?v=202612111659';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111659';
-import { play } from './audio.js?v=202612111659';
-import { friendPat, isRegular } from './friends.js?v=202612111659';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612111659';
-import { marketOpen, inSeason } from './market.js?v=202612111659';
-import { BAKER, openBakery } from './bakery.js?v=202612111659';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111707';
+import { COWS } from './data.js?v=202612111707';
+import { cowSVG } from './art.js?v=202612111707';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111707';
+import { play } from './audio.js?v=202612111707';
+import { friendPat, isRegular } from './friends.js?v=202612111707';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612111707';
+import { marketOpen, inSeason } from './market.js?v=202612111707';
+import { BAKER, openBakery } from './bakery.js?v=202612111707';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -87,7 +87,7 @@ export const ovenCount = (s = G.state) => 2 + lvl(s, 'ovens');
 export const buyRate = (s = G.state) => buyRateAt(lvl(s, 'cart'));
 export const bakeMs = (s, r) => r.mins * 60000 * (1 - 0.15 * lvl(s, 'rise'));
 // Prices grow with the bookshop, like every other shop in town.
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 export const baseValue = (r) => Object.entries(r.needs).reduce((a, [id, n]) => a + cropOf(id).value * n, 0) * PASTRY_MULT / r.makes;
 export function pastryPrice(s, id) {
   const r = recipeOf(id); if (!r) return 0;

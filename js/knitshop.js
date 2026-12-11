@@ -2,13 +2,13 @@
 // Purl and her knitting circle knit all day (even while you are away), and the coins from what they
 // sell collect in the yarn basket until you tap it. Cows also pin custom orders on the board: knit
 // each one stripe by stripe in the colours they asked for, for coins, a heart and friendship.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111659';
-import { COWS } from './data.js?v=202612111659';
-import { cowSVG } from './art.js?v=202612111659';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111659';
-import { play } from './audio.js?v=202612111659';
-import { teaOpen } from './teahouse.js?v=202612111659';
-import { friendPat, isRegular } from './friends.js?v=202612111659';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111707';
+import { COWS } from './data.js?v=202612111707';
+import { cowSVG } from './art.js?v=202612111707';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111707';
+import { play } from './audio.js?v=202612111707';
+import { teaOpen } from './teahouse.js?v=202612111707';
+import { friendPat, isRegular } from './friends.js?v=202612111707';
 
 export const KNIT_OPEN_COST = 80000;
 export const PURL = { id: 'purl', name: 'Purl', base: '#fffaf6', spot: '#c6a8f0', snout: '#ffd0dc', acc: '' };
@@ -79,7 +79,7 @@ const orderMinsAt = (l) => 20 - 4 * l;
 export const knitUnlocked = (s = G.state) => teaOpen(s);
 export const knitOpen = (s = G.state) => !!(s.yarn && s.yarn.open);
 // Prices grow with the bookshop, like the tea house, so the Nook stays worth running.
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 export const knitFast = (s) => !!(s.buffs && s.buffs.knitFast > Date.now());
 export const piecesPerHour = (s = G.state) => perHourAt(lvl(s, 'circle')) * (knitFast(s) ? 2 : 1);
 export const piecePrice = (s = G.state) => 30 * shopScale(s) * (1 + 0.2 * lvl(s, 'wool')) * E.townSales(s, 'yarn');
