@@ -1,23 +1,23 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612111516';
-import { $, money, openModal, closeModal } from './ui.js?v=202612111516';
-import { play } from './audio.js?v=202612111516';
-import { readyBlooms } from './patio.js?v=202612111516';
-import { tillCap } from './flowershop.js?v=202612111516';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111516';
-import { basketHearts } from './park.js?v=202612111516';
-import { myPets, feedsLeft } from './petlife.js?v=202612111516';
-import { totalPlaysLeft } from './minigames.js?v=202612111516';
-import { dayKey } from './game.js?v=202612111516';
-import { showcase, showcaseNew } from './store.js?v=202612111516';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111516';
-import { canClaim } from './calendar.js?v=202612111516';
-import { bakesLeft } from './bakery.js?v=202612111516';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111516';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111516';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111516';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111516';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111516';
+import { G, E } from './game.js?v=202612111528';
+import { $, money, openModal, closeModal } from './ui.js?v=202612111528';
+import { play } from './audio.js?v=202612111528';
+import { readyBlooms } from './patio.js?v=202612111528';
+import { tillCap } from './flowershop.js?v=202612111528';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111528';
+import { basketHearts } from './park.js?v=202612111528';
+import { myPets, feedsLeft } from './petlife.js?v=202612111528';
+import { totalPlaysLeft } from './minigames.js?v=202612111528';
+import { dayKey } from './game.js?v=202612111528';
+import { showcase, showcaseNew } from './store.js?v=202612111528';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111528';
+import { canClaim } from './calendar.js?v=202612111528';
+import { bakesLeft } from './bakery.js?v=202612111528';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111528';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111528';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111528';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111528';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111528';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
