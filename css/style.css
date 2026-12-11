@@ -2430,3 +2430,32 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .tc-pop.star { color: #e8a800; }
 .tc-pop.bad { color: #8a7a74; font-size: 16px; }
 .tc-pop.big { font-size: 28px; color: #ff5c8a; }
+
+/* ---------- The bigger garden: two raised beds of eight, a stepping-stone path, a flowery hedge and bunting ---------- */
+.patio { height: min(64vh, 560px); min-height: 380px; }
+.patio-sky { inset: 0 0 72% 0; }
+.patio-sky::after { top: 10%; width: 38px; height: 38px; }
+.patio-fence { top: 9%; height: 17%; }
+.patio-frost { top: 8%; }
+.patio-grass { inset: 25% 0 0 0; }
+.patio-scene { position: absolute; inset: 0; pointer-events: none; }
+.patio-bunting { position: absolute; left: 0; right: 0; top: 5%; height: 7%; }
+.patio-bunting svg { width: 100%; height: 100%; display: block; }
+.patio-hedge { position: absolute; left: -2%; right: -2%; top: 19.5%; height: 7%;
+  background: radial-gradient(circle at 30% 45%, #ffc2d6 0 2.5px, transparent 3px) 0 0 / 30px 100%, radial-gradient(circle at 75% 30%, #fff 0 2px, transparent 2.5px) 10px 0 / 46px 100%,
+    radial-gradient(circle at 50% 100%, #8fd16f 0 56%, #5e9e4f 57% 61%, transparent 62%) 0 0 / 30px 100% repeat-x; }
+.patio-bed { position: absolute; left: 3%; right: 3%; border: 3px solid var(--line); border-radius: 12px 12px 6px 6px;
+  background: radial-gradient(rgba(255, 236, 214, .18) 1.5px, transparent 2px) 0 0 / 13px 13px, linear-gradient(#9b6a48, #86583a); }
+.patio-bed::after { content: ''; position: absolute; left: -3px; right: -3px; bottom: -3px; height: 12px; border: 3px solid var(--line); border-radius: 0 0 6px 6px;
+  background: repeating-linear-gradient(90deg, #d9a06c 0 44px, #b97f4f 44px 46px); }
+.patio-bed.bed-back { top: 33%; height: 33%; }
+.patio-bed.bed-front { top: 72.5%; bottom: -14px; }
+.patio-bed.bed-front::after { display: none; }
+.patio-path { position: absolute; left: 0; right: 0; top: 66.5%; height: 6%;
+  background: radial-gradient(15px 6px at 50% 50%, #f6f0e6 0 90%, #b6a387 92% 100%, transparent 101%) 8px 0 / 50px 100% repeat-x, radial-gradient(rgba(107, 74, 63, .18) 1px, transparent 1.6px) 0 0 / 7px 7px, #e3cfa6; }
+.patio.sea-winter .patio-bed { box-shadow: inset 0 5px 0 rgba(255, 255, 255, .9); }
+.patio.sea-winter .patio-hedge { background: radial-gradient(circle at 50% 30%, #fff 0 4px, transparent 4.5px) 0 0 / 30px 100% repeat-x, radial-gradient(circle at 50% 100%, #9cc98c 0 56%, #5e9e4f 57% 61%, transparent 62%) 0 0 / 30px 100% repeat-x; }
+.patio.sea-fall .patio-hedge { background: radial-gradient(circle at 30% 45%, #f6a64e 0 2.5px, transparent 3px) 0 0 / 30px 100%, radial-gradient(circle at 50% 100%, #b7c96a 0 56%, #7d8f43 57% 61%, transparent 62%) 0 0 / 30px 100% repeat-x; }
+.patio.gh-view .patio-scene { display: none; }
+.patio:not(.gh-view) .pslot { width: calc(15.5% * var(--sc, 1)); max-width: calc(70px * var(--sc, 1)); }
+.patio:not(.gh-view) .pslot.locked { opacity: .45; }

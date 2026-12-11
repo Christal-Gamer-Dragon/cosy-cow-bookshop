@@ -1,9 +1,9 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612111640';
+import { heart } from './cowstyles.js?v=202612111644';
 
-import { bluify } from './midnight.js?v=202612111640';
-import { cropOf, cropPlantSVG } from './crops.js?v=202612111640';
+import { bluify } from './midnight.js?v=202612111644';
+import { cropOf, cropPlantSVG } from './crops.js?v=202612111644';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -116,13 +116,20 @@ export function unlockText(s, seed) {
   return u.text;
 }
 
-// Eight pot spots. The first four are free; the rest open for money (the "More plots" upgrade).
-export const SLOT_COSTS = [0, 0, 0, 0, 1500, 2250, 3400, 5100];
+// Sixteen pot spots in four rows of four. The first four are free; the rest open in order for money
+// (the "More plots" upgrade). SLOT_COSTS is by spot number, not slot index.
+export const SLOT_COSTS = [0, 0, 0, 0, 1500, 2250, 3400, 5100, 8000, 12000, 18000, 27000, 40000, 60000, 90000, 135000];
 // The Glass greenhouse adds 4 more pot spots inside it (slots 8 to 11).
 export const GH_FIRST = 8;
 export const GH_POTS = 4;
-export const slotOpen = (s, i) => (i < GH_FIRST ? i < s.patio.unlocked : i < GH_FIRST + GH_POTS && gardenLvl(s, 'glass') >= 1);
-export function ensureGhSlots(s) { if (gardenLvl(s, 'glass') >= 1) while (s.patio.slots.length < GH_FIRST + GH_POTS) s.patio.slots.push(null); }
+export const isGh = (i) => i >= GH_FIRST && i < GH_FIRST + GH_POTS;
+// Spots 1 to 8 are the old slots 0 to 7, so older saves keep their pots where they were.
+// Spots 9 to 16 come after the greenhouse, as slots 12 to 19.
+export const PATIO_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19];
+export const spotOf = (i) => PATIO_SLOTS.indexOf(i);
+export const slotOpen = (s, i) => (isGh(i) ? gardenLvl(s, 'glass') >= 1 : spotOf(i) >= 0 && spotOf(i) < s.patio.unlocked);
+// Every save gets room for all 20 slots (16 patio + 4 greenhouse); empty ones are null.
+export function ensureGhSlots(s) { while (s.patio.slots.length < 20) s.patio.slots.push(null); }
 export const BLOOM_REWARD = { hearts: 2, points: 5 };
 
 // Garden upgrades bought with money. cost(l) is the price of going from level l to l+1.
@@ -263,11 +270,12 @@ export function mutationChance(s, i) {
 // Rare colours: a flower with its partner flower next door may come out a rare colour when it finishes.
 export const COLOUR_BASE = 0.15;
 export const COLOUR_CAP = 0.4;
-// Patio pots 0-7 sit in two rows of four. Greenhouse pots 8-11 sit in one row of their own.
+// Patio spots sit in four rows of four (spot k is row k/4, column k%4). Greenhouse pots 8-11 sit in one row of their own.
 function neighbours(slots, i) {
-  if (i >= GH_FIRST) return [i - 1, i + 1].filter((k) => k >= GH_FIRST && k < GH_FIRST + GH_POTS).map((k) => slots[k]);
-  const col = i % 4; const row = Math.floor(i / 4);
-  return [[col - 1, row], [col + 1, row], [col, row - 1], [col, row + 1]].filter(([c, r]) => c >= 0 && c < 4 && r >= 0 && r < 2).map(([c, r]) => slots[r * 4 + c]);
+  if (isGh(i)) return [i - 1, i + 1].filter((k) => isGh(k)).map((k) => slots[k]);
+  const k = spotOf(i); if (k < 0) return [];
+  const col = k % 4; const row = Math.floor(k / 4);
+  return [[col - 1, row], [col + 1, row], [col, row - 1], [col, row + 1]].filter(([c, r]) => c >= 0 && c < 4 && r >= 0 && r < 4).map(([c, r]) => slots[PATIO_SLOTS[r * 4 + c]]);
 }
 export function colourChance(s, i) {
   const slot = s.patio.slots[i];
