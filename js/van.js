@@ -4,11 +4,11 @@
 // Longer routes sometimes bring back a Rare or Legendary cow. Ultra Rare cows only come on their own.
 // Balance: a route pays about 20% of an hour of bookshop takings for each hour it is out (up to about
 // 32% with the bigger shelves), plus the riders' book sales, so it is a small extra like the other shops.
-import { G, save, changed, earn, E } from './game.js?v=202612111638';
-import { COWS, RARE_COWS } from './data.js?v=202612111638';
-import { cowSVG } from './art.js?v=202612111638';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111638';
-import { play } from './audio.js?v=202612111638';
+import { G, save, changed, earn, E } from './game.js?v=202612111640';
+import { COWS, RARE_COWS } from './data.js?v=202612111640';
+import { cowSVG } from './art.js?v=202612111640';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111640';
+import { play } from './audio.js?v=202612111640';
 
 export const VAN_COST = 40000;
 export const VAN_SHELVES = 5;
