@@ -1,35 +1,35 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612111730';
-import { loadBest, askPersist } from './save.js?v=202612111730';
-import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612111730';
-import { ICONS, setCowStyle } from './art.js?v=202612111730';
-import { sound } from './audio.js?v=202612111730';
-import { music } from './music.js?v=202612111730';
-import { openCalendar, canClaim } from './calendar.js?v=202612111730';
-import { checkStickers } from './stickers.js?v=202612111730';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612111730';
-import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612111730';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612111730';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612111730';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612111730';
-import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612111730';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612111730';
-import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612111730';
-import { welcomeBack } from './letter.js?v=202612111730';
-import { renderLinks } from './links.js?v=202612111730';
-import { openMap, renderMapDot } from './townmap.js?v=202612111730';
-import { renderFest, openStall } from './festivals.js?v=202612111730';
-import { openBakeryFromMap } from './bakery.js?v=202612111730';
-import { openOvens, tickOvens } from './ovens.js?v=202612111730';
-import { openClub } from './bookclub.js?v=202612111730';
-import { openCowBook } from './cowbook.js?v=202612111730';
-import { openVan } from './van.js?v=202612111730';
-import { openStore } from './store.js?v=202612111730';
-import { openProjects } from './town.js?v=202612111730';
-import { openTeaHouse, tickTea } from './teahouse.js?v=202612111730';
-import { openKnitShop, tickKnit } from './knitshop.js?v=202612111730';
-import { openMarket, tickMarket } from './market.js?v=202612111730';
-import { openToyStore, tickToys } from './toystore.js?v=202612111730';
+import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612112008';
+import { loadBest, askPersist } from './save.js?v=202612112008';
+import { $, fillIcons, money, starsHTML, modalOpen, toast } from './ui.js?v=202612112008';
+import { ICONS, setCowStyle } from './art.js?v=202612112008';
+import { sound } from './audio.js?v=202612112008';
+import { music } from './music.js?v=202612112008';
+import { openCalendar, canClaim } from './calendar.js?v=202612112008';
+import { checkStickers } from './stickers.js?v=202612112008';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612112008';
+import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612112008';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612112008';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612112008';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612112008';
+import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612112008';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612112008';
+import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612112008';
+import { welcomeBack } from './letter.js?v=202612112008';
+import { renderLinks } from './links.js?v=202612112008';
+import { openMap, renderMapDot } from './townmap.js?v=202612112008';
+import { renderFest, openStall } from './festivals.js?v=202612112008';
+import { openBakeryFromMap } from './bakery.js?v=202612112008';
+import { openOvens, tickOvens } from './ovens.js?v=202612112008';
+import { openClub } from './bookclub.js?v=202612112008';
+import { openCowBook } from './cowbook.js?v=202612112008';
+import { openVan } from './van.js?v=202612112008';
+import { openStore } from './store.js?v=202612112008';
+import { openProjects } from './town.js?v=202612112008';
+import { openTeaHouse, tickTea } from './teahouse.js?v=202612112008';
+import { openKnitShop, tickKnit } from './knitshop.js?v=202612112008';
+import { openMarket, tickMarket } from './market.js?v=202612112008';
+import { openToyStore, tickToys } from './toystore.js?v=202612112008';
 
 let view = 'shop';
 let last = performance.now();
@@ -171,6 +171,8 @@ async function boot() {
   if (!fresh) { tickTea(); tickKnit(); tickMarket(); tickToys(); tickOvens(); }
   // Everything that happened goes in one welcome-back letter. Short breaks just get the old toasts.
   const letterDue = !fresh && awaySecs > 5 * 60;
+  // Home prices came down: anyone who had already moved gets the difference back (state.js).
+  if (state.apartment.refunded) { const r = state.apartment.refunded; delete state.apartment.refunded; setTimeout(() => toast(`🏡 Homes cost less now, so you got back <b>${money(r)}</b> for the moves you already made.`, 5200), 2500); }
   const awayToasts = () => {
     if (fsAway.n) setTimeout(() => toast(`While you were away, your Flower Shop made <b>${fsAway.n}</b> sale${fsAway.n === 1 ? '' : 's'} for <b>${money(fsAway.money)}</b>!${state.fshop.till >= 0.5 ? ' Tap the register to collect.' : ''}`, 4200), 1500);
     if (psAway.length) setTimeout(() => toast(awayMessage(psAway), 4600), fsAway.n ? 6000 : 1500);

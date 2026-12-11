@@ -3,19 +3,20 @@
 // homeart.js: nooks, shelves, window seats, a sleeping platform, fireplaces, stairs and a conservatory.
 // Furniture keeps its place: positions are measured in studio widths (0 to 100 is the studio), and a
 // bigger home just adds more room to the right.
-import { G, save, changed } from './game.js?v=202612111730';
-import { esc, money, ico, confetti, toast } from './ui.js?v=202612111730';
-import { play } from './audio.js?v=202612111730';
-import { homeArtSVG } from './homeart.js?v=202612111730';
+import { G, save, changed } from './game.js?v=202612112008';
+import { esc, money, ico, confetti, toast } from './ui.js?v=202612112008';
+import { play } from './audio.js?v=202612112008';
+import { homeArtSVG } from './homeart.js?v=202612112008';
 
-// w: how many studio widths wide. cost: coins.
+// w: how many studio widths wide. cost: coins (about a quarter of the first prices, so the manor is
+// weeks of everyday play, not months).
 export const HOMES = [
   { id: 'studio', name: 'Studio', icon: '🛏️', w: 1, cost: 0, blurb: 'The little room over the bookshop where it all started.' },
-  { id: 'flat', name: 'Cosy flat', icon: '🪴', w: 1.5, cost: 1500000, blurb: 'A reading nook under a sloping ceiling: built-in bookshelves, fairy lights and a window seat over the rooftops.' },
-  { id: 'loft', name: 'Garden loft', icon: '🌤️', w: 2, cost: 4000000, blurb: 'An attic with a sleeping platform up a ladder, a cosy den underneath and tall glass doors onto the garden.' },
-  { id: 'townhouse', name: 'Townhouse', icon: '🏡', w: 2.5, cost: 10000000, blurb: 'A library wall with a rolling ladder, a bay window seat over the street, a raised dining nook and stairs up.' },
-  { id: 'cottage', name: 'Country cottage', icon: '🌾', w: 3, cost: 20000000, blurb: 'A farmhouse kitchen with a range and a dresser, a stable door, a big inglenook fireplace and a glass conservatory.' },
-  { id: 'manor', name: 'Farmhouse manor', icon: '🏰', w: 4, cost: 40000000, blurb: 'A grand hall with a sweeping staircase up to a gallery, a two-storey library and an orangery of orange trees.' },
+  { id: 'flat', name: 'Cosy flat', icon: '🪴', w: 1.5, cost: 400000, blurb: 'A reading nook under a sloping ceiling: built-in bookshelves, fairy lights and a window seat over the rooftops.' },
+  { id: 'loft', name: 'Garden loft', icon: '🌤️', w: 2, cost: 1000000, blurb: 'An attic with a sleeping platform up a ladder, a cosy den underneath and tall glass doors onto the garden.' },
+  { id: 'townhouse', name: 'Townhouse', icon: '🏡', w: 2.5, cost: 2500000, blurb: 'A library wall with a rolling ladder, a bay window seat over the street, a raised dining nook and stairs up.' },
+  { id: 'cottage', name: 'Country cottage', icon: '🌾', w: 3, cost: 5000000, blurb: 'A farmhouse kitchen with a range and a dresser, a stable door, a big inglenook fireplace and a glass conservatory.' },
+  { id: 'manor', name: 'Farmhouse manor', icon: '🏰', w: 4, cost: 10000000, blurb: 'A grand hall with a sweeping staircase up to a gallery, a two-storey library and an orangery of orange trees.' },
 ];
 export const homeOf = (s = G.state) => HOMES.find((h) => h.id === (s.apartment && s.apartment.home)) || HOMES[0];
 export const homeIndex = (s = G.state) => HOMES.indexOf(homeOf(s));
