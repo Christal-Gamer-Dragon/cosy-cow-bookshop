@@ -76,7 +76,7 @@ export function newState(now = Date.now()) {
       ],
       nextUid: 4,
       // Which home you live in (homes.js): the studio, then bigger and bigger places.
-      home: 'studio', homes: {},
+      home: 'studio', homes: {}, homeRefund: 1,
       wallpaper: 'cream',
       floor: 'honey',
       ownedWalls: ['cream', 'blush', 'mint', 'butter', 'lavender', 'sky'],
@@ -176,11 +176,22 @@ export function migrate(s) {
     s.version = v;
   }
   upgradesV2(s);
+  homePriceRefund(s); // before defaults fill in the flag
   fillDefaults(s, newState(s.createdAt || Date.now()));
   if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
   // The bigger garden: room for 16 patio spots and 4 greenhouse pots. Empty spots are null.
   if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 20; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
   return s;
+}
+
+// Home prices came down to about a quarter (homes.js). Anyone who moved before that gets the
+// difference back, once. apartment.refunded is shown as a toast on the next start.
+const HOME_DROP = { flat: 1500000 - 400000, loft: 4000000 - 1000000, townhouse: 10000000 - 2500000, cottage: 20000000 - 5000000, manor: 40000000 - 10000000 };
+function homePriceRefund(s) {
+  const a = s.apartment; if (!a || a.homeRefund) return;
+  a.homeRefund = 1;
+  const back = Object.keys(a.homes || {}).reduce((t, id) => t + (HOME_DROP[id] || 0), 0);
+  if (back > 0) { s.money += back; a.refunded = back; }
 }
 
 // The upgrades overhaul: fewer, bigger levels, and the Hot Cocoa Bar became the Cosy Fireplace.

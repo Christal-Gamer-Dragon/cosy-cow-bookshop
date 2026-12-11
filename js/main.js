@@ -173,6 +173,8 @@ async function boot() {
   if (!fresh) { tickTea(); tickKnit(); tickMarket(); tickToys(); tickOvens(); }
   // Everything that happened goes in one welcome-back letter. Short breaks just get the old toasts.
   const letterDue = !fresh && awaySecs > 5 * 60;
+  // Home prices came down: anyone who had already moved gets the difference back (state.js).
+  if (state.apartment.refunded) { const r = state.apartment.refunded; delete state.apartment.refunded; setTimeout(() => toast(`🏡 Homes cost less now, so you got back <b>${money(r)}</b> for the moves you already made.`, 5200), 2500); }
   const awayToasts = () => {
     if (fsAway.n) setTimeout(() => toast(`While you were away, your Flower Shop made <b>${fsAway.n}</b> sale${fsAway.n === 1 ? '' : 's'} for <b>${money(fsAway.money)}</b>!${state.fshop.till >= 0.5 ? ' Tap the register to collect.' : ''}`, 4200), 1500);
     if (psAway.length) setTimeout(() => toast(awayMessage(psAway), 4600), fsAway.n ? 6000 : 1500);
