@@ -1,11 +1,11 @@
 // The Hay Loft Home Store: 40 store-only pieces in 8 collections. One whole collection is on display
 // each day, so every collection comes round once every 8 days. Pieces cost coins and go to Storage.
-import { G, save, changed, dayKey } from './game.js?v=202612111658';
-import { FURNITURE, SETS } from './data.js?v=202612111658';
-import { F2 } from './furniture2.js?v=202612111658';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111658';
-import { play } from './audio.js?v=202612111658';
-import { STORE_SETS } from './storeart.js?v=202612111658';
+import { G, save, changed, dayKey } from './game.js?v=202612111659';
+import { FURNITURE, SETS } from './data.js?v=202612111659';
+import { F2 } from './furniture2.js?v=202612111659';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111659';
+import { play } from './audio.js?v=202612111659';
+import { STORE_SETS } from './storeart.js?v=202612111659';
 
 // Register every piece as furniture. Each collection is a set (secret until you buy from it),
 // so placing a whole collection upstairs gives the usual set bonus.
