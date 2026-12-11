@@ -1,11 +1,11 @@
 // Town projects: big coin goals that fix up the street, one at a time. Each one appears on the
 // town map for good and brings a perk. They unlock once 5 bookshop shelves are open and a flower
 // has been sold, and they are kept through Book Fairs.
-import { G, save, changed, E } from './game.js?v=202612112008';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112008';
-import { play } from './audio.js?v=202612112008';
-import { openTea } from './teahouse.js?v=202612112008';
-import { openLookPicker } from './townmap.js?v=202612112008';
+import { G, save, changed, E } from './game.js?v=202612112048';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112048';
+import { play } from './audio.js?v=202612112048';
+import { openTea } from './teahouse.js?v=202612112048';
+import { openLookPicker } from './townmap.js?v=202612112048';
 
 export const PROJECTS = [
   { id: 'fountain', name: 'Fountain square', icon: '⛲', bg: '#d6ecff', cost: 50000, stages: ['Scaffolding', 'Stonework', 'Water on'],
