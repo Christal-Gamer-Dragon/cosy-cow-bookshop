@@ -53,7 +53,7 @@ export function newState(now = Date.now()) {
     // The mini toy store on the Toy Shelf: Tinker's cubbies, the toy box, the piggy bank and cows' wishes.
     toys: { started: 0, t: 0, makeAcc: 0, buyAcc: 0, rr: 0, jar: 0, up: {}, cubbies: [], box: {}, wishes: [], wishAt: 0, sold: 0, made: 0, granted: 0, earned: 0, day: { key: '', n: 0, hearts: 0 } },
     stickers: {},
-    patio: { slots: [null, null, null, null, null, null, null, null], unlocked: 4 },
+    patio: { slots: Array(20).fill(null), unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },
     fshop: { slots: [], up: {}, sold: 0, earned: 0, served: 0, favs: 0, met: {}, acc: 0, wall: 'petal', floor: 'oak', walls: ['petal'], floors: ['oak'], theme: 'classic', themes: ['classic'], till: 0, collects: 0, bqInv: [], bqMade: 0, reqs: 0, friendGot: {}, orders: [], orderAt: 0, ordersDone: 0, bqw: { week: '', done: false }, weeklies: 0, swap: { day: '', offers: [] }, swaps: 0, clue: { right: 0, wrong: 0, streak: 0, best: 0, points: 0, got: [] } },
     // The Pet Shop, two doors down: unlocks after 5 flowers are sold (fshop.sold), then opens for free.
@@ -174,6 +174,8 @@ export function migrate(s) {
   upgradesV2(s);
   fillDefaults(s, newState(s.createdAt || Date.now()));
   if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
+  // The bigger garden: room for 16 patio spots and 4 greenhouse pots. Empty spots are null.
+  if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 20; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
   return s;
 }
 

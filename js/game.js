@@ -1,14 +1,14 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612111640';
-import * as E from './economy.js?v=202612111640';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612111640';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612111640';
-import { saveNow, safetyBackup } from './save.js?v=202612111640';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612111640';
-import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612111640';
-import { toast, confetti, money } from './ui.js?v=202612111640';
-import { play } from './audio.js?v=202612111640';
-import { floralOpen } from './floral.js?v=202612111640';
+import { giveTokens } from './festcal.js?v=202612111644';
+import * as E from './economy.js?v=202612111644';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612111644';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612111644';
+import { saveNow, safetyBackup } from './save.js?v=202612111644';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh } from './garden.js?v=202612111644';
+import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612111644';
+import { toast, confetti, money } from './ui.js?v=202612111644';
+import { play } from './audio.js?v=202612111644';
+import { floralOpen } from './floral.js?v=202612111644';
 
 export const G = {
   state: null,
@@ -377,9 +377,10 @@ function spend(amount) {
   return true;
 }
 
-export function unlockSlot(i) {
+// k is the spot number (0 to 15), and only the next spot in order can open.
+export function unlockSlot(k) {
   const p = G.state.patio;
-  if (i !== p.unlocked || !spend(SLOT_COSTS[i])) return false;
+  if (k !== p.unlocked || k >= SLOT_COSTS.length || !spend(SLOT_COSTS[k])) return false;
   p.unlocked += 1;
   play('yay');
   save(); changed('patio');
@@ -388,7 +389,7 @@ export function unlockSlot(i) {
 
 export function swapSlots(i, j) {
   const s = G.state; const sl = s.patio.slots;
-  if (i === j || (i >= GH_FIRST) !== (j >= GH_FIRST) || !slotOpen(s, i) || !slotOpen(s, j) || !sl[i] || !sl[i].pot) return false;
+  if (i === j || isGh(i) !== isGh(j) || !slotOpen(s, i) || !slotOpen(s, j) || !sl[i] || !sl[i].pot) return false;
   [sl[i], sl[j]] = [sl[j], sl[i]]; play('pat'); save(); changed('patio'); return true;
 }
 export function repot(i, potId) {
