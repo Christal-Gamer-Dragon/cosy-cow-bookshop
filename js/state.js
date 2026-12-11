@@ -44,6 +44,8 @@ export function newState(now = Date.now()) {
     ovens: { open: false, openedAt: 0, t: 0, acc: 0, rr: 0, tin: 0, up: {}, slots: [], case: {}, baked: {}, orders: [], orderAt: 0, last: '', trays: 0, sold: 0, done: 0, earned: 0, day: { key: '', n: 0 } },
     // The Cow book: stamps ('cow:stamp' -> time), milestones reached, and whether it is all filled in.
     cowbook: { stamps: {}, miles: {}, done: false },
+    // The little library van: Dot's trip out (route, start, end, coins, riders), cows walking to the shop, upgrades.
+    van: { open: false, openedAt: 0, trip: null, trips: 0, earned: 0, riders: [], up: {} },
     // Seasons: the season card you last saw (seasons.js).
     seasons: { seen: '', gifts: 0 },
     // Book club nights: started once a few regulars know the shop. rare holds the rare editions found.
