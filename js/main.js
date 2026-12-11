@@ -8,7 +8,7 @@ import { music } from './music.js?v=202612111730';
 import { openCalendar, canClaim } from './calendar.js?v=202612111730';
 import { checkStickers } from './stickers.js?v=202612111730';
 import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612111730';
-import { renderRoom, renderAptPanel, bindApartment } from './apartment.js?v=202612111730';
+import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612111730';
 import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612111730';
 import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612111730';
 import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612111730';
@@ -268,7 +268,7 @@ async function boot() {
   else if (letterDue) showLetter();
   else { awayToasts(); if (!state.settings.cloudCode && !state.settings.cloudPrompted && state.totals.cows > 20) cloudPrompt(); }
   // Stickers are checked every few seconds, but not while the first-time guide is open.
-  setInterval(() => { if (state.settings.tourDone && !document.querySelector('.stack-wrap, .mg-wrap')) checkStickers(); }, 3000);
+  setInterval(() => { if (state.settings.tourDone && !document.querySelector('.stack-wrap, .mg-wrap')) { checkStickers(); checkTownLooks(); } }, 3000);
   // The daily gift waits until any welcome pop-ups are closed.
   let quiet = 0;
   const giftTimer = setInterval(() => {

@@ -6,6 +6,7 @@ import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=2026121117
 import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612111730';
 import { applyTags } from './furntags.js?v=202612111730';
 import { GOLDEN, SETS_GD } from './golden.js?v=202612111730';
+import { TOWN_WALLS, TOWN_FLOORS } from './townlooks.js?v=202612111730';
 import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612111730';
 import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612111730';
 import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612111730';
@@ -329,6 +330,8 @@ export const WALLPAPERS = [
   DZ_WALL,
   ...DZ_SWALLS,
   TOY_WALL,
+  // One for each business and town building, unlocked when it opens (townlooks.js).
+  ...TOWN_WALLS,
 ];
 
 export const FLOORS = [
@@ -354,6 +357,7 @@ export const FLOORS = [
   DZ_FLOOR,
   ...DZ_SFLOORS,
   TOY_FLOOR,
+  ...TOWN_FLOORS,
 ];
 
 // Words for cloud codes. Four of these plus four digits make a code that is hard to guess.
