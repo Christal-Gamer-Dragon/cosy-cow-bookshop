@@ -1,11 +1,11 @@
 // The back patio: sixteen pot spots in two raised beds. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612112243';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS } from './garden.js?v=202612112243';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612112243';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612112243';
-import { marketPrice, marketOpen } from './market.js?v=202612112243';
-import { plantInfo } from './garden.js?v=202612112243';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612112355';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612112355';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612112355';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612112355';
+import { marketPrice, marketOpen } from './market.js?v=202612112355';
+import { plantInfo } from './garden.js?v=202612112355';
 
 // Four rows of four in two raised beds, with a stepping-stone path between them. Back rows sit a
 // little smaller and closer together, so the garden has some depth. Each entry is [x%, y%, size, slot].
@@ -18,6 +18,9 @@ const spotName = (i) => (isGh(i) ? `G${i - GH_FIRST + 1}` : spotOf(i) + 1);
 const GH_POS = [[18, 90], [39, 90], [61, 90], [82, 90]];
 let ghView = false;
 let sel = 0; let repotOpen = false; let tab = null; let fertOpen = false;
+let offAsk = null; // a seed waiting on the first-time out-of-season note
+// Grow time for a seed card: 45m, 2h, 2h 12m or 1d 4h.
+const growTime = (secs) => { const m = Math.round(secs / 60); if (m < 60) return `${Math.max(1, m)}m`; const h = Math.floor(m / 60); if (h >= 24) { const dd = Math.floor(h / 24); return `${dd}d${h % 24 ? ` ${h % 24}h` : ''}`; } return `${h}h${m % 60 ? ` ${m % 60}m` : ''}`; };
 const short = (secs) => secs < 3600 ? `${Math.max(1, Math.round(secs / 60))}m` : `${Math.floor(secs / 3600)}h ${Math.round((secs % 3600) / 60)}m`;
 let lastSig = '';
 
@@ -110,7 +113,7 @@ export function renderPatioPanel() {
 // Seeds, Upgrades, Flowers and each pot open in a popup so the garden stays in view.
 function sheetHTML(s) {
   const head = { seeds: '🌱 Seeds', ups: '⭐ Garden upgrades', more: '🌸 Flowers' }[tab];
-  const body = tab === 'seeds' ? seedsTab(s) + packetRows(s, 'mystery') : tab === 'ups' ? upsTab(s) : tab === 'more' ? moreTab(s) : potCard(s);
+  const body = tab === 'seeds' && offAsk ? offNote(offAsk) : tab === 'seeds' ? seedsTab(s) + packetRows(s, 'mystery') : tab === 'ups' ? upsTab(s) : tab === 'more' ? moreTab(s) : potCard(s);
   return `${head ? `<h2>${head}</h2>` : ''}${body}<div class="btns"><button class="pill" data-close="1">Close</button></div>`;
 }
 function syncSheet(s) {
@@ -142,6 +145,10 @@ function potCard(s) {
     return `<div class="row"><div class="grow"><div class="name">${esc(crop.name)} are ripe!</div><div class="sub">Pick ${esc(cropWord(crop, n2))} for your market basket, plus ${BLOOM_REWARD.hearts} hearts.</div></div>
       <button class="buy pink" data-harvest="${sel}">Pick ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>${repotRow(s, slot)}`;
   }
+  if (g >= 1 && slot.wilt) {
+    return `<div class="row wilt-row"><div class="grow"><div class="name">🍂 The ${esc(seed.name)} wilted</div><div class="sub">Out-of-season flowers sometimes don't make it. Clear the pot to plant again.</div></div>
+      <button class="buy" data-harvest="${sel}">Clear pot</button></div>${repotRow(s, slot)}`;
+  }
   if (g >= 1) {
     const n2 = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
     const mz = slot.mut && SEEDS.find((x) => x.id === slot.mut);
@@ -150,7 +157,7 @@ function potCard(s) {
   }
   const ferts = FERTILIZERS.filter((f) => !slot[fertKey(f.id)] && (!crop || f.id === 'speed' || f.id === 'boost'));
   const dustOk = (s.garden.packets.dust || 0) > 0 && !slot.fertDust; const dustPk = PACKETS.find((x) => x.id === 'dust');
-  return `<div class="g-card"><div class="g-head"><b>${esc(seed.name)} · spot ${n}</b><small id="growLeft">${crop ? 'Ripe' : 'Blooms'} in ${duration(timeLeft(slot))}</small></div>
+  return `<div class="g-card"><div class="g-head"><b>${esc(seed.name)} · spot ${n}</b><small id="growLeft">${crop ? 'Ripe' : 'Blooms'} in ${duration(timeLeft(slot))}</small>${slot.offSeason ? '<small class="seed-off">⏳ Out of season</small>' : ''}</div>
     <div class="growbar"><div style="width:${Math.round(g * 100)}%"></div></div>
     <div class="g-acts"><button class="pill" data-water="${sel}" ${slot.watered ? 'disabled' : ''}>💧 ${slot.rainWatered ? 'Rain-watered' : slot.watered ? 'Watered' : 'Water'}</button>
       <button class="pill" data-tend="${sel}" ${canTend(s, slot) ? '' : 'disabled'}>✋ ${canTend(s, slot) ? `Tend +${Math.round(tendBoost(s) * 100)}%` : `Rest ${short((slot.tended + tendCooldownMs(s) - Date.now()) / 1000)}`}</button>
@@ -172,22 +179,38 @@ function plantTarget(s) {
   for (const i of viewSlots(isGh(sel))) if (ok(i)) return i;
   return -1;
 }
+// One seed card: picture, tag, name, then price and time chips, what it sells for, and any note.
+function seedCard({ id, tag, name, open, free, cost, secs, sell, note, lock, disabled, cls = '' }) {
+  const long = name.length > 12 ? ' long' : '';
+  return `<button class="cat seed-card ${cls} ${open ? '' : 'seed-locked'}" data-seed="${id}" ${open ? `data-cost="${free ? 0 : cost}"` : ''} ${disabled ? 'disabled' : ''}>${seedPreviewSVG(id)}${tag}<span class="seed-name${long}">${esc(name)}</span>${open
+    ? `<span class="seed-meta"><b class="seed-chip ${free ? 'free' : ''}">${free ? `Free x${free}` : money(cost)}</b><span class="seed-chip time">⏱ ${growTime(secs)}</span></span>${sell ? `<small class="sells-for">${sell}</small>` : ''}${note || ''}`
+    : `<small class="seed-lock">${lock}</small>`}</button>`;
+}
+const OFF_CHIP = '<small class="seed-off">⏳ Out of season</small>';
+function offNote(id) {
+  const sd = SEEDS.find((x) => x.id === id); const S = SEASONS[sd.season];
+  return `<div class="off-note"><div class="off-art">${seedPreviewSVG(id)}</div><h3>${S.icon} ${esc(sd.name)} are out of season</h3>
+    <p>${esc(sd.name)} are ${S.name.toLowerCase()} flowers. Planted out of season, they take <b>10% longer</b> to grow, and now and then one <b>wilts</b> instead of blooming (about 1 in 20).</p>
+    <p class="small">In ${S.name.toLowerCase()} (from ${S.from}) they grow as normal and sell for +20%.</p>
+    <div class="btns"><button class="pill go" data-offok="${id}">🌱 Plant anyway</button><button class="pill" data-offno="1">Not now</button></div></div>`;
+}
 function seedsTab(s) {
   const t = plantTarget(s);
   const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
   const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap seeds to plant them in <b>spot ${spotName(t)}</b>.</p>`;
   const crops = cropSeeds(s, t, gs);
-  return head + (marketOpen(s) ? crops : '') + `<div class="swatch-head">Flower seeds</div><div class="cat-grid g-grid">${SEEDS.filter((sd) => !sd.mutant && !sd.season).map((sd) => { const open = seedUnlocked(s, sd); return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${E.seedCost(s, sd)}"` : ''} ${t < 0 || !open || (s.money < E.seedCost(s, sd) && !(s.garden.seeds[sd.id] > 0)) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}${rarTag(sd)}${sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(sd.name)}<br>${open ? `<b>${s.garden.seeds[sd.id] > 0 ? `Free x${s.garden.seeds[sd.id]}` : money(E.seedCost(s, sd))}</b> &middot; ${duration(sd.hours * 3600 * gs)}<br><small class="sells-for">Sells for ${money(E.flowerValue(s, sd))}</small>` : `<small>Unlock: ${esc(unlockText(s, sd))}</small>`}</button>`; }).join('')}</div>` + seasonalSeeds(s, gs) + (marketOpen(s) ? '' : crops);
+  return head + (marketOpen(s) ? crops : '') + `<div class="swatch-head">Flower seeds</div><div class="cat-grid g-grid seed-grid">${SEEDS.filter((sd) => !sd.mutant && !sd.season).map((sd) => { const open = seedUnlocked(s, sd); const free = s.garden.seeds[sd.id] > 0 ? s.garden.seeds[sd.id] : 0; const cost = E.seedCost(s, sd);
+    return seedCard({ id: sd.id, tag: rarTag(sd) + (sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''), name: sd.name, open, free, cost, secs: sd.hours * 3600 * gs, sell: `Sells for ${money(E.flowerValue(s, sd))}`, lock: `Unlock: ${esc(unlockText(s, sd))}`, disabled: t < 0 || !open || (s.money < cost && !free) }); }).join('')}</div>` + seasonalSeeds(s, gs, t) + (marketOpen(s) ? '' : crops);
 }
 // Fruit and veggie seeds: they ripen into produce for the Farmers Market.
 function cropSeeds(s, t, gs) {
   const open = marketOpen(s);
   return `<div class="swatch-head">🧺 Fruit and veggies <small>${open ? 'for the market' : 'Farmers Market'}</small></div>
     ${open ? '' : '<p class="hint">Open the Farmers Market in town (after the Woolly Nook) to grow fruit and veggies.</p>'}
-    <div class="cat-grid g-grid">${CROPS.map((c) => { const unl = cropUnlocked(s, c); const sea = cropSeasonOK(s, c); const ok = unl && sea; const free = s.garden.seeds[c.id] > 0; const S = c.season && SEASONS[c.season];
-      return `<button class="cat crop-seed ${ok ? '' : 'seed-locked'}" data-seed="${c.id}" ${ok ? `data-cost="${free ? 0 : E.seedCost(s, c)}"` : ''} ${t < 0 || !ok || (s.money < E.seedCost(s, c) && !free) ? 'disabled' : ''}>${seedPreviewSVG(c.id)}<i class="rar-tag" style="background:${S ? RARITY.seasonal : c.kind === 'fruit' ? '#ffb3c4' : '#b8e68f'}">${S ? `${S.icon} ${S.name.toLowerCase()}` : c.kind === 'fruit' ? 'fruit' : 'veggie'}</i>${esc(c.name)}<br>${ok
-        ? `<b>${free ? `Free x${s.garden.seeds[c.id]}` : money(E.seedCost(s, c))}</b> &middot; ${duration(c.hours * 3600 * gs)}<br><small class="sells-for">${c.yield} × ${money(marketPrice(s, c.id))} at market</small>${S && c.season !== seasonNow() ? '<br><small>🏡 Greenhouse</small>' : ''}`
-        : `<small>${unl ? `${esc(cropSeasonText(c))}${free ? ` &middot; x${s.garden.seeds[c.id]} saved` : ''}` : `Unlock: ${esc(cropLockText(s, c))}`}</small>`}</button>`; }).join('')}</div>`;
+    <div class="cat-grid g-grid seed-grid">${CROPS.map((c) => { const unl = cropUnlocked(s, c); const sea = cropSeasonOK(s, c); const ok = unl && sea; const free = s.garden.seeds[c.id] > 0; const S = c.season && SEASONS[c.season];
+      return seedCard({ id: c.id, cls: 'crop-seed', tag: `<i class="rar-tag" style="background:${S ? RARITY.seasonal : c.kind === 'fruit' ? '#ffb3c4' : '#b8e68f'}">${S ? `${S.icon} ${S.name.toLowerCase()}` : c.kind === 'fruit' ? 'fruit' : 'veggie'}</i>`, name: c.name, open: ok, free: free ? s.garden.seeds[c.id] : 0, cost: E.seedCost(s, c), secs: c.hours * 3600 * gs,
+        sell: `${c.yield} × ${money(marketPrice(s, c.id))} at market`, note: S && c.season !== seasonNow() ? '<small class="seed-gh">🏡 Greenhouse</small>' : '',
+        lock: unl ? `${esc(cropSeasonText(c))}${free ? ` &middot; x${s.garden.seeds[c.id]} saved` : ''}` : `Unlock: ${esc(cropLockText(s, c))}`, disabled: t < 0 || !ok || (s.money < E.seedCost(s, c) && !free) }); }).join('')}</div>`;
 }
 function upsTab(s) { return `<div class="gup-list">${gupRows(s).join('')}</div><p class="hint">Cross-pollination base: ${(mutationChance({ ...s, patio: { slots: [] } }, 0).full * 100).toFixed(1)}% before neighbours and fertilizers. Sunny patio speeds up new plantings. Lucky clover level 1 unlocks Starlily seeds.</p>`; }
 function moreTab(s) {
@@ -249,6 +272,7 @@ function doHarvest(i) {
   if (!r) return;
   if (r.book && r.book.length) setTimeout(() => r.book.forEach((t, k) => setTimeout(() => toast(`📖 ${t}`, 4500), k * 4600)), 2700);
   const nm = (id) => esc(plantInfo(id).name);
+  if (r.wilted) { toast(`🍂 Your ${nm(r.id)} wilted. Out-of-season flowers sometimes don't make it. The pot is ready for new seeds.`, 4500); return; }
   if (r.crop) { const c = cropOf(r.id); toast(`🧺 Picked ${esc(cropWord(c, r.n))}${r.sun ? ' (+1 from the sunshine!)' : ''}! They are in your basket for the Farmers Market.`); return; }
   if (r.mut) { toast(`Harvested a <b>${nm(r.mut)}</b>!${r.n > 1 ? ` Plus ${r.n - 1} ${nm(r.id)}.` : ''}`); return; }
   toast(`Harvested! +${r.n} ${nm(r.id)}${r.sun ? ' (+1 from the sunshine!)' : ''}${r.bonus ? ` Lucky! A bonus <b>${nm(r.bonus)}</b> too!` : ''}`);
@@ -276,14 +300,15 @@ function gupRows(s) {
 // One tap for the whole garden (the pots you can see).
 function allAction(kind) {
   const s = G.state;
-  let n = 0; const got = {};
+  let n = 0; let wilted = 0; const got = {};
   for (const i of viewSlots(ghView)) {
     const sl = s.patio.slots[i]; if (!sl || !sl.seed || !slotOpen(s, i)) continue;
-    if (kind === 'harvest') { const r = harvest(i); if (r) { n += 1; got[r.mut || r.id] = (got[r.mut || r.id] || 0) + r.n; } }
+    if (kind === 'harvest') { const r = harvest(i); if (r && r.wilted) wilted += 1; else if (r) { n += 1; got[r.mut || r.id] = (got[r.mut || r.id] || 0) + r.n; } }
     else if (kind === 'water' ? waterPlant(i) : tend(i)) n += 1;
   }
-  if (!n) return;
-  if (kind === 'harvest') toast(`✂️ Harvested ${n} pot${n === 1 ? '' : 's'}: ${Object.entries(got).map(([id, c]) => `${c} ${esc(cropOf(id) ? cropWord(cropOf(id), c).replace(/^\d+ /, '') : plantInfo(id).name)}`).join(', ')}!`);
+  const wl = wilted ? ` ${wilted} out-of-season flower${wilted === 1 ? '' : 's'} wilted, so ${wilted === 1 ? 'that pot is' : 'those pots are'} empty again.` : '';
+  if (!n) { if (wilted) toast(`🍂${wl}`, 4500); return; }
+  if (kind === 'harvest') toast(`✂️ Harvested ${n} pot${n === 1 ? '' : 's'}: ${Object.entries(got).map(([id, c]) => `${c} ${esc(cropOf(id) ? cropWord(cropOf(id), c).replace(/^\d+ /, '') : plantInfo(id).name)}`).join(', ')}!${wl}`, wilted ? 4500 : undefined);
   else toast(kind === 'water' ? `💧 Watered ${n} plant${n === 1 ? '' : 's'}!` : `✋ Tended ${n} plant${n === 1 ? '' : 's'}! +${Math.round(tendBoost(s) * 100)}% growth each.`);
 }
 
@@ -342,7 +367,7 @@ function onPanel(e) {
     if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.close) { closeModal(); return; }
-    if (d.tab) { tab = d.tab; renderPatioPanel(); $('#modal').scrollTop = 0; return; }
+    if (d.tab) { tab = d.tab; offAsk = null; renderPatioPanel(); $('#modal').scrollTop = 0; return; }
     if (d.all) { allAction(d.all); renderPatio(); renderPatioPanel(); return; }
     if (d.fertopen) { fertOpen = !fertOpen; repotOpen = false; renderPatioPanel(); return; }
     if (d.plot || d.gup) { if (d.plot ? unlockSlot(G.state.patio.unlocked) : buyGardenUp(d.gup)) toast('Upgraded!'); renderPatio(); renderPatioPanel(); return; }
@@ -351,7 +376,12 @@ function onPanel(e) {
     else if (d.pot) buyPot(sel, d.pot);
     else if (d.repotopen) { repotOpen = !repotOpen; fertOpen = false; changed('patio'); }
     else if (d.repot) { if (repot(sel, d.repot)) repotOpen = false; }
-    else if (d.seed) { const t = plantTarget(G.state); if (t >= 0 && plantSeed(t, d.seed)) { sel = t; tab = 'pot'; toast('Planted! Check back later to see it grow.'); } }
+    else if (d.seed && offSeason(SEEDS.find((x) => x.id === d.seed)) && !G.state.garden.offNote) { offAsk = d.seed; renderPatioPanel(); $('#modal').scrollTop = 0; return; }
+    else if (d.offno) { offAsk = null; }
+    else if (d.seed || d.offok) {
+      const id = d.seed || d.offok; if (d.offok) { G.state.garden.offNote = 1; offAsk = null; }
+      const t = plantTarget(G.state); if (t >= 0 && plantSeed(t, id)) { sel = t; tab = 'pot'; toast(offSeason(SEEDS.find((x) => x.id === id)) ? 'Planted out of season. It may take a little longer.' : 'Planted! Check back later to see it grow.'); }
+    }
     else if (d.water) waterPlant(+d.water);
     else if (d.buyfert) { if (buyFert(d.buyfert) && fertilize(sel, d.buyfert)) { fertOpen = false; toast(`Bought and used ${FERTILIZERS.find((x) => x.id === d.buyfert).name}!`); } }
     else if (d.tend) tend(+d.tend);
@@ -370,12 +400,13 @@ function seasonLine(s) {
   return `<div class="season-line sea-${sea}"><span class="season-ico">${S.icon}</span><div><b>${S.name} seeds are in:</b> ${now}. In season they sell for +20%.<br><small>${nx.icon} ${nx.name} seeds arrive in ${nx.from}.${gardenLvl(s, 'glass') ? ' Your Glass greenhouse grows every season all year.' : ' A Glass greenhouse (Garden upgrades) grows them all year.'}</small></div></div>`;
 }
 
-function seasonalSeeds(s, gs) {
+function seasonalSeeds(s, gs, t = 0) {
   const sea = seasonNow();
   const order = ['spring', 'summer', 'fall', 'winter'];
   const list = SEEDS.filter((sd) => sd.season && !sd.mutant).sort((a, b) => (a.season === sea ? -1 : 0) - (b.season === sea ? -1 : 0) || order.indexOf(a.season) - order.indexOf(b.season));
-  return `<div class="swatch-head">Seasonal seeds <small>${SEASONS[sea].icon} ${SEASONS[sea].name} now</small></div><div class="cat-grid">${list.map((sd) => { const open = seasonOK(s, sd); const free = s.garden.seeds[sd.id] > 0; const S = SEASONS[sd.season];
-    return `<button class="cat ${open ? '' : 'seed-locked'}" data-seed="${sd.id}" ${open ? `data-cost="${free ? 0 : E.seedCost(s, sd)}"` : ''} ${!open || (s.money < E.seedCost(s, sd) && !free) ? 'disabled' : ''}>${seedPreviewSVG(sd.id)}<i class="rar-tag" style="background:${RARITY.seasonal}">${S.icon} ${S.name.toLowerCase()}</i>${esc(sd.name)}<br>${open ? `<b>${free ? `Free x${s.garden.seeds[sd.id]}` : money(E.seedCost(s, sd))}</b> &middot; ${duration(sd.hours * 3600 * gs)}<br><small class="sells-for">Sells for ${money(E.flowerValue(s, sd))}</small>${sd.season !== sea ? '<br><small>🏡 Greenhouse</small>' : ''}` : `<small>Back in ${S.name.toLowerCase()} (from ${S.from})${free ? ` &middot; x${s.garden.seeds[sd.id]} saved` : ''}</small>`}</button>`; }).join('')}</div>`;
+  return `<div class="swatch-head">Seasonal seeds <small>${SEASONS[sea].icon} ${SEASONS[sea].name} now</small></div><div class="cat-grid g-grid seed-grid">${list.map((sd) => { const open = seasonOK(s, sd); const free = s.garden.seeds[sd.id] > 0 ? s.garden.seeds[sd.id] : 0; const S = SEASONS[sd.season]; const off = offSeason(sd); const cost = E.seedCost(s, sd);
+    return seedCard({ id: sd.id, cls: off ? 'off-season' : 'in-season', tag: `<i class="rar-tag" style="background:${RARITY.seasonal}">${S.icon} ${S.name.toLowerCase()}</i>`, name: sd.name, open, free, cost, secs: sd.hours * 3600 * gs * (off ? OFF_SLOW : 1),
+      sell: `Sells for ${money(E.flowerValue(s, sd))}`, note: off ? OFF_CHIP : '<small class="seed-in">✨ In season +20%</small>', lock: `Back in ${S.name.toLowerCase()} (from ${S.from})${free ? ` &middot; x${free} saved` : ''}`, disabled: t < 0 || !open || (s.money < cost && !free) }); }).join('')}</div>`;
 }
 
 const GREENHOUSE = `<svg viewBox="0 0 120 90"><path d="M6 88 V40 L60 8 L114 40 V88Z" fill="rgba(220,245,255,.6)" stroke="#6b4a3f" stroke-width="3" stroke-linejoin="round"/>

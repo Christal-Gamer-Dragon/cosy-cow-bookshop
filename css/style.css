@@ -2602,3 +2602,28 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .map-tool:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107, 74, 63, .18); }
 .map-tool.ready::after { content: ''; position: absolute; top: 4px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--pink); border: 2px solid var(--line); }
 .town-modal .map-tools + .btns { margin-top: 8px; }
+
+/* ---------- Seed cards: name on its own, price and time chips that never split ---------- */
+.seed-grid { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.cat.seed-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px 8px; line-height: 1.15; min-width: 0; }
+.cat.seed-card svg { width: 56%; margin-bottom: 1px; }
+.cat.seed-card .rar-tag { margin: 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seed-name { display: flex; align-items: center; justify-content: center; min-height: 2.3em; max-width: 100%; font-family: var(--head); font-weight: 800; font-size: 13.5px; overflow-wrap: anywhere; hyphens: auto; }
+.seed-name.long { font-size: 11.5px; letter-spacing: -.2px; }
+.seed-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.seed-chip { white-space: nowrap; border-radius: 999px; padding: 1px 7px; font: 700 11.5px var(--body); background: #fff3d6; border: 1.5px solid #f0d9a8; color: var(--ink); }
+.seed-chip.free { background: #dff5df; border-color: #b8e2b8; }
+.seed-chip.time { background: #eef4fb; border-color: #cfdff0; font-weight: 600; }
+.cat.seed-card .sells-for { font-size: 11.5px; }
+.seed-off, .seed-in, .seed-gh { display: inline-block; white-space: nowrap; border-radius: 8px; padding: 1px 6px; font: 700 10.5px var(--body); }
+.seed-off { background: #ffe6cc; color: #9a5a22; }
+.seed-in { background: #fff0f6; color: #c2527e; }
+.seed-gh { background: #e9f6ff; color: #3d6f94; }
+.seed-lock { font-size: 11px; }
+.g-head .seed-off { margin-left: 6px; }
+/* The first-time note for an out-of-season seed */
+.off-note { text-align: center; background: #fffaf2; border: 2.5px solid var(--line); border-radius: 18px; padding: 12px 12px 4px; margin-top: 4px; }
+.off-note .off-art svg { width: 84px; height: auto; display: block; margin: 0 auto; }
+.off-note h3 { font-family: var(--head); font-size: 18px; margin: 4px 0 6px; }
+.off-note p { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
+.wilt-row .name { color: #9a5a22; }
