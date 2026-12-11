@@ -3,12 +3,12 @@
 // toys from the cubbies all day (even while you are away), paying into the piggy bank.
 // Cows also come to the counter wishing for a toy: tap that toy on the shelf to hand it over
 // for a tip, a heart (up to 10 a day) and friendship. Grant 5 wishes in a day for a bonus.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111644';
-import { COWS } from './data.js?v=202612111644';
-import { cowSVG } from './art.js?v=202612111644';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111644';
-import { play } from './audio.js?v=202612111644';
-import { friendPat, isRegular } from './friends.js?v=202612111644';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111658';
+import { COWS } from './data.js?v=202612111658';
+import { cowSVG } from './art.js?v=202612111658';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111658';
+import { play } from './audio.js?v=202612111658';
+import { friendPat, isRegular } from './friends.js?v=202612111658';
 
 export const TINKER = { id: 'tinker', name: 'Tinker', base: '#fffaf3', spot: '#c9b2f0', snout: '#ffd0dc', acc: '' };
 const H = 3600000;
@@ -91,7 +91,7 @@ export const buyRate = (s = G.state) => buyRateAt(lvl(s, 'window'));
 export const toysSold = (s = G.state) => (s.toys && s.toys.sold) || 0;
 export const toyUnlocked = (s, t) => toysSold(s) >= t.sold;
 // Toy prices grow with the bookshop, like the tea house and the market, so the shelf stays worth running.
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 export function toyPrice(s, id) {
   const t = toyOf(id); if (!t) return 0;
   return t.value * shopScale(s) * (1 + 0.15 * lvl(s, 'paint')) * E.townSales(s, 'toys');

@@ -2,14 +2,14 @@
 // Fruit and veggies grown on the patio go into your produce basket. Put them out in the stall's
 // crates and passing cows buy them all day (even while you are away), paying into the cash tin.
 // Cows also bring shopping lists: pack their baskets by hand for a tip, a heart and friendship.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111644';
-import { COWS } from './data.js?v=202612111644';
-import { cowSVG } from './art.js?v=202612111644';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111644';
-import { play } from './audio.js?v=202612111644';
-import { knitOpen } from './knitshop.js?v=202612111644';
-import { friendPat, isRegular } from './friends.js?v=202612111644';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612111644';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111658';
+import { COWS } from './data.js?v=202612111658';
+import { cowSVG } from './art.js?v=202612111658';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111658';
+import { play } from './audio.js?v=202612111658';
+import { knitOpen } from './knitshop.js?v=202612111658';
+import { friendPat, isRegular } from './friends.js?v=202612111658';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612111658';
 
 export const MARKET_OPEN_COST = 120000;
 export const BRAMBLE = { id: 'bramble', name: 'Bramble', base: '#fff6e8', spot: '#b4835a', snout: '#ffcfc0', acc: '' };
@@ -43,7 +43,7 @@ const SEASON = (t = Date.now()) => ['winter', 'winter', 'spring', 'spring', 'spr
 export const inSeason = (c) => c.peak === SEASON();
 // Produce prices grow with the bookshop, like the tea house and the Woolly Nook, so the market stays worth
 // running. Seed packets grow by the same amount (E.seedCost), so a harvest always sells for 2.5x to 3.8x what the seeds cost.
-const shopScale = (s) => E.gardenScale(s);
+const shopScale = (s) => E.shopScale(s);
 export function marketPrice(s, id) {
   const c = cropOf(id); if (!c) return 0;
   return c.value * shopScale(s) * (1 + 0.15 * lvl(s, 'chalk')) * E.townSales(s, 'market') * (inSeason(c) ? 1.2 : 1);

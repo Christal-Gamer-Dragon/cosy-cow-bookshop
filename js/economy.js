@@ -1,6 +1,6 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111644';
-import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612111644';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111658';
+import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612111658';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -59,7 +59,7 @@ export function fireMult(s) { return (1 + 0.05 * upgradeLevel(s, 'fireplace')) *
 export const TOY_SHELF_COST = 90000;
 export function storyEvery(s) { return 720 - 120 * upgradeLevel(s, 'storytime'); }
 export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime') + (built(s, 'library') ? 2 : 0); }
-export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, 'cushions'); }
+export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, 'cushions') + (built(s, 'bookwing') ? 2 : 0); }
 
 export function placedDecor(s) {
   // Pet beds out in the park still count as decor.
@@ -107,6 +107,12 @@ export function townSales(s, place) {
   // The Cow Collector rosette, for filling in the whole Cow book.
   if (place === 'books' && s.cowbook && s.cowbook.done) m += 0.03;
   if ((place === 'flowers' || place === 'pets' || place === 'yarn' || place === 'market') && built(s, 'bandstand')) m += 0.1;
+  // The grand buildings, worth millions each.
+  if (built(s, 'theatre')) m += 0.05;
+  if (place === 'books' && built(s, 'bookwing')) m += 0.1;
+  if ((place === 'flowers' || place === 'market') && built(s, 'glasshouse')) m += 0.15;
+  if (built(s, 'wheel')) m += 0.05;
+  if (built(s, 'hall')) m += 0.1;
   return m;
 }
 export function linkMult(s, now = Date.now()) {
@@ -131,7 +137,7 @@ export function arrivalSeconds(s) {
 
 export function awayBooksPerHour(s) {
   const star = starInfo(s.reviewPoints);
-  return TUNING.awayPerHour * star.mult * (1 + 0.5 * upgradeLevel(s, 'churn') + (built(s, 'clock') ? 0.15 : 0)); // up to about 30% of active play (32% with the clock tower)
+  return TUNING.awayPerHour * star.mult * (1 + 0.5 * upgradeLevel(s, 'churn') + (built(s, 'clock') ? 0.15 : 0) + (built(s, 'wheel') ? 0.15 : 0)); // up to about 30% of active play (32% with the clock tower)
 }
 
 // How long the Milk Churn keeps filling while you are away: 12 hours, up to 24 with the Creamier Churn.
@@ -145,7 +151,10 @@ export function activeMoneyPerMinute(s) { return (60 / arrivalSeconds(s)) * avgS
 // The garden grows with the bookshop, like the tea house, the Woolly Nook and the market: flowers sell for
 // more as the shop earns more, so every pot stays worth planting. 1 until the bookshop makes about
 // $1,000 an hour.
-export const gardenScale = (s) => Math.max(1, (activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+// Every side shop (tea house, Woolly Nook, market, bakery, toy store) grows the same way, a little more
+// gently than the bookshop itself (the 0.9 power), so a very big shop doesn't flood you with coins.
+export const shopScale = (s) => Math.max(1, (activeMoneyPerMinute(s) * 60 * 0.2) / 200) ** 0.9;
+export const gardenScale = shopScale;
 // Seeds rise more gently than flowers (the square root of the same growth), so a big shop never makes
 // seeds feel scary, and each pot earns a little more as the shop grows.
 export const seedScale = (s) => Math.sqrt(gardenScale(s));
