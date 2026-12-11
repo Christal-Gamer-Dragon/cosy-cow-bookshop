@@ -2,7 +2,7 @@
 // building on the town map and gives the place's own screen a matching frame. Classic, the
 // original art, is always free; each other look costs hearts, once per place, and kept for good,
 // so switching between looks you own is free.
-import { G, changed } from './game.js?v=202612112055';
+import { G, changed } from './game.js?v=202612112243';
 
 export const LOOK_HEARTS = 40;
 
@@ -76,7 +76,8 @@ export function recolor(svg, look) {
     return out;
   });
 }
-export const recolorPlace = (svg, place) => recolor(svg, lookOf(G.state, place));
+// Called as recolorPlace(place, svg). Classic, and any place without a look, gives back the art as it is.
+export const recolorPlace = (place, svg) => (typeof svg === 'string' ? recolor(svg, lookOf(G.state, place)) : '');
 
 // ---------- which place's screen is open ----------
 // The map router names the place it opens, so the place's popup gets its frame and a 🎨 button.

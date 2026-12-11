@@ -1,31 +1,31 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save } from './game.js?v=202612112055';
-import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612112055';
-import { play } from './audio.js?v=202612112055';
-import { readyBlooms } from './patio.js?v=202612112055';
-import { tillCap } from './flowershop.js?v=202612112055';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612112055';
-import { basketHearts } from './park.js?v=202612112055';
-import { myPets, feedsLeft } from './petlife.js?v=202612112055';
-import { totalPlaysLeft } from './minigames.js?v=202612112055';
-import { dayKey } from './game.js?v=202612112055';
-import { showcase, showcaseNew } from './store.js?v=202612112055';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612112055';
-import { canClaim } from './calendar.js?v=202612112055';
-import { bakesLeft } from './bakery.js?v=202612112055';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612112055';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612112055';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612112055';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612112055';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612112055';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612112055';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612112055';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612112055';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612112055';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612112055';
-import { startPhoto, townPhoto } from './photo.js?v=202612112055';
-import { openCollections, collectReady } from './collections.js?v=202612112055';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612112055';
+import { G, E, save } from './game.js?v=202612112243';
+import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612112243';
+import { play } from './audio.js?v=202612112243';
+import { readyBlooms } from './patio.js?v=202612112243';
+import { tillCap } from './flowershop.js?v=202612112243';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612112243';
+import { basketHearts } from './park.js?v=202612112243';
+import { myPets, feedsLeft } from './petlife.js?v=202612112243';
+import { totalPlaysLeft } from './minigames.js?v=202612112243';
+import { dayKey } from './game.js?v=202612112243';
+import { showcase, showcaseNew } from './store.js?v=202612112243';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612112243';
+import { canClaim } from './calendar.js?v=202612112243';
+import { bakesLeft } from './bakery.js?v=202612112243';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612112243';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612112243';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612112243';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612112243';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612112243';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612112243';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612112243';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612112243';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612112243';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612112243';
+import { startPhoto, townPhoto } from './photo.js?v=202612112243';
+import { openCollections, collectReady } from './collections.js?v=202612112243';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612112243';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -368,7 +368,8 @@ export function openMap(go, view = 'map') {
   const m = openModal(`<h2>${view === 'today' ? 'Today' : 'Around town'}</h2>
     <div class="seg"><button class="seg-btn ${view === 'map' ? 'on' : ''}" data-view="map">🗺️ Map</button><button class="seg-btn ${view === 'today' ? 'on' : ''}" data-view="today">📋 Today${n ? ` <i class="seg-n">${n}</i>` : ''}</button></div>
     ${body}
-    <div class="btns"><button class="pill" id="mapProjects">🏗️ Projects</button><button class="pill" id="mapLooks">🎨 Looks</button><button class="pill ${collectReady() ? 'ready' : ''}" id="mapCollect">📖 Collections</button>${view === 'map' ? '<button class="pill" id="mapPhoto">📷 Photo</button>' : ''}<button class="pill" id="mapClose">Close</button></div>`, { onClose: () => $('#modal').classList.remove('town-modal') });
+    <div class="map-tools"><button class="map-tool" id="mapProjects"><i>🏗️</i>Projects</button><button class="map-tool" id="mapLooks"><i>🎨</i>Looks</button><button class="map-tool ${collectReady() ? 'ready' : ''}" id="mapCollect"><i>📖</i>Book</button>${view === 'map' ? '<button class="map-tool" id="mapPhoto"><i>📷</i>Photo</button>' : ''}</div>
+    <div class="btns"><button class="pill" id="mapClose">Close</button></div>`, { onClose: () => $('#modal').classList.remove('town-modal') });
   m.classList.add('town-modal');
   m.querySelector('#mapClose').onclick = closeModal;
   m.querySelector('#mapProjects').onclick = () => { closeModal(); openProjects(); };
