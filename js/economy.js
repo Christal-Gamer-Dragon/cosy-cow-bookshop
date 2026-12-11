@@ -1,6 +1,6 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111737';
-import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612111737';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612112008';
+import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612112008';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
