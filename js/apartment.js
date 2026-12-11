@@ -10,6 +10,7 @@ import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612111659';
 import { floralOpen } from './floral.js?v=202612111659';
 import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612111659';
 import { fromApartment, toApartment, park } from './park.js?v=202612111659';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome } from './homes.js?v=202612111659';
 import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612111659';
 
 let mode = 'storage';
@@ -64,6 +65,10 @@ export function renderRoom() {
     const pet = G.state.pets[kind];
     setTimeout(() => toast(`Oh no! ${esc(pet.name)} scratched your ${esc((def(q.id) || {}).name || 'furniture').toLowerCase()}. Tap the scratches to fix it.`, 4200), 600);
   }
+  const aw = aptWidth();
+  $('#room').style.setProperty('--aw', aw);
+  $('#room').classList.toggle('wide', aw > 1);
+  $('#roomArch').innerHTML = homeLookHTML();
   $('#roomWall').className = 'room-wall wp-' + a.wallpaper;
   $('#roomFloor').className = 'room-floor fl-' + a.floor;
   const box = $('#roomItems');
@@ -73,9 +78,10 @@ export function renderRoom() {
     if (!f) continue;
     const el = document.createElement('div');
     el.className = 'ritem' + (f.kind === 'rug' ? ' rug' : '') + (p.flip ? ' flip' : '') + (selected === p.uid ? ' selected' : '');
-    el.style.left = p.x + '%';
+    // Positions and sizes are in studio widths: a bigger home is wider, so divide by its width.
+    el.style.left = (p.x / aw) + '%';
     el.style.top = p.y + '%';
-    el.style.width = f.w + '%';
+    el.style.width = (f.w / aw) + '%';
     el.style.zIndex = String(zFor(f, p));
     el.dataset.uid = p.uid;
     el.innerHTML = furnitureSVG(p.id, COWS);
@@ -104,8 +110,9 @@ function startDrag(e, p, el) {
   $$('.ritem').forEach((x) => x.classList.toggle('selected', x === el));
   $('#itemTools').classList.remove('hidden');
   spiritBtn();
-  const rect = $('#room').getBoundingClientRect();
-  drag = { p, el, rect, sx: e.clientX, sy: e.clientY, ox: p.x, oy: p.y, moved: false };
+  const rect = $('#roomStage').getBoundingClientRect();
+  const sc = $('#roomScroll');
+  drag = { p, el, rect, sc, sl: sc.scrollLeft, aw: aptWidth(), sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, ox: p.x, oy: p.y, moved: false };
   el.setPointerCapture?.(e.pointerId);
   el.classList.add('dragging');
 }
@@ -121,15 +128,22 @@ function onMove(e) {
 function applyMove() {
   moveRaf = 0;
   if (!drag) return;
-  const { p, el, rect } = drag;
+  const { p, el, rect, sc, aw } = drag;
   const f = def(p.id);
-  const dx = ((drag.cx - drag.sx) / rect.width) * 100;
+  // In a wide home, holding an item near the edge of the view scrolls the room along.
+  if (aw > 1 && sc && sc.clientWidth) {
+    const v = sc.getBoundingClientRect(); const edge = 34;
+    const step = drag.cx > v.right - edge ? 9 : drag.cx < v.left + edge ? -9 : 0;
+    if (step) { const before = sc.scrollLeft; sc.scrollLeft += step; if (sc.scrollLeft !== before && !moveRaf) moveRaf = requestAnimationFrame(applyMove); }
+  }
+  const scrolled = sc ? sc.scrollLeft - drag.sl : 0;
+  const dx = ((drag.cx - drag.sx + scrolled) / rect.width) * 100 * aw;
   const dy = ((drag.cy - drag.sy) / rect.height) * 100;
   if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
   const lim = { y0: f.y0 ?? LIMITS[f.kind].y0, y1: f.y1 ?? LIMITS[f.kind].y1 };
-  p.x = snap(Math.min(100 - f.w / 2, Math.max(f.w / 2, drag.ox + dx)));
+  p.x = snap(Math.min(100 * aw - f.w / 2, Math.max(f.w / 2, drag.ox + dx)));
   p.y = snap(Math.min(lim.y1, Math.max(lim.y0, drag.oy + dy)));
-  const tx = ((p.x - drag.ox) / 100) * rect.width;
+  const tx = ((p.x - drag.ox) / (100 * aw)) * rect.width;
   const ty = ((p.y - drag.oy) / 100) * rect.height;
   el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
   el.style.zIndex = String(zFor(f, p));
@@ -418,6 +432,8 @@ export function renderAptPanel() {
     }
   } else if (mode === 'pets') {
     html += petPanelHTML();
+  } else if (mode === 'home') {
+    html += homesPanelHTML();
   } else {
     const isWall = decorKind === 'wall';
     html += `<div class="seg"><button class="${isWall ? 'on' : ''}" data-dk="wall">Wallpaper</button><button class="${isWall ? '' : 'on'}" data-dk="floor">Floor</button></div>`;
@@ -473,6 +489,7 @@ export function bindApartment() {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.adoptcta) { openAdopt(); return; }
+    if (b.dataset.home) { if (buyHome(b.dataset.home)) { renderRoom(); renderAptPanel(); } return; }
     if (b.dataset.tray) { trayFilter = b.dataset.tray; renderAptPanel(); return; }
     if (b.dataset.dk) { decorKind = b.dataset.dk; renderAptPanel(); return; }
     if (b.dataset.petfeed) { openPetMenu(b.dataset.petfeed, openFurnitureShop); return; }
@@ -494,8 +511,10 @@ export function bindApartment() {
       const y = f.y0 ? 46 : f.kind === 'wall' ? 36 : f.kind === 'rug' ? 84 : 90;
       // Pick the spot along the row that is furthest from things already placed.
       const others = G.state.apartment.placed.filter((q) => (def(q.id) || {}).kind === f.kind);
-      let x = 50, best = -1;
-      for (const cx of [50, 28, 72, 15, 85, 39, 61]) {
+      const sc = $('#roomScroll'); const aw = aptWidth();
+      const view = sc && sc.scrollWidth ? (sc.scrollLeft / sc.scrollWidth) * 100 * aw : 0;
+      let x = view + 50, best = -1;
+      for (const cx of [50, 28, 72, 15, 85, 39, 61].map((c) => view + c)) {
         const gap = Math.min(100, ...others.map((q) => Math.abs(q.x - cx)));
         if (gap > best + 4) { best = gap; x = cx; }
       }

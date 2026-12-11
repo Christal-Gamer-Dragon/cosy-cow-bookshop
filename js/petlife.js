@@ -2,6 +2,7 @@
 import { G, save, changed, dayKey } from './game.js?v=202612111659';
 import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612111659';
 import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612111659';
+import { aptWidth } from './homes.js?v=202612111659';
 import { play } from './audio.js?v=202612111659';
 
 export const FEEDS_PER_DAY = 3;
@@ -308,13 +309,13 @@ function wander(w) {
   let x, y;
   if (beds.length && Math.random() < 0.22) {
     const b = beds[Math.floor(Math.random() * beds.length)];
-    x = b.x; y = b.y - 2.5;
+    x = b.x / aptWidth(); y = b.y - 2.5;
     w.nap = 4; w.bed = b;
     setTimeout(() => { if (w.nap) { bob.innerHTML = petSVG(p, { mood: 'sleepy' }); el.classList.add('napping'); } }, 2300);
   } else if (Math.random() < 0.3) {
     return; // sit and look cute for a moment
   } else {
-    x = Math.max(8, Math.min(92, st._x + (Math.random() * 50 - 25)));
+    x = Math.max(8 / aptWidth(), Math.min(100 - 8 / aptWidth(), st._x + (Math.random() * 50 - 25) / aptWidth())); // steps the same size in any home
     y = Math.max(76, Math.min(98, st._y + (Math.random() * 14 - 7)));
   }
   el.classList.toggle('face-left', x < st._x);

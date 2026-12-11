@@ -142,9 +142,12 @@
         </div>
         <div id="room" class="room">
           <button class="fs-arrow right park-arrow nav-gone" id="toPark" aria-label="Go to the park"><span class="ico" data-icon="tree"></span><b>&rsaquo;</b></button>
-          <div class="room-wall" id="roomWall"></div>
-          <div class="room-floor" id="roomFloor"></div>
-          <div class="room-items" id="roomItems"></div>
+          <div class="room-scroll" id="roomScroll"><div class="room-stage" id="roomStage">
+            <div class="room-wall" id="roomWall"></div>
+            <div class="room-floor" id="roomFloor"></div>
+            <div class="room-arch" id="roomArch"></div>
+            <div class="room-items" id="roomItems"></div>
+          </div></div>
           <div class="item-tools hidden" id="itemTools">
             <button class="pill small" id="flipBtn">Flip</button>
             <button class="pill small" id="fwdBtn">Forward</button>
@@ -158,6 +161,7 @@
           <button class="tab active" data-apt="storage" role="tab">Storage</button>
           <button class="tab" data-apt="decor" role="tab">Walls &amp; floors</button>
           <button class="tab" data-apt="pets" role="tab">Pets</button>
+          <button class="tab" data-apt="home" role="tab">Home</button>
         </nav>
         <div class="panel" id="aptPanel"></div>
       </section>
