@@ -1,12 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612111717';
-import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612111717';
-import { cowSVG, furnitureSVG } from './art.js?v=202612111717';
-import { money, esc, confetti } from './ui.js?v=202612111717';
-import { play } from './audio.js?v=202612111717';
-import { DZ_STYLES } from './dzitems.js?v=202612111717';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612111717';
+import { G, save, changed, earn, E } from './game.js?v=202612111730';
+import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612111730';
+import { cowSVG, furnitureSVG } from './art.js?v=202612111730';
+import { money, esc, confetti } from './ui.js?v=202612111730';
+import { play } from './audio.js?v=202612111730';
+import { DZ_STYLES } from './dzitems.js?v=202612111730';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612111730';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -281,7 +281,7 @@ export function openRoomDesigner(onClose) {
       const tip = sp ? `<button class="pill small" data-flip>↔ Flip</button><button class="pill small" data-remove>📦 Back</button>` : '';
       api.field.innerHTML = `${briefHTML(brief, client).replace('</div><div class="dz-say">', `<div class="dz-spent ${cost > brief.budget ? 'over' : ''}">Spent<b>${cost}/${brief.budget} ♥</b></div></div><div class="dz-say">`)}${lvl('hint') ? `<p class="dz-hintline">💡 Loves <b>${esc(client.styles.join(' and '))}</b> rooms</p>` : ''}
         ${roomHTML(L, { sel })}
-        <div class="dz-looks">${[['wall', WALLPAPERS, a.ownedWalls, '🖼'], ['floor', FLOORS, a.ownedFloors, '🟫']].map(([k, list, own, lab]) => `<label><small>${lab}</small><select data-${k} aria-label="${k === 'wall' ? 'Wallpaper' : 'Floor'}">${list.filter((it) => own.includes(it.id) || !(it.fair || it.rareCow || it.spirit || it.dzprize)).map((it) => `<option value="${it.id}" ${it.id === L[k] ? 'selected' : ''}>${lookMatch(it.id, brief.like.color, brief.like.style) ? '✨ ' : ''}${esc(it.name)}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="dz-looks">${[['wall', WALLPAPERS, a.ownedWalls, '🖼'], ['floor', FLOORS, a.ownedFloors, '🟫']].map(([k, list, own, lab]) => `<label><small>${lab}</small><select data-${k} aria-label="${k === 'wall' ? 'Wallpaper' : 'Floor'}">${list.filter((it) => own.includes(it.id) || !(it.fair || it.rareCow || it.spirit || it.dzprize || it.town)).map((it) => `<option value="${it.id}" ${it.id === L[k] ? 'selected' : ''}>${lookMatch(it.id, brief.like.color, brief.like.style) ? '✨ ' : ''}${esc(it.name)}</option>`).join('')}</select></label>`).join('')}</div>
         <div class="dz-unpack"><button class="dz-box ${queue.length ? '' : 'empty'} ${golden ? 'gold' : ''}" data-box aria-label="Open the box">${BOX_SVG}<b>${golden ? '✨ ' : ''}${queue.length} left</b></button>
         ${sp ? `<div class="dz-tools">${tip}</div>` : hand ? `<div class="dz-hand ${pop ? 'pop' : ''}">${perfect.has(hand.id) ? '<i class="dz-hint">✨</i>' : ''}${furnitureSVG(hand.id, COWS)}<div class="dz-hinfo"><span>${esc(hand.name)}</span><small>${hand.hearts || 0} ♥ · drag or tap the room</small><div class="dz-handbtns"><button class="pill small" data-putback>Later</button><button class="pill small" data-toss>🗑 Toss</button></div></div></div>` : `<p class="dz-hintline">${queue.length ? '👈 Tap the box to unpack' : 'All unpacked! Tap Submit.'}</p>`}</div>`;
       pop = false;

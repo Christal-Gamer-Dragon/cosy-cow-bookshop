@@ -1,17 +1,18 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612111717';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612111717';
-import { furnitureSVG } from './art.js?v=202612111717';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612111717';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612111717';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612111717';
-import { play } from './audio.js?v=202612111717';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612111717';
-import { floralOpen } from './floral.js?v=202612111717';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612111717';
-import { fromApartment, toApartment, park } from './park.js?v=202612111717';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome } from './homes.js?v=202612111717';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612111717';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612111730';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612111730';
+import { furnitureSVG } from './art.js?v=202612111730';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612111730';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612111730';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612111730';
+import { play } from './audio.js?v=202612111730';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612111730';
+import { floralOpen } from './floral.js?v=202612111730';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612111730';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612111730';
+import { fromApartment, toApartment, park } from './park.js?v=202612111730';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome } from './homes.js?v=202612111730';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612111730';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -441,7 +442,8 @@ export function renderAptPanel() {
     const owned = isWall ? a.ownedWalls : a.ownedFloors;
     const cur = isWall ? a.wallpaper : a.floor;
     html += `<p class="hint">${isWall ? 'Wallpaper' : 'Floors'}: plain colours are free, patterns cost a few hearts. Tap to try one on.</p><div class="swatches">`;
-    for (const it of list) {
+    for (const [n, it] of list.entries()) {
+      if (it.town && !(list[n - 1] || {}).town) html += `</div><div class="swatch-head">From around town</div><p class="hint">A new pair arrives each time a business opens or a town building is finished.</p><div class="swatches">`;
       const has = owned.includes(it.id);
       if ((it.fair || it.rareCow || it.spirit || it.dzprize || it.petPrize) && !has) continue; // prize looks stay a surprise until won
       const flLock = !has && !floralOpen(G.state, it);
@@ -469,6 +471,24 @@ function fitRoomAndTray() {
   const bottom = tray ? tray.getBoundingClientRect().bottom : room.bottom;
   if (room.top >= 0 && bottom <= window.innerHeight) return;
   window.scrollBy({ top: room.top - 8, behavior: 'smooth' });
+}
+
+// Town looks: when a business opens or a town building is finished, its wallpaper and floor arrive here.
+// Checked every few seconds from main.js. A save that already has several open gets them all in one go.
+export function checkTownLooks() {
+  const s = G.state; const a = s.apartment; const got = [];
+  for (const l of TOWN_LOOKS) {
+    if (!townLookOpen(s, l.town)) continue;
+    let fresh = false;
+    if (!a.ownedWalls.includes(l.wall.id)) { a.ownedWalls.push(l.wall.id); fresh = true; }
+    if (!a.ownedFloors.includes(l.floor.id)) { a.ownedFloors.push(l.floor.id); fresh = true; }
+    if (fresh) got.push(l);
+  }
+  if (!got.length) return;
+  save();
+  if (got.length === 1) toast(`🏠 New in your apartment, for opening ${esc(got[0].place)}: <b>${esc(got[0].wall.name)}</b> and <b>${esc(got[0].floor.name)}</b>. Find them under Walls &amp; floors.`, 5200);
+  else toast(`🏠 <b>${got.length} new wallpaper and floor pairs</b> are in your apartment, one for each place you've opened in town. Find them under Walls &amp; floors.`, 5200);
+  if ($('#aptPanel')) renderAptPanel();
 }
 
 export function bindApartment() {

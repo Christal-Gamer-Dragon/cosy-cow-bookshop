@@ -1,5 +1,6 @@
 // Floral home items: a bedroom set, a flower pet and its bed. They unlock through Flower Shop stickers
 // (each item names the sticker in `flower`), then cost hearts like any other furniture.
+import { townLookOpen } from './townlooks.js?v=202612111730';
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3.5" fill="rgba(107,74,63,.16)"/>`;
@@ -24,7 +25,7 @@ export const FLOWER_PETS = [
 ];
 
 // Locked until its sticker is earned.
-export const floralOpen = (s, it) => (!it.flower || !!(s.stickers && s.stickers[it.flower])) && (!it.designer || ((s.games && s.games.design && s.games.design.stars) || 0) >= it.designer);
+export const floralOpen = (s, it) => (!it.town || townLookOpen(s, it.town)) && (!it.flower || !!(s.stickers && s.stickers[it.flower])) && (!it.designer || ((s.games && s.games.design && s.games.design.stars) || 0) >= it.designer);
 
 export function flowerPetSVG(p, { mood = 'happy' } = {}) {
   const eyes = mood === 'sleepy'
