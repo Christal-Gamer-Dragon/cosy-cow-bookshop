@@ -1,6 +1,6 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111638';
-import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612111638';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111640';
+import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612111640';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -143,10 +143,13 @@ export function churnMoneyPerSecond(s) { return (awayBooksPerHour(s) / 3600) * a
 export function activeMoneyPerMinute(s) { return (60 / arrivalSeconds(s)) * avgSale(s); }
 
 // The garden grows with the bookshop, like the tea house, the Woolly Nook and the market: flowers sell for
-// more and seed packets (flower and veggie) cost more as the shop earns more, so every pot stays worth
-// planting and the profit on each seed stays the same. 1 until the bookshop makes about $1,000 an hour.
+// more as the shop earns more, so every pot stays worth planting. 1 until the bookshop makes about
+// $1,000 an hour.
 export const gardenScale = (s) => Math.max(1, (activeMoneyPerMinute(s) * 60 * 0.2) / 200);
-export const seedCost = (s, sd) => (sd && sd.price ? Math.max(1, Math.round(sd.price * gardenScale(s))) : 0);
+// Seeds rise more gently than flowers (the square root of the same growth), so a big shop never makes
+// seeds feel scary, and each pot earns a little more as the shop grows.
+export const seedScale = (s) => Math.sqrt(gardenScale(s));
+export const seedCost = (s, sd) => (sd && sd.price ? Math.max(1, Math.round(sd.price * seedScale(s))) : 0);
 export const flowerValue = (s, sd) => (sd ? sd.value * gardenScale(s) : 0);
 
 // Advance the Milk Churn by dt seconds. It fills in real time, up to the churn's cap since the last collect.
