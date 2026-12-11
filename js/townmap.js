@@ -1,23 +1,24 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612111537';
-import { $, money, openModal, closeModal } from './ui.js?v=202612111537';
-import { play } from './audio.js?v=202612111537';
-import { readyBlooms } from './patio.js?v=202612111537';
-import { tillCap } from './flowershop.js?v=202612111537';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111537';
-import { basketHearts } from './park.js?v=202612111537';
-import { myPets, feedsLeft } from './petlife.js?v=202612111537';
-import { totalPlaysLeft } from './minigames.js?v=202612111537';
-import { dayKey } from './game.js?v=202612111537';
-import { showcase, showcaseNew } from './store.js?v=202612111537';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111537';
-import { canClaim } from './calendar.js?v=202612111537';
-import { bakesLeft } from './bakery.js?v=202612111537';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111537';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111537';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111537';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111537';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111537';
+import { G, E } from './game.js?v=202612111544';
+import { $, money, openModal, closeModal } from './ui.js?v=202612111544';
+import { play } from './audio.js?v=202612111544';
+import { readyBlooms } from './patio.js?v=202612111544';
+import { tillCap } from './flowershop.js?v=202612111544';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111544';
+import { basketHearts } from './park.js?v=202612111544';
+import { myPets, feedsLeft } from './petlife.js?v=202612111544';
+import { totalPlaysLeft } from './minigames.js?v=202612111544';
+import { dayKey } from './game.js?v=202612111544';
+import { showcase, showcaseNew } from './store.js?v=202612111544';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111544';
+import { canClaim } from './calendar.js?v=202612111544';
+import { bakesLeft } from './bakery.js?v=202612111544';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111544';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111544';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111544';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111544';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111544';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111544';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -49,6 +50,8 @@ export function places() {
     { id: 'bakery', icon: '🥐', name: 'Bakery', ready: !(s.bakery && s.bakery.day === dayKey() && s.bakery.bought.length), text: 'Fresh bakes today' },
     ...(ovensOpen(s) ? [{ id: 'cart', icon: '🥧', name: 'Pastry cart', ready: ovensWant(s),
       text: cartOrders(s) ? `${plural(cartOrders(s), 'order')} at the cart` : idleOvens(s) && canBakeAny(s) ? `${plural(idleOvens(s), 'oven')} free to bake` : `${money(breadCoins(s))} in the bread tin` }] : []),
+    ...(clubOpen(s) || clubUnlocked(s) ? [{ id: 'club', icon: '📖', name: 'Book club', ready: clubWants(s),
+      text: !clubOpen(s) ? (s.money >= CLUB_COST ? 'Your regulars want to start one!' : `Start it for ${money(CLUB_COST)}`) : clubNight(s) ? 'Club night! The cows are waiting' : daysToClub() === 1 ? 'Club night is tomorrow' : daysToClub() === 7 ? 'See you next Friday' : `Next club night in ${daysToClub()} days` }] : []),
     { id: 'store', icon: '🛋️', name: 'Home Store', ready: showcaseNew() && !(s.store && s.store.seen === dayKey()), text: `Today: ${showcase().name} collection` },
     ...(teaOpen(s) ? [{ id: 'tea', icon: '🍵', name: 'Tea house', ready: potFull(s) || !s.tea.menu.length, text: potFull(s) ? 'The teapot is full' : `${money(s.tea.pot || 0)} in the teapot` }] : []),
     ...(knitUnlocked(s) || knitOpen(s) ? [{ id: 'yarn', icon: '🧶', name: 'Woolly Nook', ready: (!knitOpen(s) && s.money >= KNIT_OPEN_COST) || basketFull(s) || ordersWaiting(s) > 0,
@@ -83,6 +86,8 @@ const awning = (x, y, w, c, n = 6) => { const aw = w / n; return Array.from({ le
 const lamp = (x, y) => `<path d="M${x} ${y} v-5 h5" ${st(1.3)} fill="none"/><path d="M${x + 2} ${y - 5} h6 l-1 6 h-4Z" fill="#ffe9a8" ${st(1.2)}/>`;
 // The little pastry cart beside the tea house.
 const CART = () => `<g><ellipse cx="20" cy="40" rx="20" ry="3" fill="rgba(107,74,63,.16)"/><path d="M4 12 H36" stroke="#b4835a" stroke-width="2.4"/>${[0, 1, 2, 3].map((i) => `<path d="M${4 + i * 8} 8 h8 v4 a4 3 0 0 1 -8 0Z" fill="${i % 2 ? '#fff' : '#ffb86b'}" ${st(1)}/>`).join('')}<rect x="3" y="5" width="34" height="4" rx="2" fill="#e8a865" ${st(1.2)}/><path d="M7 12 V24 M33 12 V24" stroke="#b4835a" stroke-width="2"/><rect x="2" y="22" width="36" height="13" rx="3" fill="#fff6e8" ${st(1.6)}/><circle cx="12" cy="28" r="3" fill="#e8a865" stroke="${O}" stroke-width=".9"/><circle cx="20" cy="27" r="3" fill="#ffb3c7" stroke="${O}" stroke-width=".9"/><circle cx="28" cy="28" r="3" fill="#6f8ff0" stroke="${O}" stroke-width=".9"/><circle cx="9" cy="37" r="3.4" fill="#fff" ${st(1.2)}/><circle cx="31" cy="37" r="3.4" fill="#fff" ${st(1.2)}/></g>`;
+// A little chalkboard sign for the book club.
+const CLUB_SIGN = () => `<g><ellipse cx="12" cy="27" rx="13" ry="2.5" fill="rgba(107,74,63,.16)"/><path d="M3 27 L8 2 M21 27 L16 2" stroke="#b4835a" stroke-width="2.4" stroke-linecap="round"/><rect x="1" y="3" width="22" height="17" rx="2.5" fill="#4a5a52" ${st(1.4)}/><path d="M6 10 q3 -2 6 0 q3 -2 6 0 v6 q-3 -2 -6 0 q-3 -2 -6 0Z" fill="#fff" stroke="#fff" stroke-width=".6"/><path d="M12 10 V16" stroke="#4a5a52" stroke-width=".8"/></g>`;
 const B = {
   // Two-storey storybook cottage: the bookshop below, the apartment's round window in the roof.
   shop: () => { const w = 96, h = 128; let g = `<g>${shadow(w, h)}<rect x="68" y="8" width="13" height="30" rx="2" fill="#e8a0a0" ${st()}/><rect x="66" y="5" width="17" height="6" rx="2" fill="#d98585" ${st(1.6)}/>${smoke(74, 0)}`;
@@ -202,6 +207,7 @@ function mapSVG(list) {
   const act = activeProject(s); const open = projectsOpen(s);
   const tap = (id, inner) => `<g class="tm-spot" data-go="${id}" role="button" tabindex="0" aria-label="${(R[id] && R[id].name) || id}">${inner}</g>`;
   const spot = (p, x, y, w, h, lx, ly) => {
+    if (isBuilt(p.id) && p.id === 'library' && R.club) return tap('club', ART[p.id](x, y) + label(lx, ly, shortName(p), R.club.ready));
     if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', ART[p.id](x, y) + label(lx, ly, p.id === 'tea' ? 'Tea house' : shortName(p), p.id === 'tea' && R.tea && R.tea.ready));
     if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, `${shortName(p)} ${Math.floor(progress(p) * 100)}%`, false));
     return tap('projects', lot(x, y, w, h));
@@ -219,6 +225,8 @@ function mapSVG(list) {
   g += tap('flowers', at(206, 198, B.flowers()) + label(241, 188, 'Flowers', R.flowers.ready));
   g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(286, 196, B.pets(R.pets.locked))}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
   g += tap('store', at(16, 336, B.store()) + label(62, 434, 'Home Store', R.store.ready));
+  // The book club's chalkboard sign by the bookshop (it meets in the Library annex once that is built).
+  if (R.club) g += tap('club', `<g transform="translate(194 316)">${CLUB_SIGN()}</g>` + (R.club.ready ? `<circle cx="218" cy="318" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
   g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Garden', R.patio.ready)}`);
   g += spot(P.fountain, 250, 340, 92, 66, 296, 418);
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);
@@ -245,7 +253,7 @@ export function todayList() {
   const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
   add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
   add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
-  for (const id of ['shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  for (const id of ['shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first

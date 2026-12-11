@@ -2339,3 +2339,30 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .ov-needs { display: block; margin: 2px 0; }
 .ov-done { display: flex; gap: 2px; width: 46%; justify-content: center; }
 .ov-done svg { width: 33%; max-width: 70px; height: auto; animation: knPop .4s ease-out; }
+
+/* Book club nights */
+.bc-scene { background: #fff3e2; }
+.bc-scene .bc-cow.on svg { filter: drop-shadow(0 0 6px #ffe08a); }
+.bc-book { display: flex; gap: 10px; align-items: center; border: 2.5px solid var(--line); border-radius: 14px; background: #fff; padding: 8px 10px; margin: 6px 0; }
+.bc-book > svg { width: 42px; flex: none; }
+.bc-book .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bc-book small { opacity: .75; font-weight: 700; }
+.bc-book span { font-size: .82em; line-height: 1.3; }
+.bc-book em { font-style: normal; font-size: .82em; color: #d0577f; font-weight: 700; }
+.bc-book.bc-new { background: #fff8df; animation: bc-pop .5s ease-out; }
+@keyframes bc-pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.bc-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0; }
+.bc-who span { background: #ffe3ec; border: 2px solid var(--line); border-radius: 99px; padding: 1px 10px; font-weight: 700; font-size: .85em; }
+.bc-treat { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 6px 0; font-size: .9em; font-weight: 700; }
+.bc-treat.off { opacity: .6; }
+.bc-rare { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bc-ed { border: 2px dashed var(--line); border-radius: 12px; padding: 6px 4px; text-align: center; background: #faf6f0; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 84px; justify-content: center; }
+.bc-ed.got { border-style: solid; background: #fff8df; }
+.bc-ed svg { width: 32px; }
+.bc-ed > span { font-size: 1.6em; opacity: .45; font-weight: 800; }
+.bc-ed small { font-size: .68em; line-height: 1.15; }
+.bc-say { border: 2.5px solid var(--line); border-radius: 16px; background: #fff; padding: 8px 12px; margin: 6px 0; text-align: center; }
+.bc-say p { margin: 4px 0 0; }
+.bc-pages { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+.bc-pages i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: #fff; }
+.bc-pages i.on { background: #f48fb1; }

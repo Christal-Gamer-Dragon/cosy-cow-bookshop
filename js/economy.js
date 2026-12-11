@@ -1,5 +1,5 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111537';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111544';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -100,6 +100,8 @@ export const built = (s, id) => !!(s.town && s.town.built && s.town.built[id]);
 export function townSales(s, place) {
   let m = 1 + (built(s, 'fountain') ? 0.05 : 0);
   if (place === 'books' && built(s, 'library')) m += 0.1;
+  // Book club rare editions: books sell 1% more for each one on the rare shelf.
+  if (place === 'books' && s.club && s.club.rare) m += 0.01 * Object.keys(s.club.rare).length;
   if ((place === 'flowers' || place === 'pets' || place === 'yarn' || place === 'market') && built(s, 'bandstand')) m += 0.1;
   return m;
 }
