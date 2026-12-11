@@ -1,5 +1,5 @@
 // Third batch of apartment furniture: cosy cow, fruit, bookish, dreamy galaxy and seasonal pieces.
-import { heart } from './cowstyles.js?v=202612111716';
+import { heart } from './cowstyles.js?v=202612111707';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.4) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

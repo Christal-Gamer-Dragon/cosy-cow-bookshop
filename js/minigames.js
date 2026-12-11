@@ -1,18 +1,18 @@
 // The games corner: Book Stack, Gift Wrap, Cake Match and Coffee Rush.
 // Each game has a few daily games (3, or 15 for Cake Match) that give hearts and money. Then it's back tomorrow.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612111716';
-import { COWS, SHELVES, FURNITURE } from './data.js?v=202612111716';
-import { cowSVG, furnitureSVG } from './art.js?v=202612111716';
-import { heart } from './cowstyles.js?v=202612111716';
-import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612111716';
-import { play } from './audio.js?v=202612111716';
-import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612111716';
-import { addHelp } from './gamehelp.js?v=202612111716';
-import { CAFE_MILESTONES } from './cafeprizes.js?v=202612111716';
-import { PROP_ICON } from './shopprops.js?v=202612111716';
-import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612111716';
-import { openToyCatch, catchPlaysLeft } from './toycatch.js?v=202612111716';
-import { openRoomDesigner, designCap } from './designer.js?v=202612111716';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612111707';
+import { COWS, SHELVES, FURNITURE } from './data.js?v=202612111707';
+import { cowSVG, furnitureSVG } from './art.js?v=202612111707';
+import { heart } from './cowstyles.js?v=202612111707';
+import { money, ico, esc, confetti, openModal, closeModal } from './ui.js?v=202612111707';
+import { play } from './audio.js?v=202612111707';
+import { openGiftWrap, boxSVG, PAPERS, BOWS } from './giftwrap.js?v=202612111707';
+import { addHelp } from './gamehelp.js?v=202612111707';
+import { CAFE_MILESTONES } from './cafeprizes.js?v=202612111707';
+import { PROP_ICON } from './shopprops.js?v=202612111707';
+import { openBookStack, playsLeft as stackPlaysLeft } from './bookstack.js?v=202612111707';
+import { openToyCatch, catchPlaysLeft } from './toycatch.js?v=202612111707';
+import { openRoomDesigner, designCap } from './designer.js?v=202612111707';
 export const REWARDED_PLAYS = 3;
 
 const OUT = '#6b4a3f';
