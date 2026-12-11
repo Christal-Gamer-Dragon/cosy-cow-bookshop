@@ -103,6 +103,8 @@ function add(id, n) {
   }
 }
 export const friendPat = (id) => add(id, 2);
+// Book club nights: reading together counts for a lot.
+export const friendClub = (id, n) => add(id, n);
 // A sale: 3 points from their favourite shelf, 1 otherwise. Best friends also leave an extra heart.
 export function friendSale(id, shelf) {
   if (!isRegular(id)) return 0;

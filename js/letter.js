@@ -12,6 +12,7 @@ import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612111537';
 import { knitOpen, tickKnit, collectBasket, ordersWaiting } from './knitshop.js?v=202612111537';
 import { marketOpen, tickMarket, collectTin, listsWaiting } from './market.js?v=202612111537';
 import { toyStoreOpen, tickToys, collectJar, wishesWaiting } from './toystore.js?v=202612111537';
+import { meetingOn as clubNight, clubBook } from './bookclub.js?v=202612111537';
 import { ovensOpen, tickOvens, collectBreadTin, ordersWaiting as cartOrders, idleOvens, canBakeAny } from './ovens.js?v=202612111537';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
@@ -53,6 +54,7 @@ export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
   if (marketOpen(s)) { tickMarket(); const n = listsWaiting(s); const t = s.market.tin || 0; if (t >= 1 || n) rows.push({ icon: '🧺', place: 'Farmers Market', text: `${t >= 1 ? `<b>${money(t)}</b> in the cash tin.` : ''}${n ? ` ${n} shopping list${n === 1 ? ' is' : 's are'} waiting.` : ''}` }); }
   if (toyStoreOpen(s)) { tickToys(); const n = wishesWaiting(s); const j = s.toys.jar || 0; if (j >= 1 || n) rows.push({ icon: '🧸', place: 'Toy shelf', text: `${j >= 1 ? `Tinker sold toys all day: <b>${money(j)}</b> in the piggy bank.` : ''}${n ? ` ${n} cow${n === 1 ? ' is' : 's are'} wishing for a toy.` : ''}` }); }
   if (ovensOpen(s)) { tickOvens(); const n = cartOrders(s); const t = s.ovens.tin || 0; const idle = canBakeAny(s) ? idleOvens(s) : 0; if (t >= 1 || n || idle) rows.push({ icon: '🥧', place: 'Pastry cart', text: `${t >= 1 ? `Tea house cows bought pastries: <b>${money(t)}</b> in the bread tin.` : ''}${n ? ` ${n} order${n === 1 ? ' is' : 's are'} waiting at the cart.` : ''}${idle ? ` ${idle === 1 ? 'An oven is' : `${idle} ovens are`} free to bake.` : ''}` }); }
+  if (clubNight(s)) rows.push({ icon: '📖', place: 'Book club', text: `Club night! The cows are waiting on the rug to read <b>${esc(clubBook().book.title)}</b>.` });
   const blooms = readyBlooms();
   if (blooms) rows.push({ icon: '🌱', place: 'Patio', text: `${blooms} flower${blooms === 1 ? ' is' : 's are'} ready to pick.` });
   const basket = s.park && s.park.pets && s.park.pets.length ? basketHearts() : 0;
