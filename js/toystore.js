@@ -91,7 +91,7 @@ export const buyRate = (s = G.state) => buyRateAt(lvl(s, 'window'));
 export const toysSold = (s = G.state) => (s.toys && s.toys.sold) || 0;
 export const toyUnlocked = (s, t) => toysSold(s) >= t.sold;
 // Toy prices grow with the bookshop, like the tea house and the market, so the shelf stays worth running.
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 export function toyPrice(s, id) {
   const t = toyOf(id); if (!t) return 0;
   return t.value * shopScale(s) * (1 + 0.15 * lvl(s, 'paint')) * E.townSales(s, 'toys');

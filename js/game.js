@@ -416,7 +416,7 @@ export function plantSeed(i, seedId) {
   const open = seed && (seed.crop ? cropUnlocked(G.state, seed) && cropSeasonOK(G.state, seed) : seedUnlocked(G.state, seed) && seasonOK(G.state, seed));
   if (!seed || seed.mutant || !slot || slot.seed || !open || (!free && !spend(E.seedCost(G.state, seed)))) return false;
   if (free) G.state.garden.seeds[seedId] -= 1;
-  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) });
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (E.built(G.state, 'glasshouse') ? 0.9 : 1) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) });
   play('pat');
   save(); changed('patio');
   return true;

@@ -79,7 +79,7 @@ const orderMinsAt = (l) => 20 - 4 * l;
 export const knitUnlocked = (s = G.state) => teaOpen(s);
 export const knitOpen = (s = G.state) => !!(s.yarn && s.yarn.open);
 // Prices grow with the bookshop, like the tea house, so the Nook stays worth running.
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 export const knitFast = (s) => !!(s.buffs && s.buffs.knitFast > Date.now());
 export const piecesPerHour = (s = G.state) => perHourAt(lvl(s, 'circle')) * (knitFast(s) ? 2 : 1);
 export const piecePrice = (s = G.state) => 30 * shopScale(s) * (1 + 0.2 * lvl(s, 'wool')) * E.townSales(s, 'yarn');

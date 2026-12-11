@@ -43,7 +43,7 @@ const SEASON = (t = Date.now()) => ['winter', 'winter', 'spring', 'spring', 'spr
 export const inSeason = (c) => c.peak === SEASON();
 // Produce prices grow with the bookshop, like the tea house and the Woolly Nook, so the market stays worth
 // running. Seed packets grow by the same amount (E.seedCost), so a harvest always sells for 2.5x to 3.8x what the seeds cost.
-const shopScale = (s) => E.gardenScale(s);
+const shopScale = (s) => E.shopScale(s);
 export function marketPrice(s, id) {
   const c = cropOf(id); if (!c) return 0;
   return c.value * shopScale(s) * (1 + 0.15 * lvl(s, 'chalk')) * E.townSales(s, 'market') * (inSeason(c) ? 1.2 : 1);

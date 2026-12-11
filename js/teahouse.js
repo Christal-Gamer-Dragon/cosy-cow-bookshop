@@ -41,7 +41,7 @@ const drink = (id) => DRINKS.find((d) => d.id === id);
 
 // Prices grow with your bookshop, so the tea house stays worth running: a basic tea house takes
 // about 20 to 35% of what the bookshop makes an hour while you play (it runs all day, even while away).
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 // Today's special: one unlocked drink a day sells for 25% more while it is on the menu.
 export const SPECIAL_BONUS = 0.25;
 export function specialToday(s = G.state) {

@@ -87,7 +87,7 @@ export const ovenCount = (s = G.state) => 2 + lvl(s, 'ovens');
 export const buyRate = (s = G.state) => buyRateAt(lvl(s, 'cart'));
 export const bakeMs = (s, r) => r.mins * 60000 * (1 - 0.15 * lvl(s, 'rise'));
 // Prices grow with the bookshop, like every other shop in town.
-const shopScale = (s) => Math.max(1, (E.activeMoneyPerMinute(s) * 60 * 0.2) / 200);
+const shopScale = (s) => E.shopScale(s);
 export const baseValue = (r) => Object.entries(r.needs).reduce((a, [id, n]) => a + cropOf(id).value * n, 0) * PASTRY_MULT / r.makes;
 export function pastryPrice(s, id) {
   const r = recipeOf(id); if (!r) return 0;
