@@ -1,26 +1,27 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612111550';
-import { $, money, openModal, closeModal } from './ui.js?v=202612111550';
-import { play } from './audio.js?v=202612111550';
-import { readyBlooms } from './patio.js?v=202612111550';
-import { tillCap } from './flowershop.js?v=202612111550';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111550';
-import { basketHearts } from './park.js?v=202612111550';
-import { myPets, feedsLeft } from './petlife.js?v=202612111550';
-import { totalPlaysLeft } from './minigames.js?v=202612111550';
-import { dayKey } from './game.js?v=202612111550';
-import { showcase, showcaseNew } from './store.js?v=202612111550';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111550';
-import { canClaim } from './calendar.js?v=202612111550';
-import { bakesLeft } from './bakery.js?v=202612111550';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111550';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111550';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111550';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612111550';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111550';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111550';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111550';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111550';
+import { G, E } from './game.js?v=202612111555';
+import { $, money, openModal, closeModal } from './ui.js?v=202612111555';
+import { play } from './audio.js?v=202612111555';
+import { readyBlooms } from './patio.js?v=202612111555';
+import { tillCap } from './flowershop.js?v=202612111555';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111555';
+import { basketHearts } from './park.js?v=202612111555';
+import { myPets, feedsLeft } from './petlife.js?v=202612111555';
+import { totalPlaysLeft } from './minigames.js?v=202612111555';
+import { dayKey } from './game.js?v=202612111555';
+import { showcase, showcaseNew } from './store.js?v=202612111555';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111555';
+import { canClaim } from './calendar.js?v=202612111555';
+import { bakesLeft } from './bakery.js?v=202612111555';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111555';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111555';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612111555';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111555';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612111555';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111555';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111555';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111555';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111555';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -54,6 +55,7 @@ export function places() {
       text: cartOrders(s) ? `${plural(cartOrders(s), 'order')} at the cart` : idleOvens(s) && canBakeAny(s) ? `${plural(idleOvens(s), 'oven')} free to bake` : `${money(breadCoins(s))} in the bread tin` }] : []),
     ...(clubOpen(s) || clubUnlocked(s) ? [{ id: 'club', icon: '📖', name: 'Book club', ready: clubWants(s),
       text: !clubOpen(s) ? (s.money >= CLUB_COST ? 'Your regulars want to start one!' : `Start it for ${money(CLUB_COST)}`) : clubNight(s) ? 'Club night! The cows are waiting' : daysToClub() === 1 ? 'Club night is tomorrow' : daysToClub() === 7 ? 'See you next Friday' : `Next club night in ${daysToClub()} days` }] : []),
+    { id: 'cowbook', icon: '📔', name: 'Cow book', ready: cowBookWants(s), text: newStamps(s) ? `${plural(newStamps(s), 'new stamp')} to collect` : `${stampCount(s)}/${CB_TOTAL} stamps` },
     { id: 'store', icon: '🛋️', name: 'Home Store', ready: showcaseNew() && !(s.store && s.store.seen === dayKey()), text: `Today: ${showcase().name} collection` },
     ...(teaOpen(s) ? [{ id: 'tea', icon: '🍵', name: 'Tea house', ready: potFull(s) || !s.tea.menu.length, text: potFull(s) ? 'The teapot is full' : `${money(s.tea.pot || 0)} in the teapot` }] : []),
     ...(knitUnlocked(s) || knitOpen(s) ? [{ id: 'yarn', icon: '🧶', name: 'Woolly Nook', ready: (!knitOpen(s) && s.money >= KNIT_OPEN_COST) || basketFull(s) || ordersWaiting(s) > 0,
@@ -274,7 +276,7 @@ export function todayList() {
   const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
   add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
   add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
-  for (const id of ['shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  for (const id of ['shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first

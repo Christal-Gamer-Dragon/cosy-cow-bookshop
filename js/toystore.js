@@ -3,12 +3,12 @@
 // toys from the cubbies all day (even while you are away), paying into the piggy bank.
 // Cows also come to the counter wishing for a toy: tap that toy on the shelf to hand it over
 // for a tip, a heart (up to 10 a day) and friendship. Grant 5 wishes in a day for a bonus.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111550';
-import { COWS } from './data.js?v=202612111550';
-import { cowSVG } from './art.js?v=202612111550';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111550';
-import { play } from './audio.js?v=202612111550';
-import { friendPat, isRegular } from './friends.js?v=202612111550';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111555';
+import { COWS } from './data.js?v=202612111555';
+import { cowSVG } from './art.js?v=202612111555';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111555';
+import { play } from './audio.js?v=202612111555';
+import { friendPat, isRegular } from './friends.js?v=202612111555';
 
 export const TINKER = { id: 'tinker', name: 'Tinker', base: '#fffaf3', spot: '#c9b2f0', snout: '#ffd0dc', acc: '' };
 const H = 3600000;
@@ -180,7 +180,8 @@ export const wishPay = (s, w) => toyPrice(s, w.toy) * 2 * (w.cow === 'toybox' ? 
 function dayOf(s) { const t = ts(s); const k = dayKey(); if (!t.day || t.day.key !== k) t.day = { key: k, n: 0, hearts: 0 }; return t.day; }
 
 // Take one toy from the cubbies first, then from Tinker's toy box.
-function takeToy(s, id) {
+export const toyCount = (s, id) => (toyStoreOpen(s) ? have(s, id) : 0);
+export function takeToy(s, id) {
   const t = ts(s);
   const c = t.cubbies.find((x) => x && x.id === id && x.n > 0);
   if (c) { c.n -= 1; return true; }
