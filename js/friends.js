@@ -1,11 +1,11 @@
 // Cow friendships: regular cows grow fond of you as you pat them and sell them books
 // (their favourite shelf counts triple). Each new level brings a short letter, some hearts,
 // and best friends leave an extra heart every time they buy a book.
-import { G, save, changed } from './game.js?v=202612111544';
-import { COWS } from './data.js?v=202612111544';
-import { cowSVG } from './art.js?v=202612111544';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
+import { G, save, changed } from './game.js?v=202612111550';
+import { COWS } from './data.js?v=202612111550';
+import { cowSVG } from './art.js?v=202612111550';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
 
 export const LEVELS = [
   { at: 0, name: 'New face' },

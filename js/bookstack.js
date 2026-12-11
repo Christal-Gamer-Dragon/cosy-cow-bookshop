@@ -1,11 +1,11 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
 // Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612111544';
-import { BOOKS } from './data.js?v=202612111544';
-import { money, ico, esc, confetti } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { addHelp } from './gamehelp.js?v=202612111544';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612111550';
+import { BOOKS } from './data.js?v=202612111550';
+import { money, ico, esc, confetti } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { addHelp } from './gamehelp.js?v=202612111550';
 const BLOCK_COLORS = ['#ff8fa3', '#ffd36e', '#9fdc8a', '#7cc8f0', '#b49af0', '#ffb36b'];
 
 // Two versions of the game: Book Stack, and Block Tower (unlocked by the Toy Shelf).

@@ -1,26 +1,26 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612111544';
-import { $, money, openModal, closeModal } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { readyBlooms } from './patio.js?v=202612111544';
-import { tillCap } from './flowershop.js?v=202612111544';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111544';
-import { basketHearts } from './park.js?v=202612111544';
-import { myPets, feedsLeft } from './petlife.js?v=202612111544';
-import { totalPlaysLeft } from './minigames.js?v=202612111544';
-import { dayKey } from './game.js?v=202612111544';
-import { showcase, showcaseNew } from './store.js?v=202612111544';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111544';
-import { canClaim } from './calendar.js?v=202612111544';
-import { bakesLeft } from './bakery.js?v=202612111544';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111544';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111544';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111544';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612111544';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111544';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111544';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111544';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111544';
+import { G, E } from './game.js?v=202612111550';
+import { $, money, openModal, closeModal } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { readyBlooms } from './patio.js?v=202612111550';
+import { tillCap } from './flowershop.js?v=202612111550';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111550';
+import { basketHearts } from './park.js?v=202612111550';
+import { myPets, feedsLeft } from './petlife.js?v=202612111550';
+import { totalPlaysLeft } from './minigames.js?v=202612111550';
+import { dayKey } from './game.js?v=202612111550';
+import { showcase, showcaseNew } from './store.js?v=202612111550';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111550';
+import { canClaim } from './calendar.js?v=202612111550';
+import { bakesLeft } from './bakery.js?v=202612111550';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111550';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111550';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111550';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612111550';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111550';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111550';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111550';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111550';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
