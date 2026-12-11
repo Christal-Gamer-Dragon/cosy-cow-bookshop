@@ -73,6 +73,8 @@ export function newState(now = Date.now()) {
         { uid: 3, id: 'window-arch', x: 51, y: 46, flip: false },
       ],
       nextUid: 4,
+      // Which home you live in (homes.js): the studio, then bigger and bigger places.
+      home: 'studio', homes: {},
       wallpaper: 'cream',
       floor: 'honey',
       ownedWalls: ['cream', 'blush', 'mint', 'butter', 'lavender', 'sky'],
