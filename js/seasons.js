@@ -1,14 +1,14 @@
 // The season card: the first time you look around town in a new season, a card shows what changed
 // (how the town looks, which books cows want, what grows in the garden) with a small welcome gift.
-import { G, save, changed } from './game.js?v=202612111555';
-import { SHELVES } from './data.js?v=202612111555';
-import { esc, ico, openModal, closeModal, confetti } from './ui.js?v=202612111555';
-import { play } from './audio.js?v=202612111555';
-import { SEASON_INFO, IN_DEMAND, seasonOf, seasonKey } from './seasonal.js?v=202612111555';
-import { seasonBook } from './bookreq.js?v=202612111555';
-import { SEEDS } from './garden.js?v=202612111555';
-import { cropOf } from './crops.js?v=202612111555';
-import { RECIPES } from './ovens.js?v=202612111555';
+import { G, save, changed } from './game.js?v=202612111600';
+import { SHELVES } from './data.js?v=202612111600';
+import { esc, ico, openModal, closeModal, confetti } from './ui.js?v=202612111600';
+import { play } from './audio.js?v=202612111600';
+import { SEASON_INFO, IN_DEMAND, seasonOf, seasonKey } from './seasonal.js?v=202612111600';
+import { seasonBook } from './bookreq.js?v=202612111600';
+import { SEEDS } from './garden.js?v=202612111600';
+import { cropOf } from './crops.js?v=202612111600';
+import { RECIPES } from './ovens.js?v=202612111600';
 
 export const SEASON_HEARTS = 20;
 export const SEASON_SEEDS = 3;
