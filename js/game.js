@@ -1,14 +1,14 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612102351';
-import * as E from './economy.js?v=202612102351';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612102351';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612102351';
-import { saveNow, safetyBackup } from './save.js?v=202612102351';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612102351';
-import { cropOf, cropUnlocked } from './crops.js?v=202612102351';
-import { toast, confetti, money } from './ui.js?v=202612102351';
-import { play } from './audio.js?v=202612102351';
-import { floralOpen } from './floral.js?v=202612102351';
+import { giveTokens } from './festcal.js?v=202612111516';
+import * as E from './economy.js?v=202612111516';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612111516';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612111516';
+import { saveNow, safetyBackup } from './save.js?v=202612111516';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612111516';
+import { cropOf, cropUnlocked } from './crops.js?v=202612111516';
+import { toast, confetti, money } from './ui.js?v=202612111516';
+import { play } from './audio.js?v=202612111516';
+import { floralOpen } from './floral.js?v=202612111516';
 
 export const G = {
   state: null,
@@ -148,7 +148,7 @@ export function buyToyShelf() {
   const a = s.apartment; for (const id of ['toy-chest', 'toy-horse']) a.owned[id] = Math.max(1, a.owned[id] || 0);
   if (!a.ownedWalls.includes('toy-blocks')) a.ownedWalls.push('toy-blocks'); if (!a.ownedFloors.includes('toy-playmat')) a.ownedFloors.push('toy-playmat');
   giftPU(2); play('yay'); confetti(60);
-  toast('<b>Toy Shelf</b> open! Sales +10%, Toybox Cow visits, and new toy furniture, wallpaper and floor are in your apartment.');
+  toast('<b>Toy Shelf</b> open! Sales +10%, Toybox Cow visits, and new toy furniture, wallpaper and floor are in your apartment. Tap the shelf to meet Tinker and run your little toy store.', 5200);
   save(); changed('money'); return true;
 }
 export function unlockShelf(id) {

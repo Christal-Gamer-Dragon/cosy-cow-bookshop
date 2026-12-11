@@ -1,29 +1,30 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612102351';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612102351';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612102351';
-import { furnitureSVG } from './art.js?v=202612102351';
-import { floralOpen } from './floral.js?v=202612102351';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612102351';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612102351';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612102351';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612102351';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612102351';
+import { buyToyShelf } from './game.js?v=202612111516';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612111516';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612111516';
+import { furnitureSVG } from './art.js?v=202612111516';
+import { floralOpen } from './floral.js?v=202612111516';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612111516';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612111516';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612111516';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612111516';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612111516';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612102351';
-import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES } from './bookreq.js?v=202612102351';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612102351';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612102351';
-import { COUNTERS } from './counters.js?v=202612102351';
-import { CHURNS } from './churns.js?v=202612102351';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612102351';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612102351';
-import { play } from './audio.js?v=202612102351';
-import { bookHTML } from './garden.js?v=202612102351';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612102351';
-import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612102351';
-import { galleryHTML } from './petshop.js?v=202612102351';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612111516';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES } from './bookreq.js?v=202612111516';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612111516';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612111516';
+import { COUNTERS } from './counters.js?v=202612111516';
+import { CHURNS } from './churns.js?v=202612111516';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612111516';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612111516';
+import { play } from './audio.js?v=202612111516';
+import { bookHTML } from './garden.js?v=202612111516';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612111516';
+import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612111516';
+import { galleryHTML } from './petshop.js?v=202612111516';
+import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612111516';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -54,9 +55,16 @@ export function renderBookcase() {
       html += `<div class="cell locked"><span class="lock">?</span></div>`;
     }
   });
-  html += s.toyShelf ? `<div class="cell" style="background:#fff3d6">${furnitureSVG('toy-chest')}<span class="tag">Toys</span></div>` : !next ? `<button class="cell locked next" data-toyshelf="1" aria-label="Open the Toy Shelf"><span class="lock">🧸 ${money(E.TOY_SHELF_COST)}</span></button>` : `<div class="cell plant">${plantSVG()}</div>`;
+  html += s.toyShelf ? toyCellHTML(s) : !next ? `<button class="cell locked next" data-toyshelf="1" aria-label="Open the Toy Shelf"><span class="lock">🧸 ${money(E.TOY_SHELF_COST)}</span></button>` : `<div class="cell plant">${plantSVG()}</div>`;
   $('#bookcase').innerHTML = html;
+  toyWishes = s.toyShelf ? wishesWaiting(s) : 0;
   applyShopLook();
+}
+
+// The toy shelf's wish bubble: redraw the bookcase when the number of waiting wishes changes.
+let toyWishes = 0;
+export function refreshToyCell() {
+  if (G.state.toyShelf && wishesWaiting() !== toyWishes) renderBookcase();
 }
 
 export function applyShopLook() {
@@ -794,7 +802,8 @@ export function bindShop() {
     }
   });
   $('#bookcase').addEventListener('click', (e) => {
-    if (e.target.closest('[data-toyshelf]')) { if (!buyToyShelf()) toast(`The Toy Shelf opens for ${money(E.TOY_SHELF_COST)}. Toys sell +10% more, and it unlocks a new cow and toy decor!`); else renderBookcase(); return; }
+    if (e.target.closest('[data-toystore]')) { openToyStore(); return; }
+    if (e.target.closest('[data-toyshelf]')) { if (!buyToyShelf()) toast(`The Toy Shelf opens for ${money(E.TOY_SHELF_COST)}. Sales +10%, a new cow, toy decor, and a little toy store run by Tinker the calf!`); else renderBookcase(); return; }
     const b = e.target.closest('[data-unlock]');
     if (!b) return;
     const sh = SHELVES.find((x) => x.id === b.dataset.unlock);
