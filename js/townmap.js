@@ -1,28 +1,29 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612111717';
-import { $, money, openModal, closeModal } from './ui.js?v=202612111717';
-import { play } from './audio.js?v=202612111717';
-import { readyBlooms } from './patio.js?v=202612111717';
-import { tillCap } from './flowershop.js?v=202612111717';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111717';
-import { basketHearts } from './park.js?v=202612111717';
-import { myPets, feedsLeft } from './petlife.js?v=202612111717';
-import { totalPlaysLeft } from './minigames.js?v=202612111717';
-import { dayKey } from './game.js?v=202612111717';
-import { showcase, showcaseNew } from './store.js?v=202612111717';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111717';
-import { canClaim } from './calendar.js?v=202612111717';
-import { bakesLeft } from './bakery.js?v=202612111717';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111717';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111717';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612111717';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612111717';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111717';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612111717';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111717';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111717';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111717';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111717';
+import { G, E, save } from './game.js?v=202612111736';
+import { $, money, openModal, closeModal, toast } from './ui.js?v=202612111736';
+import { play } from './audio.js?v=202612111736';
+import { readyBlooms } from './patio.js?v=202612111736';
+import { tillCap } from './flowershop.js?v=202612111736';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111736';
+import { basketHearts } from './park.js?v=202612111736';
+import { myPets, feedsLeft } from './petlife.js?v=202612111736';
+import { totalPlaysLeft } from './minigames.js?v=202612111736';
+import { dayKey } from './game.js?v=202612111736';
+import { showcase, showcaseNew } from './store.js?v=202612111736';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111736';
+import { canClaim } from './calendar.js?v=202612111736';
+import { bakesLeft } from './bakery.js?v=202612111736';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111736';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111736';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612111736';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612111736';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111736';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612111736';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111736';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111736';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111736';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111736';
+import { LOOKS, LOOK_PRICE, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612111736';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -285,8 +286,8 @@ function mapSVG(list) {
   const act = activeProject(s); const open = projectsOpen(s);
   const tap = (id, inner) => `<g class="tm-spot" data-go="${id}" role="button" tabindex="0" aria-label="${(R[id] && R[id].name) || id}">${inner}</g>`;
   const spot = (p, x, y, w, h, lx, ly) => {
-    if (isBuilt(p.id) && p.id === 'library' && R.club) return tap('club', ART[p.id](x, y) + label(lx, ly, shortName(p), R.club.ready));
-    if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', ART[p.id](x, y) + label(lx, ly, p.id === 'tea' ? 'Tea house' : shortName(p), p.id === 'tea' && R.tea && R.tea.ready));
+    if (isBuilt(p.id) && p.id === 'library' && R.club) return tap('club', K(p.id, ART[p.id](x, y)) + label(lx, ly, shortName(p), R.club.ready));
+    if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', K(p.id, ART[p.id](x, y)) + label(lx, ly, p.id === 'tea' ? 'Tea house' : shortName(p), p.id === 'tea' && R.tea && R.tea.ready));
     if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, `${shortName(p)} ${Math.floor(progress(p) * 100)}%`, false));
     return tap('projects', lot(x, y, w, h));
   };
@@ -298,28 +299,28 @@ function mapSVG(list) {
     <path d="M-10 452 C100 440 260 462 370 448" stroke="#f3e2c6" stroke-width="26" fill="none"/><path d="M180 290 C182 230 170 180 175 140" stroke="#f3e2c6" stroke-width="20" fill="none"/><path d="M180 310 V448" stroke="#f3e2c6" stroke-width="18"/><path d="M-10 598 C100 590 260 606 370 596" stroke="#f3e2c6" stroke-width="22" fill="none"/><path d="M180 452 V600" stroke="#f3e2c6" stroke-width="14"/>`;
   g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="${L.park}" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(284, 108, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
   g += spot(P.bandstand, 196, 34, 62, 48, 228, 100);
-  g += tap('bakery', at(12, 196, B.bakery()) + label(49, 186, 'Bakery', R.bakery.ready));
-  g += tap('shop', at(98, 150, B.shop()) + label(146, 140, 'Bookshop', R.shop.ready || (R.toys && R.toys.ready)));
+  g += tap('bakery', at(12, 196, K('bakery', B.bakery())) + label(49, 186, 'Bakery', R.bakery.ready));
+  g += tap('shop', at(98, 150, K('shop', B.shop())) + label(146, 140, 'Bookshop', R.shop.ready || (R.toys && R.toys.ready)));
   g += tap('apt', `<g transform="translate(146 199)"><rect x="-32" y="-8" width="64" height="16" rx="8" fill="#fff" ${st(1.4)}/><text x="0" y="4" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="9.5" fill="${O}" text-anchor="middle">⌂ Apartment</text>${R.apt.ready ? `<circle cx="32" cy="-7" r="5" fill="#f48fb1" ${st(1.6)}/>` : ''}</g>`);
-  g += tap('flowers', at(206, 198, B.flowers()) + label(241, 188, 'Flowers', R.flowers.ready));
-  g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(286, 196, B.pets(R.pets.locked))}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
-  g += tap('store', at(16, 336, B.store()) + label(62, 434, 'Home Store', R.store.ready));
+  g += tap('flowers', at(206, 198, K('flowers', B.flowers())) + label(241, 188, 'Flowers', R.flowers.ready));
+  g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(286, 196, K('pets', B.pets(R.pets.locked)))}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
+  g += tap('store', at(16, 336, K('store', B.store())) + label(62, 434, 'Home Store', R.store.ready));
   // The book club's chalkboard sign by the bookshop (it meets in the Library annex once that is built).
   if (R.club) g += tap('club', `<g transform="translate(194 316)">${CLUB_SIGN()}</g>` + (R.club.ready ? `<circle cx="218" cy="318" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
   // Dot's little library van, parked on the main street (an empty spot and a sign while she is out).
-  if (R.van) g += tap('van', (vanOpen(s) && vanAway(s) ? `<g transform="translate(244 290)"><rect x="0" y="0" width="52" height="28" rx="5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 26 V6" stroke="#b4835a" stroke-width="2.4"/><rect x="9" y="2" width="34" height="11" rx="3" fill="#fffdf9" ${st(1.2)}/><text x="26" y="10.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.5" fill="${O}" text-anchor="middle">Back soon</text></g>` : `<g transform="translate(240 276) scale(.5)" ${vanOpen(s) ? '' : 'opacity=".55"'}>${VAN_ART()}</g>`) + (R.van.ready ? `<circle cx="296" cy="280" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+  if (R.van) g += tap('van', (vanOpen(s) && vanAway(s) ? `<g transform="translate(244 290)"><rect x="0" y="0" width="52" height="28" rx="5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 26 V6" stroke="#b4835a" stroke-width="2.4"/><rect x="9" y="2" width="34" height="11" rx="3" fill="#fffdf9" ${st(1.2)}/><text x="26" y="10.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.5" fill="${O}" text-anchor="middle">Back soon</text></g>` : `<g transform="translate(240 276) scale(.5)" ${vanOpen(s) ? '' : 'opacity=".55"'}>${K('van', VAN_ART())}</g>`) + (R.van.ready ? `<circle cx="296" cy="280" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
   g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Garden', R.patio.ready)}`);
   g += spot(P.fountain, 250, 340, 92, 66, 296, 418);
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);
   g += spot(P.library, 134, 478, 92, 84, 180, 576);
   // Butterbun's pastry cart, parked beside the tea house once the ovens are open.
-  if (R.cart) g += tap('cart', `<g transform="translate(99 536) scale(.85)">${CART()}</g>` + (R.cart.ready ? `<circle cx="130" cy="540" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+  if (R.cart) g += tap('cart', `<g transform="translate(99 536) scale(.85)">${K('cart', CART())}</g>` + (R.cart.ready ? `<circle cx="130" cy="540" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
   g += spot(P.clock, 262, 462, 68, 100, 296, 576);
   // The new street: the Woolly Nook, once the tea house is built, and the Farmers Market after it (greyed out until then).
   const knitLocked = !R.yarn; const marketLocked = !R.market;
   g += tree(146, 646, 1, '#ffc9dc') + tree(176, 672, 0.85) + tree(346, 644, 0.9) + tree(14, 640, 0.8);
-  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(34, 612, B.yarn(knitLocked))}</g>${label(78, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
-  g += tap('market', `<g ${marketLocked ? 'opacity=".55"' : ''}>${at(206, 614, B.market(marketLocked))}</g>${label(268, 706, 'Market', R.market && R.market.ready)}`);
+  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(34, 612, K('yarn', B.yarn(knitLocked)))}</g>${label(78, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
+  g += tap('market', `<g ${marketLocked ? 'opacity=".55"' : ''}>${at(206, 614, K('market', B.market(marketLocked)))}</g>${label(268, 706, 'Market', R.market && R.market.ready)}`);
   // Grand Avenue: the grand buildings, worth millions each, at the bottom of the town.
   g += `<path d="M-10 730 C100 722 260 738 370 728" stroke="#f3e2c6" stroke-width="18" fill="none"/><path d="M-10 852 C100 846 260 858 370 850" stroke="#f3e2c6" stroke-width="12" fill="none"/>`;
   g += tree(10, 812, 0.75) + tree(352, 812, 0.75, '#ffc9dc') + tree(18, 938, 0.8, '#ffc9dc') + tree(342, 940, 0.8);
@@ -352,6 +353,7 @@ export function todayList() {
 export const todayCount = () => todayList().filter((r) => r.ready).length;
 
 export function openMap(go, view = 'map') {
+  setPlace(null);
   // A new season: show what changed first, then the map.
   if (newSeason()) { openSeasonCard(() => openMap(go, view)); return; }
   play('pat');
@@ -364,10 +366,11 @@ export function openMap(go, view = 'map') {
   const m = openModal(`<h2>${view === 'today' ? 'Today' : 'Around town'}</h2>
     <div class="seg"><button class="seg-btn ${view === 'map' ? 'on' : ''}" data-view="map">🗺️ Map</button><button class="seg-btn ${view === 'today' ? 'on' : ''}" data-view="today">📋 Today${n ? ` <i class="seg-n">${n}</i>` : ''}</button></div>
     ${body}
-    <div class="btns"><button class="pill" id="mapProjects">🏗️ Town projects</button><button class="pill" id="mapClose">Close</button></div>`, { onClose: () => $('#modal').classList.remove('town-modal') });
+    <div class="btns"><button class="pill" id="mapProjects">🏗️ Town projects</button><button class="pill" id="mapLooks">🎨 Looks</button><button class="pill" id="mapClose">Close</button></div>`, { onClose: () => $('#modal').classList.remove('town-modal') });
   m.classList.add('town-modal');
   m.querySelector('#mapClose').onclick = closeModal;
   m.querySelector('#mapProjects').onclick = () => { closeModal(); openProjects(); };
+  m.querySelector('#mapLooks').onclick = () => openLooksList(() => openMap(go, view));
   const sp = m.querySelector('#mapSeason'); if (sp) sp.onclick = () => openSeasonCard(() => openMap(go, view));
   m.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (b.dataset.view !== view) openMap(go, b.dataset.view); }; });
   m.querySelectorAll('[data-go]').forEach((b) => { b.addEventListener('click', () => { const id = b.dataset.go; closeModal(); go(id); }); });
@@ -377,4 +380,90 @@ export function renderMapDot() {
   const r = anyReady();
   const b = $('#mapBtn'); if (b) b.classList.toggle('ready', r);
   document.querySelectorAll('[data-town]').forEach((x) => x.classList.toggle('ready', r));
+}
+
+// ---------- looks ----------
+// A little toy shelf stands in for the Toy shelf, which lives inside the bookshop.
+const TOYS = () => `<g>${shadow(84, 70)}<rect x="4" y="8" width="76" height="62" rx="6" fill="#e3b47c" ${st()}/><rect x="10" y="14" width="64" height="24" rx="3" fill="#fff6e8" ${st(1.4)}/><rect x="10" y="42" width="64" height="22" rx="3" fill="#fff6e8" ${st(1.4)}/><rect x="16" y="24" width="12" height="12" rx="2" fill="#ff8fb1" ${st(1.2)}/><rect x="30" y="26" width="10" height="10" rx="2" fill="#ffd36e" ${st(1.2)}/><circle cx="56" cy="29" r="7" fill="#6f8ff0" ${st(1.2)}/><path d="M49 29 h14" stroke="#fff" stroke-width="2"/><circle cx="24" cy="54" r="7" fill="#c6a8f0" ${st(1.2)}/><circle cx="20" cy="49" r="3" fill="#c6a8f0" ${st(1)}/><circle cx="28" cy="49" r="3" fill="#c6a8f0" ${st(1)}/><rect x="42" y="50" width="22" height="12" rx="3" fill="#8fcf98" ${st(1.2)}/><circle cx="47" cy="62" r="3" fill="#fff" ${st(1)}/><circle cx="59" cy="62" r="3" fill="#fff" ${st(1)}/><path d="M18 8 V2 h48 v6" fill="#ffb3c7" ${st(1.4)}/></g>`;
+const PLACE_ART = {
+  fountain: () => ART.fountain(0, 0), bandstand: () => ART.bandstand(0, 0), cart: () => `<g transform="translate(18 10) scale(1.6)">${CART()}</g>`,
+  van: () => `<g transform="translate(-8 8) scale(.85)">${VAN_ART()}</g>`, toys: TOYS,
+};
+const artOf = (place) => (PLACE_ART[place] || B[place])();
+const boxOf = (place) => (place === 'shop' ? '-10 -24 118 160' : place === 'hall' || place === 'wheel' ? '-12 -26 132 122' : '-12 -26 118 116');
+export const placeSVG = (place, look) => `<svg viewBox="${boxOf(place)}" xmlns="http://www.w3.org/2000/svg">${recolor(artOf(place), look)}</svg>`;
+
+// The places you have so far: shops that are open and town buildings that are built.
+export function lookPlaces() {
+  const s = G.state; const P = Object.fromEntries(places().map((x) => [x.id, x]));
+  const has = (id) => P[id] && !P[id].locked;
+  const out = ['shop'];
+  if (has('toys')) out.push('toys');
+  out.push('bakery');
+  if (has('cart')) out.push('cart');
+  out.push('flowers');
+  if (s.pshop.unlocked) out.push('pets');
+  out.push('store');
+  if (has('van')) out.push('van');
+  for (const p of PROJECTS) if (isBuilt(p.id)) out.push(p.id);
+  if (has('yarn')) out.push('yarn');
+  if (has('market')) out.push('market');
+  return out.filter((id) => PLACE_NAMES[id]);
+}
+
+// Every place in one list, each showing its current look. Tap one to change it.
+export function openLooksList(back) {
+  setPlace(null);
+  const s = G.state;
+  const m = openModal(`<div class="look-picker"><h2>🎨 Looks</h2><p class="small" style="text-align:center">Give each place its own colours. Classic is free, and every other look costs <b>${money(LOOK_PRICE)}</b> once per place. Switch between looks you own any time.</p>
+    <div class="look-grid">${lookPlaces().map((id) => `<button class="look-card" data-lp="${id}"><span class="look-art">${placeSVG(id, lookOf(s, id))}</span><b>${PLACE_NAMES[id]}</b><small>${LOOKS.find((l) => l.id === lookOf(s, id)).name}</small></button>`).join('')}</div>
+    <div class="btns"><button class="pill" id="lkBack">Back</button></div></div>`);
+  m.querySelector('#lkBack').onclick = () => (back ? back() : closeModal());
+  m.querySelectorAll('[data-lp]').forEach((b) => { b.onclick = () => openLookPicker(b.dataset.lp, () => openLooksList(back)); });
+}
+
+// One place: every look side by side, with what it costs.
+export function openLookPicker(place, back) {
+  const s = G.state; const now = lookOf(s, place);
+  const m = openModal(`<div class="look-picker"><h2>🎨 ${PLACE_NAMES[place]} looks</h2><p class="small" style="text-align:center">Changes how it looks on the town map and the colours of its screen. Looks you own stay yours.</p>
+    <div class="look-grid">${LOOKS.map((l) => { const own = ownsLook(s, place, l.id); const on = now === l.id;
+      return `<button class="look-card ${on ? 'sel' : ''}" data-look="${l.id}" ${own ? '' : `data-cost="${LOOK_PRICE}"`} ${!own && s.money < LOOK_PRICE ? 'disabled' : ''}><span class="look-art mlook-${l.id}">${placeSVG(place, l.id)}</span><b>${l.icon} ${l.name}</b><small>${on ? 'Showing now' : own ? 'Owned, free to use' : money(LOOK_PRICE)}</small></button>`; }).join('')}</div>
+    <div class="btns"><button class="pill" id="lkBack">Back</button></div></div>`);
+  m.querySelector('#lkBack').onclick = () => (back ? back() : closeModal());
+  m.querySelectorAll('[data-look]').forEach((b) => { b.onclick = () => {
+    const id = b.dataset.look; if (id === now) return;
+    const r = pickLook(place, id);
+    if (!r) { toast(`You need ${money(LOOK_PRICE)} for a new look.`); return; }
+    play('yay'); save();
+    toast(`${r === 'bought' ? 'New look! ' : ''}The ${PLACE_NAMES[place]} is now <b>${LOOKS.find((l) => l.id === id).name}</b>.`);
+    openLookPicker(place, back);
+  }; });
+}
+
+// Popups for a place get its look's frame and a 🎨 button (the router says which place is open).
+export function decorateModal(m) {
+  m.className = m.className.replace(/\b(placed|mlook-\w+)\b/g, '').replace(/\s+/g, ' ').trim();
+  const place = curPlace();
+  if (!place || m.querySelector('.look-picker')) return;
+  m.classList.add('placed', `mlook-${lookOf(G.state, place)}`);
+  const b = document.createElement('button');
+  b.className = 'look-btn'; b.type = 'button'; b.setAttribute('aria-label', `Change the ${PLACE_NAMES[place]} look`); b.textContent = '🎨';
+  b.onclick = (e) => { e.stopPropagation(); openLookPicker(place, reopenPlace); };
+  m.prepend(b);
+}
+
+// The bookshop, Flower Shop and Pet Shop scenes: tint their frame and keep a 🎨 button in the corner.
+export function paintScenes() {
+  const s = G.state;
+  for (const [id, sel] of [['shop', '#scene'], ['flowers', '#fscene'], ['pets', '#pscene']]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    el.className = el.className.replace(/\bslook-\w+/g, '').trim();
+    el.classList.add(`slook-${lookOf(s, id)}`);
+    if (!el.querySelector('.look-btn')) {
+      const b = document.createElement('button');
+      b.className = 'look-btn scene-look'; b.type = 'button'; b.setAttribute('aria-label', `Change the ${PLACE_NAMES[id]} look`); b.textContent = '🎨';
+      b.onclick = (e) => { e.stopPropagation(); setPlace(null); openLookPicker(id, closeModal); };
+      el.appendChild(b);
+    }
+  }
 }

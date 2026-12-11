@@ -3,10 +3,10 @@
 // homeart.js: nooks, shelves, window seats, a sleeping platform, fireplaces, stairs and a conservatory.
 // Furniture keeps its place: positions are measured in studio widths (0 to 100 is the studio), and a
 // bigger home just adds more room to the right.
-import { G, save, changed } from './game.js?v=202612111717';
-import { esc, money, ico, confetti, toast } from './ui.js?v=202612111717';
-import { play } from './audio.js?v=202612111717';
-import { homeArtSVG } from './homeart.js?v=202612111717';
+import { G, save, changed } from './game.js?v=202612111736';
+import { esc, money, ico, confetti, toast } from './ui.js?v=202612111736';
+import { play } from './audio.js?v=202612111736';
+import { homeArtSVG } from './homeart.js?v=202612111736';
 
 // w: how many studio widths wide. cost: coins.
 export const HOMES = [
