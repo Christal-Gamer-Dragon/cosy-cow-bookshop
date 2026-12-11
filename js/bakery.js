@@ -11,6 +11,7 @@ import { tickPetShop } from './petshop.js?v=202612111516';
 import { teaOpen } from './teahouse.js?v=202612111516';
 import { knitOpen } from './knitshop.js?v=202612111516';
 import { festivalNow, giveTokens } from './festcal.js?v=202612111516';
+import { ovensUnlocked, ovensOpen, ovensWant, bakeryTabs, bindBakeryTabs, openOvens } from './ovens.js?v=202612111516';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -125,15 +126,23 @@ function scene(menu) {
   </svg></div>`;
 }
 
+// From the map: the ovens tab when something is waiting there and today's treats are bought.
+export function openBakeryFromMap() {
+  const s = G.state;
+  if (ovensOpen(s) && ovensWant(s) && !bakesLeft(s)) openOvens(); else openBakery();
+}
+
 export function openBakery() {
   const s = G.state; const bk = bakeryDay(s); const menu = todaysBakes(s);
-  const m = openModal(`<h2>🥐 Butter & Bun Bakery</h2><p class="small" style="text-align:center">Butterbun bakes a new menu every morning. Each treat powers up one of the places you run.</p>
+  const tabs = ovensUnlocked(s) || ovensOpen(s);
+  const m = openModal(`<h2>🥐 Butter & Bun Bakery</h2>${tabs ? bakeryTabs('menu') : ''}<p class="small" style="text-align:center">Butterbun bakes a new menu every morning. Each treat powers up one of the places you run.</p>
     ${scene(menu)}
     ${menu.map((b) => { const got = bk.bought.includes(b.id); const p = bakePrice(s, b); return `<div class="row bk-row"><div class="thumb">${pastrySVG(b.art)}</div><div class="grow"><div class="name">${esc(b.name)}</div><div class="sub"><span class="bk-tag">${PLACE[b.place]}</span> ${esc(b.what)}</div></div>
       ${got ? '<span class="secret-tag">Bought ✓</span>' : `<button class="buy" data-bake="${b.id}" data-cost="${p}" ${s.money < p ? 'disabled' : ''}>${ico('coin')} ${money(p)}</button>`}</div>`; }).join('')}
     <p class="hint" style="text-align:center">${BAKES.length} bakes in the rotation. Fresh menu in ${hoursLeft()} hour${hoursLeft() === 1 ? '' : 's'}.</p>
     <div class="btns"><button class="pill" id="bkClose">Close</button></div>`);
   m.querySelector('#bkClose').onclick = closeModal;
+  if (tabs) bindBakeryTabs(m);
   m.querySelectorAll('[data-bake]').forEach((btn) => { btn.onclick = () => {
     const b = BAKES.find((x) => x.id === btn.dataset.bake); const p = bakePrice(s, b);
     if (bk.bought.includes(b.id) || s.money < p) return;

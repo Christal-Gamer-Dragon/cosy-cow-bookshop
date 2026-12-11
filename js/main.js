@@ -19,7 +19,8 @@ import { welcomeBack } from './letter.js?v=202612111516';
 import { renderLinks } from './links.js?v=202612111516';
 import { openMap, renderMapDot } from './townmap.js?v=202612111516';
 import { renderFest, openStall } from './festivals.js?v=202612111516';
-import { openBakery } from './bakery.js?v=202612111516';
+import { openBakeryFromMap } from './bakery.js?v=202612111516';
+import { openOvens, tickOvens } from './ovens.js?v=202612111516';
 import { openStore } from './store.js?v=202612111516';
 import { openProjects } from './town.js?v=202612111516';
 import { openTeaHouse, tickTea } from './teahouse.js?v=202612111516';
@@ -164,7 +165,7 @@ async function boot() {
   const fsAway = fresh ? { n: 0 } : fshopIdle(Math.min(Math.max(OFFLINE_CAP, E.churnCap(state)), awaySecs));
   // The Pet Shop: strays and adoptions catch up too. Existing saves with 5+ flowers sold unlock it now.
   const psAway = fresh ? [] : tickPetShop(Date.now(), { quiet: true });
-  if (!fresh) { tickTea(); tickKnit(); tickMarket(); tickToys(); }
+  if (!fresh) { tickTea(); tickKnit(); tickMarket(); tickToys(); tickOvens(); }
   // Everything that happened goes in one welcome-back letter. Short breaks just get the old toasts.
   const letterDue = !fresh && awaySecs > 5 * 60;
   const awayToasts = () => {
@@ -184,7 +185,8 @@ async function boot() {
   const goMap = () => openMap((where) => {
     if (where === 'games') openGames(renderBadges);
     else if (where === 'calendar') openCalendar();
-    else if (where === 'bakery') openBakery();
+    else if (where === 'bakery') openBakeryFromMap();
+    else if (where === 'cart') openOvens();
     else if (where === 'store') openStore();
     else if (where === 'projects') openProjects();
     else if (where === 'tea') openTeaHouse();

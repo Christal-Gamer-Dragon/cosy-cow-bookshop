@@ -2315,3 +2315,27 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 @keyframes tyZoom { 35% { transform: translateX(30%); } 36% { transform: translateX(-30%); opacity: 0; } 37% { opacity: 1; } }
 @keyframes tyBoing { 30% { transform: scale(1.2, .8); } 60% { transform: scale(.9, 1.15) translateY(-12%); } }
 @media (prefers-reduced-motion: reduce) { .ty-hammer, .ty-body, .ty-wish, .toy-badge, .ty-cubby.wanted { animation: none; } }
+
+/* Butterbun's ovens and the pastry cart */
+.ov-scene { background: #eaf6ff; }
+.ov-tin { left: 6px; right: auto; }
+.ov-ovens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 2px 0 8px; }
+.ov-oven { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 4px 5px; font: 700 11.5px var(--body); color: var(--ink); box-shadow: 0 3px 0 rgba(107,74,63,.18); }
+.ov-oven svg { width: 76px; height: auto; display: block; }
+.ov-oven.busy { background: #fff4e6; }
+.ov-oven:active { transform: translateY(2px); }
+.ov-oven[disabled] { opacity: .7; }
+.ov-glow { animation: ovGlow 1.6s ease-in-out infinite; }
+@keyframes ovGlow { 50% { opacity: .55; } }
+.ov-chip svg.pastry { width: 24px; height: 24px; }
+.mk-want svg.pastry { width: 26px; height: 26px; }
+.ov-recipe .thumb { width: 48px; height: 48px; flex: none; }
+.ov-recipe .thumb svg { width: 100%; height: 100%; display: block; }
+.ov-recipe.locked { opacity: .6; }
+.ov-need { display: inline-flex; align-items: center; gap: 1px; font-weight: 800; font-size: 11px; margin-right: 3px; color: #c0567a; }
+.ov-need.ok { color: #4f9a45; }
+.ov-need svg { width: 18px; height: 18px; }
+.ov-pick .cat svg.pastry { width: 56%; }
+.ov-needs { display: block; margin: 2px 0; }
+.ov-done { display: flex; gap: 2px; width: 46%; justify-content: center; }
+.ov-done svg { width: 33%; max-width: 70px; height: auto; animation: knPop .4s ease-out; }

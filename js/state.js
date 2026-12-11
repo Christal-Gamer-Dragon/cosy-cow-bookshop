@@ -40,6 +40,8 @@ export function newState(now = Date.now()) {
     yarn: { open: false, openedAt: 0, t: 0, basket: 0, up: {}, orders: [], orderAt: 0, done: 0, earned: 0, knitted: 0, day: { key: '', n: 0 } },
     // The Farmers Market: opens after the Woolly Nook. inv is the produce basket from the patio.
     market: { open: false, openedAt: 0, t: 0, acc: 0, rr: 0, tin: 0, up: {}, inv: {}, grown: {}, crates: [], lists: [], listAt: 0, sold: 0, done: 0, earned: 0, day: { key: '', n: 0 } },
+    // Butterbun's ovens and the pastry cart by the tea house: opens after the Farmers Market.
+    ovens: { open: false, openedAt: 0, t: 0, acc: 0, rr: 0, tin: 0, up: {}, slots: [], case: {}, baked: {}, orders: [], orderAt: 0, last: '', trays: 0, sold: 0, done: 0, earned: 0, day: { key: '', n: 0 } },
     // The mini toy store on the Toy Shelf: Tinker's cubbies, the toy box, the piggy bank and cows' wishes.
     toys: { started: 0, t: 0, makeAcc: 0, buyAcc: 0, rr: 0, jar: 0, up: {}, cubbies: [], box: {}, wishes: [], wishAt: 0, sold: 0, made: 0, granted: 0, earned: 0, day: { key: '', n: 0, hearts: 0 } },
     stickers: {},
