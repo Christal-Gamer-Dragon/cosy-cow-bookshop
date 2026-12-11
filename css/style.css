@@ -2560,8 +2560,8 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .scene.slook-starlight { border-color: #2c3770; box-shadow: 0 5px 0 #6474b8, inset 0 0 0 4px #3b4a8c; }
 
 /* ---------- Collection book ---------- */
-#mapCollect.ready { position: relative; }
-#mapCollect.ready::after { content: ''; position: absolute; top: -4px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--pink); border: 2px solid var(--line); }
+
+
 .col-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .col-row { display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 2.5px solid var(--line); border-radius: 16px; padding: 8px 10px; font: 600 14px var(--body); color: var(--ink); cursor: pointer; }
 .col-row .grow { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
@@ -2594,3 +2594,11 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .photo-town-map { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: flex; justify-content: center; }
 .photo-town-map svg { width: 100%; max-width: 520px; height: auto; border: 3px solid var(--line); border-radius: 18px; }
 .photo-town-btns { display: flex; gap: 8px; }
+
+/* ---------- Town map tools: four even tiles, icon over a short word, then Close ---------- */
+.map-tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 10px; }
+.map-tool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 54px; padding: 6px 2px; border: 2.5px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font-family: var(--head); font-size: 13px; font-weight: 800; line-height: 1.1; box-shadow: var(--shadow); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-tool i { font-style: normal; font-size: 19px; line-height: 1; }
+.map-tool:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107, 74, 63, .18); }
+.map-tool.ready::after { content: ''; position: absolute; top: 4px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--pink); border: 2px solid var(--line); }
+.town-modal .map-tools + .btns { margin-top: 8px; }

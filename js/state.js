@@ -53,7 +53,7 @@ export function newState(now = Date.now()) {
     // The mini toy store on the Toy Shelf: Tinker's cubbies, the toy box, the piggy bank and cows' wishes.
     toys: { started: 0, t: 0, makeAcc: 0, buyAcc: 0, rr: 0, jar: 0, up: {}, cubbies: [], box: {}, wishes: [], wishAt: 0, sold: 0, made: 0, granted: 0, earned: 0, day: { key: '', n: 0, hearts: 0 } },
     // Outside looks for each shop and town building: owned looks and the one showing, per place (looks.js).
-    looks: { owned: {}, cur: {} },
+    looks: { owned: {}, cur: {}, classic1: 1 },
     // The Collection book: pages already claimed (collections.js).
     collections: { claimed: {} },
     stickers: {},
@@ -179,11 +179,19 @@ export function migrate(s) {
   }
   upgradesV2(s);
   homePriceRefund(s); // before defaults fill in the flag
+  looksBackToClassic(s);
   fillDefaults(s, newState(s.createdAt || Date.now()));
   if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
   // The bigger garden: room for 16 patio spots and 4 greenhouse pots. Empty spots are null.
   if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 20; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
   return s;
+}
+
+// The town map hid buildings for a while after looks came in. Everyone starts back on Classic,
+// once; looks already bought stay owned and switch back on for free.
+function looksBackToClassic(s) {
+  const l = s.looks; if (!l || l.classic1) return;
+  l.classic1 = 1; l.cur = {};
 }
 
 // Home prices came down to about a quarter (homes.js). Anyone who moved before that gets the
