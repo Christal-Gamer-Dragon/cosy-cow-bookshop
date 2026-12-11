@@ -1,17 +1,15 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
 // Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612111600';
-import { BOOKS } from './data.js?v=202612111600';
-import { money, ico, esc, confetti } from './ui.js?v=202612111600';
-import { play } from './audio.js?v=202612111600';
-import { addHelp } from './gamehelp.js?v=202612111600';
-const BLOCK_COLORS = ['#ff8fa3', '#ffd36e', '#9fdc8a', '#7cc8f0', '#b49af0', '#ffb36b'];
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612111638';
+import { BOOKS } from './data.js?v=202612111638';
+import { money, ico, esc, confetti } from './ui.js?v=202612111638';
+import { play } from './audio.js?v=202612111638';
+import { addHelp } from './gamehelp.js?v=202612111638';
 
-// Two versions of the game: Book Stack, and Block Tower (unlocked by the Toy Shelf).
+// The game's daily games and best score (the Toy Shelf's game is Toy Catch, in toycatch.js).
 const MODES = {
   books: { day: 'stackDay', plays: 'stackPlays', best: 'stackBest', title: 'Book Stack', unit: 'books', one: 'book', what: 'book', help: 'stack' },
-  blocks: { day: 'blockDay', plays: 'blockPlays', best: 'blockBest', title: 'Block Tower', unit: 'blocks', one: 'block', what: 'toy block', help: 'stack' },
 };
 let M = MODES.books;
 
@@ -37,7 +35,7 @@ export function openBookStack(onClose, mode = 'books') {
   M = MODES[mode] || MODES.books;
   if (G.state.games[M.best] == null) G.state.games[M.best] = 0;
   const wrap = document.createElement('div');
-  wrap.className = 'stack-wrap' + (M.unit === 'blocks' ? ' blocks' : '');
+  wrap.className = 'stack-wrap';
   wrap.innerHTML = `<div class="stack-top"><button class="pill small" id="stackClose">Close</button>
       <div class="stack-score"><span id="stackScore">0</span><small>${M.unit}</small></div>
       <div class="stack-best">Best<br><b id="stackBest">${G.state.games[M.best]}</b></div></div>
@@ -64,13 +62,6 @@ function bookEl(b, i) {
   const book = BOOKS[i % BOOKS.length];
   const el = document.createElement('div');
   el.className = 'sbook';
-  if (M.unit === 'blocks') {
-    el.className = 'sbook sblock';
-    el.style.background = BLOCK_COLORS[i % BLOCK_COLORS.length];
-    el.style.width = b.w + 'px'; el.style.left = b.x + 'px'; el.style.bottom = i * BOOK_H + 'px';
-    el.innerHTML = `<span>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]}</span>`;
-    return el;
-  }
   el.style.background = book.cover;
   el.style.width = b.w + 'px';
   el.style.left = b.x + 'px';

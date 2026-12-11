@@ -1,5 +1,5 @@
 // First-time directions for each mini game, shown automatically once and again from the "?" button.
-import { G, save } from './game.js?v=202612111600';
+import { G, save } from './game.js?v=202612111638';
 
 const HELP = {
   furniture: { title: 'How the furniture shop works', steps: [
@@ -33,6 +33,12 @@ const HELP = {
     ['👆', 'Tap to drop', 'A book slides back and forth. Tap anywhere to drop it onto the pile.'],
     ['📏', 'Line it up', 'Any part hanging over the edge falls off, so the next book gets smaller.'],
     ['🏆', 'Go for your best', 'Every book stacked earns rewards. Beat your best score for a bonus!'],
+  ] },
+  catch: { title: 'How to play Toy Catch', steps: [
+    ['👆', 'Slide the chest', 'Put your finger on the screen and slide it left and right. The toy chest follows.'],
+    ['🧸', 'Catch the toys', 'Every toy you catch is a point, and a golden star is worth 3.'],
+    ['💨', 'Skip the dust bunnies', 'A dust bunny in the chest costs a heart, and so does a toy that hits the floor. Three hearts and the game ends.'],
+    ['🏆', 'Go for your best', 'Toys fall faster as you go. Beat your best score for a bonus!'],
   ] },
   coffee: { title: 'How to play Coffee Rush', steps: [
     ['🐮', 'Read the order', 'Each cow shows the drink they want in their bubble.'],
