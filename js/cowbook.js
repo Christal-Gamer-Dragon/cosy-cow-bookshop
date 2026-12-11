@@ -3,13 +3,13 @@
 // favourite toy from the Toy Shelf, and becoming friends (regulars: Friendly; rare visitors: a
 // second visit). Every new stamp leaves hearts, a full page leaves more, and filling the whole book
 // brings milestone gifts, ending with the Cow Collector rosette: books sell 3% more, for good.
-import { G, save, changed, E } from './game.js?v=202612111707';
-import { COWS, RARE_COWS, BOOKS, SHELVES } from './data.js?v=202612111707';
-import { cowSVG, bookCoverSVG } from './art.js?v=202612111707';
-import { esc, money, ico, openModal, closeModal, confetti } from './ui.js?v=202612111707';
-import { play } from './audio.js?v=202612111707';
-import { isRegular } from './friends.js?v=202612111707';
-import { toyOf, toySVG, toyStoreOpen, toyUnlocked, toyCount, takeToy } from './toystore.js?v=202612111707';
+import { G, save, changed, E } from './game.js?v=202612111719';
+import { COWS, RARE_COWS, BOOKS, SHELVES } from './data.js?v=202612111719';
+import { cowSVG, bookCoverSVG } from './art.js?v=202612111719';
+import { esc, money, ico, openModal, closeModal, confetti } from './ui.js?v=202612111719';
+import { play } from './audio.js?v=202612111719';
+import { isRegular } from './friends.js?v=202612111719';
+import { toyOf, toySVG, toyStoreOpen, toyUnlocked, toyCount, takeToy } from './toystore.js?v=202612111719';
 
 export const STAMP_HEARTS = 5;
 export const PAGE_HEARTS = 25;
