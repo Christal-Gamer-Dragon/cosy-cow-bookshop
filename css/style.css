@@ -2376,3 +2376,30 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .sea-hero.sea-fall { background: #ffe0c2; }
 .sea-hero.sea-winter { background: #e6f2ff; }
 .sea-list li { margin-bottom: 4px; }
+
+/* The Cow book */
+.cb-open { display: block; width: 100%; margin: 0 0 8px; }
+.cb-news { background: #fff8df; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; margin: 6px 0; text-align: center; font-size: .9em; line-height: 1.45; animation: bc-pop .5s ease-out; }
+.cb-prog { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; }
+.cb-prog small { opacity: .8; font-size: .82em; text-align: center; }
+.cb-index { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cb-cow { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 2px solid var(--line); border-radius: 12px; background: #fffaf2; padding: 4px 2px; font: inherit; color: inherit; cursor: pointer; }
+.cb-cow svg { width: 100%; max-width: 64px; height: auto; }
+.cb-cow b { font-size: .72em; line-height: 1.15; text-align: center; }
+.cb-cow small { color: #d0577f; font-size: .7em; letter-spacing: 1px; }
+.cb-cow.full { background: #fff3c4; }
+.cb-cow.unmet { opacity: .55; cursor: default; }
+.cb-cow .mystery-q { font: 800 34px/52px var(--head); color: #c9b2e6; height: 52px; }
+.cb-miles { display: flex; flex-direction: column; gap: 3px; font-size: .85em; }
+.cb-miles .got { opacity: .6; }
+.cb-page { background: #fffaf2; border: 2.5px solid var(--line); border-radius: 16px; padding: 8px 10px; text-align: center; }
+.cb-page.full { background: #fff3c4; }
+.cb-page p { margin: 4px 0; }
+.cb-art svg { width: 110px; height: auto; }
+.cb-stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.cb-stamp { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cb-stamp i { width: 40px; height: 40px; border: 2.5px dashed #d9c3a8; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 22px; background: #fff; }
+.cb-stamp.on i { border: 2.5px solid #e88aa8; background: #ffe3ec; transform: rotate(-8deg); animation: knPop .4s ease-out; }
+.cb-stamp small { font-size: .68em; font-weight: 700; opacity: .8; line-height: 1.1; }
+.bc-book .cb-toy { width: 42px; height: 42px; flex: none; }
+.cb-done { font-size: 22px; color: #4aa36b; font-weight: 800; padding: 0 6px; }

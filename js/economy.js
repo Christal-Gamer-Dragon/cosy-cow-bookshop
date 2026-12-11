@@ -104,6 +104,8 @@ export function townSales(s, place) {
   if (place === 'books' && built(s, 'library')) m += 0.1;
   // Book club rare editions: books sell 1% more for each one on the rare shelf.
   if (place === 'books' && s.club && s.club.rare) m += 0.01 * Object.keys(s.club.rare).length;
+  // The Cow Collector rosette, for filling in the whole Cow book.
+  if (place === 'books' && s.cowbook && s.cowbook.done) m += 0.03;
   if ((place === 'flowers' || place === 'pets' || place === 'yarn' || place === 'market') && built(s, 'bandstand')) m += 0.1;
   return m;
 }

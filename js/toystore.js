@@ -180,7 +180,8 @@ export const wishPay = (s, w) => toyPrice(s, w.toy) * 2 * (w.cow === 'toybox' ? 
 function dayOf(s) { const t = ts(s); const k = dayKey(); if (!t.day || t.day.key !== k) t.day = { key: k, n: 0, hearts: 0 }; return t.day; }
 
 // Take one toy from the cubbies first, then from Tinker's toy box.
-function takeToy(s, id) {
+export const toyCount = (s, id) => (toyStoreOpen(s) ? have(s, id) : 0);
+export function takeToy(s, id) {
   const t = ts(s);
   const c = t.cubbies.find((x) => x && x.id === id && x.n > 0);
   if (c) { c.n -= 1; return true; }

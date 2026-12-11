@@ -13,6 +13,7 @@ const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rare
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
 import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612111550';
 import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612111550';
+import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612111550';
 import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612111550';
 import { SHELF_DECOR } from './shelfdecor.js?v=202612111550';
 import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612111550';
@@ -731,7 +732,8 @@ function renderCowlection() {
   const s = G.state;
   const star = E.starInfo(s.reviewPoints);
   const nextTxt = star.next ? `${Math.ceil(star.next.points - s.reviewPoints)} review points to ${star.next.stars} stars` : 'Top rating!';
-  let html = `<p class="hint">Every cow kind you have met, and how often they visit. ${esc(nextTxt)}.</p><div class="cow-grid">`;
+  const nb = newStamps(s);
+  let html = `<button class="pill go cb-open" data-cowbook="1">📔 Cow book · ${stampCount(s)}/${TOTAL} stamps${nb ? ` · <b>${nb} new!</b>` : ''}</button><p class="hint">Every cow kind you have met, and how often they visit. ${esc(nextTxt)}.</p><div class="cow-grid">`;
   const pats = s.rarePats || {};
   for (const c of COWS) {
     const n = s.cowsMet[c.id] || 0;
@@ -778,6 +780,7 @@ export function bindShop() {
   $('#panel').addEventListener('click', (e) => {
     const lt = e.target.closest('[data-letters]');
     if (lt) { openLetters(lt.dataset.letters); renderPanel(); return; }
+    if (e.target.closest('[data-cowbook]')) { openCowBook(); renderPanel(); return; }
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.restock) restock(b.dataset.restock);

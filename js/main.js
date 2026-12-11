@@ -22,6 +22,7 @@ import { renderFest, openStall } from './festivals.js?v=202612111550';
 import { openBakeryFromMap } from './bakery.js?v=202612111550';
 import { openOvens, tickOvens } from './ovens.js?v=202612111550';
 import { openClub } from './bookclub.js?v=202612111550';
+import { openCowBook } from './cowbook.js?v=202612111550';
 import { openStore } from './store.js?v=202612111550';
 import { openProjects } from './town.js?v=202612111550';
 import { openTeaHouse, tickTea } from './teahouse.js?v=202612111550';
@@ -189,6 +190,7 @@ async function boot() {
     else if (where === 'bakery') openBakeryFromMap();
     else if (where === 'cart') openOvens();
     else if (where === 'club') openClub();
+    else if (where === 'cowbook') openCowBook();
     else if (where === 'store') openStore();
     else if (where === 'projects') openProjects();
     else if (where === 'tea') openTeaHouse();
