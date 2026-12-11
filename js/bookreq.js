@@ -2,8 +2,8 @@
 // so the wording changes each visit and can't be memorised.
 // Cosy requests use friendly clues (with clue chips). Tricky requests use riddles,
 // a "no thanks" clue that rules out the look-alikes, hidden blurbs, and pay more.
-import { seasonOf } from './seasonal.js?v=202612112048';
-import { BOOKS } from './data.js?v=202612112048';
+import { seasonOf } from './seasonal.js?v=202612112055';
+import { BOOKS } from './data.js?v=202612112055';
 
 // Each tag: label (clue chip), cosy (phrases that fit "a book with ..."), tricky (riddle lines),
 // no (cosy "no thanks" wording) and noTricky (riddle "no thanks" line).

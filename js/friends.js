@@ -1,11 +1,12 @@
 // Cow friendships: regular cows grow fond of you as you pat them and sell them books
 // (their favourite shelf counts triple). Each new level brings a short letter, some hearts,
 // and best friends leave an extra heart every time they buy a book.
-import { G, save, changed } from './game.js?v=202612112048';
-import { COWS } from './data.js?v=202612112048';
-import { cowSVG } from './art.js?v=202612112048';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112048';
-import { play } from './audio.js?v=202612112048';
+import { G, save, changed } from './game.js?v=202612112055';
+import { COWS, FURNITURE, SETS } from './data.js?v=202612112055';
+import { F2 } from './furniture2.js?v=202612112055';
+import { cowSVG } from './art.js?v=202612112055';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112055';
+import { play } from './audio.js?v=202612112055';
 
 export const LEVELS = [
   { at: 0, name: 'New face' },
@@ -80,6 +81,38 @@ export const LETTERS = {
   ],
 };
 
+// A keepsake for your apartment: when a regular becomes a Close friend, she brings you her portrait
+// in a little frame (a wall piece, in its own secret Friendship gifts set).
+export const GIFT_LVL = 3;
+const GIFT_SET = 'friend-gifts';
+const FRAMES = ['#ffc9dc', '#cfe9f7', '#ffe9a8', '#dff3e4', '#ece4fb'];
+const giftId = (id) => `fg-${id}`;
+const firstName = (c) => c.name.replace(' Cow', '');
+if (!SETS.find((x) => x.id === GIFT_SET)) SETS.push({ id: GIFT_SET, name: 'Friendship gifts', secret: true });
+Object.keys(LETTERS).forEach((id, i) => {
+  const c = COWS.find((x) => x.id === id); if (!c) return;
+  const fid = giftId(id);
+  if (!FURNITURE.find((f) => f.id === fid)) FURNITURE.push({ id: fid, name: `${firstName(c)}'s friendship portrait`, set: GIFT_SET, kind: 'wall', hearts: 0, w: 14, secret: true, once: true, friendGift: id });
+  F2[fid] = () => {
+    const cow = cowSVG(c, 'happy').replace(/^<svg/, '<svg x="10" y="8" width="40" height="40"');
+    return `<svg viewBox="0 0 60 66"><path d="M30 2 L18 12 M30 2 L42 12" stroke="#6b4a3f" stroke-width="1.6"/><circle cx="30" cy="2.5" r="2" fill="#ffd36e" stroke="#6b4a3f" stroke-width="1.2"/><rect x="3" y="10" width="54" height="50" rx="8" fill="${FRAMES[i % FRAMES.length]}" stroke="#6b4a3f" stroke-width="2.4"/><rect x="8" y="15" width="44" height="38" rx="5" fill="#fffdf9" stroke="#6b4a3f" stroke-width="1.6"/>${cow}<path d="M24 58 q6 6 12 0" fill="#ff8fb1" stroke="#6b4a3f" stroke-width="1.4"/><path d="M27 56 l3 3 l3 -3" fill="none" stroke="#6b4a3f" stroke-width="1.2"/></svg>`;
+  };
+});
+// Put the portrait in Storage if it is not there yet. Returns true if it was new.
+function giveGift(id) {
+  const s = G.state; const fid = giftId(id);
+  if ((s.apartment.owned[fid] || 0) > 0) return false;
+  s.apartment.owned[fid] = 1;
+  s.secrets = s.secrets || {}; s.secrets[GIFT_SET] = s.secrets[GIFT_SET] || Date.now();
+  return true;
+}
+// Saves that already have Close friends get their portraits on the next start.
+export function catchUpGifts() {
+  const got = Object.keys(LETTERS).filter((id) => ((fs()[id] || {}).lvl || 0) >= GIFT_LVL && giveGift(id));
+  if (got.length) { save(); changed('apartment'); }
+  return got.map((id) => firstName(COWS.find((x) => x.id === id)));
+}
+
 const fs = () => G.state.friends || (G.state.friends = {});
 const fr = (id) => fs()[id] || (fs()[id] = { pts: 0, lvl: 0 });
 export const levelFor = (pts) => LEVELS.reduce((l, x, i) => (pts >= x.at ? i : l), 0);
@@ -98,8 +131,9 @@ function add(id, n) {
     f.unread = (f.unread || 0) + 1;
     const c = COWS.find((x) => x.id === id);
     play('yay');
-    toast(`💌 <b>${esc(c.name)}</b> and you are now <b>${L.name}</b>! She left you a letter and +${L.hearts} ${ico('heart')}. Read it in the Cowlection tab.`, 4800);
-    save(); changed('hearts'); changed('upgrades');
+    const gift = lvl >= GIFT_LVL && giveGift(id);
+    toast(`💌 <b>${esc(c.name)}</b> and you are now <b>${L.name}</b>! She left you a letter and +${L.hearts} ${ico('heart')}${gift ? `, and her <b>friendship portrait</b> for your apartment (in Storage)` : ''}. Read it in the Cowlection tab.`, 5200);
+    save(); changed('hearts'); changed('upgrades'); if (gift) changed('apartment');
   }
 }
 export const friendPat = (id) => add(id, 2);
@@ -132,7 +166,7 @@ export function openLetters(id) {
   const m = openModal(`<div class="hero">${cowSVG(c, 'happy')}</div><h2>Letters from ${esc(c.name)}</h2>
     <p class="small" style="text-align:center">${LEVELS[f.lvl].name}${f.lvl >= MAX_LVL ? ': she leaves an extra heart every time she buys a book.' : `. ${LEVELS[f.lvl + 1].at - f.pts} more friendship to become ${LEVELS[f.lvl + 1].name}.`}</p>
     ${list.map((t, i) => `<div class="fr-letter"><b>${LEVELS[i + 1].name}</b><p>${esc(t)}</p><span>Love, ${esc(c.name.replace(' Cow', ''))}</span></div>`).reverse().join('')}
-    <p class="hint" style="text-align:center">Pat ${esc(c.name)} and sell her books to grow your friendship. Her favourite shelf counts triple!</p>
+    <p class="hint" style="text-align:center">Pat ${esc(c.name)} and sell her books to grow your friendship. Her favourite shelf counts triple!${f.lvl < GIFT_LVL ? ` At ${LEVELS[GIFT_LVL].name} she brings you a framed portrait for your apartment.` : ''}</p>
     <div class="btns"><button class="pill go" id="frClose">Lovely</button></div>`);
   if (f.lvl >= MAX_LVL) confetti(30);
   m.querySelector('#frClose').onclick = closeModal;

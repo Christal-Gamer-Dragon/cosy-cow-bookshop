@@ -1,36 +1,37 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612112048';
-import { loadBest, askPersist } from './save.js?v=202612112048';
-import { $, fillIcons, money, starsHTML, modalOpen, toast, onModalOpen } from './ui.js?v=202612112048';
-import { ICONS, setCowStyle } from './art.js?v=202612112048';
-import { sound } from './audio.js?v=202612112048';
-import { music } from './music.js?v=202612112048';
-import { openCalendar, canClaim } from './calendar.js?v=202612112048';
-import { checkStickers } from './stickers.js?v=202612112048';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612112048';
-import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612112048';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612112048';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612112048';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612112048';
-import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612112048';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612112048';
-import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612112048';
-import { welcomeBack } from './letter.js?v=202612112048';
-import { renderLinks } from './links.js?v=202612112048';
-import { openMap, renderMapDot, decorateModal, paintScenes } from './townmap.js?v=202612112048';
-import { setPlace } from './looks.js?v=202612112048';
-import { renderFest, openStall } from './festivals.js?v=202612112048';
-import { openBakeryFromMap } from './bakery.js?v=202612112048';
-import { openOvens, tickOvens } from './ovens.js?v=202612112048';
-import { openClub } from './bookclub.js?v=202612112048';
-import { openCowBook } from './cowbook.js?v=202612112048';
-import { openVan } from './van.js?v=202612112048';
-import { openStore } from './store.js?v=202612112048';
-import { openProjects } from './town.js?v=202612112048';
-import { openTeaHouse, tickTea } from './teahouse.js?v=202612112048';
-import { openKnitShop, tickKnit } from './knitshop.js?v=202612112048';
-import { openMarket, tickMarket } from './market.js?v=202612112048';
-import { openToyStore, tickToys } from './toystore.js?v=202612112048';
+import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612112055';
+import { loadBest, askPersist } from './save.js?v=202612112055';
+import { $, fillIcons, money, starsHTML, modalOpen, toast, onModalOpen } from './ui.js?v=202612112055';
+import { ICONS, setCowStyle } from './art.js?v=202612112055';
+import { sound } from './audio.js?v=202612112055';
+import { music } from './music.js?v=202612112055';
+import { openCalendar, canClaim } from './calendar.js?v=202612112055';
+import { checkStickers } from './stickers.js?v=202612112055';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612112055';
+import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612112055';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612112055';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms } from './patio.js?v=202612112055';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612112055';
+import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612112055';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612112055';
+import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612112055';
+import { welcomeBack } from './letter.js?v=202612112055';
+import { renderLinks } from './links.js?v=202612112055';
+import { openMap, renderMapDot, decorateModal, paintScenes } from './townmap.js?v=202612112055';
+import { setPlace } from './looks.js?v=202612112055';
+import { catchUpGifts } from './friends.js?v=202612112055';
+import { renderFest, openStall } from './festivals.js?v=202612112055';
+import { openBakeryFromMap } from './bakery.js?v=202612112055';
+import { openOvens, tickOvens } from './ovens.js?v=202612112055';
+import { openClub } from './bookclub.js?v=202612112055';
+import { openCowBook } from './cowbook.js?v=202612112055';
+import { openVan } from './van.js?v=202612112055';
+import { openStore } from './store.js?v=202612112055';
+import { openProjects } from './town.js?v=202612112055';
+import { openTeaHouse, tickTea } from './teahouse.js?v=202612112055';
+import { openKnitShop, tickKnit } from './knitshop.js?v=202612112055';
+import { openMarket, tickMarket } from './market.js?v=202612112055';
+import { openToyStore, tickToys } from './toystore.js?v=202612112055';
 
 let view = 'shop';
 let last = performance.now();
@@ -173,6 +174,8 @@ async function boot() {
   if (!fresh) { tickTea(); tickKnit(); tickMarket(); tickToys(); tickOvens(); }
   // Everything that happened goes in one welcome-back letter. Short breaks just get the old toasts.
   const letterDue = !fresh && awaySecs > 5 * 60;
+  // Regulars who are already Close friends bring their framed portraits (friends.js).
+  { const got = catchUpGifts(); if (got.length) setTimeout(() => toast(`💌 ${got.length === 1 ? `<b>${got[0]}</b> left you her` : `<b>${got.length} cow friends</b> left you their`} friendship portrait${got.length === 1 ? '' : 's'}! Find ${got.length === 1 ? 'it' : 'them'} in your apartment Storage.`, 5200), 8000); }
   // Home prices came down: anyone who had already moved gets the difference back (state.js).
   if (state.apartment.refunded) { const r = state.apartment.refunded; delete state.apartment.refunded; setTimeout(() => toast(`🏡 Homes cost less now, so you got back <b>${money(r)}</b> for the moves you already made.`, 5200), 2500); }
   const awayToasts = () => {

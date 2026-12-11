@@ -1,18 +1,18 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612112048';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612112048';
-import { furnitureSVG } from './art.js?v=202612112048';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612112048';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612112048';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612112048';
-import { play } from './audio.js?v=202612112048';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612112048';
-import { floralOpen } from './floral.js?v=202612112048';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612112048';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612112048';
-import { fromApartment, toApartment, park } from './park.js?v=202612112048';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome } from './homes.js?v=202612112048';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612112048';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612112055';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612112055';
+import { furnitureSVG } from './art.js?v=202612112055';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612112055';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612112055';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612112055';
+import { play } from './audio.js?v=202612112055';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612112055';
+import { floralOpen } from './floral.js?v=202612112055';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612112055';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612112055';
+import { fromApartment, toApartment, park } from './park.js?v=202612112055';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome } from './homes.js?v=202612112055';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612112055';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -189,7 +189,7 @@ function itemRow(f) {
   const owned = s.apartment.owned[f.id] || 0;
   return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : !floralOpen(s, f) ? `<span class="secret-tag fl-lock">🔒 ${esc(f.unlockText)}</span>` : f.secret ? `<span class="secret-tag">${f.store ? 'Home Store' : f.fest ? 'Festival stall' : f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
+    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : !floralOpen(s, f) ? `<span class="secret-tag fl-lock">🔒 ${esc(f.unlockText)}</span>` : f.secret ? `<span class="secret-tag">${f.store ? 'Home Store' : f.fest ? 'Festival stall' : f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : f.friendGift ? 'Friendship gift' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
 }
 
 // The pedestal shows whichever spirit the player picked.

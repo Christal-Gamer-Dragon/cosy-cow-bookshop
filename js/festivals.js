@@ -1,18 +1,20 @@
 // Town-wide festivals: a banner under the top bar, festival tokens from every corner of town,
 // a festival stall with a limited furniture set, and a little weather of petals, snow or bats in the shop.
-import { G, save, changed, dayKey, earn, E } from './game.js?v=202612112048';
-import { FURNITURE, SETS } from './data.js?v=202612112048';
-import { F2 } from './furniture2.js?v=202612112048';
-import { heart } from './cowstyles.js?v=202612112048';
-import { $, esc, openModal, closeModal, toast, confetti, money } from './ui.js?v=202612112048';
-import { play } from './audio.js?v=202612112048';
-import { FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612112048';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612112055';
+import { FURNITURE, SETS } from './data.js?v=202612112055';
+import { F2 } from './furniture2.js?v=202612112055';
+import { heart } from './cowstyles.js?v=202612112055';
+import { $, esc, openModal, closeModal, toast, confetti, money } from './ui.js?v=202612112055';
+import { play } from './audio.js?v=202612112055';
+import { ALL_FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612112055';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3.5" fill="rgba(107,74,63,.16)"/>`;
 const star = (x, y, r, c = '#ffd86b') => `<path d="${Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r; return `${i ? 'L' : 'M'}${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`; }).join(' ')}Z" fill="${c}" ${st(1.2)}/>`;
 const PRICES = [15, 25, 35, 50, 30, 40];
+// Weekend fairs last three days, so their pieces cost less.
+const FAIR_PRICES = [10, 15, 20, 30];
 
 // Pieces per festival: [id, name, kind, width, svg]. Priced in order from PRICES.
 const ITEMS = {
@@ -48,19 +50,44 @@ const ITEMS = {
     ['fs-icecart', 'Ice cream cart', 'floor', 22, () => `<svg viewBox="0 0 90 80">${shadow(45, 76, 34)}<rect x="12" y="36" width="62" height="30" rx="6" fill="#d6f3ec" ${st(2.2)}/><path d="M12 46 H74" stroke="#ff8fb1" stroke-width="4"/><circle cx="24" cy="70" r="6" fill="#fff" ${st(2)}/><circle cx="62" cy="70" r="6" fill="#fff" ${st(2)}/><path d="M74 44 H84 V40" ${st(2.4)} fill="none"/><path d="M16 36 V16 M70 36 V16" ${st(2)}/><path d="M10 18 Q43 0 76 18Z" fill="#ffd86b" ${st(2)}/>${[[30, '#ffc9d9'], [43, '#c6a8f0'], [56, '#9fd8c4']].map(([x, c]) => `<path d="M${x - 4} 30 L${x} 38 L${x + 4} 30Z" fill="#e3ad74" ${st(1.2)}/><circle cx="${x}" cy="28" r="5" fill="${c}" ${st(1.4)}/>`).join('')}</svg>`],
     ['fs-duckfloat', 'Duck pool float', 'floor', 16, () => `<svg viewBox="0 0 80 60">${shadow(40, 56, 30)}<ellipse cx="40" cy="42" rx="32" ry="12" fill="#ffd86b" ${st(2.2)}/><ellipse cx="40" cy="40" rx="18" ry="5" fill="#cfe9f7" ${st(1.6)}/><path d="M60 38 Q58 14 66 12 Q76 12 74 24 Q72 30 66 34" fill="#ffd86b" ${st(2)}/><circle cx="68" cy="19" r="1.8" fill="${OUT}"/><path d="M73 22 l7 1 l-6 3Z" fill="#ff9f43" ${st(1.2)}/></svg>`],
   ],
+  // ---------- weekend fairs ----------
+  flowershow: [
+    ['wf-bunting', 'Flower show bunting', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 20 118 4" stroke="${OUT}" stroke-width="1.6" fill="none"/>${[14, 34, 54, 74, 94, 110].map((x, i) => { const y = 4 + 13 * Math.sin((x / 120) * Math.PI); return `<path d="M${x - 7} ${y} L${x + 7} ${y} L${x} ${y + 13}Z" fill="${['#ff8fb1', '#ffd86b', '#9fd8c4', '#c6a8f0'][i % 4]}" ${st(1.4)}/>`; }).join('')}</svg>`],
+    ['wf-rosette', 'Best in show rosette', 'wall', 12, () => `<svg viewBox="0 0 50 70"><path d="M18 34 L12 66 L20 60 L25 68 L25 36Z M32 34 L38 66 L30 60 L25 68 L25 36Z" fill="#6f8ff0" ${st(1.6)}/>${Array.from({ length: 12 }, (_, i) => { const a = (Math.PI / 6) * i; return `<circle cx="${25 + 15 * Math.cos(a)}" cy="${24 + 15 * Math.sin(a)}" r="6" fill="#ffd86b" ${st(1.2)}/>`; }).join('')}<circle cx="25" cy="24" r="12" fill="#fff6e8" ${st(1.8)}/><text x="25" y="29" font-family="sans-serif" font-weight="800" font-size="13" fill="${OUT}" text-anchor="middle">1</text></svg>`],
+    ['wf-stand', 'Prize flower stand', 'floor', 18, () => `<svg viewBox="0 0 80 90">${shadow(40, 86, 28)}<rect x="10" y="56" width="60" height="28" rx="4" fill="#b4835a" ${st(2)}/><path d="M10 66 H70" stroke="${OUT}" stroke-width="1.2"/>${[22, 40, 58].map((x, i) => `<path d="M${x - 8} 40 h16 l-3 16 h-10Z" fill="#e3ad74" ${st(1.6)}/><path d="M${x} 40 V26" stroke="#6cbf5c" stroke-width="2.4"/>${[[-6, 0], [6, 0], [0, -6], [0, 6]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${22 + dy}" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0'][i]}" ${st(1)}/>`).join('')}<circle cx="${x}" cy="22" r="3.5" fill="#fff6e8" ${st(1)}/>`).join('')}</svg>`],
+    ['wf-wheelbarrow', 'Blooming wheelbarrow', 'floor', 20, () => `<svg viewBox="0 0 90 70">${shadow(45, 66, 34)}<path d="M64 40 L86 30" stroke="#b4835a" stroke-width="4" stroke-linecap="round"/><path d="M8 30 H66 L58 52 H18Z" fill="#ff8fb1" ${st(2.2)}/>${[16, 28, 40, 52, 62].map((x, i) => `<circle cx="${x}" cy="${26 - (i % 2) * 6}" r="7" fill="${['#ffd86b', '#fff', '#c6a8f0', '#ff8fb1', '#9fd8c4'][i]}" ${st(1.4)}/>`).join('')}<circle cx="30" cy="56" r="9" fill="#fff6e8" ${st(2)}/><circle cx="30" cy="56" r="3" fill="${OUT}"/></svg>`],
+  ],
+  bakeoff: [
+    ['wb-bunting', 'Bake-off bunting', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 20 118 4" stroke="${OUT}" stroke-width="1.6" fill="none"/>${[14, 34, 54, 74, 94, 110].map((x, i) => { const y = 4 + 13 * Math.sin((x / 120) * Math.PI); return `<path d="M${x - 7} ${y} L${x + 7} ${y} L${x} ${y + 13}Z" fill="${i % 2 ? '#fff' : '#ffb3c7'}" ${st(1.4)}/><circle cx="${x}" cy="${y + 5}" r="1.6" fill="#e0709a"/>`; }).join('')}</svg>`],
+    ['wb-cakestand', 'Three-tier cake', 'floor', 14, () => `<svg viewBox="0 0 60 90">${shadow(30, 86, 22)}<rect x="8" y="62" width="44" height="20" rx="4" fill="#fff6e8" ${st(2)}/><rect x="14" y="42" width="32" height="20" rx="4" fill="#ffc9dc" ${st(2)}/><rect x="20" y="24" width="20" height="18" rx="4" fill="#fff6e8" ${st(2)}/><path d="M8 68 q5 5 11 0 q5 5 11 0 q5 5 11 0 q5 5 11 0 M14 48 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0" fill="none" stroke="#e0709a" stroke-width="2"/><circle cx="30" cy="18" r="5" fill="#e0475a" ${st(1.4)}/><path d="M30 13 q2 -5 6 -6" stroke="#5aa05a" stroke-width="1.6" fill="none"/></svg>`],
+    ['wb-mixer', 'Pink stand mixer', 'floor', 12, () => `<svg viewBox="0 0 60 80">${shadow(30, 76, 20)}<rect x="10" y="64" width="40" height="10" rx="3" fill="#ff8fb1" ${st(2)}/><path d="M38 64 V22 Q38 12 28 12 H14 Q8 12 8 20 V30 Q8 36 16 36 H38" fill="#ff8fb1" ${st(2)}/><path d="M16 44 H44 L40 62 H20Z" fill="#e8e0f0" ${st(1.8)}/><path d="M24 36 V48" ${st(1.6)}/><circle cx="14" cy="22" r="2" fill="#fff"/></svg>`],
+    ['wb-sign', 'Bake-off chalkboard', 'floor', 14, () => `<svg viewBox="0 0 60 90">${shadow(30, 86, 20)}<path d="M14 84 L22 20 M46 84 L38 20" stroke="#b4835a" stroke-width="3" stroke-linecap="round"/><rect x="6" y="14" width="48" height="40" rx="4" fill="#3d4a3d" ${st(2.2)}/><text x="30" y="30" font-family="sans-serif" font-weight="800" font-size="8" fill="#fff" text-anchor="middle">BAKE</text><text x="30" y="42" font-family="sans-serif" font-weight="800" font-size="8" fill="#ffb3c7" text-anchor="middle">OFF!</text><circle cx="15" cy="48" r="2.5" fill="#ffd86b"/><circle cx="45" cy="48" r="2.5" fill="#ffd86b"/></svg>`],
+  ],
+  toyfair: [
+    ['wt-balloons', 'Fair balloon bunch', 'floor', 12, () => `<svg viewBox="0 0 60 100">${shadow(30, 96, 10)}${[[18, 22, '#ff8fb1'], [40, 18, '#6f8ff0'], [30, 36, '#ffd86b'], [14, 44, '#8fcf98'], [44, 42, '#c6a8f0']].map(([x, y, c]) => `<path d="M${x} ${y + 12} Q${(x + 30) / 2} ${(y + 92) / 2} 30 92" stroke="${OUT}" stroke-width="1" fill="none"/><ellipse cx="${x}" cy="${y}" rx="10" ry="12" fill="${c}" ${st(1.6)}/><path d="M${x - 4} ${y - 5} q2 -3 5 -3" stroke="#fff" stroke-width="2" fill="none"/>`).join('')}<rect x="24" y="88" width="12" height="8" rx="2" fill="#b4835a" ${st(1.4)}/></svg>`],
+    ['wt-carousel', 'Tiny carousel', 'floor', 20, () => `<svg viewBox="0 0 80 90">${shadow(40, 86, 32)}<path d="M8 30 L40 8 L72 30Z" fill="#ff8fb1" ${st(2.2)}/><path d="M8 30 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0" fill="#fff" ${st(1.6)}/><circle cx="40" cy="7" r="3" fill="#ffd86b" ${st(1.2)}/><path d="M22 34 V70 M40 34 V70 M58 34 V70" stroke="#ffd86b" stroke-width="2.4"/><ellipse cx="40" cy="74" rx="34" ry="9" fill="#fff6e8" ${st(2.2)}/>${[22, 40, 58].map((x, i) => `<ellipse cx="${x}" cy="${54 - (i % 2) * 6}" rx="7" ry="5" fill="${['#fff', '#c6a8f0', '#9fd8c4'][i]}" ${st(1.4)}/><circle cx="${x + 6}" cy="${50 - (i % 2) * 6}" r="3" fill="${['#fff', '#c6a8f0', '#9fd8c4'][i]}" ${st(1.2)}/>`).join('')}</svg>`],
+    ['wt-windup', 'Wind-up cow toy', 'floor', 10, () => `<svg viewBox="0 0 50 50">${shadow(25, 46, 16)}<ellipse cx="24" cy="30" rx="16" ry="11" fill="#fff" ${st(2)}/><circle cx="18" cy="28" r="3" fill="${OUT}"/><circle cx="29" cy="33" r="2.5" fill="${OUT}"/><ellipse cx="38" cy="22" rx="8" ry="7" fill="#fff" ${st(1.8)}/><ellipse cx="43" cy="25" rx="4" ry="3" fill="#ffc9dc" ${st(1.2)}/><path d="M12 40 v5 M20 40 v5 M28 40 v5 M34 40 v5" ${st(2)}/><path d="M8 26 h-5 M3 22 v8 M0 22 h6 M0 30 h6" stroke="#ffd86b" stroke-width="2.4" stroke-linecap="round"/></svg>`],
+    ['wt-pennants', 'Toy fair pennants', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 20 118 4" stroke="${OUT}" stroke-width="1.6" fill="none"/>${[14, 34, 54, 74, 94, 110].map((x, i) => { const y = 4 + 13 * Math.sin((x / 120) * Math.PI); return `<path d="M${x - 7} ${y} L${x + 7} ${y} L${x} ${y + 13}Z" fill="${['#6f8ff0', '#ffd86b', '#ff8fb1', '#8fcf98'][i % 4]}" ${st(1.4)}/><circle cx="${x}" cy="${y + 4}" r="1.8" fill="#fff"/>`; }).join('')}</svg>`],
+  ],
+  lantern: [
+    ['wl-string', 'Paper lantern string', 'wall', 30, () => `<svg viewBox="0 0 120 34"><path d="M2 4 Q60 16 118 4" stroke="${OUT}" stroke-width="1.4" fill="none"/>${[16, 40, 64, 88, 108].map((x, i) => { const y = 4 + 10 * Math.sin((x / 120) * Math.PI); return `<path d="M${x} ${y} v3" ${st(1.2)}/><ellipse cx="${x}" cy="${y + 12}" rx="7" ry="9" fill="${['#ff8f6b', '#ffd86b', '#ff8fb1'][i % 3]}" ${st(1.4)}/><path d="M${x - 7} ${y + 12} h14" stroke="${OUT}" stroke-width=".8"/><rect x="${x - 3}" y="${y + 20}" width="6" height="2" fill="${OUT}"/>`; }).join('')}</svg>`],
+    ['wl-floorlamp', 'Big paper lantern', 'floor', 12, () => `<svg viewBox="0 0 50 90">${shadow(25, 86, 14)}<path d="M25 86 V20" stroke="#b4835a" stroke-width="2.4"/><path d="M14 84 H36" ${st(2.4)}/><ellipse cx="25" cy="34" rx="16" ry="20" fill="#ffd86b" ${st(2)}/><path d="M9 28 Q25 32 41 28 M9 40 Q25 44 41 40" stroke="#e8a865" stroke-width="1.4" fill="none"/><rect x="18" y="12" width="14" height="4" rx="1.5" fill="#e0475a" ${st(1.2)}/><rect x="18" y="52" width="14" height="4" rx="1.5" fill="#e0475a" ${st(1.2)}/><ellipse cx="25" cy="34" rx="7" ry="10" fill="#fff6c2" opacity=".7"/></svg>`],
+    ['wl-cocoa', 'Lantern cocoa stand', 'floor', 20, () => `<svg viewBox="0 0 80 80">${shadow(40, 76, 30)}<rect x="10" y="40" width="60" height="32" rx="4" fill="#b4835a" ${st(2)}/><path d="M6 24 H74 L68 34 H12Z" fill="#3b4a8c" ${st(2)}/><path d="M14 34 V40 M66 34 V40" ${st(1.8)}/>${[24, 40, 56].map((x) => `<rect x="${x - 6}" y="28" width="12" height="13" rx="2" fill="#fff6e8" ${st(1.4)}/><path d="M${x - 3} 24 q2 -4 0 -8 M${x + 3} 24 q2 -4 0 -8" stroke="#c9b8e8" stroke-width="1.4" fill="none"/>`).join('')}<circle cx="16" cy="18" r="4" fill="#ffd86b" ${st(1.2)}/><circle cx="64" cy="18" r="4" fill="#ff8f6b" ${st(1.2)}/></svg>`],
+    ['wl-stars', 'Starry night window', 'wall', 14, () => `<svg viewBox="0 0 60 60"><rect x="4" y="4" width="52" height="52" rx="26" fill="#2c3770" ${st(2.4)}/>${[[18, 20, 3], [38, 16, 2.4], [30, 32, 3.6], [16, 40, 2], [44, 38, 2.6]].map(([x, y, r]) => star(x, y, r)).join('')}<circle cx="42" cy="24" r="6" fill="#fff6c2"/><circle cx="45" cy="22" r="5" fill="#2c3770"/><path d="M30 4 V56 M4 30 H56" stroke="${OUT}" stroke-width="1.6"/></svg>`],
+  ],
 };
 
 // Register the pieces as furniture (they live in their own festival set in the furniture shop,
 // which appears once you buy your first piece).
-for (const fest of FESTIVALS) {
+for (const fest of ALL_FESTIVALS) {
   const setId = `fest-${fest.id}`;
   if (!SETS.find((x) => x.id === setId)) SETS.push({ id: setId, name: `${fest.name} set`, secret: true });
   ITEMS[fest.id].forEach(([id, name, kind, w, svg], i) => {
-    if (!FURNITURE.find((f) => f.id === id)) FURNITURE.push({ id, name, set: setId, kind, hearts: 0, w, secret: true, fest: fest.id, tokens: PRICES[i] });
+    if (!FURNITURE.find((f) => f.id === id)) FURNITURE.push({ id, name, set: setId, kind, hearts: 0, w, secret: true, fest: fest.id, tokens: (fest.weekend ? FAIR_PRICES : PRICES)[i] });
     F2[id] = svg;
   });
 }
-export const festTag = (f) => { const fest = FESTIVALS.find((x) => x.id === f.fest); return fest ? `${fest.token} ${fest.name}` : ''; };
+export const festTag = (f) => { const fest = ALL_FESTIVALS.find((x) => x.id === f.fest); return fest ? `${fest.token} ${fest.name}` : ''; };
 
 function myTokens(fest) {
   const s = G.state; const stt = festState(s);
