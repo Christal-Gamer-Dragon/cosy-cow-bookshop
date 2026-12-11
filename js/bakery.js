@@ -1,17 +1,17 @@
 // Butter & Bun Bakery: Butterbun bakes a new menu every morning. Four bakes from a rotation of 16,
 // each a power-up for one of the places you run. Each bake can be bought once a day, for coins
 // that grow with your shop, so bakes stay a treat.
-import { G, save, changed, dayKey, E } from './game.js?v=202612111730';
-import { cowSVG } from './art.js?v=202612111730';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111730';
-import { play } from './audio.js?v=202612111730';
-import { growMs, growth, SEEDS, plantableNow } from './garden.js?v=202612111730';
-import { addBasket } from './park.js?v=202612111730';
-import { tickPetShop } from './petshop.js?v=202612111730';
-import { teaOpen } from './teahouse.js?v=202612111730';
-import { knitOpen } from './knitshop.js?v=202612111730';
-import { festivalNow, giveTokens } from './festcal.js?v=202612111730';
-import { ovensUnlocked, ovensOpen, ovensWant, bakeryTabs, bindBakeryTabs, openOvens } from './ovens.js?v=202612111730';
+import { G, save, changed, dayKey, E } from './game.js?v=202612111737';
+import { cowSVG } from './art.js?v=202612111737';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111737';
+import { play } from './audio.js?v=202612111737';
+import { growMs, growth, SEEDS, plantableNow } from './garden.js?v=202612111737';
+import { addBasket } from './park.js?v=202612111737';
+import { tickPetShop } from './petshop.js?v=202612111737';
+import { teaOpen } from './teahouse.js?v=202612111737';
+import { knitOpen } from './knitshop.js?v=202612111737';
+import { festivalNow, giveTokens } from './festcal.js?v=202612111737';
+import { ovensUnlocked, ovensOpen, ovensWant, bakeryTabs, bindBakeryTabs, openOvens } from './ovens.js?v=202612111737';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
