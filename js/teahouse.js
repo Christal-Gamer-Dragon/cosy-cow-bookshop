@@ -1,12 +1,12 @@
 // The tea house: a little café you build as a town project, then run.
 // Pick 3 drinks from the recipes you have unlocked in Coffee Rush. Cows come in all day (and while
 // you are away), and their money collects in the teapot until you tap it.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612112048';
-import { COWS } from './data.js?v=202612112048';
-import { cowSVG } from './art.js?v=202612112048';
-import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112048';
-import { play } from './audio.js?v=202612112048';
-import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612112048';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612112055';
+import { COWS } from './data.js?v=202612112055';
+import { cowSVG } from './art.js?v=202612112055';
+import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112055';
+import { play } from './audio.js?v=202612112055';
+import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612112055';
 
 export const MENU_SIZE = 3;
 export const TEA_UPS = [

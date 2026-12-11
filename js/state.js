@@ -54,6 +54,8 @@ export function newState(now = Date.now()) {
     toys: { started: 0, t: 0, makeAcc: 0, buyAcc: 0, rr: 0, jar: 0, up: {}, cubbies: [], box: {}, wishes: [], wishAt: 0, sold: 0, made: 0, granted: 0, earned: 0, day: { key: '', n: 0, hearts: 0 } },
     // Outside looks for each shop and town building: owned looks and the one showing, per place (looks.js).
     looks: { owned: {}, cur: {} },
+    // The Collection book: pages already claimed (collections.js).
+    collections: { claimed: {} },
     stickers: {},
     patio: { slots: Array(20).fill(null), unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },
