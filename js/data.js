@@ -28,8 +28,8 @@ export const SHELVES = [
   { id: 'sea', name: 'Sea Adventures', price: 14, cost: 26000, colors: ['#4fa3d1', '#7fd0e8', '#2f7fb0', '#f2e2b8'] },
   { id: 'nature', name: 'Nature', price: 20, cost: 34000, colors: ['#7cbf6a', '#a8d68c', '#5a9e5a', '#d9c27a'] },
   { id: 'crafts', name: 'Arts and Crafts', price: 22, cost: 45000, colors: ['#ff8fa3', '#ffd166', '#6ecbf5', '#b5e48c'] },
-  { id: 'drama', name: 'Drama', price: 15, cost: 56000, colors: ['#c0392b', '#e8a0a0', '#8e5a9e', '#f0c27b'] },
-  { id: 'spooky', name: 'Spooky Stories', price: 13, cost: 67500, colors: ['#ff9f43', '#6c5b7b', '#3d3d5c', '#a3d977'] },
+  { id: 'drama', name: 'Drama', price: 24, cost: 56000, colors: ['#c0392b', '#e8a0a0', '#8e5a9e', '#f0c27b'] },
+  { id: 'spooky', name: 'Spooky Stories', price: 26, cost: 67500, colors: ['#ff9f43', '#6c5b7b', '#3d3d5c', '#a3d977'] },
 ];
 
 export const RESTOCK_MAX = 10;
@@ -212,16 +212,16 @@ export const STAR_STEPS = [
   { stars: 2, points: 60, mult: 2 },
   { stars: 2.5, points: 120, mult: 2.6 },
   { stars: 3, points: 200, mult: 3.2 },
-  { stars: 3.5, points: 400, mult: 3.3 },
-  { stars: 4, points: 700, mult: 3.4 },
-  { stars: 4.5, points: 1100, mult: 3.5 },
-  { stars: 5, points: 1600, mult: 3.6 },
+  { stars: 3.5, points: 400, mult: 3.5 },
+  { stars: 4, points: 700, mult: 3.8 },
+  { stars: 4.5, points: 1100, mult: 4.1 },
+  { stars: 5, points: 1600, mult: 4.5 },
   // Super stars, a long-term goal after 5 stars.
-  { stars: 6, points: 2400, mult: 3.8 },
-  { stars: 7, points: 3400, mult: 4.0 },
-  { stars: 8, points: 4600, mult: 4.2 },
-  { stars: 9, points: 6000, mult: 4.4 },
-  { stars: 10, points: 8000, mult: 4.6 },
+  { stars: 6, points: 2400, mult: 4.7 },
+  { stars: 7, points: 3400, mult: 4.9 },
+  { stars: 8, points: 4600, mult: 5.1 },
+  { stars: 9, points: 6000, mult: 5.3 },
+  { stars: 10, points: 8000, mult: 5.5 },
 ];
 
 // Apartment furniture. kind: 'floor' items stand on the floor, 'wall' items hang on the wall, 'rug' lies flat.
