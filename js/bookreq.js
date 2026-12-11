@@ -2,6 +2,7 @@
 // so the wording changes each visit and can't be memorised.
 // Cosy requests use friendly clues (with clue chips). Tricky requests use riddles,
 // a "no thanks" clue that rules out the look-alikes, hidden blurbs, and pay more.
+import { seasonOf } from './seasonal.js?v=202612111544';
 import { BOOKS } from './data.js?v=202612111544';
 
 // Each tag: label (clue chip), cosy (phrases that fit "a book with ..."), tricky (riddle lines),
@@ -55,6 +56,18 @@ export const TAGS = {
     no: 'no boats', noTricky: 'But I have had enough of captains and boats!' },
   chase: { label: 'a chase', cosy: ['a big chase', 'a race against time'], tricky: ["Someone in it won't stop chasing something.", 'Hurry, hurry, there is no time to lose!'],
     no: 'no chasing about', noTricky: 'And nobody rushing, I like things slow.' },
+  springtime: { label: 'spring', cosy: ['spring puddles and blossom', 'springtime', 'new blossom and buzzing bees'],
+    tricky: ['Everything in it is just waking up.', 'Bring your wellies, there are puddles everywhere.'],
+    no: 'nothing springy', noTricky: 'Nothing about spring, though, it makes me sneeze.' },
+  summertime: { label: 'summer', cosy: ['a sunny summer day', 'the beach in summer', 'summer holidays'],
+    tricky: ['Pack the sun cream for this one.', 'The days are long and warm and lazy.'],
+    no: 'nothing summery', noTricky: 'Nothing too sunny, I burn easily.' },
+  autumn: { label: 'fall', cosy: ['crunchy fall leaves', 'harvest time', 'pumpkins and golden leaves'],
+    tricky: ['The leaves are all tumbling down.', 'Everything is orange and gold and crunchy.'],
+    no: 'nothing about fall', noTricky: 'And no crunchy leaves, they get stuck in my fur.' },
+  wintertime: { label: 'snow', cosy: ['lots of snow', 'a snowy winter day', 'sledging in the snow'],
+    tricky: ['Wrap up warm, it is very cold in this one.', 'Everything outside is white and sparkly.'],
+    no: 'no snow', noTricky: 'Nothing cold, I like to stay toasty.' },
   nature: { label: 'nature', cosy: ['the great outdoors', 'nature', 'flowers, fields and wildlife'],
     tricky: ['It smells like fresh grass and wildflowers.', 'Mostly outdoors, under a big blue sky.'],
     no: 'nothing about nature', noTricky: 'I have had quite enough of the outdoors, thank you.' },
@@ -149,6 +162,10 @@ export const BOOK_TAGS = {
   moon: ['space', 'longago', 'true', 'sky'],
   tea: ['bedtime', 'little', 'tea', 'food'],
   jokes: ['funny', 'short'],
+  puddles: ['springtime', 'nature', 'little', 'funny'],
+  sandcastle: ['summertime', 'water', 'friends', 'craft'],
+  harvestmoon: ['autumn', 'night', 'food', 'home'],
+  snowday: ['wintertime', 'friends', 'gentle', 'food'],
 };
 
 export const GENRE_SHELVES = [
@@ -159,7 +176,11 @@ export const GENRE_SHELVES = [
   { id: 'heart', name: 'Romance and family', books: ['gatsbeef', 'udders', 'pride', 'heifers'] },
   { id: 'true', name: 'Long ago and true', books: ['gone', 'secret', 'jurassic', 'moon'] },
   { id: 'making', name: 'Making and growing', books: ['hay', 'butter', 'knit', 'clover'] },
+  { id: 'seasons', name: 'This season', books: ['puddles', 'sandcastle', 'harvestmoon', 'snowday'] },
 ];
+// Seasonal books are only on the shelves in their season.
+export const onShelfNow = (id, t = Date.now()) => { const b = BOOKS.find((x) => x.id === id); return !!b && (!b.season || b.season === seasonOf(t)); };
+export const seasonBook = (t = Date.now()) => BOOKS.find((b) => b.season === seasonOf(t));
 
 const OPENERS = [
   'My calf has a sniffly cold and needs cheering up.', "It's my nan's birthday on Sunday.", "I've got a long train ride tomorrow.",
@@ -190,7 +211,10 @@ function chooseClues(target, mode) {
   const own = tagsOf(target);
   const combos = [];
   for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) combos.push([own[i], own[j]]);
-  for (const pair of shuffle(combos)) {
+  // Seasonal books always give their season as one of the clues.
+  const sea = ['springtime', 'summertime', 'autumn', 'wintertime'];
+  const order = shuffle(combos).sort((a, b) => b.some((t) => sea.includes(t)) - a.some((t) => sea.includes(t)));
+  for (const pair of order) {
     const others = fits(pair).filter((id) => id !== target);
     if (mode === 'tricky') {
       // A "no thanks" tag that every look-alike has and the target doesn't.
@@ -216,9 +240,11 @@ function chooseClues(target, mode) {
 
 // Build a new request. mode: 'cosy' or 'tricky'. recent: ids of recent answers to avoid.
 export function makeRequest(mode, recent = []) {
-  const ids = BOOKS.map((b) => b.id).filter((id) => BOOK_TAGS[id]);
+  const ids = BOOKS.map((b) => b.id).filter((id) => BOOK_TAGS[id] && onShelfNow(id));
   const fresh = ids.filter((id) => !recent.includes(id));
-  const target = pick(fresh.length ? fresh : ids);
+  // About one Curious Cow in four asks for this season's book.
+  const sb = seasonBook();
+  const target = sb && !recent.includes(sb.id) && Math.random() < 0.25 ? sb.id : pick(fresh.length ? fresh : ids);
   const { tags, no } = chooseClues(target, mode);
   const req = { mode, target, tags, no, hinted: false, peeks: mode === 'tricky' ? 1 : 0, peeked: [] };
   if (mode === 'tricky') {
@@ -235,7 +261,7 @@ export function makeRequest(mode, recent = []) {
 
 // Six books: the right one, look-alikes, and a few random ones.
 function todaysShelf(req) {
-  const others = BOOKS.map((b) => b.id).filter((id) => id !== req.target);
+  const others = BOOKS.map((b) => b.id).filter((id) => id !== req.target && onShelfNow(id));
   const score = (id) => req.tags.filter((t) => has(id, t)).length + (req.no && has(id, req.no) ? 1.5 : 0);
   const alike = shuffle(others.filter((id) => score(id) > 0)).sort((a, b) => score(b) - score(a));
   const nAlike = req.mode === 'tricky' ? 3 : 2;

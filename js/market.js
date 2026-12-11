@@ -9,7 +9,7 @@ import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js
 import { play } from './audio.js?v=202612111544';
 import { knitOpen } from './knitshop.js?v=202612111544';
 import { friendPat, isRegular } from './friends.js?v=202612111544';
-import { CROPS, cropOf, cropUnlocked, cropWord, produceSVG } from './crops.js?v=202612111544';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612111544';
 
 export const MARKET_OPEN_COST = 120000;
 export const BRAMBLE = { id: 'bramble', name: 'Bramble', base: '#fff6e8', spot: '#b4835a', snout: '#ffcfc0', acc: '' };
@@ -128,7 +128,8 @@ function newList(s) {
   const pool = COWS.filter((c) => !recent.includes(c.id));
   const cow = (pick(pool.length ? pool : COWS)).id;
   // Mostly things you have grown before, so lists can be filled.
-  const open = CROPS.filter((c) => cropUnlocked(s, c));
+  // Seasonal fruit only shows up on lists while it can be grown (or you still have some).
+  const open = CROPS.filter((c) => cropUnlocked(s, c) && (cropSeasonOK(s, c) || have(s, c.id) > 0));
   const grown = open.filter((c) => (ms(s).grown[c.id] || 0) > 0);
   const from = grown.length >= 2 ? grown : open;
   const kinds = Math.min(from.length, Math.random() < 0.4 ? 3 : 2);
