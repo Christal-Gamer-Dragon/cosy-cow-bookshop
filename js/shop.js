@@ -1,30 +1,31 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612111544';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612111544';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612111544';
-import { furnitureSVG } from './art.js?v=202612111544';
-import { floralOpen } from './floral.js?v=202612111544';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612111544';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612111544';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612111544';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612111544';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612111544';
+import { buyToyShelf } from './game.js?v=202612111550';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612111550';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612111550';
+import { furnitureSVG } from './art.js?v=202612111550';
+import { floralOpen } from './floral.js?v=202612111550';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612111550';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612111550';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612111550';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612111550';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612111550';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612111544';
-import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES } from './bookreq.js?v=202612111544';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612111544';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612111544';
-import { COUNTERS } from './counters.js?v=202612111544';
-import { CHURNS } from './churns.js?v=202612111544';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612111544';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { bookHTML } from './garden.js?v=202612111544';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612111544';
-import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612111544';
-import { galleryHTML } from './petshop.js?v=202612111544';
-import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612111544';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612111550';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612111550';
+import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612111550';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612111550';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612111550';
+import { COUNTERS } from './counters.js?v=202612111550';
+import { CHURNS } from './churns.js?v=202612111550';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612111550';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { bookHTML } from './garden.js?v=202612111550';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612111550';
+import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612111550';
+import { galleryHTML } from './petshop.js?v=202612111550';
+import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612111550';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -510,7 +511,7 @@ function showRequest(cow, view = 'shelf', sel = null) {
     const drawShelves = () => {
       const q = $('#rqSearch', m).value.trim().toLowerCase();
       const html = GENRE_SHELVES.filter((g) => genre === 'all' || g.id === genre).map((g) => {
-        const ids = g.books.filter((id) => { const b = bookById(id); return b && (!q || b.title.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q)); });
+        const ids = g.books.filter((id) => { const b = bookById(id); return b && onShelfNow(id) && (!q || b.title.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q)); });
         if (!ids.length) return '';
         return `<div class="rq-shelf"><h4>${esc(g.name)} <small>${ids.length} book${ids.length === 1 ? '' : 's'}</small></h4>
           <div class="rq-plank">${ids.map((id) => { const b = bookById(id); return `<button class="rq-bk${id === sel ? ' sel' : ''}" data-pick="${id}">${isNew(b) ? '<span class="rq-new">NEW</span>' : ''}${bookCoverSVG(b)}<span>${esc(b.title)}</span></button>`; }).join('')}</div><div class="rq-wood"></div></div>`;
@@ -621,8 +622,9 @@ function renderShelves() {
     if (E.isUnlocked(s, sh.id)) {
       const c = E.restockCost(s, sh.id);
       const lvl = s.shelves[sh.id];
-      html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}</div>
-        <div class="sub">Books sell for ${moneyExact(E.shelfPrice(s, sh.id))}</div><div class="lvl">Shelf level ${lvl} of 10 &middot; +20¢ per book each level</div></div>
+      const hot = seasonShelf() === sh.id; const SI = SEASON_INFO[seasonOf()];
+      html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}${hot ? ` <span class="sea-tag">${SI.icon} ${SI.name} favourite</span>` : ''}</div>
+        <div class="sub">Books sell for ${moneyExact(E.shelfPrice(s, sh.id))}${hot ? ` (+${Math.round(IN_DEMAND * 100)}% this ${SI.name.toLowerCase()})` : ''}</div><div class="lvl">Shelf level ${lvl} of 10 &middot; +20¢ per book each level</div></div>
         ${c == null ? '<span class="lvl">Max level!</span>' : `<button class="buy" data-restock="${sh.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>Upgrade ${money(c)}</button>`}</div>`;
     } else if (next && next.id === sh.id) {
       html += `<div class="row"><div class="grow"><div class="name">${esc(sh.name)}</div><div class="sub">New bookcase and stock. Books sell for $${sh.price}.</div></div>

@@ -1,19 +1,21 @@
 // "While you were away": one cosy letter from the shop cows that covers every corner of town,
 // with a single Collect all button, instead of a pop-up and a toast for each place.
-import { G, save, changed, collectChurn, E } from './game.js?v=202612111544';
-import { COWS, FURNITURE } from './data.js?v=202612111544';
-import { cowSVG } from './art.js?v=202612111544';
-import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { collectTill } from './flowershop.js?v=202612111544';
-import { readyBlooms } from './patio.js?v=202612111544';
-import { basketHearts, takeBasket } from './park.js?v=202612111544';
-import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612111544';
-import { knitOpen, tickKnit, collectBasket, ordersWaiting } from './knitshop.js?v=202612111544';
-import { marketOpen, tickMarket, collectTin, listsWaiting } from './market.js?v=202612111544';
-import { toyStoreOpen, tickToys, collectJar, wishesWaiting } from './toystore.js?v=202612111544';
-import { meetingOn as clubNight, clubBook } from './bookclub.js?v=202612111544';
-import { ovensOpen, tickOvens, collectBreadTin, ordersWaiting as cartOrders, idleOvens, canBakeAny } from './ovens.js?v=202612111544';
+import { G, save, changed, collectChurn, E } from './game.js?v=202612111550';
+import { COWS, FURNITURE } from './data.js?v=202612111550';
+import { cowSVG } from './art.js?v=202612111550';
+import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { collectTill } from './flowershop.js?v=202612111550';
+import { readyBlooms } from './patio.js?v=202612111550';
+import { basketHearts, takeBasket } from './park.js?v=202612111550';
+import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612111550';
+import { knitOpen, tickKnit, collectBasket, ordersWaiting } from './knitshop.js?v=202612111550';
+import { marketOpen, tickMarket, collectTin, listsWaiting } from './market.js?v=202612111550';
+import { toyStoreOpen, tickToys, collectJar, wishesWaiting } from './toystore.js?v=202612111550';
+import { newSeason } from './seasons.js?v=202612111550';
+import { SEASON_INFO, seasonOf } from './seasonal.js?v=202612111550';
+import { meetingOn as clubNight, clubBook } from './bookclub.js?v=202612111550';
+import { ovensOpen, tickOvens, collectBreadTin, ordersWaiting as cartOrders, idleOvens, canBakeAny } from './ovens.js?v=202612111550';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
 
@@ -54,6 +56,7 @@ export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
   if (marketOpen(s)) { tickMarket(); const n = listsWaiting(s); const t = s.market.tin || 0; if (t >= 1 || n) rows.push({ icon: '🧺', place: 'Farmers Market', text: `${t >= 1 ? `<b>${money(t)}</b> in the cash tin.` : ''}${n ? ` ${n} shopping list${n === 1 ? ' is' : 's are'} waiting.` : ''}` }); }
   if (toyStoreOpen(s)) { tickToys(); const n = wishesWaiting(s); const j = s.toys.jar || 0; if (j >= 1 || n) rows.push({ icon: '🧸', place: 'Toy shelf', text: `${j >= 1 ? `Tinker sold toys all day: <b>${money(j)}</b> in the piggy bank.` : ''}${n ? ` ${n} cow${n === 1 ? ' is' : 's are'} wishing for a toy.` : ''}` }); }
   if (ovensOpen(s)) { tickOvens(); const n = cartOrders(s); const t = s.ovens.tin || 0; const idle = canBakeAny(s) ? idleOvens(s) : 0; if (t >= 1 || n || idle) rows.push({ icon: '🥧', place: 'Pastry cart', text: `${t >= 1 ? `Tea house cows bought pastries: <b>${money(t)}</b> in the bread tin.` : ''}${n ? ` ${n} order${n === 1 ? ' is' : 's are'} waiting at the cart.` : ''}${idle ? ` ${idle === 1 ? 'An oven is' : `${idle} ovens are`} free to bake.` : ''}` }); }
+  if (newSeason(s)) { const SI = SEASON_INFO[seasonOf()]; rows.push({ icon: SI.icon, place: 'Town', text: `<b>${SI.name} has come to town!</b> Open the town map to see what changed, and collect a little welcome gift.` }); }
   if (clubNight(s)) rows.push({ icon: '📖', place: 'Book club', text: `Club night! The cows are waiting on the rug to read <b>${esc(clubBook().book.title)}</b>.` });
   const blooms = readyBlooms();
   if (blooms) rows.push({ icon: '🌱', place: 'Patio', text: `${blooms} flower${blooms === 1 ? ' is' : 's are'} ready to pick.` });

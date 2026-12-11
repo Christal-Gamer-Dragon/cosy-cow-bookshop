@@ -1,14 +1,14 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612111544';
-import * as E from './economy.js?v=202612111544';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612111544';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612111544';
-import { saveNow, safetyBackup } from './save.js?v=202612111544';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612111544';
-import { cropOf, cropUnlocked } from './crops.js?v=202612111544';
-import { toast, confetti, money } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { floralOpen } from './floral.js?v=202612111544';
+import { giveTokens } from './festcal.js?v=202612111550';
+import * as E from './economy.js?v=202612111550';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612111550';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612111550';
+import { saveNow, safetyBackup } from './save.js?v=202612111550';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST } from './garden.js?v=202612111550';
+import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612111550';
+import { toast, confetti, money } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { floralOpen } from './floral.js?v=202612111550';
 
 export const G = {
   state: null,
@@ -412,7 +412,7 @@ export function plantSeed(i, seedId) {
   const slot = G.state.patio.slots[i];
   const seed = SEEDS.find((x) => x.id === seedId) || cropOf(seedId);
   const free = (G.state.garden.seeds || {})[seedId] > 0;
-  const open = seed && (seed.crop ? cropUnlocked(G.state, seed) : seedUnlocked(G.state, seed) && seasonOK(G.state, seed));
+  const open = seed && (seed.crop ? cropUnlocked(G.state, seed) && cropSeasonOK(G.state, seed) : seedUnlocked(G.state, seed) && seasonOK(G.state, seed));
   if (!seed || seed.mutant || !slot || slot.seed || !open || (!free && !spend(E.seedCost(G.state, seed)))) return false;
   if (free) G.state.garden.seeds[seedId] -= 1;
   Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) });

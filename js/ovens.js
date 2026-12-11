@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111544';
-import { COWS } from './data.js?v=202612111544';
-import { cowSVG } from './art.js?v=202612111544';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { friendPat, isRegular } from './friends.js?v=202612111544';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612111544';
-import { marketOpen, inSeason } from './market.js?v=202612111544';
-import { BAKER, openBakery } from './bakery.js?v=202612111544';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612111550';
+import { COWS } from './data.js?v=202612111550';
+import { cowSVG } from './art.js?v=202612111550';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { friendPat, isRegular } from './friends.js?v=202612111550';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612111550';
+import { marketOpen, inSeason } from './market.js?v=202612111550';
+import { BAKER, openBakery } from './bakery.js?v=202612111550';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -33,6 +33,11 @@ export const RECIPES = [
   { id: 'pumpkinpie', one: 'slice of pumpkin pie', name: 'Pumpkin pie', many: 'slices of pumpkin pie', needs: { pumpkin: 1 }, makes: 6, mins: 90 },
   { id: 'melonpuff', one: 'watermelon cream puff', name: 'Watermelon cream puffs', many: 'watermelon cream puffs', needs: { watermelon: 1 }, makes: 8, mins: 90 },
   { id: 'applepie', one: 'slice of apple pie', name: 'Apple pie', many: 'slices of apple pie', needs: { apple: 4 }, makes: 6, mins: 120 },
+  // Seasonal bakes, from the seasonal fruit.
+  { id: 'strawtart', one: 'strawberry tart', name: 'Strawberry tarts', many: 'strawberry tarts', needs: { strawberries: 3 }, makes: 4, mins: 40, season: 'spring' },
+  { id: 'cobbler', one: 'bowl of peach cobbler', name: 'Peach cobbler', many: 'bowls of peach cobbler', needs: { peach: 2 }, makes: 4, mins: 60, season: 'summer' },
+  { id: 'crumble', one: 'pear crumble', name: 'Spiced pear crumble', many: 'pear crumbles', needs: { pear: 2 }, makes: 4, mins: 60, season: 'fall' },
+  { id: 'scone', one: 'cranberry scone', name: 'Cranberry scones', many: 'cranberry scones', needs: { cranberry: 4 }, makes: 6, mins: 50, season: 'winter' },
 ];
 export const recipeOf = (id) => RECIPES.find((r) => r.id === id);
 const mainCrop = (r) => cropOf(Object.keys(r.needs)[0]);
@@ -49,6 +54,10 @@ const ART = {
   cornbread: `${[[8, 30], [30, 34]].map(([x, y]) => `<path d="M${x} ${y} l10 -8 h16 l-10 8Z" fill="#ffe680" ${st(1.6)}/><path d="M${x} ${y} h16 v12 h-16Z" fill="#ffd84a" ${st(1.6)}/><path d="M${x + 16} ${y} l10 -8 v12 l-10 8Z" fill="#e6b42a" ${st(1.6)}/>${[[5, 4], [10, 8], [3, 9]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r=".9" fill="#c98a1a"/>`).join('')}`).join('')}<path d="M40 22 l4 -3 h5 l-4 3Z" fill="#fff6c8" ${st(1.1)}/>`,
   pumpkinpie: `<path d="M8 42 L44 22 Q54 32 50 44Z" fill="#ff9f43" ${st()}/><path d="M8 42 L50 44" stroke="#e8b878" stroke-width="6"/><path d="M8 42 L44 22 Q54 32 50 44Z" fill="none" ${st()}/><ellipse cx="40" cy="30" rx="6" ry="3" fill="#fff" ${st(1.2)}/>`,
   melonpuff: `${[[20, 36, '#ffb3c7'], [40, 36, '#c9f0b0'], [30, 24, '#ff8fa3']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="11" fill="#f2cf8b" ${st(1.8)}/><path d="M${x - 9} ${y - 2} Q${x} ${y + 4} ${x + 9} ${y - 2}" fill="${c}" ${st(1.2)}/>`).join('')}<circle cx="30" cy="16" r="1.4" fill="${O}"/>`,
+  strawtart: `<path d="M10 34 Q10 46 30 46 Q50 46 50 34Z" fill="#e8b878" ${st()}/><ellipse cx="30" cy="34" rx="20" ry="7" fill="#fff6e0" ${st(1.8)}/>${[[20, 31], [30, 28], [40, 31], [25, 35], [35, 35]].map(([x, y]) => `<path d="M${x} ${y - 4} Q${x + 4} ${y - 4} ${x + 3.5} ${y} Q${x + 2} ${y + 3.5} ${x} ${y + 4} Q${x - 2} ${y + 3.5} ${x - 3.5} ${y} Q${x - 4} ${y - 4} ${x} ${y - 4}Z" fill="#ff5c7a" ${st(1)}/>`).join('')}<path d="M28 22 l2 -3 2 3" stroke="#6cbf5c" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  cobbler: `<path d="M8 32 Q8 50 30 50 Q52 50 52 32Z" fill="#ffd6e5" ${st()}/><path d="M8 32 H52" ${st()}/><ellipse cx="30" cy="31" rx="21" ry="6" fill="#ffb48a" ${st(1.4)}/>${[[18, 28], [30, 25], [42, 28], [24, 32], [37, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#f2cf8b" ${st(1.2)}/>`).join('')}<path d="M16 40 q4 3 8 0 q4 3 8 0 q4 3 8 0 q4 3 8 0" stroke="#ff9fbf" stroke-width="1.8" fill="none"/>`,
+  crumble: `<path d="M10 30 H50 L46 48 H14Z" fill="#fff" ${st()}/><path d="M12 38 H48" stroke="#a9c8f5" stroke-width="2.4"/><ellipse cx="30" cy="30" rx="20" ry="6" fill="#c9e26a" ${st(1.4)}/>${[[16, 27], [24, 25], [32, 26], [40, 27], [20, 30], [28, 30], [36, 30], [44, 29]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#e8b878" ${st(1)}/>`).join('')}<path d="M38 18 q2 -4 5 -4" stroke="${O}" stroke-width="1.6" fill="none"/><path d="M34 22 l6 -4 M36 24 l6 -4" stroke="#b4835a" stroke-width="2.4" stroke-linecap="round"/>`,
+  scone: `${[[20, 36], [40, 38]].map(([x, y]) => `<path d="M${x - 12} ${y + 8} Q${x - 13} ${y - 10} ${x} ${y - 11} Q${x + 13} ${y - 10} ${x + 12} ${y + 8}Z" fill="#f2cf8b" ${st(1.8)}/><path d="M${x - 11} ${y} H${x + 11}" stroke="#e8b878" stroke-width="2"/>${[[-5, -5], [3, -6], [6, 3], [-4, 4]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.1" fill="#d8324f" stroke="${O}" stroke-width=".8"/>`).join('')}`).join('')}`,
   applepie: `<path d="M8 36 Q8 48 30 48 Q52 48 52 36Z" fill="#e8b878" ${st()}/><ellipse cx="30" cy="34" rx="22" ry="9" fill="#f2cf8b" ${st()}/><path d="M14 34 H46 M30 26 V42 M19 28 L41 40 M41 28 L19 40" stroke="#c98a4a" stroke-width="2.4"/><path d="M28 22 q2 -6 6 -6" stroke="${O}" stroke-width="1.8" fill="none"/><circle cx="26" cy="22" r="4" fill="#ff5c6c" ${st(1.2)}/>`,
 };
 export const pieSVG = (id) => `<svg viewBox="0 0 60 60" class="pastry"><ellipse cx="30" cy="53" rx="19" ry="3.5" fill="rgba(107,74,63,.14)"/>${ART[id] || ART.rolls}</svg>`;
@@ -182,8 +191,10 @@ function newOrder(s) {
   const pool = COWS.filter((c) => !recent.includes(c.id));
   const cow = (pick(pool.length ? pool : COWS)).id;
   // Things you have baked before, so orders can be filled.
-  const known = RECIPES.filter((r) => os(s).baked[r.id] > 0);
-  const from = known.length ? known : RECIPES.filter((r) => recipeOpen(s, r));
+  // Seasonal bakes only out of season if you can still make them.
+  const fair = (r) => !r.season || inSeason(mainCrop(r)) || canBake(s, r);
+  const known = RECIPES.filter((r) => os(s).baked[r.id] > 0 && fair(r));
+  const from = known.length ? known : RECIPES.filter((r) => recipeOpen(s, r) && fair(r));
   const kinds = Math.min(from.length, Math.random() < 0.35 ? 2 : 1);
   const bag = [...from].sort(() => Math.random() - 0.5).slice(0, kinds);
   const items = bag.map((r) => ({ id: r.id, n: 1 + Math.floor(Math.random() * 3) }));

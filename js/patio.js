@@ -1,11 +1,11 @@
 // The back patio: eight pot spots on the grass. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612111544';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612111544';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612111544';
-import { CROPS, cropOf, cropUnlocked, cropLockText, cropWord, produceSVG } from './crops.js?v=202612111544';
-import { marketPrice, marketOpen } from './market.js?v=202612111544';
-import { plantInfo } from './garden.js?v=202612111544';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612111550';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots } from './garden.js?v=202612111550';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612111550';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612111550';
+import { marketPrice, marketOpen } from './market.js?v=202612111550';
+import { plantInfo } from './garden.js?v=202612111550';
 
 const POS = [[12, 63], [37, 63], [62, 63], [87, 63], [12, 97], [37, 97], [62, 97], [87, 97]];
 // Inside the Glass greenhouse: four pots on the potting bench (slots 8 to 11).
@@ -170,10 +170,10 @@ function cropSeeds(s, t, gs) {
   const open = marketOpen(s);
   return `<div class="swatch-head">🧺 Fruit and veggies <small>${open ? 'for the market' : 'Farmers Market'}</small></div>
     ${open ? '' : '<p class="hint">Open the Farmers Market in town (after the Woolly Nook) to grow fruit and veggies.</p>'}
-    <div class="cat-grid g-grid">${CROPS.map((c) => { const ok = cropUnlocked(s, c); const free = s.garden.seeds[c.id] > 0;
-      return `<button class="cat crop-seed ${ok ? '' : 'seed-locked'}" data-seed="${c.id}" ${ok ? `data-cost="${free ? 0 : E.seedCost(s, c)}"` : ''} ${t < 0 || !ok || (s.money < E.seedCost(s, c) && !free) ? 'disabled' : ''}>${seedPreviewSVG(c.id)}<i class="rar-tag" style="background:${c.kind === 'fruit' ? '#ffb3c4' : '#b8e68f'}">${c.kind === 'fruit' ? 'fruit' : 'veggie'}</i>${esc(c.name)}<br>${ok
-        ? `<b>${free ? `Free x${s.garden.seeds[c.id]}` : money(E.seedCost(s, c))}</b> &middot; ${duration(c.hours * 3600 * gs)}<br><small class="sells-for">${c.yield} × ${money(marketPrice(s, c.id))} at market</small>`
-        : `<small>Unlock: ${esc(cropLockText(s, c))}</small>`}</button>`; }).join('')}</div>`;
+    <div class="cat-grid g-grid">${CROPS.map((c) => { const unl = cropUnlocked(s, c); const sea = cropSeasonOK(s, c); const ok = unl && sea; const free = s.garden.seeds[c.id] > 0; const S = c.season && SEASONS[c.season];
+      return `<button class="cat crop-seed ${ok ? '' : 'seed-locked'}" data-seed="${c.id}" ${ok ? `data-cost="${free ? 0 : E.seedCost(s, c)}"` : ''} ${t < 0 || !ok || (s.money < E.seedCost(s, c) && !free) ? 'disabled' : ''}>${seedPreviewSVG(c.id)}<i class="rar-tag" style="background:${S ? RARITY.seasonal : c.kind === 'fruit' ? '#ffb3c4' : '#b8e68f'}">${S ? `${S.icon} ${S.name.toLowerCase()}` : c.kind === 'fruit' ? 'fruit' : 'veggie'}</i>${esc(c.name)}<br>${ok
+        ? `<b>${free ? `Free x${s.garden.seeds[c.id]}` : money(E.seedCost(s, c))}</b> &middot; ${duration(c.hours * 3600 * gs)}<br><small class="sells-for">${c.yield} × ${money(marketPrice(s, c.id))} at market</small>${S && c.season !== seasonNow() ? '<br><small>🏡 Greenhouse</small>' : ''}`
+        : `<small>${unl ? `${esc(cropSeasonText(c))}${free ? ` &middot; x${s.garden.seeds[c.id]} saved` : ''}` : `Unlock: ${esc(cropLockText(s, c))}`}</small>`}</button>`; }).join('')}</div>`;
 }
 function upsTab(s) { return `<div class="gup-list">${gupRows(s).join('')}</div><p class="hint">Cross-pollination base: ${(mutationChance({ ...s, patio: { slots: [] } }, 0).full * 100).toFixed(1)}% before neighbours and fertilizers. Sunny patio speeds up new plantings. Lucky clover level 1 unlocks Starlily seeds.</p>`; }
 function moreTab(s) {

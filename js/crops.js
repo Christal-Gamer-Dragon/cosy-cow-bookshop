@@ -17,10 +17,21 @@ export const CROPS = [
   { id: 'pumpkin', name: 'Pumpkins', one: 'pumpkin', many: 'pumpkins', kind: 'veg', price: 160, hours: 7, yield: 2, value: 290, peak: 'fall', unlock: { sold: 25 } },
   { id: 'watermelon', name: 'Watermelon', one: 'watermelon', many: 'watermelons', kind: 'fruit', price: 180, hours: 8, yield: 1, value: 640, peak: 'summer', unlock: { sold: 60 } },
   { id: 'apple', name: 'Little apple tree', one: 'apple', many: 'apples', kind: 'fruit', price: 300, hours: 10, yield: 6, value: 165, peak: 'fall', unlock: { sold: 120 } },
+  // Seasonal fruit: their seeds only grow in their season (or all year with a Glass greenhouse), and in
+  // season they sell for +20% like every crop at its peak.
+  { id: 'strawberries', name: 'Strawberries', one: 'punnet of strawberries', many: 'punnets of strawberries', kind: 'fruit', price: 60, hours: 3, yield: 4, value: 55, peak: 'spring', season: 'spring' },
+  { id: 'peach', name: 'Little peach tree', one: 'peach', many: 'peaches', kind: 'fruit', price: 120, hours: 5, yield: 3, value: 135, peak: 'summer', season: 'summer' },
+  { id: 'pear', name: 'Little pear tree', one: 'pear', many: 'pears', kind: 'fruit', price: 140, hours: 6, yield: 3, value: 160, peak: 'fall', season: 'fall' },
+  { id: 'cranberry', name: 'Cranberries', one: 'scoop of cranberries', many: 'scoops of cranberries', kind: 'fruit', price: 80, hours: 4, yield: 6, value: 46, peak: 'winter', season: 'winter' },
 ];
 for (const c of CROPS) c.crop = true;
 export const cropOf = (id) => CROPS.find((c) => c.id === id);
 export const cropWord = (c, n) => `${n} ${n === 1 ? c.one : c.many}`;
+const SEASON_NOW = (t = Date.now()) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][new Date(t).getMonth()];
+const SEASON_NAMES = { spring: ['spring', 'March'], summer: ['summer', 'June'], fall: ['fall', 'September'], winter: ['winter', 'December'] };
+// Seasonal fruit can be planted in its season, or any time with a Glass greenhouse.
+export const cropSeasonOK = (s, c) => !c.season || c.season === SEASON_NOW() || ((s.garden && s.garden.up && s.garden.up.glass) || 0) >= 1;
+export const cropSeasonText = (c) => (c.season ? `Grows in ${SEASON_NAMES[c.season][0]} (from ${SEASON_NAMES[c.season][1]})` : '');
 
 // Market open, and enough produce sold for the bigger crops.
 export const cropUnlocked = (s, c) => !!(s.market && s.market.open) && (!c.unlock || ((s.market.sold || 0) >= c.unlock.sold));
@@ -40,6 +51,10 @@ const PIECE = {
   corn: `<path d="M20 4 Q30 10 28 26 Q26 36 20 37 Q14 36 12 26 Q10 10 20 4Z" fill="#ffd84a" ${st()}/>${[10, 15, 20, 25, 30].map((y) => `<path d="M13 ${y} Q20 ${y + 2} 27 ${y}" stroke="#e6b42a" stroke-width="1.2" fill="none"/>`).join('')}<path d="M8 38 Q6 22 14 12 Q14 26 20 38Z M32 38 Q34 22 26 12 Q26 26 20 38Z" fill="#8fd16f" ${st(1.3)}/>`,
   pumpkin: `<path d="M20 8 q1 -4 4 -5" stroke="#6b8a3f" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="23" rx="16" ry="12" fill="#ff9f43" ${st()}/><path d="M20 11 Q13 23 20 35 Q27 23 20 11 M10 14 Q6 23 10 32 M30 14 Q34 23 30 32" stroke="#e07a1f" stroke-width="1.4" fill="none"/><path d="M24 7 q6 -2 8 2 q-5 2 -8 -2Z" fill="#8fd16f" ${st(1)}/>`,
   watermelon: `<path d="M3 14 H37 A17 17 0 0 1 3 14Z" fill="#6cbf5c" ${st()}/><path d="M6 14 H34 A14 14 0 0 1 6 14Z" fill="#ff6f8a"/><path d="M3 14 H37" ${st()}/>${[[13, 19], [20, 23], [27, 19], [17, 27], [24, 27]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1" ry="1.7" fill="${O}"/>`).join('')}`,
+  strawberries: `<path d="M20 10 Q32 10 31 20 Q29 32 20 37 Q11 32 9 20 Q8 10 20 10Z" fill="#ff5c7a" ${st()}/><path d="M12 10 l4 3 4 -5 4 5 4 -3 -2 5 h-12Z" fill="#6cbf5c" ${st(1.1)}/>${[[15, 18], [22, 17], [18, 24], [25, 23], [20, 30], [14, 25]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.4" fill="#ffe680"/>`).join('')}<ellipse cx="14" cy="17" rx="2" ry="3.4" fill="#fff" opacity=".4"/>`,
+  peach: `<circle cx="20" cy="23" r="13.5" fill="#ffb48a" ${st()}/><path d="M20 10 Q15 22 19 36" stroke="#f28a6a" stroke-width="1.6" fill="none"/><ellipse cx="27" cy="22" rx="5" ry="7" fill="#ffd0b0" opacity=".8"/><path d="M20 10 q0 -4 2 -6" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M21 8 q7 -5 11 1 q-6 3 -11 -1Z" fill="#8fd16f" ${st(1)}/>`,
+  pear: `<path d="M20 9 Q26 9 26 17 Q26 20 29 24 Q34 32 27 37 Q20 40 13 37 Q6 32 11 24 Q14 20 14 17 Q14 9 20 9Z" fill="#c9e26a" ${st()}/><path d="M20 9 q-1 -4 1 -6" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M21 6 q6 -4 9 1 q-5 2 -9 -1Z" fill="#8fd16f" ${st(1)}/><ellipse cx="15" cy="28" rx="2.4" ry="4" fill="#fff" opacity=".45"/><ellipse cx="26" cy="31" rx="3" ry="2" fill="#f2a46a" opacity=".5"/>`,
+  cranberry: `<path d="M6 30 h28 l-3 7 h-22Z" fill="#fff4dc" ${st(1.3)}/>${[[12, 25], [20, 23], [28, 26], [16, 18], [24, 17], [20, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#d8324f" ${st(1.1)}/><circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.1" fill="#fff" opacity=".55"/>`).join('')}`,
   apple: `<path d="M20 12 Q12 6 7 14 Q2 24 10 33 Q15 38 20 35 Q25 38 30 33 Q38 24 33 14 Q28 6 20 12Z" fill="#ff5c6c" ${st()}/><path d="M20 12 q0 -5 3 -8" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 8 q6 -4 10 0 q-5 4 -10 0Z" fill="#8fd16f" ${st(1)}/><ellipse cx="13" cy="20" rx="2.4" ry="4" fill="#fff" opacity=".45"/>`,
 };
 export const produceSVG = (id) => `<svg viewBox="0 0 40 40" class="produce">${PIECE[id] || ''}</svg>`;
@@ -63,6 +78,14 @@ const PLANT = {
   pumpkin: () => vine('M30 66 Q14 60 12 46 Q10 40 16 36 M30 66 Q48 62 50 50') + leaf(14, 42, 40, 1.2) + leaf(50, 50, 140, 1.1) + piece('pumpkin', 31, 52, 0.72),
   watermelon: () => vine('M30 66 Q12 58 10 46 M30 66 Q48 58 52 46') + leaf(12, 48, 40, 1.1) + leaf(50, 48, 140, 1.1) +
     `<ellipse cx="30" cy="56" rx="17" ry="11" fill="#6cbf5c" ${st(1.8)}/>${[-10, -4, 2, 8].map((dx) => `<path d="M${30 + dx} 46 Q${30 + dx * 1.3} 56 ${30 + dx} 66" stroke="#3f8a3a" stroke-width="2.2" fill="none"/>`).join('')}<ellipse cx="24" cy="52" rx="4" ry="2.4" fill="#fff" opacity=".35"/>`,
+  strawberries: () => `<ellipse cx="30" cy="56" rx="24" ry="10" fill="#8fd16f" ${st(1.6)}/>` + leaf(14, 52, 30, 1.1) + leaf(46, 52, 150, 1.1) + leaf(30, 46, 90, 1) + vine('M22 58 Q16 50 14 58 M40 58 Q46 50 48 58') +
+    [[16, 58], [27, 54], [38, 58], [46, 60]].map(([x, y]) => piece('strawberries', x, y, 0.34)).join(''),
+  peach: () => `<path d="M30 66 V40 M30 50 L22 42 M30 46 L38 38" stroke="#b4835a" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="28" r="20" fill="#9ad67a" ${st(1.8)}/><circle cx="20" cy="24" r="8" fill="#b4e290"/>` +
+    [[18, 30], [32, 20], [40, 34], [26, 38]].map(([x, y]) => piece('peach', x, y, 0.3)).join('') + `<circle cx="38" cy="18" r="2" fill="#ffc9dc"/><circle cx="16" cy="40" r="2" fill="#ffc9dc"/>`,
+  pear: () => `<path d="M30 66 V40 M30 50 L22 42 M30 46 L38 38" stroke="#b4835a" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="28" rx="19" ry="22" fill="#e8b84a" ${st(1.8)}/><ellipse cx="22" cy="22" rx="7" ry="9" fill="#f2cf6a"/>` +
+    [[19, 30], [33, 22], [40, 36], [26, 40]].map(([x, y]) => piece('pear', x, y, 0.3)).join(''),
+  cranberry: () => `<ellipse cx="30" cy="52" rx="24" ry="14" fill="#6ca85a" ${st(1.6)}/><ellipse cx="22" cy="46" rx="9" ry="5" fill="#86c070"/>` + leaf(10, 52, 40, 0.8) + leaf(50, 52, 140, 0.8) +
+    [[14, 50], [22, 44], [30, 50], [38, 44], [46, 52], [26, 58], [36, 58], [18, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#d8324f" ${st(1)}/>`).join(''),
   apple: () => `<path d="M30 66 V40 M30 50 L22 42 M30 46 L38 38" stroke="#b4835a" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="28" r="20" fill="#8fd16f" ${st(1.8)}/><circle cx="20" cy="24" r="8" fill="#a6dc7c"/>` +
     [[18, 30], [30, 18], [40, 30], [26, 38], [38, 40], [22, 20]].map(([x, y]) => piece('apple', x, y, 0.26)).join(''),
 };

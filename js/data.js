@@ -1,21 +1,21 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612111544';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612111544';
-import { TV_ROOM } from './axolotl.js?v=202612111544';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612111544';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612111544';
-import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612111544';
-import { applyTags } from './furntags.js?v=202612111544';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612111544';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612111544';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612111544';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612111544';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612111544';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612111544';
-import { HEART_SETS, SETS_HEART } from './heartsets.js?v=202612111544';
-import { BEDS } from './beds.js?v=202612111544';
-import { PET_BEDS } from './pets.js?v=202612111544';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612111544';
-import { WINDOWS3 } from './windows3.js?v=202612111544';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612111550';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612111550';
+import { TV_ROOM } from './axolotl.js?v=202612111550';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612111550';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612111550';
+import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612111550';
+import { applyTags } from './furntags.js?v=202612111550';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612111550';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612111550';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612111550';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612111550';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612111550';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612111550';
+import { HEART_SETS, SETS_HEART } from './heartsets.js?v=202612111550';
+import { BEDS } from './beds.js?v=202612111550';
+import { PET_BEDS } from './pets.js?v=202612111550';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612111550';
+import { WINDOWS3 } from './windows3.js?v=202612111550';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -140,6 +140,15 @@ export const BOOKS = [
     blurb: 'The true-ish story of the very first cow to jump over the moon, back in the old days of rockets and big dreams.' },
   { id: 'tea', title: 'The Cow Who Came to Tea', genre: 'Bedtime', cover: '#f7c6d9', added: 2,
     blurb: 'A cow knocks on the door at teatime and eats every bun in the house. A sleepy, giggly read for little ones.' },
+  // Seasonal books: Curious Cows ask for them in their season (bookreq.js), and they are only on the shelf then.
+  { id: 'puddles', title: 'Splish, Splash, Spring!', genre: 'Spring', cover: '#9fe0b8', added: 3, season: 'spring',
+    blurb: 'A little calf jumps in every puddle in the meadow, follows the first bumblebees and wakes up to a field full of blossom.' },
+  { id: 'sandcastle', title: 'The Great Sand-Cow-Castle', genre: 'Summer', cover: '#ffd36e', added: 3, season: 'summer',
+    blurb: 'The whole herd spends one long sunny day at the beach building the biggest sandcastle the coast has ever seen, before the tide comes in.' },
+  { id: 'harvestmoon', title: 'Moo-n Over the Harvest', genre: 'Fall', cover: '#e8843c', added: 3, season: 'fall',
+    blurb: 'Crunchy leaves, pumpkin lanterns and a big orange moon. The farm stays up late for the harvest supper, and everyone brings a pie.' },
+  { id: 'snowday', title: 'Snow Day at Clover Farm', genre: 'Winter', cover: '#a9d4f5', added: 3, season: 'winter',
+    blurb: 'Snow falls overnight, school is closed, and the calves build snow cows, go sledging and warm up with cocoa by the fire.' },
   { id: 'jokes', title: 'Holy Cow! 101 Barn Jokes', genre: 'Jokes', cover: '#ffd84a', added: 2,
     blurb: 'What do you call a cow with no legs? Ground beef! One hundred more groan-worthy jokes, each one quick to read.' },
 ];

@@ -1,5 +1,6 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111544';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612111550';
+import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612111550';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -25,7 +26,8 @@ export const nextLockedShelf = (s) => SHELVES.find((sh) => !isUnlocked(s, sh.id)
 
 export function shelfPrice(s, id) {
   const sh = SHELVES.find((x) => x.id === id);
-  return sh.price + TUNING.restockStep * (s.shelves[id] || 0);
+  // The season's favourite shelf sells for a little more (seasonal.js).
+  return (sh.price + TUNING.restockStep * (s.shelves[id] || 0)) * (seasonShelf() === id ? 1 + IN_DEMAND : 1);
 }
 
 export function restockCost(s, id) {

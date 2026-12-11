@@ -1,24 +1,26 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E } from './game.js?v=202612111544';
-import { $, money, openModal, closeModal } from './ui.js?v=202612111544';
-import { play } from './audio.js?v=202612111544';
-import { readyBlooms } from './patio.js?v=202612111544';
-import { tillCap } from './flowershop.js?v=202612111544';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111544';
-import { basketHearts } from './park.js?v=202612111544';
-import { myPets, feedsLeft } from './petlife.js?v=202612111544';
-import { totalPlaysLeft } from './minigames.js?v=202612111544';
-import { dayKey } from './game.js?v=202612111544';
-import { showcase, showcaseNew } from './store.js?v=202612111544';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111544';
-import { canClaim } from './calendar.js?v=202612111544';
-import { bakesLeft } from './bakery.js?v=202612111544';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111544';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111544';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111544';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111544';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111544';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111544';
+import { G, E } from './game.js?v=202612111550';
+import { $, money, openModal, closeModal } from './ui.js?v=202612111550';
+import { play } from './audio.js?v=202612111550';
+import { readyBlooms } from './patio.js?v=202612111550';
+import { tillCap } from './flowershop.js?v=202612111550';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612111550';
+import { basketHearts } from './park.js?v=202612111550';
+import { myPets, feedsLeft } from './petlife.js?v=202612111550';
+import { totalPlaysLeft } from './minigames.js?v=202612111550';
+import { dayKey } from './game.js?v=202612111550';
+import { showcase, showcaseNew } from './store.js?v=202612111550';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612111550';
+import { canClaim } from './calendar.js?v=202612111550';
+import { bakesLeft } from './bakery.js?v=202612111550';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111550';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111550';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111550';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612111550';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612111550';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111550';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111550';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111550';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -68,7 +70,24 @@ export const anyReady = () => places().some((x) => x.ready && !x.locked && !x.qu
 // ---------- the illustrated map ----------
 const O = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const tree = (x, y, sc = 1, c = '#8fd16f') => `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-3" y="0" width="6" height="14" fill="#b4835a" ${st(1.6)}/><circle cx="0" cy="-6" r="13" fill="${c}" ${st(2)}/><circle cx="-5" cy="-9" r="2.5" fill="#fff" opacity=".5"/></g>`;
+// The town follows the real seasons: grass, trees and a little weather drawn over the map.
+let SEA = 'summer';
+const LOOK = {
+  spring: { grass: '#d8f2c8', blade: '#ade095', park: '#c4eab0', tree: '#9ad67a', tree2: '#ffc9dc' },
+  summer: { grass: '#d4f0c4', blade: '#a9d88f', park: '#bfe8a8', tree: '#8fd16f', tree2: '#ffc9dc' },
+  fall: { grass: '#e9ecc0', blade: '#d2c98a', park: '#dfe5ac', tree: '#ffb04a', tree2: '#f2805a' },
+  winter: { grass: '#eef5fc', blade: '#d3e3f2', park: '#e4eef8', tree: '#cfe3d4', tree2: '#e3d6ef' },
+};
+const treeCol = (c) => (c === '#8fd16f' ? LOOK[SEA].tree : c === '#ffc9dc' ? LOOK[SEA].tree2 : c);
+const tree = (x, y, sc = 1, c = '#8fd16f') => `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-3" y="0" width="6" height="14" fill="#b4835a" ${st(1.6)}/><circle cx="0" cy="-6" r="13" fill="${treeCol(c)}" ${st(2)}/>${SEA === 'winter' ? '<path d="M-11 -12 Q-6 -20 0 -19 Q7 -20 11 -12 Q5 -15 0 -13 Q-5 -15 -11 -12Z" fill="#fff"/>' : SEA === 'spring' && c === '#8fd16f' ? '<circle cx="-5" cy="-10" r="2.2" fill="#ffc9dc"/><circle cx="5" cy="-4" r="2.2" fill="#fff0f6"/><circle cx="-2" cy="0" r="2" fill="#ffc9dc"/>' : SEA === 'fall' && c === '#8fd16f' ? '<circle cx="5" cy="-9" r="3" fill="#f2805a"/><circle cx="-4" cy="-2" r="2.6" fill="#ffd36e"/>' : ''}<circle cx="-5" cy="-9" r="2.5" fill="#fff" opacity=".5"/></g>`;
+// Little seasonal touches drawn over the whole map (fixed spots, so it doesn't jump about).
+function seasonFX() {
+  const spots = Array.from({ length: 34 }, (_, i) => [((i * 97 + 31) % 344) + 8, ((i * 211 + 57) % 700) + 10, i]);
+  if (SEA === 'winter') return `<g opacity=".9" pointer-events="none">${spots.map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="${1.4 + (i % 3) * 0.7}" fill="#fff" stroke="#c9dcef" stroke-width=".5"/>`).join('')}</g>`;
+  if (SEA === 'fall') return `<g pointer-events="none">${spots.slice(0, 22).map(([x, y, i]) => `<path d="M${x} ${y} q3 -4 6 0 q-3 4 -6 0Z" fill="${['#ffb04a', '#f2805a', '#ffd36e'][i % 3]}" stroke="${O}" stroke-width=".6" transform="rotate(${(i * 47) % 360} ${x + 3} ${y})"/>`).join('')}</g>`;
+  if (SEA === 'spring') return `<g pointer-events="none">${spots.slice(0, 24).map(([x, y, i]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.3" fill="${i % 2 ? '#ffc9dc' : '#fff0f6'}" stroke="#f7a8c4" stroke-width=".5" transform="rotate(${(i * 53) % 360} ${x} ${y})"/>`).join('')}</g>`;
+  return `<g pointer-events="none">${spots.slice(0, 6).map(([x, y, i]) => `<g transform="translate(${x} ${y})"><path d="M0 0 q-5 -6 -6 0 q1 5 6 0 q5 -6 6 0 q-1 5 -6 0Z" fill="${['#ffd36e', '#c6a8f0', '#a9c8f5'][i % 3]}" stroke="${O}" stroke-width=".6"/></g>`).join('')}</g>`;
+}
 // Each building has its own shape, drawn in the game's soft outlined style.
 const shadow = (w, h) => `<ellipse cx="${w / 2}" cy="${h + 2}" rx="${w * 0.56}" ry="4.5" fill="rgba(107,74,63,.16)"/>`;
 let clipN = 0;
@@ -191,7 +210,7 @@ function scaffold(x, y, w, h, frac) {
   g += `<rect x="6" y="${h - 9}" width="${w - 12}" height="6" rx="3" fill="#fff" ${st(1.2)}/><rect x="6" y="${h - 9}" width="${(w - 12) * frac}" height="6" rx="3" fill="#f48fb1"/>`;
   return g + `<text x="${w / 2}" y="${h / 2}" font-size="16" text-anchor="middle">🚧</text></g>`;
 }
-const lot = (x, y, w, h) => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="10" fill="#c4e6a8" stroke="${O}" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${w / 2}" y="${h / 2 + 5}" font-size="13" text-anchor="middle" opacity=".7">🌱</text></g>`;
+const lot = (x, y, w, h) => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="10" fill="${SEA === 'summer' ? '#c4e6a8' : LOOK[SEA].park}" stroke="${O}" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${w / 2}" y="${h / 2 + 5}" font-size="13" text-anchor="middle" opacity=".7">🌱</text></g>`;
 const ART = {
   fountain: (x, y) => `<g transform="translate(${x + 46} ${y + 34})"><ellipse cx="0" cy="14" rx="40" ry="13" fill="#cfe9f7" ${st()}/><ellipse cx="0" cy="12" rx="28" ry="7" fill="#a9d8f0"/><rect x="-5" y="-12" width="10" height="26" fill="#e8e0f0" ${st(1.8)}/><ellipse cx="0" cy="-12" rx="15" ry="5" fill="#cfe9f7" ${st(1.8)}/><path d="M0 -16 q-10 -14 -16 0 M0 -16 q10 -14 16 0" stroke="#7fc6ea" stroke-width="2.4" fill="none"/><text x="26" y="4" font-size="12">🦆</text></g>`,
   tea: (x, y) => at(x, y, B.tea()),
@@ -213,11 +232,12 @@ function mapSVG(list) {
     return tap('projects', lot(x, y, w, h));
   };
   const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
-  let g = `<defs><pattern id="tmGrass" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#d4f0c4"/><path d="M4 8 l2 -4 l2 4 M16 20 l2 -4 l2 4" stroke="#a9d88f" stroke-width="1.4" fill="none"/></pattern></defs>
+  SEA = seasonOf(); const L = LOOK[SEA];
+  let g = `<defs><pattern id="tmGrass" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${L.grass}"/><path d="M4 8 l2 -4 l2 4 M16 20 l2 -4 l2 4" stroke="${L.blade}" stroke-width="1.4" fill="none"/></pattern></defs>
     <rect width="360" height="720" fill="url(#tmGrass)"/>
     <path d="M-10 300 C80 285 280 315 370 298" stroke="#f3e2c6" stroke-width="34" fill="none"/><path d="M-10 300 C80 285 280 315 370 298" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="8 8"/>
     <path d="M-10 452 C100 440 260 462 370 448" stroke="#f3e2c6" stroke-width="26" fill="none"/><path d="M180 290 C182 230 170 180 175 140" stroke="#f3e2c6" stroke-width="20" fill="none"/><path d="M180 310 V448" stroke="#f3e2c6" stroke-width="18"/><path d="M-10 598 C100 590 260 606 370 596" stroke="#f3e2c6" stroke-width="22" fill="none"/><path d="M180 452 V600" stroke="#f3e2c6" stroke-width="14"/>`;
-  g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="#bfe8a8" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(284, 108, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
+  g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="${L.park}" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(284, 108, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
   g += spot(P.bandstand, 196, 34, 62, 48, 228, 100);
   g += tap('bakery', at(12, 196, B.bakery()) + label(49, 186, 'Bakery', R.bakery.ready));
   g += tap('shop', at(98, 150, B.shop()) + label(146, 140, 'Bookshop', R.shop.ready || (R.toys && R.toys.ready)));
@@ -240,7 +260,8 @@ function mapSVG(list) {
   g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(34, 612, B.yarn(knitLocked))}</g>${label(78, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
   g += tap('market', `<g ${marketLocked ? 'opacity=".55"' : ''}>${at(206, 614, B.market(marketLocked))}</g>${label(268, 706, 'Market', R.market && R.market.ready)}`);
   g += '<text x="200" y="312" font-size="18">🐮</text><text x="70" y="302" font-size="15">🐄</text>';
-  return `<svg class="town-svg" viewBox="0 0 360 720" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  g += seasonFX();
+  return `<svg class="town-svg sea-${SEA}" viewBox="0 0 360 720" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 
 // Everything worth doing today, in one list. Daily things tick off once done; the rest show
@@ -261,13 +282,15 @@ export function todayList() {
 export const todayCount = () => todayList().filter((r) => r.ready).length;
 
 export function openMap(go, view = 'map') {
+  // A new season: show what changed first, then the map.
+  if (newSeason()) { openSeasonCard(() => openMap(go, view)); return; }
   play('pat');
   const list = places();
   const n = todayCount();
   const rows = todayList();
   const body = view === 'today'
     ? `<div class="today-list">${rows.map((r) => `<button class="today-row ${r.ready ? 'ready' : r.daily ? 'done' : 'calm'}" data-go="${r.id}"><span class="today-ico">${r.icon}</span><span class="today-txt"><b>${r.name}</b><small>${r.text}</small></span>${r.ready ? '<span class="today-go">Go</span>' : r.daily ? '<span class="today-go">✓</span>' : ''}</button>`).join('')}</div>`
-    : `<p class="small" style="text-align:center;margin-top:-4px">Tap a place to go there. A pink dot means something is waiting for you.</p><div class="town-wrap">${mapSVG(list)}</div>`;
+    : `<p class="small" style="text-align:center;margin-top:-4px">Tap a place to go there. A pink dot means something is waiting for you. <button class="sea-pill" id="mapSeason">${SEASON_INFO[seasonOf()].icon} ${SEASON_INFO[seasonOf()].name} in town</button></p><div class="town-wrap">${mapSVG(list)}</div>`;
   const m = openModal(`<h2>${view === 'today' ? 'Today' : 'Around town'}</h2>
     <div class="seg"><button class="seg-btn ${view === 'map' ? 'on' : ''}" data-view="map">🗺️ Map</button><button class="seg-btn ${view === 'today' ? 'on' : ''}" data-view="today">📋 Today${n ? ` <i class="seg-n">${n}</i>` : ''}</button></div>
     ${body}
@@ -275,6 +298,7 @@ export function openMap(go, view = 'map') {
   m.classList.add('town-modal');
   m.querySelector('#mapClose').onclick = closeModal;
   m.querySelector('#mapProjects').onclick = () => { closeModal(); openProjects(); };
+  const sp = m.querySelector('#mapSeason'); if (sp) sp.onclick = () => openSeasonCard(() => openMap(go, view));
   m.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (b.dataset.view !== view) openMap(go, b.dataset.view); }; });
   m.querySelectorAll('[data-go]').forEach((b) => { b.addEventListener('click', () => { const id = b.dataset.go; closeModal(); go(id); }); });
 }
