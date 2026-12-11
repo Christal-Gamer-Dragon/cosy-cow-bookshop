@@ -2253,3 +2253,65 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .mk-done-basket { width: 50%; animation: knPop .4s ease-out; }
 .mk-done-basket svg { width: 100%; height: auto; display: block; }
 .cat .produce { width: 44px; height: 44px; display: block; margin: 0 auto 2px; }
+
+/* The mini toy store on the Toy Shelf */
+.cell.toy-cell { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cell.toy-cell:active { filter: brightness(.96); }
+.toy-badge { position: absolute; right: 3px; top: 14px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 99px; background: #f48fb1; border: 2px solid var(--line); color: #fff; font: 800 10px/12px var(--body); text-align: center; animation: teaAsk 1.8s ease-in-out infinite; pointer-events: none; }
+.ty-scene { position: relative; border: 3px solid var(--line); border-radius: 16px; overflow: hidden; margin: 6px 0; background: #fff3d6; aspect-ratio: 360 / 190; }
+.ty-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ty-hammer { transform-box: fill-box; transform-origin: 0% 100%; animation: tyHammer 1.2s ease-in-out infinite; }
+@keyframes tyHammer { 0%, 60%, 100% { transform: rotate(0); } 75% { transform: rotate(-28deg); } }
+.ty-cow { position: absolute; bottom: 24%; width: 19%; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; animation: teaIn .7s ease-out both; }
+.ty-body { display: block; animation: bob 2.6s ease-in-out infinite; }
+.ty-body svg { width: 100%; height: auto; display: block; }
+.ty-wish { position: absolute; right: -24%; top: -30%; width: 58%; aspect-ratio: 1; display: grid; place-items: center; background: #fff; border: 2.5px solid var(--line); border-radius: 50%; animation: teaAsk 1.8s ease-in-out infinite; }
+.ty-wish::after { content: ''; position: absolute; left: 6%; bottom: -8%; width: 18%; height: 18%; background: #fff; border: 2.5px solid var(--line); border-radius: 50%; }
+.ty-wish svg { width: 74%; height: auto; display: block; }
+.ty-cow.can .ty-wish { background: #f1fbe8; box-shadow: 0 0 0 3px rgba(143, 207, 152, .7); }
+.ty-cow.patted .ty-body { animation: teaPat .45s ease-out; }
+.ty-cow.granted .ty-wish { animation: tyGone .5s ease-in forwards; }
+.ty-cow.granted .ty-body { animation: tyHop .6s ease-out 2; }
+@keyframes tyGone { to { transform: scale(0); opacity: 0; } }
+@keyframes tyHop { 40% { transform: translateY(-14%); } }
+.ty-empty { position: absolute; left: 36%; right: 4%; top: 40%; text-align: center; font: 700 12px var(--body); background: rgba(255,255,255,.85); border: 2px dashed rgba(107,74,63,.45); border-radius: 12px; padding: 4px 6px; }
+.ty-jar { left: 6px; right: auto; }
+.ty-shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 6px; background: #c98a5a; border: 3px solid var(--line); border-radius: 12px; padding: 6px; }
+.ty-cubby { display: flex; flex-direction: column; align-items: center; gap: 1px; background: #fff3d6; border: 2.5px solid var(--line); border-radius: 10px; padding: 4px 3px 5px; font: 600 11px var(--body); color: var(--ink); box-shadow: inset 0 -6px 0 #ffe0b2; -webkit-tap-highlight-color: transparent; }
+.ty-cubby .ty-toy { width: 44px; height: 44px; display: block; }
+.ty-cubby .ty-toy svg { width: 100%; height: 100%; display: block; }
+.ty-cubby b { font-size: 11px; line-height: 1.1; text-align: center; }
+.ty-cubby small { font-size: 10.5px; opacity: .85; }
+.ty-cubby:active { transform: translateY(2px) scale(.97); }
+.ty-cubby.wanted { background: #f1fbe8; box-shadow: inset 0 -6px 0 #d6efc4, 0 0 0 3px rgba(143, 207, 152, .8); animation: glow 1.6s ease-in-out infinite; }
+.ty-cubby.out { opacity: .6; }
+.ty-cubby.empty { background: #fffaf3; border-style: dashed; box-shadow: none; }
+.ty-cubby.empty span { font-size: 26px; line-height: 44px; height: 44px; opacity: .55; }
+.ty-cubby.wobble { animation: knWobble .55s ease-in-out; }
+.ty-mini { width: 30px; height: 30px; display: block; margin: 0 auto; }
+.ty-pass { margin-top: 2px; border: 2px solid var(--line); border-radius: 99px; background: #fff; font: 700 10.5px var(--body); color: var(--ink); padding: 0 8px; }
+.ty-boxed { cursor: pointer; }
+.ty-boxed svg { width: 22px; height: 22px; }
+.ty-boxed.wanted { background: #f1fbe8; }
+.ty-cubtabs { max-width: none; justify-content: center; }
+.ty-cubtabs .seg-btn { flex: 0 0 auto; padding: 2px 6px; min-width: 40px; }
+.ty-cubtabs .seg-btn .ty-mini { width: 26px; height: 26px; }
+.cat .cat-toy { width: 46px; height: 46px; }
+.cat.on { background: #f1fbe8; }
+/* Little tricks when you tap a toy nobody is wishing for */
+.toy-art { transform-box: fill-box; transform-origin: center; }
+.trick-bounce { animation: tyBounce .7s ease-out; }
+.trick-wobble { animation: knWobble .6s ease-in-out; }
+.trick-hop { animation: tyHop2 .5s ease-out; }
+.trick-hug { animation: teaPat .5s ease-out; }
+.trick-spin { animation: tySpin .8s ease-in-out; }
+.trick-float { animation: tyFloat 1s ease-in-out; }
+.trick-zoom { animation: tyZoom .8s ease-in-out; }
+.trick-boing { animation: tyBoing .6s ease-out; }
+@keyframes tyBounce { 25% { transform: translateY(-30%); } 50% { transform: translateY(0) scale(1.1, .85); } 70% { transform: translateY(-12%); } }
+@keyframes tyHop2 { 40% { transform: translateY(-22%) rotate(-6deg); } }
+@keyframes tySpin { to { transform: rotate(720deg); } }
+@keyframes tyFloat { 50% { transform: translateY(-26%) rotate(8deg); } }
+@keyframes tyZoom { 35% { transform: translateX(30%); } 36% { transform: translateX(-30%); opacity: 0; } 37% { opacity: 1; } }
+@keyframes tyBoing { 30% { transform: scale(1.2, .8); } 60% { transform: scale(.9, 1.15) translateY(-12%); } }
+@media (prefers-reduced-motion: reduce) { .ty-hammer, .ty-body, .ty-wish, .toy-badge, .ty-cubby.wanted { animation: none; } }
