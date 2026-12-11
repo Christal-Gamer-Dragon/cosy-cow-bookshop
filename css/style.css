@@ -2517,3 +2517,44 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .swatches + .swatch-head { margin-top: 14px; }
 .room-arch .home-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .home-row .home-thumb svg { border-radius: 8px; aspect-ratio: 1.3; height: auto; }
+
+/* ---------- Looks: colour schemes for each place ---------- */
+.look-btn {
+  position: absolute; top: 8px; left: 8px; z-index: 5; width: 34px; height: 34px; border-radius: 50%;
+  border: 2.5px solid var(--line); background: #fffdf9; font-size: 16px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(107, 74, 63, .2); display: grid; place-items: center; padding: 0;
+}
+.look-btn:active { transform: translateY(1px); box-shadow: none; }
+.scene .look-btn.scene-look { top: auto; bottom: 8px; left: 8px; width: 30px; height: 30px; font-size: 14px; z-index: 6; }
+.modal.placed { position: relative; }
+.modal.placed > h2:first-of-type, .modal.placed > .look-btn + h2 { padding: 0 34px; }
+.look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
+.look-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 2.5px solid var(--line);
+  border-radius: 16px; padding: 6px 6px 8px; font: 600 13px var(--body); color: var(--ink); cursor: pointer;
+}
+.look-card small { color: #9a7b70; font-size: 11.5px; }
+.look-card.sel { outline: 3px solid var(--pink-d); outline-offset: 1px; }
+.look-card:disabled { opacity: .55; }
+.look-art { display: block; width: 100%; border-radius: 12px; padding: 4px; background: #eaf6ff; }
+.look-art svg { display: block; width: 100%; height: 92px; }
+.look-row { margin-left: 6px; padding: 3px 9px; font-size: 12px; }
+/* Each look's colours for a place's popup (a light card so every screen stays readable). */
+.modal.mlook-pastel, .look-art.mlook-pastel { background: linear-gradient(#ffe3ef, #fff6fa 90px); border-color: #e0709a; }
+.modal.mlook-frosty, .look-art.mlook-frosty { background: linear-gradient(#dcecff, #f5faff 90px); border-color: #6f93c4; }
+.modal.mlook-harvest, .look-art.mlook-harvest { background: linear-gradient(#ffe0c2, #fff7ee 90px); border-color: #b8693a; }
+.modal.mlook-garden, .look-art.mlook-garden { background: linear-gradient(#d6f2dc, #f4fcf5 90px); border-color: #4f9e66; }
+.modal.mlook-starlight, .look-art.mlook-starlight { background: linear-gradient(#2c3770, #e9ecff 90px); border-color: #2c3770; }
+.modal.mlook-starlight > h2 { color: #ffe08a; }
+.modal.placed.mlook-pastel { box-shadow: 0 6px 0 #f6b6cf; }
+.modal.placed.mlook-frosty { box-shadow: 0 6px 0 #a9c6ea; }
+.modal.placed.mlook-harvest { box-shadow: 0 6px 0 #e3a978; }
+.modal.placed.mlook-garden { box-shadow: 0 6px 0 #9fd3ac; }
+.modal.placed.mlook-starlight { box-shadow: 0 6px 0 #6474b8; }
+.look-art.mlook-classic { background: #eaf6ff; }
+/* The bookshop, Flower Shop and Pet Shop: the look tints the scene's frame. */
+.scene.slook-pastel { border-color: #e0709a; box-shadow: 0 5px 0 #f6b6cf, inset 0 0 0 4px #ffd3e4; }
+.scene.slook-frosty { border-color: #6f93c4; box-shadow: 0 5px 0 #a9c6ea, inset 0 0 0 4px #e3f0ff; }
+.scene.slook-harvest { border-color: #b8693a; box-shadow: 0 5px 0 #e3a978, inset 0 0 0 4px #ffd9b5; }
+.scene.slook-garden { border-color: #4f9e66; box-shadow: 0 5px 0 #9fd3ac, inset 0 0 0 4px #cdeed5; }
+.scene.slook-starlight { border-color: #2c3770; box-shadow: 0 5px 0 #6474b8, inset 0 0 0 4px #3b4a8c; }

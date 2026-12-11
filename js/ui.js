@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612112008';
+import { ICONS } from './art.js?v=202612112048';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -39,6 +39,10 @@ export function duration(secs) {
 
 // ---------- modal ----------
 let modalClose = null;
+// Places can dress up their popups (looks.js sets this through main.js).
+let decorate = null;
+let leaveHook = null;
+export function onModalOpen(fn, leave) { decorate = fn; leaveHook = leave || null; }
 export function openModal(html, { onClose, dismissable = true } = {}) {
   const wrap = $('#modalWrap');
   const m = $('#modal');
@@ -47,6 +51,7 @@ export function openModal(html, { onClose, dismissable = true } = {}) {
   m.onclick = null;
   m.innerHTML = html;
   fillIcons(m);
+  if (decorate) decorate(m);
   wrap.classList.remove('hidden');
   modalClose = onClose || null;
   wrap.onclick = (e) => { if (dismissable && e.target === wrap) closeModal(); };
@@ -57,6 +62,7 @@ export function closeModal() {
   $('#modalWrap').classList.add('hidden');
   $('#modal').innerHTML = '';
   $('#modal').onclick = null;
+  if (decorate) { const m = $('#modal'); m.className = m.className.replace(/\b(placed|mlook-\w+)\b/g, '').replace(/\s+/g, ' ').trim(); if (leaveHook) leaveHook(); }
   const cb = modalClose; modalClose = null;
   if (cb) cb();
 }

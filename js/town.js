@@ -1,10 +1,11 @@
 // Town projects: big coin goals that fix up the street, one at a time. Each one appears on the
 // town map for good and brings a perk. They unlock once 5 bookshop shelves are open and a flower
 // has been sold, and they are kept through Book Fairs.
-import { G, save, changed, E } from './game.js?v=202612112008';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112008';
-import { play } from './audio.js?v=202612112008';
-import { openTea } from './teahouse.js?v=202612112008';
+import { G, save, changed, E } from './game.js?v=202612112048';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112048';
+import { play } from './audio.js?v=202612112048';
+import { openTea } from './teahouse.js?v=202612112048';
+import { openLookPicker } from './townmap.js?v=202612112048';
 
 export const PROJECTS = [
   { id: 'fountain', name: 'Fountain square', icon: '⛲', bg: '#d6ecff', cost: 50000, stages: ['Scaffolding', 'Stonework', 'Water on'],
@@ -71,7 +72,7 @@ export function openProjects() {
       <b>${esc(p.name)}</b><div class="sub">${esc(p.perk)}</div>
       <i class="proj-bar"><span style="width:${Math.round(f * 100)}%"></span></i>
       <div class="proj-stages">${p.stages.map((x, i) => `<span class="${st > i ? 'on' : ''}">${esc(x)}</span>`).join('')}</div>
-      ${done ? '<span class="secret-tag">Built ✓</span>' : cur && open ? `<div class="proj-btns"><span>${money(t.paid[p.id] || 0)} of ${money(p.cost)}</span>
+      ${done ? `<span class="secret-tag">Built ✓</span> <button class="buy look-row" data-plook="${p.id}">🎨 Look</button>` : cur && open ? `<div class="proj-btns"><span>${money(t.paid[p.id] || 0)} of ${money(p.cost)}</span>
         <button class="buy" data-give="${step}" ${s.money < 1 ? 'disabled' : ''}>+ ${ico('coin')} ${money(Math.min(step, left))}</button>
         <button class="buy pink" data-give="all" ${s.money < 1 ? 'disabled' : ''}>Give all I can</button></div>` : `<small>${ico('coin')} ${money(p.cost)}</small>`}
     </div></div>`;
@@ -82,5 +83,6 @@ export function openProjects() {
     ${rows}<p class="hint" style="text-align:center">One project at a time. The next one starts when the last is finished. The grand buildings go up on Grand Avenue, at the bottom of the town map.</p>
     <div class="btns"><button class="pill" id="projClose">Close</button></div>`);
   m.querySelector('#projClose').onclick = closeModal;
+  m.querySelectorAll('[data-plook]').forEach((b) => { b.onclick = () => openLookPicker(b.dataset.plook, openProjects); });
   m.querySelectorAll('[data-give]').forEach((b) => { b.onclick = () => contribute(b.dataset.give === 'all' ? G.state.money : +b.dataset.give); });
 }
