@@ -2403,3 +2403,12 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .cb-stamp small { font-size: .68em; font-weight: 700; opacity: .8; line-height: 1.1; }
 .bc-book .cb-toy { width: 42px; height: 42px; flex: none; }
 .cb-done { font-size: 22px; color: #4aa36b; font-weight: 800; padding: 0 6px; }
+
+/* The little library van */
+.van-scene { background: #e6f6ff; }
+.van-scene .van-drive { animation: vanBob 1.2s ease-in-out infinite; }
+@keyframes vanBob { 0%, 100% { transform: translate(262px, 88px) scale(.5); } 50% { transform: translate(262px, 86px) scale(.5); } }
+.van-routes .row { align-items: center; }
+.van-route .van-ico { font-size: 24px; width: 34px; text-align: center; flex: none; }
+.van-route.locked { opacity: .6; }
+.van-haul { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 4px 0; font-size: .95em; }

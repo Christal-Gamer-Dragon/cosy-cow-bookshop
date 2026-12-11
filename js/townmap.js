@@ -15,6 +15,7 @@ import { canClaim } from './calendar.js?v=202612111555';
 import { bakesLeft } from './bakery.js?v=202612111555';
 import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612111555';
 import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612111555';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612111555';
 import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612111555';
 import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612111555';
 import { newSeason, openSeasonCard } from './seasons.js?v=202612111555';
@@ -55,6 +56,8 @@ export function places() {
       text: cartOrders(s) ? `${plural(cartOrders(s), 'order')} at the cart` : idleOvens(s) && canBakeAny(s) ? `${plural(idleOvens(s), 'oven')} free to bake` : `${money(breadCoins(s))} in the bread tin` }] : []),
     ...(clubOpen(s) || clubUnlocked(s) ? [{ id: 'club', icon: '📖', name: 'Book club', ready: clubWants(s),
       text: !clubOpen(s) ? (s.money >= CLUB_COST ? 'Your regulars want to start one!' : `Start it for ${money(CLUB_COST)}`) : clubNight(s) ? 'Club night! The cows are waiting' : daysToClub() === 1 ? 'Club night is tomorrow' : daysToClub() === 7 ? 'See you next Friday' : `Next club night in ${daysToClub()} days` }] : []),
+    ...(vanOpen(s) || vanUnlocked(s) ? [{ id: 'van', icon: '🚐', name: 'Library van', ready: vanWants(s),
+      text: !vanOpen(s) ? (s.money >= VAN_COST ? 'Dot wants to drive your books around town!' : `Buy the van for ${money(VAN_COST)}`) : vanBack(s) ? `Dot is back from ${vanRoute(s.van.trip.route).name}` : vanAway(s) ? `Driving to ${vanRoute(s.van.trip.route).name}` : 'Loaded and ready to drive' }] : []),
     { id: 'cowbook', icon: '📔', name: 'Cow book', ready: cowBookWants(s), text: newStamps(s) ? `${plural(newStamps(s), 'new stamp')} to collect` : `${stampCount(s)}/${CB_TOTAL} stamps` },
     { id: 'store', icon: '🛋️', name: 'Home Store', ready: showcaseNew() && !(s.store && s.store.seen === dayKey()), text: `Today: ${showcase().name} collection` },
     ...(teaOpen(s) ? [{ id: 'tea', icon: '🍵', name: 'Tea house', ready: potFull(s) || !s.tea.menu.length, text: potFull(s) ? 'The teapot is full' : `${money(s.tea.pot || 0)} in the teapot` }] : []),
@@ -249,6 +252,8 @@ function mapSVG(list) {
   g += tap('store', at(16, 336, B.store()) + label(62, 434, 'Home Store', R.store.ready));
   // The book club's chalkboard sign by the bookshop (it meets in the Library annex once that is built).
   if (R.club) g += tap('club', `<g transform="translate(194 316)">${CLUB_SIGN()}</g>` + (R.club.ready ? `<circle cx="218" cy="318" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+  // Dot's little library van, parked on the main street (an empty spot and a sign while she is out).
+  if (R.van) g += tap('van', (vanOpen(s) && vanAway(s) ? `<g transform="translate(244 290)"><rect x="0" y="0" width="52" height="28" rx="5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 26 V6" stroke="#b4835a" stroke-width="2.4"/><rect x="9" y="2" width="34" height="11" rx="3" fill="#fffdf9" ${st(1.2)}/><text x="26" y="10.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.5" fill="${O}" text-anchor="middle">Back soon</text></g>` : `<g transform="translate(240 276) scale(.5)" ${vanOpen(s) ? '' : 'opacity=".55"'}>${VAN_ART()}</g>`) + (R.van.ready ? `<circle cx="296" cy="280" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
   g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Garden', R.patio.ready)}`);
   g += spot(P.fountain, 250, 340, 92, 66, 296, 418);
   g += spot(P.tea, 14, 482, 92, 80, 60, 576);
@@ -276,7 +281,7 @@ export function todayList() {
   const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
   add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
   add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
-  for (const id of ['shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  for (const id of ['shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'van', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first

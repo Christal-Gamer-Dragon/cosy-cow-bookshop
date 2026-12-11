@@ -15,6 +15,7 @@ import { toyStoreOpen, tickToys, collectJar, wishesWaiting } from './toystore.js
 import { newSeason } from './seasons.js?v=202612111555';
 import { SEASON_INFO, seasonOf } from './seasonal.js?v=202612111555';
 import { meetingOn as clubNight, clubBook } from './bookclub.js?v=202612111555';
+import { vanBack, routeOf as vanRoute } from './van.js?v=202612111555';
 import { ovensOpen, tickOvens, collectBreadTin, ordersWaiting as cartOrders, idleOvens, canBakeAny } from './ovens.js?v=202612111555';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
@@ -57,6 +58,7 @@ export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
   if (toyStoreOpen(s)) { tickToys(); const n = wishesWaiting(s); const j = s.toys.jar || 0; if (j >= 1 || n) rows.push({ icon: '🧸', place: 'Toy shelf', text: `${j >= 1 ? `Tinker sold toys all day: <b>${money(j)}</b> in the piggy bank.` : ''}${n ? ` ${n} cow${n === 1 ? ' is' : 's are'} wishing for a toy.` : ''}` }); }
   if (ovensOpen(s)) { tickOvens(); const n = cartOrders(s); const t = s.ovens.tin || 0; const idle = canBakeAny(s) ? idleOvens(s) : 0; if (t >= 1 || n || idle) rows.push({ icon: '🥧', place: 'Pastry cart', text: `${t >= 1 ? `Tea house cows bought pastries: <b>${money(t)}</b> in the bread tin.` : ''}${n ? ` ${n} order${n === 1 ? ' is' : 's are'} waiting at the cart.` : ''}${idle ? ` ${idle === 1 ? 'An oven is' : `${idle} ovens are`} free to bake.` : ''}` }); }
   if (newSeason(s)) { const SI = SEASON_INFO[seasonOf()]; rows.push({ icon: SI.icon, place: 'Town', text: `<b>${SI.name} has come to town!</b> Open the town map to see what changed, and collect a little welcome gift.` }); }
+  if (vanBack(s)) { const t = s.van.trip; rows.push({ icon: '🚐', place: 'Library van', text: `Dot is back from ${esc(vanRoute(t.route).name)} with <b>${money(t.coins)}</b> and ${t.riders.length} cows riding along. Open the van to unload.` }); }
   if (clubNight(s)) rows.push({ icon: '📖', place: 'Book club', text: `Club night! The cows are waiting on the rug to read <b>${esc(clubBook().book.title)}</b>.` });
   const blooms = readyBlooms();
   if (blooms) rows.push({ icon: '🌱', place: 'Patio', text: `${blooms} flower${blooms === 1 ? ' is' : 's are'} ready to pick.` });
@@ -65,7 +67,7 @@ export function awayNews(awaySecs, { fsAway = { n: 0 }, psAway = [] } = {}) {
   if (s.curious.waiting) rows.push({ icon: '🔍', place: 'Bookshop', text: 'A Curious Cow is waiting by the door for a book recommendation.' });
   const gift = awaySecs >= 7 * 86400 ? giveGift() : null;
   if (gift) rows.push({ icon: '🎁', place: 'Apartment', text: `You were missed! <b>${esc(gift.name)}</b> is waiting in your Storage.` });
-  return { rows, total: { money: c.money + till + (teaOpen(s) ? s.tea.pot || 0 : 0) + (knitOpen(s) ? s.yarn.basket || 0 : 0) + (marketOpen(s) ? s.market.tin || 0 : 0) + (toyStoreOpen(s) ? s.toys.jar || 0 : 0) + (ovensOpen(s) ? s.ovens.tin || 0 : 0), hearts: Math.floor(c.hearts) + basket } };
+  return { rows, total: { money: c.money + till + (teaOpen(s) ? s.tea.pot || 0 : 0) + (knitOpen(s) ? s.yarn.basket || 0 : 0) + (marketOpen(s) ? s.market.tin || 0 : 0) + (toyStoreOpen(s) ? s.toys.jar || 0 : 0) + (ovensOpen(s) ? s.ovens.tin || 0 : 0) + (vanBack(s) ? s.van.trip.coins : 0), hearts: Math.floor(c.hearts) + basket } };
 }
 
 export function welcomeBack(awaySecs, extras) {

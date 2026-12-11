@@ -23,6 +23,7 @@ import { openBakeryFromMap } from './bakery.js?v=202612111555';
 import { openOvens, tickOvens } from './ovens.js?v=202612111555';
 import { openClub } from './bookclub.js?v=202612111555';
 import { openCowBook } from './cowbook.js?v=202612111555';
+import { openVan } from './van.js?v=202612111555';
 import { openStore } from './store.js?v=202612111555';
 import { openProjects } from './town.js?v=202612111555';
 import { openTeaHouse, tickTea } from './teahouse.js?v=202612111555';
@@ -191,6 +192,7 @@ async function boot() {
     else if (where === 'cart') openOvens();
     else if (where === 'club') openClub();
     else if (where === 'cowbook') openCowBook();
+    else if (where === 'van') openVan();
     else if (where === 'store') openStore();
     else if (where === 'projects') openProjects();
     else if (where === 'tea') openTeaHouse();
