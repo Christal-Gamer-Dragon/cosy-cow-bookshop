@@ -1,6 +1,6 @@
 // A little town map: every place on one page, with a dot where something is ready.
 import { G, E, save } from './game.js?v=202612111737';
-import { $, money, openModal, closeModal, toast } from './ui.js?v=202612111737';
+import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612111737';
 import { play } from './audio.js?v=202612111737';
 import { readyBlooms } from './patio.js?v=202612111737';
 import { tillCap } from './flowershop.js?v=202612111737';
@@ -23,7 +23,7 @@ import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, 
 import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612111737';
 import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612111737';
 import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612111737';
-import { LOOKS, LOOK_PRICE, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612111737';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612111737';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -415,7 +415,7 @@ export function lookPlaces() {
 export function openLooksList(back) {
   setPlace(null);
   const s = G.state;
-  const m = openModal(`<div class="look-picker"><h2>🎨 Looks</h2><p class="small" style="text-align:center">Give each place its own colours. Classic is free, and every other look costs <b>${money(LOOK_PRICE)}</b> once per place. Switch between looks you own any time.</p>
+  const m = openModal(`<div class="look-picker"><h2>🎨 Looks</h2><p class="small" style="text-align:center">Give each place its own colours. Classic is free, and every other look costs <b>${ico('heart')} ${LOOK_HEARTS}</b> once per place. Switch between looks you own any time.</p>
     <div class="look-grid">${lookPlaces().map((id) => `<button class="look-card" data-lp="${id}"><span class="look-art">${placeSVG(id, lookOf(s, id))}</span><b>${PLACE_NAMES[id]}</b><small>${LOOKS.find((l) => l.id === lookOf(s, id)).name}</small></button>`).join('')}</div>
     <div class="btns"><button class="pill" id="lkBack">Back</button></div></div>`);
   m.querySelector('#lkBack').onclick = () => (back ? back() : closeModal());
@@ -427,13 +427,13 @@ export function openLookPicker(place, back) {
   const s = G.state; const now = lookOf(s, place);
   const m = openModal(`<div class="look-picker"><h2>🎨 ${PLACE_NAMES[place]} looks</h2><p class="small" style="text-align:center">Changes how it looks on the town map and the colours of its screen. Looks you own stay yours.</p>
     <div class="look-grid">${LOOKS.map((l) => { const own = ownsLook(s, place, l.id); const on = now === l.id;
-      return `<button class="look-card ${on ? 'sel' : ''}" data-look="${l.id}" ${own ? '' : `data-cost="${LOOK_PRICE}"`} ${!own && s.money < LOOK_PRICE ? 'disabled' : ''}><span class="look-art mlook-${l.id}">${placeSVG(place, l.id)}</span><b>${l.icon} ${l.name}</b><small>${on ? 'Showing now' : own ? 'Owned, free to use' : money(LOOK_PRICE)}</small></button>`; }).join('')}</div>
+      return `<button class="look-card ${on ? 'sel' : ''}" data-look="${l.id}" ${!own && s.hearts < LOOK_HEARTS ? 'disabled' : ''}><span class="look-art mlook-${l.id}">${placeSVG(place, l.id)}</span><b>${l.icon} ${l.name}</b><small>${on ? 'Showing now' : own ? 'Owned, free to use' : `${ico('heart')} ${LOOK_HEARTS}`}</small></button>`; }).join('')}</div>
     <div class="btns"><button class="pill" id="lkBack">Back</button></div></div>`);
   m.querySelector('#lkBack').onclick = () => (back ? back() : closeModal());
   m.querySelectorAll('[data-look]').forEach((b) => { b.onclick = () => {
     const id = b.dataset.look; if (id === now) return;
     const r = pickLook(place, id);
-    if (!r) { toast(`You need ${money(LOOK_PRICE)} for a new look.`); return; }
+    if (!r) { toast(`You need ${LOOK_HEARTS} hearts for a new look.`); return; }
     play('yay'); save();
     toast(`${r === 'bought' ? 'New look! ' : ''}The ${PLACE_NAMES[place]} is now <b>${LOOKS.find((l) => l.id === id).name}</b>.`);
     openLookPicker(place, back);

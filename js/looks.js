@@ -1,10 +1,10 @@
 // Looks: a choice of colour schemes for each shop and town building. A look recolours the
 // building on the town map and gives the place's own screen a matching frame. Classic, the
-// original art, is always free; each other look is bought once per place and kept for good,
+// original art, is always free; each other look costs hearts, once per place, and kept for good,
 // so switching between looks you own is free.
 import { G, changed } from './game.js?v=202612111737';
 
-export const LOOK_PRICE = 5000;
+export const LOOK_HEARTS = 40;
 
 export const LOOKS = [
   { id: 'classic', name: 'Classic', icon: '🏠', what: 'The original look' },
@@ -34,11 +34,11 @@ export function pickLook(place, id) {
   if (!PLACE_NAMES[place] || !LOOKS.some((l) => l.id === id)) return false;
   let r = 'set';
   if (!ownsLook(s, place, id)) {
-    if (s.money < LOOK_PRICE) return false;
-    s.money -= LOOK_PRICE;
+    if (s.hearts < LOOK_HEARTS) return false;
+    s.hearts -= LOOK_HEARTS;
     (lk.owned[place] = lk.owned[place] || []).push(id);
     r = 'bought';
-    changed('money');
+    changed('hearts');
   }
   if (id === 'classic') delete lk.cur[place]; else lk.cur[place] = id;
   changed('looks');
