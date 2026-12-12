@@ -5,14 +5,18 @@
 // Extras: a recipe book (a new dish unlocks every few dishes you cook), a daily special that earns double tips,
 // decor (tablecloths, lamps and your own name sign) and now and then a food critic who hands out gold stars.
 // The restaurant took over from Butterbun's ovens and the pastry cart, which have closed (ovens.js).
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612122126';
-import { COWS } from './data.js?v=202612122126';
-import { cowSVG } from './art.js?v=202612122126';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612122126';
-import { play } from './audio.js?v=202612122126';
-import { cropOf, produceSVG } from './crops.js?v=202612122126';
-import { marketOpen } from './market.js?v=202612122126';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612122126';
+// Diner games: a cow rings the bell when it sits, and you tap its order on your order pad before it can be served.
+// Some cows want a latte too, poured at the coffee bar (a fuller, neater pour and a pretty design pay more).
+// After a cow eats, its table has dirty plates: clear them for a little tip before the next cow can sit.
+// Every tip fills the tip jar, and a full jar pays a 10% bonus when you empty it.
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612122219';
+import { COWS } from './data.js?v=202612122219';
+import { cowSVG } from './art.js?v=202612122219';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612122219';
+import { play } from './audio.js?v=202612122219';
+import { cropOf, produceSVG } from './crops.js?v=202612122219';
+import { marketOpen } from './market.js?v=202612122219';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612122219';
 
 const O = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -26,6 +30,17 @@ export const HEART_CAP = 15;         // hearts a day from serving (the critic's 
 const PATIENCE = 150000;             // how long a cow waits for food, in ms
 const CRITIC_PATIENCE = 200000;
 const ARRIVE = [18000, 32000];       // a new cow sits down this often while a table is free
+const ORDER_WAIT = 90000;            // how long a cow waits for you to take its order
+const QUICK_ORDER = 15000;           // take the order this fast for a bigger tip later
+const QUICK_TIP = 1.25;
+const LATTE_CHANCE = 0.35;           // share of cows who want a latte with their meal
+export const LATTE_MULT = [0, 1, 1.5, 2.2]; // a prettier latte pays more
+export const POUR_MS = 2600;         // holding Pour this long fills the cup to the brim
+export const POUR_TARGET = 0.75;     // the perfect amount of milk
+export const JAR_FULL = 10;          // tips that fill the jar
+export const JAR_BONUS = 1.1;        // a full jar pays 10% more when you empty it
+const BUS_TIP = 0.08;                // clearing a table leaves this share of a plate in the jar
+export const LATTE_ARTS = [['heart', 'Heart'], ['leaf', 'Leaf'], ['cow', 'Cow face'], ['star', 'Star']];
 
 export const CLOTHS = [
   { id: 'pink', name: 'Rose pink', top: '#fff', skirt: '#ffd6e5', price: 0 },
@@ -49,12 +64,13 @@ export function rs(s = G.state) {
   if (!r.book) r.book = {};
   if (!Array.isArray(r.pass)) r.pass = [];
   if (!Array.isArray(r.guests)) r.guests = [];
+  if (!Array.isArray(r.dirty)) r.dirty = [];
   if (!r.decor) r.decor = {};
   const d = r.decor;
   d.cloth = d.cloth || 'pink'; d.lamp = d.lamp || 'none'; d.owned = d.owned || {};
   d.owned.cloth = d.owned.cloth || ['pink']; d.owned.lamp = d.owned.lamp || ['none'];
   if (typeof d.name !== 'string' || !d.name) d.name = DEFAULT_NAME;
-  for (const k of ['cooks', 'tips', 'served', 'earned', 'gold', 'seen', 'nextAt']) r[k] = r[k] || 0;
+  for (const k of ['cooks', 'tips', 'served', 'earned', 'gold', 'seen', 'nextAt', 'jar', 'lattes']) r[k] = r[k] || 0;
   if (!r.hearts || r.hearts.day !== dayKey()) r.hearts = { day: dayKey(), n: 0 };
   return r;
 }
@@ -82,12 +98,25 @@ export function specialToday(s = G.state) {
 }
 
 export const plateValue = (s, id, stars) => pastryPrice(s, id) * STAR_MULT[stars] * DINE_IN;
+// A latte is worth half of your cheapest dish, more for a prettier cup.
+export function latteValue(s, stars) {
+  const known = RECIPES.filter((x) => cookable(s, x));
+  const base = known.length ? Math.min(...known.map((x) => plateValue(s, x.id, 1))) : 40 * E.shopScale(s);
+  return Math.max(1, Math.round(base * 0.5 * LATTE_MULT[stars]));
+}
+// How full the milk was when you let go: right on the line is 3 stars, too little or too much is fewer.
+export const latteStars = (size) => (size > 1 ? 1 : Math.abs(size - POUR_TARGET) < 0.06 ? 3 : Math.abs(size - POUR_TARGET) < 0.15 ? 2 : 1);
+const busTip = (s) => { const known = RECIPES.filter((x) => cookable(s, x)); return Math.max(1, Math.round((known.length ? Math.min(...known.map((x) => plateValue(s, x.id, 1))) : 40) * BUS_TIP)); };
+// Still waiting for: the dish (until served), then the latte if it asked for one.
+const wantsDish = (g) => !g.gotDish;
+const wantsLatte = (g) => !!g.latte && !g.gotLatte;
+export const ordered = (g) => g.ordered !== false;
 
 // ---------- guests ----------
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function seatGuest(s, now, critic = false) {
   const r = rs(s);
-  const free = Array.from({ length: TABLES }, (_, i) => i).filter((i) => !r.guests.some((g) => g.t === i));
+  const free = Array.from({ length: TABLES }, (_, i) => i).filter((i) => !r.guests.some((g) => g.t === i) && !r.dirty.includes(i));
   if (!free.length) return false;
   const menu = RECIPES.filter((x) => cookable(s, x));
   if (!menu.length) return false;
@@ -96,7 +125,7 @@ function seatGuest(s, now, critic = false) {
   const bag = []; for (const x of menu) { const w = 1 + (onPass.has(x.id) ? 3 : 0) + (x.id === sp ? 2 : 0); for (let k = 0; k < w; k++) bag.push(x.id); }
   const seated = new Set(r.guests.map((g) => g.cow));
   const cows = COWS.filter((c) => !c.draw && !seated.has(c.id)).slice(0, 14);
-  r.guests.push({ t: pick(free), cow: critic ? 'critic' : pick(cows.length ? cows : COWS).id, dish: pick(bag), at: now, wait: critic ? CRITIC_PATIENCE : PATIENCE, critic });
+  r.guests.push({ t: pick(free), cow: critic ? 'critic' : pick(cows.length ? cows : COWS).id, dish: pick(bag), at: now, wait: ORDER_WAIT, critic, ordered: false, latte: !critic && Math.random() < LATTE_CHANCE });
   return true;
 }
 // Runs every second while the restaurant is open on screen. Cows only come while you are there,
@@ -107,7 +136,7 @@ export function tickResto(now = Date.now()) {
   const before = r.guests.length;
   r.guests = r.guests.filter((g) => now - g.at < g.wait);
   if (r.guests.length !== before) ch = true;
-  if (r.guests.length < TABLES && now >= r.nextAt) {
+  if (r.guests.length + r.dirty.length < TABLES && now >= r.nextAt) {
     const critic = r.cooks >= 3 && r.criticDay !== dayKey() && !r.guests.some((g) => g.critic) && Math.random() < 0.15;
     if (seatGuest(s, now, critic)) { ch = true; if (critic) r.criticDay = dayKey(); }
     r.nextAt = now + ARRIVE[0] + Math.random() * (ARRIVE[1] - ARRIVE[0]);
@@ -118,37 +147,88 @@ export function tickResto(now = Date.now()) {
 // Coming back after a while: the old tables are cleared and two cows sit straight down.
 function arrive(now = Date.now()) {
   const s = G.state; const r = rs(s);
-  if (now - r.seen > 120000) { r.guests = []; seatGuest(s, now); seatGuest(s, now); r.nextAt = now + ARRIVE[0]; }
+  if (now - r.seen > 120000) { r.guests = []; r.dirty = []; seatGuest(s, now); seatGuest(s, now); r.nextAt = now + ARRIVE[0]; }
   r.seen = now;
 }
 export const patienceOf = (g, now = Date.now()) => Math.max(0, Math.ceil(3 * (1 - (now - g.at) / g.wait)));
+
+// The order pad: three dishes from your menu, one of them the dish the cow is pointing at.
+export function orderChoices(s, g) {
+  const menu = RECIPES.filter((x) => cookable(s, x)).map((x) => x.id).filter((id) => id !== g.dish);
+  let h = Math.floor(g.at) % 9973; const rnd = () => { h = (h * 7919 + 13) % 9973; return h / 9973; };
+  const others = []; while (others.length < 2 && menu.length) others.push(menu.splice(Math.floor(rnd() * menu.length), 1)[0]);
+  const all = [g.dish, ...others]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all;
+}
+// Tap the dish the cow wants on your pad. The right one takes the order and starts the wait for food.
+export function takeOrder(t, id, now = Date.now()) {
+  const r = rs(); const g = r.guests.find((x) => x.t === t);
+  if (!g || ordered(g)) return { err: 'none' };
+  if (id !== g.dish) return { err: 'wrong' };
+  const quick = now - g.at < QUICK_ORDER;
+  g.ordered = true; g.quick = quick; g.at = now; g.wait = g.critic ? CRITIC_PATIENCE : PATIENCE;
+  save(); changed('resto');
+  return { ok: true, quick, latte: !!g.latte };
+}
+// Clear the dirty plates off a table: a small tip goes in the jar, and the table is free for the next cow.
+export function clearTable(t, now = Date.now()) {
+  const s = G.state; const r = rs(s);
+  if (!r.dirty.includes(t)) return 0;
+  r.dirty = r.dirty.filter((x) => x !== t);
+  const tip = busTip(s); r.tips += tip; r.jar += 1;
+  r.nextAt = Math.min(r.nextAt || now, now + 5000);
+  save(); changed('resto');
+  return tip;
+}
+// Pour a latte: size is how full the milk got (1 is the brim), art is the design on top.
+export function makeLatte(size, art) {
+  const r = rs(); if (r.pass.length >= PASS_CAP) return null;
+  const stars = latteStars(size);
+  r.pass.push({ id: 'latte', stars, top: LATTE_ARTS.some(([k]) => k === art) ? art : 'heart' });
+  r.lattes += 1; save(); changed('resto');
+  return { stars };
+}
 
 // Serve the plate at index pi to the guest at table t. Returns a result for the message, or a reason.
 export function serve(pi, t, now = Date.now()) {
   const s = G.state; const r = rs(s);
   const p = r.pass[pi]; const g = r.guests.find((x) => x.t === t);
   if (!p || !g) return { err: 'none' };
-  if (p.id !== g.dish) return { err: 'wrong', want: g.dish, critic: g.critic };
+  if (!ordered(g)) return { err: 'order' };
+  const want = wantsDish(g) ? g.dish : 'latte';
+  const isLatte = p.id === 'latte';
+  if (isLatte ? !wantsLatte(g) : (!wantsDish(g) || p.id !== g.dish)) return { err: 'wrong', want, critic: g.critic };
   const pat = patienceOf(g, now);
-  const special = p.id === specialToday(s);
-  const pay = plateValue(s, p.id, p.stars) * (g.critic && p.stars === 3 ? 2 : 1);
-  const tip = Math.round(plateValue(s, p.id, p.stars) * (0.1 + 0.1 * pat) * (special ? 2 : 1));
+  let pay; let tip; let special = false;
+  if (isLatte) {
+    pay = latteValue(s, p.stars);
+    tip = Math.round(pay * (0.1 + 0.05 * pat));
+    g.gotLatte = true;
+  } else {
+    special = p.id === specialToday(s);
+    pay = plateValue(s, p.id, p.stars) * (g.critic && p.stars === 3 ? 2 : 1);
+    tip = Math.round(plateValue(s, p.id, p.stars) * (0.1 + 0.1 * pat) * (special ? 2 : 1) * (g.quick ? QUICK_TIP : 1));
+    g.gotDish = true; r.served += 1;
+  }
   r.pass.splice(pi, 1);
-  r.guests = r.guests.filter((x) => x !== g);
-  earn(pay); r.tips += tip; r.served += 1; r.earned += pay;
-  let hearts = 0;
-  if (r.hearts.n < HEART_CAP) { hearts = 1; r.hearts.n += 1; }
-  let gold = false;
-  if (g.critic) { if (p.stars === 3) { gold = true; r.gold += 1; hearts += 25; } else if (p.stars === 2) hearts += 5; }
+  const done = !wantsDish(g) && !wantsLatte(g);
+  if (done) { r.guests = r.guests.filter((x) => x !== g); r.dirty.push(t); }
+  earn(pay); r.earned += pay;
+  if (tip) { r.tips += tip; r.jar += 1; }
+  let hearts = 0; let gold = false;
+  if (!isLatte) {
+    if (r.hearts.n < HEART_CAP) { hearts = 1; r.hearts.n += 1; }
+    if (g.critic) { if (p.stars === 3) { gold = true; r.gold += 1; hearts += 25; } else if (p.stars === 2) hearts += 5; }
+  }
   s.hearts += hearts;
-  r.nextAt = Math.min(r.nextAt, now + 6000);
   save(); changed('money'); if (hearts) changed('hearts');
-  return { pay, tip, hearts, special, critic: g.critic, gold, stars: p.stars, cow: g.cow, id: p.id };
+  return { pay, tip, hearts, special, critic: g.critic, gold, stars: p.stars, cow: g.cow, id: p.id, latte: isLatte, done, still: done ? null : (wantsDish(g) ? g.dish : 'latte'), quick: !!g.quick && !isLatte };
 }
+export const jarFull = (r = rs()) => r.jar >= JAR_FULL;
 export function collectTips() {
-  const r = rs(); const n = Math.round(r.tips);
+  const r = rs(); const n = Math.round(r.tips * (jarFull(r) ? JAR_BONUS : 1));
   if (!n) return 0;
-  r.tips = 0; earn(n); r.earned += n; save(); changed('money');
+  r.tips = 0; r.jar = 0; earn(n); r.earned += n; save(); changed('money');
   return n;
 }
 
@@ -201,7 +281,7 @@ export function setSign(name) {
 const put = (svg, cls = '') => svg.replace('<svg ', `<svg class="${cls}" `);
 const cowArt = (id) => cowSVG(id === 'critic' ? CRITIC : COWS.find((c) => c.id === id) || COWS[0]);
 const cowName = (id) => (id === 'critic' ? 'The food critic' : (COWS.find((c) => c.id === id) || {}).name || 'A cow');
-const dishName = (id) => (recipeOf(id) || {}).name || '';
+const dishName = (id) => (id === 'latte' ? 'Latte' : (recipeOf(id) || {}).name || '');
 const starRow = (n, max = 3) => `<span class="rs-stars">${'★'.repeat(n)}<i>${'★'.repeat(max - n)}</i></span>`;
 const heartRow = (n) => `<span class="rs-pat">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}">♥</i>`).join('')}</span>`;
 const TOP = { sprinkles: '#ff8fb1', icing: '#ffffff', berry: '#e8384f' };
@@ -209,7 +289,24 @@ const toppingSVG = (top) => (top === 'sprinkles'
   ? [[22, 22], [30, 18], [38, 23], [26, 28], [34, 27], [42, 19]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${['#ff8fb1', '#ffd36e', '#8fd16f', '#a9b8f5'][i % 4]}" transform="rotate(${i * 50} ${x + 2} ${y + 1})"/>`).join('')
   : top === 'icing' ? `<path d="M18 24 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M18 24 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" stroke="${O}" stroke-width=".8" fill="none" opacity=".5"/>`
     : top === 'berry' ? `<circle cx="30" cy="16" r="4.5" fill="#e8384f" ${st(1.4)}/><path d="M30 12 q2 -4 5 -4" stroke="#6cbf5c" stroke-width="2" fill="none"/>` : '');
-const plateSVG = (id, top) => `<svg viewBox="0 0 60 60" class="rs-plate-art"><ellipse cx="30" cy="50" rx="25" ry="6.5" fill="#fff" ${st(1.8)}/><ellipse cx="30" cy="50" rx="17" ry="3.6" fill="none" stroke="#f0e2d8" stroke-width="1.4"/>${pieSVG(id).replace(/^<svg[^>]*>/, '<g transform="translate(6 7) scale(.8)">').replace(/<\/svg>$/, '</g>')}${top ? `<g transform="translate(0 10)">${toppingSVG(top)}</g>` : ''}</svg>`;
+// Latte art, drawn in milk on the coffee (centre 30,28).
+const MILK = '#fff4e2';
+const ART = {
+  heart: `<path d="M30 38 C18 30 18 21 24 20 C27 19.5 29 21 30 23 C31 21 33 19.5 36 20 C42 21 42 30 30 38Z" fill="${MILK}"/>`,
+  leaf: `<path d="M30 16 V40" stroke="#b07a4e" stroke-width="1.4"/>${[0, 1, 2, 3].map((i) => `<path d="M${22 + i} ${20 + i * 5} Q30 ${16 + i * 5} ${38 - i} ${20 + i * 5}" stroke="${MILK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`).join('')}`,
+  cow: `<ellipse cx="30" cy="29" rx="10" ry="9" fill="${MILK}"/><ellipse cx="20" cy="23" rx="3.4" ry="2.2" fill="${MILK}"/><ellipse cx="40" cy="23" rx="3.4" ry="2.2" fill="${MILK}"/><ellipse cx="26" cy="27" rx="3" ry="2.4" fill="#8a5a3a"/><ellipse cx="30" cy="33" rx="5.4" ry="3.4" fill="#ffd3c4"/><circle cx="28" cy="33" r=".9" fill="#8a5a3a"/><circle cx="32" cy="33" r=".9" fill="#8a5a3a"/><circle cx="26.5" cy="27" r="1" fill="#3a2a22"/><circle cx="33.5" cy="27" r="1" fill="#3a2a22"/>`,
+  star: `<path d="M30 17 L33 25 L41 25.5 L35 30.5 L37 38.5 L30 34 L23 38.5 L25 30.5 L19 25.5 L27 25Z" fill="${MILK}"/>`,
+};
+// A latte cup seen from above, on its saucer. art is the design; milk (0 to 1) shows a plain milk circle instead.
+export const cupSVG = (art, cls = 'rs-plate-art') => `<svg viewBox="0 0 60 60" class="${cls}"><ellipse cx="30" cy="31" rx="27" ry="25" fill="#fff" ${st(1.8)}/><ellipse cx="30" cy="31" rx="20" ry="18.5" fill="#f2e7dc" stroke="#e5d3c4" stroke-width="1.2"/>
+  <path d="M51 22 q8 -2 8 6 q0 7 -8 6" fill="none" ${st(2.4)}/><circle cx="30" cy="28" r="17" fill="#fff" ${st(2)}/><circle cx="30" cy="28" r="14" fill="#a8693f"/><circle cx="30" cy="28" r="14" fill="none" stroke="#c88b5c" stroke-width="2.4" opacity=".7"/>${ART[art] || ''}</svg>`;
+const BELL = `<svg viewBox="0 0 40 40" class="rs-bell"><path d="M20 6 v3" ${st(2.4)}/><path d="M9 29 Q11 26 11 20 Q11 10 20 10 Q29 10 29 20 Q29 26 31 29Z" fill="#ffd76a" ${st(2.2)}/><path d="M7 29 H33" ${st(2.6)}/><circle cx="20" cy="33" r="3" fill="#ffd76a" ${st(1.8)}/><path d="M14 16 q1 -3 4 -4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const DIRTY = `<svg viewBox="0 0 70 34" class="rs-dirty-art"><ellipse cx="24" cy="22" rx="18" ry="6" fill="#fff" ${st(1.6)}/><ellipse cx="44" cy="20" rx="17" ry="5.5" fill="#fff" ${st(1.6)}/><path d="M16 21 q4 -3 9 -1 M38 19 q5 2 10 -1" stroke="#c98b5a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="30" cy="21" r="2" fill="#e88a6a"/><circle cx="50" cy="18" r="1.6" fill="#9ac46a"/><path d="M56 6 l2 4 l4 1 l-4 1 l-2 4 l-2 -4 l-4 -1 l4 -1Z" fill="#9fd8ff" stroke="${O}" stroke-width=".8"/></svg>`;
+// The tip jar: coins rise as tips go in, up to full.
+const jarSVG = (fill) => { const h = Math.round(30 * Math.min(1, fill)); return `<svg viewBox="0 0 40 46" class="rs-jar"><rect x="11" y="3" width="18" height="6" rx="2" fill="#e3b47c" ${st(1.8)}/><path d="M9 10 H31 Q35 14 35 22 V38 Q35 43 30 43 H10 Q5 43 5 38 V22 Q5 14 9 10Z" fill="rgba(220,240,250,.7)" ${st(2)}/>
+  ${h ? `<clipPath id="jarClip"><path d="M9 10 H31 Q35 14 35 22 V38 Q35 43 30 43 H10 Q5 43 5 38 V22 Q5 14 9 10Z"/></clipPath><g clip-path="url(#jarClip)"><rect x="4" y="${43 - h}" width="32" height="${h}" fill="#ffd76a"/>${Array.from({ length: Math.ceil(h / 6) }, (_, i) => `<ellipse cx="${12 + (i % 3) * 8}" cy="${41 - i * 6}" rx="5" ry="2" fill="#f5c040" stroke="#c99a2e" stroke-width=".8"/>`).join('')}</g>` : ''}
+  <path d="M10 16 v18" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>${fill >= 1 ? `<path d="M34 4 l1.6 3 l3 1 l-3 1 l-1.6 3 l-1.6 -3 l-3 -1 l3 -1Z" fill="#fff6a8" stroke="${O}" stroke-width=".8"/>` : ''}</svg>`; };
+const plateSVG = (id, top) => id === 'latte' ? cupSVG(top) : `<svg viewBox="0 0 60 60" class="rs-plate-art"><ellipse cx="30" cy="50" rx="25" ry="6.5" fill="#fff" ${st(1.8)}/><ellipse cx="30" cy="50" rx="17" ry="3.6" fill="none" stroke="#f0e2d8" stroke-width="1.4"/>${pieSVG(id).replace(/^<svg[^>]*>/, '<g transform="translate(6 7) scale(.8)">').replace(/<\/svg>$/, '</g>')}${top ? `<g transform="translate(0 10)">${toppingSVG(top)}</g>` : ''}</svg>`;
 
 function signSVG(r) {
   return `<div class="rs-sign"><small>In the Bookshop wing</small><b>${esc(r.decor.name)}</b>${r.gold ? `<span class="rs-gold">${'★'.repeat(Math.min(5, r.gold))}${r.gold > 5 ? ` x${r.gold}` : ''}</span>` : ''}</div>`;
@@ -226,16 +323,18 @@ function tableHTML(s, r, t, now) {
   const check = cloth.check ? `<path d="M14 66 v14 M26 70 v14 M38 72 v14 M50 72 v14 M62 70 v14 M74 66 v14" stroke="${cloth.check}" stroke-width="3" opacity=".7"/>` : '';
   const candle = r.decor.lamp === 'candles' ? `<rect x="68" y="44" width="6" height="14" rx="2" fill="#fff6e0" ${st(1.4)}/><path d="M71 44 q-3 -5 0 -9 q3 4 0 9Z" fill="#ffb84a" stroke="${O}" stroke-width=".8"/>` : '';
   const tbl = `<svg viewBox="0 0 88 110" class="rs-table-art"><path d="M44 78 V104 M28 104 H60" ${st(4)}/><ellipse cx="44" cy="62" rx="40" ry="11" fill="${cloth.top}" ${st()}/><path d="M4 62 V70 Q44 92 84 70 V62" fill="${cloth.skirt}" ${st()}/>${check}${candle}</svg>`;
+  if (!g && r.dirty.includes(t)) return `<button class="rs-table dirty" data-clear="${t}" aria-label="Clear the plates off this table">${tbl.replace('</svg>', '')}</svg><span class="rs-dirty">${DIRTY}</span><small class="rs-free rs-clear">✨ Tap to clear</small></button>`;
   if (!g) return `<div class="rs-table empty" data-table="${t}">${tbl}<small class="rs-free">Free table</small></div>`;
   const pat = patienceOf(g, now);
   const sp = g.dish === specialToday(s);
-  return `<button class="rs-table ${g.critic ? 'critic' : ''} ${selPlate !== null ? 'aim' : ''}" data-table="${t}" aria-label="${esc(cowName(g.cow))} wants ${esc(dishName(g.dish))}">
+  return `<button class="rs-table ${g.critic ? 'critic' : ''} ${selPlate !== null && ordered(g) ? 'aim' : ''} ${ordered(g) ? '' : 'calling'}" data-table="${t}" aria-label="${ordered(g) ? `${esc(cowName(g.cow))} wants ${esc(dishName(g.dish))}` : `${esc(cowName(g.cow))} is ringing for you to take an order`}">
     <span class="rs-cow">${put(cowArt(g.cow))}${g.critic ? '<i class="rs-beret"></i><i class="rs-note">📝</i>' : ''}</span>${tbl}
-    <span class="rs-bubble ${sp ? 'special' : ''}">${plateSVG(g.dish)}${heartRow(pat)}</span>
+    ${ordered(g) ? `<span class="rs-bubble ${sp && wantsDish(g) ? 'special' : ''}">${wantsDish(g) ? plateSVG(g.dish) : ''}${wantsLatte(g) ? cupSVG('', 'rs-plate-art rs-cup-want') : ''}${heartRow(pat)}</span>` : `<span class="rs-bubble ring">${BELL}${heartRow(pat)}</span>`}
     ${g.critic ? '<small class="rs-critic-tag">Food critic</small>' : ''}</button>`;
 }
 
 // ---------- screens ----------
+let pad = null; let brew = { phase: 'ready', size: 0, stars: 0, art: '' }; let pourT0 = 0; let pourRaf = 0;
 let view = 'room'; let selPlate = null; let back = null; let tick = null; let lastSig = '';
 let bakeT0 = 0; let bakeRaf = 0; let stirLast = null;
 
@@ -254,9 +353,51 @@ function roomHTML(s, now) {
       ${sp ? `<div class="rs-special">${plateSVG(sp)}<span><b>Today's special</b>${esc(dishName(sp))}<small>Double tips all day</small></span></div>` : ''}</div>
     <div class="rs-pass"><small>Ready to serve${r.pass.length ? ` · ${r.pass.length}/${PASS_CAP}` : ''}</small><div class="rs-pass-row">${passHTML}</div></div>
     ${noMenu}<div class="rs-floor">${tables}</div>
-    <p class="rs-tip-line">${selPlate !== null && r.pass[selPlate] ? `Now tap the cow who ordered the <b>${esc(dishName(r.pass[selPlate].id).toLowerCase())}</b>.` : 'Tap a dish, then tap the cow who ordered it.'}</p>
-    <div class="rs-btns"><button class="pill" data-rs="kitchen">🍳 Kitchen</button><button class="pill ${r.tips ? 'go' : ''}" data-rs="tips" ${r.tips ? '' : 'disabled'}>🫙 Tips ${money(r.tips)}</button><button class="pill" data-rs="book">📖 Recipes</button><button class="pill" data-rs="decor">🎀 Decor</button></div>
+    <p class="rs-tip-line">${selPlate !== null && r.pass[selPlate] ? `Now tap the cow who ordered the <b>${esc(dishName(r.pass[selPlate].id).toLowerCase())}</b>.` : r.guests.some((g) => !ordered(g)) ? 'A cow is ringing the bell! Tap it to take its order.' : r.dirty.length ? 'Clear the dirty plates so the next cow can sit.' : 'Tap a dish, then tap the cow who ordered it.'}</p>
+    <div class="rs-btns"><button class="pill" data-rs="kitchen">🍳 Kitchen</button><button class="pill" data-rs="coffee">☕ Coffee bar${r.guests.some((g) => ordered(g) && wantsLatte(g)) ? ' <i class="rs-dot"></i>' : ''}</button><button class="pill rs-jar-btn ${r.tips ? 'go' : ''} ${jarFull(r) ? 'full' : ''}" data-rs="tips" ${r.tips ? '' : 'disabled'}>${jarSVG(r.jar / JAR_FULL)}<span>Tip jar<b>${money(r.tips)}</b>${jarFull(r) ? '<small>Full! +10%</small>' : ''}</span></button><button class="pill" data-rs="book">📖 Recipes</button><button class="pill" data-rs="decor">🎀 Decor</button></div>
+    ${padHTML(s)}
     <div class="btns"><button class="pill" data-rs="close">Close</button></div>`;
+}
+
+// The order pad: the cow points at the dish it wants, and you tap that dish's name.
+function padHTML(s) {
+  if (!pad) return '';
+  const g = rs(s).guests.find((x) => x.t === pad.t && !ordered(x));
+  if (!g) { pad = null; return ''; }
+  const opts = orderChoices(s, g);
+  return `<div class="rs-pad-wrap"><div class="rs-pad"><div class="rs-pad-top"><span class="rs-pad-cow">${put(cowArt(g.cow))}</span><span class="rs-say"><small>${esc(cowName(g.cow))}</small>Moo! This one, please${g.latte ? ', and a latte' : ''}.<span class="rs-say-art">${plateSVG(g.dish)}${g.latte ? cupSVG('heart') : ''}</span></span></div>
+    <div class="rs-pad-paper"><b>🧾 Order pad</b><small>Tap the dish the cow wants</small>${opts.map((id) => `<button class="rs-opt" data-order="${id}">${esc(dishName(id))}</button>`).join('')}</div>
+    <button class="pill" data-padclose="1">Later</button></div></div>`;
+}
+// Open orders, for the kitchen: what the seated cows still want.
+function ordersLine(s) {
+  const n = {}; for (const g of rs(s).guests) { if (!ordered(g)) continue; if (wantsDish(g)) n[g.dish] = (n[g.dish] || 0) + 1; if (wantsLatte(g)) n.latte = (n.latte || 0) + 1; }
+  const items = Object.entries(n); if (!items.length) return '';
+  return `<div class="rs-orders"><b>🧾 Orders</b>${items.map(([id, k]) => `<span>${esc(dishName(id))}${k > 1 ? ` x${k}` : ''}</span>`).join('')}</div>`;
+}
+
+// The coffee bar: hold Pour to steam milk into the cup, let go on the line, then pick a design.
+function coffeeHTML(s) {
+  const r = rs(s);
+  const want = r.guests.filter((g) => ordered(g) && wantsLatte(g)).length;
+  const onPass = r.pass.filter((p) => p.id === 'latte').length;
+  const full = r.pass.length >= PASS_CAP;
+  const rad = (k) => (14 * Math.min(1.08, k)).toFixed(1);
+  const cup = brew.phase === 'art' && brew.art ? cupSVG(brew.art, 'rs-big-cup')
+    : `<svg viewBox="0 0 60 60" class="rs-big-cup"><ellipse cx="30" cy="31" rx="27" ry="25" fill="#fff" ${st(1.8)}/><ellipse cx="30" cy="31" rx="20" ry="18.5" fill="#f2e7dc" stroke="#e5d3c4" stroke-width="1.2"/><path d="M51 22 q8 -2 8 6 q0 7 -8 6" fill="none" ${st(2.4)}/><circle cx="30" cy="28" r="17" fill="#fff" ${st(2)}/><circle cx="30" cy="28" r="14" fill="#a8693f"/>
+      <circle id="rsMilk" cx="30" cy="28" r="${brew.phase === 'art' ? rad(brew.size) : 0}" fill="${MILK}" opacity=".95"/><circle cx="30" cy="28" r="${rad(POUR_TARGET)}" fill="none" stroke="#e0709a" stroke-width="1" stroke-dasharray="2 1.6"/></svg>`;
+  const top = `<h2>☕ Coffee bar</h2><p class="small rs-center">${want ? `<b>${want} cow${want === 1 ? '' : 's'}</b> would like a latte.` : 'No cow is waiting for a latte right now, but you can make some ahead.'}${onPass ? ` ${onPass} on the pass.` : ''}</p>`;
+  let body;
+  if (brew.phase === 'art') {
+    body = `<p class="rs-center rs-pour-res">${starRow(brew.stars)} ${brew.size > 1 ? 'A little spilled over the top.' : brew.stars === 3 ? 'A perfect pour!' : brew.size < POUR_TARGET ? 'A bit short on milk.' : 'A touch too much milk.'}</p>
+      <div class="rs-arts">${LATTE_ARTS.map(([k, label]) => `<button class="rs-art ${brew.art === k ? 'on' : ''}" data-art="${k}">${cupSVG(k, 'rs-art-cup')}<small>${label}</small></button>`).join('')}</div>
+      <div class="btns"><button class="pill go" data-latte="1" ${brew.art && !full ? '' : 'disabled'}>${full ? 'The pass is full' : brew.art ? `Put it on the pass · ${money(latteValue(s, brew.stars))}` : 'Pick a design'}</button><button class="pill" data-repour="1">Pour again</button></div>`;
+  } else {
+    body = `<p class="small rs-center">Hold <b>Pour</b> and let go when the milk reaches the pink line. Prettier cups pay more: ${money(latteValue(s, 1))} up to ${money(latteValue(s, 3))}.</p>
+      <div class="btns"><button class="pill go rs-pour" id="rsPour" ${full ? 'disabled' : ''}>${full ? 'The pass is full' : '🥛 Hold to pour'}</button></div>`;
+  }
+  return `${top}<div class="rs-bar-art">${cup}</div>${body}
+    <div class="btns"><button class="pill" data-rs="room">🍽️ Restaurant</button><button class="pill" data-rs="kitchen">🍳 Kitchen</button></div>`;
 }
 
 const KITCHEN_ART = (s) => `<svg viewBox="0 0 360 170" class="rs-kitchen-art" aria-hidden="true">
@@ -288,8 +429,8 @@ function kitchenHTML(s) {
   const next = cooksToNext(s);
   return `<h2>🍳 Your kitchen</h2>${KITCHEN_ART(s)}
     <p class="small rs-center">Pick a recipe and cook it yourself. A perfect bake gets 3 stars and sells for more.${next ? ` Cook ${next} more dish${next === 1 ? '' : 'es'} to learn a new recipe.` : ''}</p>
-    <div class="rs-recipes">${rows || '<p class="hint">No recipes yet.</p>'}</div>
-    <div class="btns"><button class="pill" data-rs="room">🍽️ Restaurant</button><button class="pill" data-rs="book">📖 Recipes</button></div>`;
+    ${ordersLine(s)}<div class="rs-recipes">${rows || '<p class="hint">No recipes yet.</p>'}</div>
+    <div class="btns"><button class="pill" data-rs="room">🍽️ Restaurant</button><button class="pill" data-rs="coffee">☕ Coffee bar</button><button class="pill" data-rs="book">📖 Recipes</button></div>`;
 }
 
 const STEPS = [['add', 'Add'], ['stir', 'Stir'], ['bake', 'Bake'], ['decorate', 'Decorate']];
@@ -348,9 +489,9 @@ function decorHTML(s) {
 }
 
 function screenHTML(s, now = Date.now()) {
-  return view === 'kitchen' ? kitchenHTML(s) : view === 'book' ? bookHTML(s) : view === 'decor' ? decorHTML(s) : roomHTML(s, now);
+  return view === 'coffee' ? coffeeHTML(s) : view === 'kitchen' ? kitchenHTML(s) : view === 'book' ? bookHTML(s) : view === 'decor' ? decorHTML(s) : roomHTML(s, now);
 }
-const sigOf = (s, now) => { const r = rs(s); return view === 'room' ? JSON.stringify([r.guests.map((g) => [g.t, g.cow, g.dish, patienceOf(g, now)]), r.pass.length, r.tips, selPlate, r.decor]) : ''; };
+const sigOf = (s, now) => { const r = rs(s); return view === 'room' ? JSON.stringify([r.guests.map((g) => [g.t, g.cow, g.dish, patienceOf(g, now), g.ordered, g.gotDish, g.gotLatte]), r.dirty, r.jar, r.pass.length, r.tips, selPlate, r.decor, pad]) : view === 'coffee' && brew.phase !== 'pouring' ? JSON.stringify(r.guests.map((g) => [g.ordered, g.gotLatte, g.latte])) : ''; };
 
 function draw() {
   const box = document.getElementById('resto'); if (!box) return;
@@ -363,7 +504,25 @@ function draw() {
 
 // The stir and bake steps update on their own, without redrawing the screen.
 function bindLive(box) {
-  cancelAnimationFrame(bakeRaf);
+  cancelAnimationFrame(bakeRaf); cancelAnimationFrame(pourRaf);
+  if (view === 'coffee' && brew.phase === 'ready') {
+    const btn = box.querySelector('#rsPour'); const milk = box.querySelector('#rsMilk');
+    if (btn && milk) {
+      const stop = () => {
+        if (brew.phase !== 'pouring') return;
+        cancelAnimationFrame(pourRaf);
+        brew.size = Math.min(1.2, (performance.now() - pourT0) / POUR_MS); brew.stars = latteStars(brew.size); brew.phase = 'art'; brew.art = '';
+        play(brew.stars === 3 ? 'yay' : 'pat'); draw();
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (btn.disabled) return; e.preventDefault(); btn.setPointerCapture && btn.setPointerCapture(e.pointerId);
+        brew.phase = 'pouring'; pourT0 = performance.now(); btn.textContent = '🥛 Pouring…';
+        const loop = (t) => { if (!milk.isConnected || brew.phase !== 'pouring') return; milk.setAttribute('r', (14 * Math.min(1.08, (t - pourT0) / POUR_MS)).toFixed(1)); if (t - pourT0 > POUR_MS * 1.2) { stop(); return; } pourRaf = requestAnimationFrame(loop); };
+        pourRaf = requestAnimationFrame(loop);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, stop));
+    }
+  }
   const c = rs().cooking;
   if (view === 'kitchen' && c && c.step === 'stir') {
     const el = box.querySelector('#rsStir'); if (!el) return;
@@ -390,20 +549,41 @@ function onClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset; const s = G.state; const r = rs(s);
   if (d.rs === 'close') { closeModal(); return; }
-  if (d.rs === 'room' || d.rs === 'kitchen' || d.rs === 'book' || d.rs === 'decor') { view = d.rs; selPlate = null; play('tap'); draw(); const m = document.getElementById('modal'); if (m) m.scrollTop = 0; return; }
-  if (d.rs === 'tips') { const n = collectTips(); if (n) { play('coin'); toast(`🫙 Collected ${money(n)} in tips!`); } draw(); return; }
+  if (d.rs === 'room' || d.rs === 'kitchen' || d.rs === 'book' || d.rs === 'decor' || d.rs === 'coffee') { view = d.rs; selPlate = null; pad = null; if (d.rs === 'coffee' && brew.phase !== 'art') brew = { phase: 'ready', size: 0, stars: 0, art: '' }; play('tap'); draw(); const m = document.getElementById('modal'); if (m) m.scrollTop = 0; return; }
+  if (d.rs === 'tips') { const full = jarFull(r); const n = collectTips(); if (n) { play('coin'); toast(`🫙 Emptied the tip jar: ${money(n)}${full ? ' (full jar, +10%!)' : ''}`); if (full) confetti(30); } draw(); return; }
+  if (d.padclose) { pad = null; draw(); return; }
+  if (d.order) {
+    const res = takeOrder(pad ? pad.t : -1, d.order);
+    if (res.err === 'wrong') { play('tap'); b.classList.add('nope'); toast('Hmm, that is not the one the cow is pointing at.'); return; }
+    pad = null;
+    if (res.ok) { play('yay'); toast(`🧾 Order taken${res.quick ? ', nice and quick! A bigger tip is coming' : ''}.${res.latte ? ' It wants a latte too, from the coffee bar.' : ''}`); }
+    draw(); return;
+  }
+  if (d.clear !== undefined) { const tip = clearTable(+d.clear); if (tip) { play('pat'); toast(`✨ Table cleared. +${money(tip)} in the tip jar.`, 1800); } draw(); return; }
+  if (d.art && view === 'coffee' && brew.phase === 'art') { brew.art = d.art; play('tap'); draw(); return; }
+  if (d.repour) { brew = { phase: 'ready', size: 0, stars: 0, art: '' }; draw(); return; }
+  if (d.latte && view === 'coffee' && brew.phase === 'art' && brew.art) {
+    const res = makeLatte(brew.size, brew.art); if (!res) { toast('The pass is full. Serve some first.'); return; }
+    toast(`${starRow(res.stars)} A latte is on the pass. Tap it, then the cow who wants one.`);
+    brew = { phase: 'ready', size: 0, stars: 0, art: '' };
+    const anyWant = r.guests.some((g) => ordered(g) && wantsLatte(g));
+    if (anyWant) view = 'room';
+    draw(); return;
+  }
   if (d.rs === 'name') { const v = document.getElementById('rsName'); const n = setSign(v ? v.value : ''); toast(`Your sign now reads <b>${esc(n)}</b>.`); draw(); return; }
   if (d.decor) { const [kind, id] = d.decor.split(':'); if (buyDecor(kind, id)) play('yay'); draw(); return; }
   if (d.plate !== undefined) { const i = +d.plate; selPlate = selPlate === i ? null : i; play('tap'); draw(); return; }
   if (d.table !== undefined && b.tagName === 'BUTTON') {
-    if (selPlate === null) { const g = r.guests.find((x) => x.t === +d.table); if (g) toast(`${esc(cowName(g.cow))} would like <b>${esc(dishName(g.dish).toLowerCase())}</b>.`); return; }
+    const g0 = r.guests.find((x) => x.t === +d.table);
+    if (g0 && !ordered(g0)) { pad = { t: g0.t }; selPlate = null; play('tap'); draw(); return; }
+    if (selPlate === null) { if (g0) toast(`${esc(cowName(g0.cow))} would like <b>${esc([wantsDish(g0) ? dishName(g0.dish).toLowerCase() : '', wantsLatte(g0) ? 'a latte' : ''].filter(Boolean).join(' and '))}</b>.`); return; }
     const res = serve(selPlate, +d.table);
-    if (res.err === 'wrong') { toast(`${res.critic ? 'The critic' : 'This cow'} ordered <b>${esc(dishName(res.want).toLowerCase())}</b>.`); return; }
+    if (res.err === 'wrong') { toast(`${res.critic ? 'The critic' : 'This cow'} ordered <b>${esc(res.want === 'latte' ? 'a latte' : dishName(res.want).toLowerCase())}</b>.`); return; }
     selPlate = null;
     if (!res.err) {
       play('coin');
       if (res.critic) { if (res.gold) { confetti(80); toast(`⭐ The food critic loved it! A gold star for ${esc(r.decor.name)}, ${money(res.pay)} and ${res.hearts} hearts.`, 5000); } else toast(`📝 The critic says: "${res.stars === 2 ? 'Lovely, but not quite perfect.' : 'Hmm. Edible.'}" ${money(res.pay)}${res.hearts ? ` and ${res.hearts} hearts` : ''}.`, 4500); }
-      else toast(`Served! ${money(res.pay)} + ${money(res.tip)} tip${res.special ? ' (special: double tips!)' : ''}${res.hearts ? ` · ${ico('heart')} ${res.hearts}` : ''}`);
+      else toast(`${res.latte ? `☕ ${starRow(res.stars)} ` : 'Served! '}${money(res.pay)} + ${money(res.tip)} tip${res.special ? ' (special: double tips!)' : ''}${res.quick ? ' (quick order bonus)' : ''}${res.hearts ? ` · ${ico('heart')} ${res.hearts}` : ''}${res.still === 'latte' ? '. It still wants its latte.' : res.still ? '. Its food is still to come.' : ''}`);
     }
     draw(); return;
   }
@@ -442,13 +622,14 @@ export function openRestaurant(goBack, start = 'room') {
   rs(s); back = goBack || null;
   view = rs(s).cooking ? 'kitchen' : start; selPlate = null;
   arrive();
-  const m = openModal('<div id="resto" class="resto"></div>', { onClose: () => { clearInterval(tick); tick = null; cancelAnimationFrame(bakeRaf); save(); } });
+  pad = null; brew = { phase: 'ready', size: 0, stars: 0, art: '' };
+  const m = openModal('<div id="resto" class="resto"></div>', { onClose: () => { clearInterval(tick); tick = null; cancelAnimationFrame(bakeRaf); cancelAnimationFrame(pourRaf); save(); } });
   m.onclick = onClick;
   draw();
   clearInterval(tick);
   tick = setInterval(() => {
     if (!document.getElementById('resto')) { clearInterval(tick); tick = null; return; }
     const now = Date.now(); tickResto(now);
-    if (view === 'room') { const sig = sigOf(G.state, now); if (sig !== lastSig) draw(); }
+    if (view === 'room' || view === 'coffee') { const sig = sigOf(G.state, now); if (sig && sig !== lastSig) draw(); }
   }, 1000);
 }

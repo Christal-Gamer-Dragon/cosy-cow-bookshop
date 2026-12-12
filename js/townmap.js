@@ -1,35 +1,35 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save } from './game.js?v=202612122126';
-import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612122126';
-import { play } from './audio.js?v=202612122126';
-import { readyBlooms } from './patio.js?v=202612122126';
-import { tillCap } from './flowershop.js?v=202612122126';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612122126';
-import { basketHearts } from './park.js?v=202612122126';
-import { myPets, feedsLeft } from './petlife.js?v=202612122126';
-import { totalPlaysLeft } from './minigames.js?v=202612122126';
-import { dayKey } from './game.js?v=202612122126';
-import { showcase, showcaseNew } from './store.js?v=202612122126';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612122126';
-import { canClaim } from './calendar.js?v=202612122126';
-import { bakesLeft } from './bakery.js?v=202612122126';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612122126';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612122126';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612122126';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612122126';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612122126';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612122126';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612122126';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612122126';
-import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612122126';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612122126';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612122126';
-import { startPhoto, townPhoto } from './photo.js?v=202612122126';
-import { openCollections, collectReady } from './collections.js?v=202612122126';
-import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612122126';
-import { pondReady, castsLeft } from './fish.js?v=202612122126';
-import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612122126';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612122126';
+import { G, E, save } from './game.js?v=202612122219';
+import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612122219';
+import { play } from './audio.js?v=202612122219';
+import { readyBlooms } from './patio.js?v=202612122219';
+import { tillCap } from './flowershop.js?v=202612122219';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612122219';
+import { basketHearts } from './park.js?v=202612122219';
+import { myPets, feedsLeft } from './petlife.js?v=202612122219';
+import { totalPlaysLeft } from './minigames.js?v=202612122219';
+import { dayKey } from './game.js?v=202612122219';
+import { showcase, showcaseNew } from './store.js?v=202612122219';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612122219';
+import { canClaim } from './calendar.js?v=202612122219';
+import { bakesLeft } from './bakery.js?v=202612122219';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612122219';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612122219';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612122219';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612122219';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612122219';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612122219';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612122219';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612122219';
+import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612122219';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612122219';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612122219';
+import { startPhoto, townPhoto } from './photo.js?v=202612122219';
+import { openCollections, collectReady } from './collections.js?v=202612122219';
+import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612122219';
+import { pondReady, castsLeft } from './fish.js?v=202612122219';
+import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612122219';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612122219';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -232,6 +232,22 @@ const B = {
     g += `<path d="M32 84 V64 a14 14 0 0 1 28 0 V84Z" fill="#c0392b" ${st(1.8)}/><path d="M46 50 V84" stroke="#8e2a20" stroke-width="1.4"/><path d="M33 62 q6.5 9 13 0 q6.5 9 13 0" fill="none" stroke="#ffd36e" stroke-width="2"/>`;
     g += `<rect x="26" y="82" width="40" height="4" rx="1.5" fill="#efe6dc" ${st(1.2)}/>`;
     return g + '</g>'; },
+  // The restaurant once it opens: a little retro diner with a neon sign, a steaming cup, booth windows and a checked step.
+  diner: () => { const w = 92, h = 84; let g = `<g>${shadow(w, h)}`;
+    g += `<rect x="4" y="28" width="84" height="56" rx="9" fill="#fff6e8" ${st()}/>`;
+    g += `<rect x="4" y="62" width="84" height="22" rx="0" fill="#9fdcc4"/><path d="M4 62 V76 Q4 84 13 84 H79 Q88 84 88 76 V62" fill="none" ${st()}/>`;
+    g += `<rect x="3" y="58" width="86" height="5" rx="2" fill="#e4ecf2" ${st(1.4)}/><path d="M8 60.5 H84" stroke="#fff" stroke-width="1.2"/>`;
+    g += `<path d="M0 32 Q0 22 10 22 H82 Q92 22 92 32 V34 H0Z" fill="#ff8fb1" ${st()}/>`;
+    g += [10, 22, 34, 46, 58, 70, 82].map((x) => `<circle cx="${x}" cy="28" r="1.8" fill="#fff3b0" stroke="${O}" stroke-width=".8"/>`).join('');
+    g += `<rect x="16" y="2" width="52" height="17" rx="8.5" fill="#fffdf9" ${st(1.8)}/><text x="42" y="14.6" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="10.5" fill="#e0709a" text-anchor="middle" letter-spacing=".6">DINER</text>`;
+    g += `<path d="M28 19 V22 M56 19 V22" ${st(1.4)}/>`;
+    g += `<g transform="translate(78 6)"><path d="M-7 4 H7 L5 14 Q0 16.5 -5 14Z" fill="#fff" ${st(1.4)}/><path d="M7 6.5 q4 0 3.4 3.4 q-.6 2.6 -4.2 2" fill="none" ${st(1.2)}/><ellipse cx="0" cy="4.4" rx="6.4" ry="1.6" fill="#a8693f" stroke="${O}" stroke-width="1"/><path d="M-2.5 1 q-2 -3 0 -6 M2.5 1 q2 -3 0 -6" stroke="#cdbfb6" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`;
+    const win = (x) => `<rect x="${x}" y="37" width="23" height="19" rx="4" fill="#d9f1fb" ${st(1.6)}/><path d="M${x + 3} 55 V48 Q${x + 3} 45 ${x + 6} 45 H${x + 8} V55" fill="#ff9fbf" stroke="${O}" stroke-width="1"/><path d="M${x + 20} 55 V48 Q${x + 20} 45 ${x + 17} 45 H${x + 15} V55" fill="#ff9fbf" stroke="${O}" stroke-width="1"/><rect x="${x + 8.5}" y="49" width="6" height="2" fill="#fff" stroke="${O}" stroke-width=".8"/><path d="M${x + 11.5} 51 V55" stroke="${O}" stroke-width=".8"/><path d="M${x + 3} 40 l4 -2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`;
+    g += win(8) + win(35);
+    g += `<rect x="63" y="38" width="20" height="46" rx="4" fill="#ffd2df" ${st(1.8)}/><circle cx="73" cy="50" r="5.5" fill="#d9f1fb" ${st(1.4)}/><path d="M66 66 H80" stroke="#e0709a" stroke-width="1.6"/><circle cx="80" cy="70" r="1.3" fill="${O}"/>`;
+    g += Array.from({ length: 7 }, (_, i) => `<rect x="${8 + i * 7}" y="64.5" width="3.5" height="3.5" fill="${i % 2 ? '#fff' : '#ff8fb1'}" stroke="${O}" stroke-width=".6"/><rect x="${11.5 + i * 7}" y="68" width="3.5" height="3.5" fill="${i % 2 ? '#ff8fb1' : '#fff'}" stroke="${O}" stroke-width=".6"/>`).join('');
+    g += `<g transform="translate(4 72)"><path d="M0 12 L4 0 H14 L18 12" fill="none" ${st(1.4)}/><rect x="3" y="0" width="12" height="9" rx="1.5" fill="#4a5a4f" ${st(1.2)}/><path d="M5 3.5 h8 M5 6 h5" stroke="#fff" stroke-width="1"/></g>`;
+    return g + '</g>'; },
   bookwing: () => { const w = 92, h = 84; let g = `<g>${shadow(w, h)}`;
     g += `<rect x="6" y="32" width="80" height="52" rx="4" fill="#ffe3ec" ${st()}/>`;
     g += tiles('M0 34 L14 14 H78 L92 34 Z', '#9d7bd8', '#6c57ad', 4.5);
@@ -289,7 +305,7 @@ const ART = {
   bandstand: (x, y) => at(x, y, `<ellipse cx="31" cy="49" rx="33" ry="4" fill="rgba(107,74,63,.16)"/>${tiles('M-2 20 Q31 -6 64 20 Z', '#ff8fb1', '#c95f86', 4)}<circle cx="31" cy="4" r="3" fill="#ffd36e" ${st(1.2)}/>${[6, 20, 42, 56].map((px) => `<rect x="${px - 2}" y="20" width="4" height="22" fill="#fff" ${st(1.3)}/>`).join('')}<path d="M4 22 q7 6 14 0 q7 6 13 0 q7 6 13 0 q7 6 14 0" fill="none" stroke="#ffd36e" stroke-width="2"/><rect x="-2" y="40" width="66" height="8" rx="3" fill="#e3b47c" ${st(1.8)}/><text x="31" y="36" font-size="10" text-anchor="middle">🎶</text>`),
   clock: (x, y) => at(x, y, B.clock()),
   theatre: (x, y) => at(x, y, B.theatre()),
-  bookwing: (x, y) => at(x, y, B.bookwing()),
+  bookwing: (x, y) => at(x, y, restoOpen(G.state) ? B.diner() : B.bookwing()),
   glasshouse: (x, y) => at(x, y, B.glasshouse()),
   wheel: (x, y) => at(x, y, B.wheel()),
   hall: (x, y) => at(x, y, B.hall()),

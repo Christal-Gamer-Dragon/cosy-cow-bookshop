@@ -2,14 +2,14 @@
 // Fruit and veggies grown on the patio go into your produce basket. Put them out in the stall's
 // crates and passing cows buy them all day (even while you are away), paying into the cash tin.
 // Cows also bring shopping lists: pack their baskets by hand for a tip, a heart and friendship.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612122126';
-import { COWS } from './data.js?v=202612122126';
-import { cowSVG } from './art.js?v=202612122126';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612122126';
-import { play } from './audio.js?v=202612122126';
-import { knitOpen } from './knitshop.js?v=202612122126';
-import { friendPat, isRegular } from './friends.js?v=202612122126';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612122126';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612122219';
+import { COWS } from './data.js?v=202612122219';
+import { cowSVG } from './art.js?v=202612122219';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612122219';
+import { play } from './audio.js?v=202612122219';
+import { knitOpen } from './knitshop.js?v=202612122219';
+import { friendPat, isRegular } from './friends.js?v=202612122219';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612122219';
 
 export const MARKET_OPEN_COST = 120000;
 export const BRAMBLE = { id: 'bramble', name: 'Bramble', base: '#fff6e8', spot: '#b4835a', snout: '#ffcfc0', acc: '' };
