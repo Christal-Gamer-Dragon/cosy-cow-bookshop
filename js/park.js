@@ -4,15 +4,16 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612121832';
-import { FURNITURE, COWS } from './data.js?v=202612121832';
-import { furnitureSVG, ICONS } from './art.js?v=202612121832';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612121832';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612121832';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612121832';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612121832';
-import { weatherToday } from './garden.js?v=202612121832';
-import { play } from './audio.js?v=202612121832';
+import { G, save, changed, dayKey } from './game.js?v=202612122126';
+import { FURNITURE, COWS } from './data.js?v=202612122126';
+import { furnitureSVG, ICONS } from './art.js?v=202612122126';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612122126';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612122126';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612122126';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612122126';
+import { castsLeft, openFishing } from './fish.js?v=202612122126';
+import { weatherToday } from './garden.js?v=202612122126';
+import { play } from './audio.js?v=202612122126';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -401,6 +402,7 @@ function renderParkActions() {
     btn('picnic', '🧺', 'Picnic', k.picnicDay === t ? 'Tomorrow again' : `+${PICNIC_HEARTS} ♥ a pet`, k.picnicDay !== t),
     has('bubbles') ? btn('bubbles', '🫧', 'Bubbles', k.pops < POP_HEARTS ? `${POP_HEARTS - k.pops} ♥ left today` : 'Just for fun', k.pops < POP_HEARTS) : '',
     has('pond') ? btn('ducks', '🦆', 'Ducks', k.duckDay === t ? 'Fed today' : `+${DUCK_HEARTS} ♥`, k.duckDay !== t) : '',
+    btn('fish', '🎣', 'Fishing', has('pond') ? (castsLeft() ? `${castsLeft()} casts left` : 'Back tomorrow') : 'Needs the duck pond', has('pond') && castsLeft() > 0),
   ].join('');
 }
 
@@ -961,7 +963,7 @@ export function bindPark() {
   $$('#parkTabs .tab').forEach((t) => t.addEventListener('click', () => { tab = t.dataset.pktab; renderParkPanel(); $('#parkPanel').scrollTop = 0; }));
   $('#parkActions').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pk]'); if (!b) return;
-    ({ snap: snapshot, weather: weatherPlay, fetch: throwBall, picnic, bubbles: blowBubbles, ducks: feedDucks })[b.dataset.pk]();
+    ({ snap: snapshot, weather: weatherPlay, fetch: throwBall, picnic, bubbles: blowBubbles, ducks: feedDucks, fish: () => openFishing(renderParkActions) })[b.dataset.pk]();
   });
   const sc = $('#parkScene');
   sc.addEventListener('pointerdown', (e) => {

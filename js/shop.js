@@ -1,34 +1,35 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612121832';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612121832';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612121832';
-import { furnitureSVG } from './art.js?v=202612121832';
-import { floralOpen } from './floral.js?v=202612121832';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612121832';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612121832';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612121832';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612121832';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612121832';
+import { buyToyShelf } from './game.js?v=202612122126';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612122126';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612122126';
+import { furnitureSVG } from './art.js?v=202612122126';
+import { floralOpen } from './floral.js?v=202612122126';
+import { pickNightCow } from './sky.js?v=202612122126';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612122126';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612122126';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612122126';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612122126';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612122126';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612121832';
-import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612121832';
-import { nextRider } from './van.js?v=202612121832';
-import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612121832';
-import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612121832';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612121832';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612121832';
-import { COUNTERS } from './counters.js?v=202612121832';
-import { CHURNS } from './churns.js?v=202612121832';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612121832';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612121832';
-import { play } from './audio.js?v=202612121832';
-import { bookHTML } from './garden.js?v=202612121832';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612121832';
-import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612121832';
-import { galleryHTML } from './petshop.js?v=202612121832';
-import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612121832';
-import { setPlace } from './looks.js?v=202612121832';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612122126';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612122126';
+import { nextRider } from './van.js?v=202612122126';
+import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612122126';
+import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612122126';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612122126';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612122126';
+import { COUNTERS } from './counters.js?v=202612122126';
+import { CHURNS } from './churns.js?v=202612122126';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612122126';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612122126';
+import { play } from './audio.js?v=202612122126';
+import { bookHTML } from './garden.js?v=202612122126';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612122126';
+import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612122126';
+import { galleryHTML } from './petshop.js?v=202612122126';
+import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612122126';
+import { setPlace } from './looks.js?v=202612122126';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -119,6 +120,8 @@ function spawnCow({ curious = false, rider = null } = {}) {
   let kind = curious ? CURIOUS : rider || kinds[Math.floor(Math.random() * kinds.length)];
   // One roll per customer: each Rare or Legendary cow has her own slice of the odds.
   if (!curious && !rider) { let roll = Math.random(); for (const r of RARE_COWS) { if (roll < r.chance) { kind = r; break; } roll -= r.chance; } }
+  // After dark, night cows come in now and then in place of a day cow (sky.js).
+  if (!curious && !rider && !kind.rare) { const nc = pickNightCow(); if (nc) kind = nc; }
   const shelves = E.unlockedShelves(s);
   let shelf = shelves[Math.floor(Math.random() * shelves.length)];
   if (!curious && kind.fav && E.isUnlocked(s, kind.fav) && Math.random() < 0.4) shelf = SHELVES.find((x) => x.id === kind.fav);
@@ -142,6 +145,7 @@ function spawnCow({ curious = false, rider = null } = {}) {
   cows.push(cow);
   const firstVisit = !curious && meetCow(kind.id);
   if (firstVisit && kind.tier === 'ultra') unlockUltra(kind);
+  else if (firstVisit && kind.night) toast(`🌙 A night visitor! <b>${esc(kind.name)}</b> only comes out after dark. ${esc(kind.blurb)}`, 5200);
   else if (firstVisit) toast(`New friend! <b>${esc(kind.name)}</b> visited for the first time.`);
   else if (kind.tier === 'ultra') toast(`The <b>Ultra Rare</b> ${esc(kind.name)} is back! Pat her for hearts.`);
   else if (kind.rare && kind.tier !== 'ultra') toast(kind.id === 'golden' ? `The <b>Legendary Golden Cow</b> is here! Lucky minute: every cow tips an extra $1. Pat her!` : `A ${kind.tier === 'legendary' ? '<b>Legendary</b>' : 'Rare'} <b>${esc(kind.name)}</b> is visiting! Pat her for a prize.`);
