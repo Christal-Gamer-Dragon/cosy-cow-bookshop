@@ -22,7 +22,7 @@ export const TOWN_LOOKS = [
 ];
 const SHOPS = {
   bakery: (s) => ((s.bakery && s.bakery.total) || 0) > 0,
-  cart: (s) => !!(s.ovens && s.ovens.open),
+  cart: (s) => !!(s.ovens && (s.ovens.open || s.ovens.retired)), // kept after the ovens closed
   pets: (s) => !!(s.pshop && s.pshop.opened),
   yarn: (s) => !!(s.yarn && s.yarn.open),
   market: (s) => !!(s.market && s.market.open),

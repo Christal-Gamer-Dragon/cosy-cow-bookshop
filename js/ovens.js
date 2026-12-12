@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121649';
-import { COWS } from './data.js?v=202612121649';
-import { cowSVG } from './art.js?v=202612121649';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121649';
-import { play } from './audio.js?v=202612121649';
-import { friendPat, isRegular } from './friends.js?v=202612121649';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612121649';
-import { marketOpen, inSeason } from './market.js?v=202612121649';
-import { BAKER, openBakery } from './bakery.js?v=202612121649';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121832';
+import { COWS } from './data.js?v=202612121832';
+import { cowSVG } from './art.js?v=202612121832';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121832';
+import { play } from './audio.js?v=202612121832';
+import { friendPat, isRegular } from './friends.js?v=202612121832';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612121832';
+import { marketOpen, inSeason } from './market.js?v=202612121832';
+import { BAKER, openBakery } from './bakery.js?v=202612121832';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -81,8 +81,11 @@ export function os(s = G.state) {
   return o;
 }
 const lvl = (s, id) => os(s).up[id] || 0;
-export const ovensUnlocked = (s = G.state) => marketOpen(s);
-export const ovensOpen = (s = G.state) => !!(s.ovens && s.ovens.open);
+// The ovens and pastry cart have closed: cooking moved to your own restaurant kitchen in the Bookshop wing.
+// The recipes, prices and basket helpers here are still what the restaurant uses.
+export const ovensUnlocked = () => false;
+export const ovensOpen = () => false;
+const wasOpen = (s) => !!(s.ovens && s.ovens.open && !s.ovens.retired);
 export const ovenCount = (s = G.state) => 2 + lvl(s, 'ovens');
 export const buyRate = (s = G.state) => buyRateAt(lvl(s, 'cart'));
 export const bakeMs = (s, r) => r.mins * 60000 * (1 - 0.15 * lvl(s, 'rise'));
@@ -112,8 +115,33 @@ export function takeCrop(s, id, n) {
 }
 
 // Ovens finish, cows buy from the case, and new orders arrive, for the time since the last tick.
-export function tickOvens(now = Date.now()) {
-  const s = G.state; if (!ovensOpen(s)) return 0;
+// Closing the ovens, once, for a save that had them open. You get back everything they were worth:
+// the opening cost, every upgrade bought (but Sugar glaze, which the restaurant keeps using), the coins in the bread tin, and the pastries in the case and
+// in the ovens at their cart price. Waiting orders are dropped. Runs on load and from any old ovens call.
+export function retireOvens(s = G.state) {
+  if (!wasOpen(s)) return 0;
+  const o = os(s);
+  settleOvens(s);
+  // Sugar glaze is kept, not refunded: it still makes restaurant dishes sell for more.
+  const ups = OVEN_UPS.filter((u) => u.id !== 'glaze').reduce((a, u) => { let c = 0; for (let l = 0; l < (o.up[u.id] || 0); l++) c += ovenUpCost(u, l); return a + c; }, 0);
+  const inCase = Object.entries(o.case).reduce((a, [id, n]) => a + pastryPrice(s, id) * (n || 0), 0);
+  const inOvens = o.slots.reduce((a, b) => { const r = b && recipeOf(b.r); return a + (r ? pastryPrice(s, r.id) * r.makes : 0); }, 0);
+  const refund = Math.round(OVENS_OPEN_COST + ups + (o.tin || 0) + inCase + inOvens);
+  s.money += refund;
+  Object.assign(o, { open: false, retired: true, retiredAt: Date.now(), refund, told: false, tin: 0, case: {}, slots: [], orders: [], up: { glaze: o.up.glaze || 0 } });
+  save(); changed('money');
+  return refund;
+}
+// The one-time note after the ovens closed.
+export function ovensNote(s = G.state) {
+  const o = s.ovens;
+  if (!o || !o.retired || o.told) return '';
+  o.told = true; save();
+  return `🍽️ Butterbun's ovens have closed, now that you cook in your own restaurant kitchen. You got back ${money(o.refund || 0)} for the ovens, their upgrades and the pastries left on the cart.${o.up && o.up.glaze ? ' Your Sugar glaze now makes restaurant dishes sell for more.' : ''}`;
+}
+export function tickOvens() { retireOvens(G.state); return 0; }
+function settleOvens(s, now = Date.now()) {
+  if (!wasOpen(s)) return 0;
   const o = os(s);
   // Finished trays go straight into the pastry case.
   o.slots = Array.from({ length: ovenCount(s) }, (_, i) => o.slots[i] || null);
@@ -152,7 +180,7 @@ export const canBakeAny = (s = G.state) => RECIPES.some((r) => canBake(s, r));
 export const ovensWant = (s = G.state) => ovensOpen(s) && (ordersWaiting(s) > 0 || (idleOvens(s) > 0 && canBakeAny(s)));
 
 export function collectBreadTin() {
-  const s = G.state; tickOvens();
+  const s = G.state; settleOvens(s);
   const o = os(s); const n = o.tin || 0;
   if (n < 1) return 0;
   earn(n); o.tin = 0; o.earned = (o.earned || 0) + n;
@@ -291,7 +319,8 @@ function openingCard(s) {
 
 export function openOvens() {
   const s = G.state;
-  if (!ovensOpen(s)) { openingCard(s); return; }
+  retireOvens(s);
+  if (!ovensOpen(s)) { openBakery(); return; }
   tickOvens();
   const o = os(s); const d = dayOf(s); const now = Date.now();
   const n = ovenCount(s);
