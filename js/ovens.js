@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121832';
-import { COWS } from './data.js?v=202612121832';
-import { cowSVG } from './art.js?v=202612121832';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121832';
-import { play } from './audio.js?v=202612121832';
-import { friendPat, isRegular } from './friends.js?v=202612121832';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612121832';
-import { marketOpen, inSeason } from './market.js?v=202612121832';
-import { BAKER, openBakery } from './bakery.js?v=202612121832';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612122126';
+import { COWS } from './data.js?v=202612122126';
+import { cowSVG } from './art.js?v=202612122126';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612122126';
+import { play } from './audio.js?v=202612122126';
+import { friendPat, isRegular } from './friends.js?v=202612122126';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612122126';
+import { marketOpen, inSeason } from './market.js?v=202612122126';
+import { BAKER, openBakery } from './bakery.js?v=202612122126';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -38,6 +38,14 @@ export const RECIPES = [
   { id: 'cobbler', one: 'bowl of peach cobbler', name: 'Peach cobbler', many: 'bowls of peach cobbler', needs: { peach: 2 }, makes: 4, mins: 60, season: 'summer' },
   { id: 'crumble', one: 'pear crumble', name: 'Spiced pear crumble', many: 'pear crumbles', needs: { pear: 2 }, makes: 4, mins: 60, season: 'fall' },
   { id: 'scone', one: 'cranberry scone', name: 'Cranberry scones', many: 'cranberry scones', needs: { cranberry: 4 }, makes: 6, mins: 50, season: 'winter' },
+  // Fish dishes, from what you catch at the park pond. Each one is in the recipe book as soon as you
+  // have caught that fish once (fish.js).
+  { id: 'fishcakes', one: 'minnow fishcake', name: 'Minnow fishcakes', many: 'minnow fishcakes', needs: { minnow: 4 }, makes: 4, mins: 30, fish: true },
+  { id: 'perchpie', one: 'perch pot pie', name: 'Perch pot pie', many: 'perch pot pies', needs: { perch: 2 }, makes: 3, mins: 40, fish: true },
+  { id: 'troutbake', one: 'lemon trout bake', name: 'Lemon trout bake', many: 'lemon trout bakes', needs: { trout: 1 }, makes: 2, mins: 40, fish: true },
+  { id: 'chowder', one: 'bowl of catfish chowder', name: 'Catfish chowder', many: 'bowls of catfish chowder', needs: { catfish: 1 }, makes: 2, mins: 45, fish: true },
+  { id: 'carpbuns', one: 'golden carp bun', name: 'Golden carp buns', many: 'golden carp buns', needs: { carp: 1 }, makes: 3, mins: 50, fish: true },
+  { id: 'moonrolls', one: 'moonfish roll', name: 'Moonfish rolls', many: 'moonfish rolls', needs: { moonfish: 1 }, makes: 3, mins: 50, fish: true },
 ];
 export const recipeOf = (id) => RECIPES.find((r) => r.id === id);
 const mainCrop = (r) => cropOf(Object.keys(r.needs)[0]);
@@ -58,6 +66,12 @@ const ART = {
   cobbler: `<path d="M8 32 Q8 50 30 50 Q52 50 52 32Z" fill="#ffd6e5" ${st()}/><path d="M8 32 H52" ${st()}/><ellipse cx="30" cy="31" rx="21" ry="6" fill="#ffb48a" ${st(1.4)}/>${[[18, 28], [30, 25], [42, 28], [24, 32], [37, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#f2cf8b" ${st(1.2)}/>`).join('')}<path d="M16 40 q4 3 8 0 q4 3 8 0 q4 3 8 0 q4 3 8 0" stroke="#ff9fbf" stroke-width="1.8" fill="none"/>`,
   crumble: `<path d="M10 30 H50 L46 48 H14Z" fill="#fff" ${st()}/><path d="M12 38 H48" stroke="#a9c8f5" stroke-width="2.4"/><ellipse cx="30" cy="30" rx="20" ry="6" fill="#c9e26a" ${st(1.4)}/>${[[16, 27], [24, 25], [32, 26], [40, 27], [20, 30], [28, 30], [36, 30], [44, 29]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#e8b878" ${st(1)}/>`).join('')}<path d="M38 18 q2 -4 5 -4" stroke="${O}" stroke-width="1.6" fill="none"/><path d="M34 22 l6 -4 M36 24 l6 -4" stroke="#b4835a" stroke-width="2.4" stroke-linecap="round"/>`,
   scone: `${[[20, 36], [40, 38]].map(([x, y]) => `<path d="M${x - 12} ${y + 8} Q${x - 13} ${y - 10} ${x} ${y - 11} Q${x + 13} ${y - 10} ${x + 12} ${y + 8}Z" fill="#f2cf8b" ${st(1.8)}/><path d="M${x - 11} ${y} H${x + 11}" stroke="#e8b878" stroke-width="2"/>${[[-5, -5], [3, -6], [6, 3], [-4, 4]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.1" fill="#d8324f" stroke="${O}" stroke-width=".8"/>`).join('')}`).join('')}`,
+  fishcakes: `${[[20, 38], [40, 38], [30, 28]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="7" fill="#e8b25a" ${st()}/><ellipse cx="${x}" cy="${y - 2}" rx="8" ry="3.5" fill="#f2cf8b"/>`).join('')}<path d="M40 18 q4 -4 8 0 q-4 4 -8 0Z" fill="#fff36b" ${st(1.2)}/><path d="M16 22 q2 -3 4 0" stroke="#6cbf5c" stroke-width="2" fill="none"/>`,
+  perchpie: `<path d="M8 34 Q8 50 30 50 Q52 50 52 34Z" fill="#e8b878" ${st()}/><ellipse cx="30" cy="33" rx="22" ry="9" fill="#f2cf8b" ${st()}/><path d="M18 31 q6 -5 12 0 q-6 5 -12 0Z M34 33 l5 -3 v6Z" fill="#ffd86b" ${st(1.2)}/><circle cx="21" cy="31" r=".9" fill="${O}"/><path d="M14 40 q4 3 8 0 q4 3 8 0 q4 3 8 0 q4 3 8 0" stroke="#c98a4a" stroke-width="1.8" fill="none"/>`,
+  troutbake: `<rect x="6" y="28" width="48" height="18" rx="6" fill="#fff" ${st()}/><path d="M12 34 Q22 26 36 30 Q44 32 44 36 Q44 40 36 42 Q22 46 12 38Z" fill="#c8e3c0" ${st(1.6)}/><path d="M44 36 l6 -5 v10Z" fill="#9cc98f" ${st(1.2)}/><path d="M14 36 Q26 33 40 36" stroke="#ff8fb1" stroke-width="2.4" fill="none"/><circle cx="17" cy="34" r="1.2" fill="${O}"/><circle cx="24" cy="22" r="5" fill="#fff36b" ${st(1.2)}/><path d="M24 17 V27 M19 22 H29" stroke="#e8d23a" stroke-width="1"/>`,
+  chowder: `<path d="M8 30 Q8 50 30 50 Q52 50 52 30Z" fill="#a9c8f5" ${st()}/><ellipse cx="30" cy="30" rx="22" ry="7" fill="#fff6e0" ${st(1.6)}/>${[[20, 29], [30, 31], [40, 28], [26, 27]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${i % 2 ? '#ffd84a' : '#ffb48a'}" ${st(1)}/>`).join('')}<path d="M24 20 q-2 -5 1 -9 M32 20 q-2 -5 1 -9" stroke="#d9d0c4" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  carpbuns: `${[[20, 38], [40, 38], [30, 26]].map(([x, y]) => `<path d="M${x - 11} ${y + 6} Q${x - 12} ${y - 9} ${x} ${y - 9} Q${x + 12} ${y - 9} ${x + 11} ${y + 6}Z" fill="#fff6e8" ${st(1.8)}/><path d="M${x - 5} ${y - 1} q4 -4 8 0 q-4 4 -8 0Z M${x + 3} ${y - 1} l3 -2 v4Z" fill="#ffc43d" stroke="${O}" stroke-width="1"/>`).join('')}`,
+  moonrolls: `${[[18, 36], [30, 36], [42, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#2f3a6b" ${st(1.6)}/><circle cx="${x}" cy="${y}" r="4.6" fill="#fff"/><circle cx="${x}" cy="${y}" r="2.4" fill="#c9c6f5"/>`).join('')}<path d="M34 16 a6 6 0 1 0 5 9 a4.5 4.5 0 1 1 -5 -9Z" fill="#fff6b8" ${st(1.2)}/>`,
   applepie: `<path d="M8 36 Q8 48 30 48 Q52 48 52 36Z" fill="#e8b878" ${st()}/><ellipse cx="30" cy="34" rx="22" ry="9" fill="#f2cf8b" ${st()}/><path d="M14 34 H46 M30 26 V42 M19 28 L41 40 M41 28 L19 40" stroke="#c98a4a" stroke-width="2.4"/><path d="M28 22 q2 -6 6 -6" stroke="${O}" stroke-width="1.8" fill="none"/><circle cx="26" cy="22" r="4" fill="#ff5c6c" ${st(1.2)}/>`,
 };
 export const pieSVG = (id) => `<svg viewBox="0 0 60 60" class="pastry"><ellipse cx="30" cy="53" rx="19" ry="3.5" fill="rgba(107,74,63,.14)"/>${ART[id] || ART.rolls}</svg>`;
@@ -100,11 +114,15 @@ export const caseCount = (s = G.state) => Object.values(os(s).case).reduce((a, b
 const basket = (s) => (s.market && s.market.inv) || {};
 const crates = (s) => (s.market && s.market.crates) || [];
 // Produce you can bake with: the market basket, then anything still in the stall's crates.
-export const haveCrop = (s, id) => (basket(s)[id] || 0) + crates(s).reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
+// Fish from the park pond wait in their own cool box (s.fish.inv).
+const coolbox = (s) => (s.fish && s.fish.inv) || {};
+export const haveCrop = (s, id) => (basket(s)[id] || 0) + (coolbox(s)[id] || 0) + crates(s).reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
 export const canBake = (s, r) => recipeOpen(s, r) && Object.entries(r.needs).every(([id, n]) => haveCrop(s, id) >= n);
 export function takeCrop(s, id, n) {
-  const m = s.market; m.inv = m.inv || {};
+  const m = s.market || (s.market = {}); m.inv = m.inv || {};
+  const box = coolbox(s);
   for (let k = 0; k < n; k++) {
+    if (box[id] > 0) { box[id] -= 1; continue; }
     if (m.inv[id] > 0) { m.inv[id] -= 1; continue; }
     const c = (m.crates || []).find((x) => x && x.id === id && x.n > 0);
     if (!c) return false;

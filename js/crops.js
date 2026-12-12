@@ -4,6 +4,7 @@
 // before market upgrades, and a whole harvest always sells for at least 2.5x the seed price
 // (about 3x to 3.8x), with profit per hour of growing a little ahead of flowers, since the market comes later.
 // unlock.sold: pieces of produce sold at the market before the seed opens up.
+import { fishOf, FISH_ART } from './fishdata.js?v=202612122126';
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -25,7 +26,8 @@ export const CROPS = [
   { id: 'cranberry', name: 'Cranberries', one: 'scoop of cranberries', many: 'scoops of cranberries', kind: 'fruit', price: 80, hours: 4, yield: 6, value: 46, peak: 'winter', season: 'winter' },
 ];
 for (const c of CROPS) c.crop = true;
-export const cropOf = (id) => CROPS.find((c) => c.id === id);
+// Fish from the park pond count as ingredients too, so restaurant recipes can use them.
+export const cropOf = (id) => CROPS.find((c) => c.id === id) || fishOf(id);
 export const cropWord = (c, n) => `${n} ${n === 1 ? c.one : c.many}`;
 const SEASON_NOW = (t = Date.now()) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][new Date(t).getMonth()];
 const SEASON_NAMES = { spring: ['spring', 'March'], summer: ['summer', 'June'], fall: ['fall', 'September'], winter: ['winter', 'December'] };
@@ -34,7 +36,7 @@ export const cropSeasonOK = (s, c) => !c.season || c.season === SEASON_NOW() || 
 export const cropSeasonText = (c) => (c.season ? `Grows in ${SEASON_NAMES[c.season][0]} (from ${SEASON_NAMES[c.season][1]})` : '');
 
 // Market open, and enough produce sold for the bigger crops.
-export const cropUnlocked = (s, c) => !!(s.market && s.market.open) && (!c.unlock || ((s.market.sold || 0) >= c.unlock.sold));
+export const cropUnlocked = (s, c) => (c.kind === 'fish' ? !!(s.fish && s.fish.seen && s.fish.seen[c.id]) : !!(s.market && s.market.open) && (!c.unlock || ((s.market.sold || 0) >= c.unlock.sold)));
 export function cropLockText(s, c) {
   if (!(s.market && s.market.open)) return 'Opens with the Farmers Market';
   if (c.unlock) return `Sell ${c.unlock.sold} produce (${Math.min(s.market.sold || 0, c.unlock.sold)}/${c.unlock.sold})`;
@@ -57,7 +59,7 @@ const PIECE = {
   cranberry: `<path d="M6 30 h28 l-3 7 h-22Z" fill="#fff4dc" ${st(1.3)}/>${[[12, 25], [20, 23], [28, 26], [16, 18], [24, 17], [20, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#d8324f" ${st(1.1)}/><circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.1" fill="#fff" opacity=".55"/>`).join('')}`,
   apple: `<path d="M20 12 Q12 6 7 14 Q2 24 10 33 Q15 38 20 35 Q25 38 30 33 Q38 24 33 14 Q28 6 20 12Z" fill="#ff5c6c" ${st()}/><path d="M20 12 q0 -5 3 -8" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 8 q6 -4 10 0 q-5 4 -10 0Z" fill="#8fd16f" ${st(1)}/><ellipse cx="13" cy="20" rx="2.4" ry="4" fill="#fff" opacity=".45"/>`,
 };
-export const produceSVG = (id) => `<svg viewBox="0 0 40 40" class="produce">${PIECE[id] || ''}</svg>`;
+export const produceSVG = (id) => `<svg viewBox="0 0 40 40" class="produce">${PIECE[id] || FISH_ART[id] || ''}</svg>`;
 
 // ---------- art: the ripe plant in a pot (the patio's 60 x 100 space, plant above y = 66) ----------
 const leaf = (x, y, r = 0, s = 1) => `<path d="M0 0 C-6 -4 -10 -1 -12 -6 C-6 -9 -2 -6 0 0Z" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="#8fd16f" ${st(1.3)}/>`;

@@ -1,21 +1,21 @@
-import { F2 } from './furniture2.js?v=202612121832';
-import { F3 } from './furniture3.js?v=202612121832';
-import { SG } from './stargaze.js?v=202612121832';
-import { HEART_SET_ART } from './heartsets.js?v=202612121832';
-import { BED_ART } from './beds.js?v=202612121832';
-import { PET_BED_ART } from './pets.js?v=202612121832';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612121832';
-import { WIN3_ART } from './windows3.js?v=202612121832';
-import { RB_ART } from './rainbow.js?v=202612121832';
-import { GD_ART } from './golden.js?v=202612121832';
-import { TV_ART } from './axolotl.js?v=202612121832';
-import { CAFE_ART } from './cafeprizes.js?v=202612121832';
-import { KP_ART } from './rarecows.js?v=202612121832';
-import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612121832';
-import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612121832';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612121832';
-import { FL_ART } from './floral.js?v=202612121832';
-import { DZ_ART, giftArt } from './dzitems.js?v=202612121832';
+import { F2 } from './furniture2.js?v=202612122126';
+import { F3 } from './furniture3.js?v=202612122126';
+import { SG } from './stargaze.js?v=202612122126';
+import { HEART_SET_ART } from './heartsets.js?v=202612122126';
+import { BED_ART } from './beds.js?v=202612122126';
+import { PET_BED_ART } from './pets.js?v=202612122126';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612122126';
+import { WIN3_ART } from './windows3.js?v=202612122126';
+import { RB_ART } from './rainbow.js?v=202612122126';
+import { GD_ART } from './golden.js?v=202612122126';
+import { TV_ART } from './axolotl.js?v=202612122126';
+import { CAFE_ART } from './cafeprizes.js?v=202612122126';
+import { KP_ART } from './rarecows.js?v=202612122126';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612122126';
+import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612122126';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612122126';
+import { FL_ART } from './floral.js?v=202612122126';
+import { DZ_ART, giftArt } from './dzitems.js?v=202612122126';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -73,6 +73,11 @@ function accessory(kind) {
         ${[-1, 1].map((s) => [0, 1, 2, 3].map((k) => `<path d="M${s * 5} ${-2 + k * 2.6} q${s * 5} ${-4 + k * 1.5} ${s * 8} ${1 + k * 2.2}" stroke="${OUT}" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')).join('')}
         <circle r="7" fill="#1d2540" stroke="${OUT}" stroke-width="2"/><circle cx="-2.4" cy="-1" r="2" fill="#fff"/><circle cx="2.4" cy="-1" r="2" fill="#fff"/>
         <circle cx="-2.2" cy="-.6" r="1" fill="#1d2540"/><circle cx="2.6" cy="-.6" r="1" fill="#1d2540"/></g></g>`;
+    // Night visitors: a floppy nightcap with a pom-pom, and a little glowing lantern held at the side.
+    case 'nightcap':
+      return `<g><path d="M27 30 Q34 8 60 9 Q80 11 88 32 L83 35 Q76 21 63 20 Q44 19 35 33Z" fill="#a9a1ec" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 30 Q50 18 73 22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M27 30 Q50 18 73 22" stroke="${OUT}" stroke-width="1.2" fill="none" opacity=".35"/><circle cx="48" cy="13" r="1.6" fill="#fff6b8"/><circle cx="66" cy="15" r="1.4" fill="#fff6b8"/><circle cx="86" cy="37" r="5.5" fill="#fff" stroke="${OUT}" stroke-width="2"/></g>`;
+    case 'lantern':
+      return `<g transform="translate(84 74)"><circle cx="0" cy="10" r="14" fill="#ffe9a8" opacity=".45"/><path d="M-4 -6 Q0 -12 4 -6" stroke="${OUT}" stroke-width="1.8" fill="none"/><rect x="-6" y="-6" width="12" height="4" rx="1.5" fill="#c98a4a" stroke="${OUT}" stroke-width="1.6"/><path d="M-7 -2 H7 L6 18 H-6Z" fill="#fff3b0" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 4 q-3 4 0 8 q3 -4 0 -8Z" fill="#ffb84a"/><rect x="-7" y="17" width="14" height="4" rx="1.5" fill="#c98a4a" stroke="${OUT}" stroke-width="1.6"/></g>`;
     case 'starclip':
       return `<g transform="translate(76 16) rotate(12)"><path d="M0 -9 L2.6 -3 L9 -2.6 L4 1.6 L5.6 8 L0 4.6 L-5.6 8 L-4 1.6 L-9 -2.6 L-2.6 -3Z" fill="#ffd86b" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="-2" cy="0" r=".9" fill="${OUT}"/><circle cx="2" cy="0" r=".9" fill="${OUT}"/><path d="M-1.4 2.4 Q0 3.6 1.4 2.4" stroke="${OUT}" stroke-width=".9" fill="none"/></g>`;
     case 'bigbow':

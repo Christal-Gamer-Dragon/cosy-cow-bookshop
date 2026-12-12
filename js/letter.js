@@ -1,22 +1,22 @@
 // "While you were away": one cosy letter from the shop cows that covers every corner of town,
 // with a single Collect all button, instead of a pop-up and a toast for each place.
-import { G, save, changed, collectChurn, E } from './game.js?v=202612121832';
-import { COWS, FURNITURE } from './data.js?v=202612121832';
-import { cowSVG } from './art.js?v=202612121832';
-import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612121832';
-import { play } from './audio.js?v=202612121832';
-import { collectTill } from './flowershop.js?v=202612121832';
-import { readyBlooms } from './patio.js?v=202612121832';
-import { basketHearts, takeBasket } from './park.js?v=202612121832';
-import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612121832';
-import { knitOpen, tickKnit, collectBasket, ordersWaiting } from './knitshop.js?v=202612121832';
-import { marketOpen, tickMarket, collectTin, listsWaiting } from './market.js?v=202612121832';
-import { toyStoreOpen, tickToys, collectJar, wishesWaiting } from './toystore.js?v=202612121832';
-import { newSeason } from './seasons.js?v=202612121832';
-import { SEASON_INFO, seasonOf } from './seasonal.js?v=202612121832';
-import { meetingOn as clubNight, clubBook } from './bookclub.js?v=202612121832';
-import { vanBack, routeOf as vanRoute } from './van.js?v=202612121832';
-import { ovensOpen, tickOvens, collectBreadTin, ordersWaiting as cartOrders, idleOvens, canBakeAny } from './ovens.js?v=202612121832';
+import { G, save, changed, collectChurn, E } from './game.js?v=202612122126';
+import { COWS, FURNITURE } from './data.js?v=202612122126';
+import { cowSVG } from './art.js?v=202612122126';
+import { $, esc, money, ico, openModal, closeModal, duration, confetti, toast } from './ui.js?v=202612122126';
+import { play } from './audio.js?v=202612122126';
+import { collectTill } from './flowershop.js?v=202612122126';
+import { readyBlooms } from './patio.js?v=202612122126';
+import { basketHearts, takeBasket } from './park.js?v=202612122126';
+import { teaOpen, tickTea, collectPot } from './teahouse.js?v=202612122126';
+import { knitOpen, tickKnit, collectBasket, ordersWaiting } from './knitshop.js?v=202612122126';
+import { marketOpen, tickMarket, collectTin, listsWaiting } from './market.js?v=202612122126';
+import { toyStoreOpen, tickToys, collectJar, wishesWaiting } from './toystore.js?v=202612122126';
+import { newSeason } from './seasons.js?v=202612122126';
+import { SEASON_INFO, seasonOf } from './seasonal.js?v=202612122126';
+import { meetingOn as clubNight, clubBook } from './bookclub.js?v=202612122126';
+import { vanBack, routeOf as vanRoute } from './van.js?v=202612122126';
+import { ovensOpen, tickOvens, collectBreadTin, ordersWaiting as cartOrders, idleOvens, canBakeAny } from './ovens.js?v=202612122126';
 
 const names = (list) => (list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(' and '));
 
