@@ -184,7 +184,7 @@ export function migrate(s) {
   fillDefaults(s, newState(s.createdAt || Date.now()));
   if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
   // The bigger garden: room for 16 patio spots and 4 greenhouse pots. Empty spots are null.
-  if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 20; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
+  if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 26; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
   return s;
 }
 

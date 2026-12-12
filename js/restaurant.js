@@ -5,13 +5,14 @@
 // Extras: a recipe book (a new dish unlocks every few dishes you cook), a daily special that earns double tips,
 // decor (tablecloths, lamps and your own name sign) and now and then a food critic who hands out gold stars.
 // Butterbun's ovens and the pastry cart are separate and work as before.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121642';
-import { COWS } from './data.js?v=202612121642';
-import { cowSVG } from './art.js?v=202612121642';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121642';
-import { play } from './audio.js?v=202612121642';
-import { cropOf, produceSVG } from './crops.js?v=202612121642';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612121642';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121649';
+import { COWS } from './data.js?v=202612121649';
+import { cowSVG } from './art.js?v=202612121649';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121649';
+import { play } from './audio.js?v=202612121649';
+import { cropOf, produceSVG } from './crops.js?v=202612121649';
+import { marketOpen } from './market.js?v=202612121649';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612121649';
 
 const O = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -57,7 +58,9 @@ export function rs(s = G.state) {
   if (!r.hearts || r.hearts.day !== dayKey()) r.hearts = { day: dayKey(), n: 0 };
   return r;
 }
-export const restoOpen = (s = G.state) => E.built(s, 'bookwing');
+// The restaurant opens once the Bookshop wing is built and the Farmers Market is open, since the market
+// is where fruit and veggies come from.
+export const restoOpen = (s = G.state) => E.built(s, 'bookwing') && marketOpen(s);
 export const tipCoins = (s = G.state) => (restoOpen(s) ? rs(s).tips || 0 : 0);
 
 // The recipe book: the first few dishes, then one more every few dishes you cook (in the book's order).
@@ -420,7 +423,13 @@ function onClick(e) {
 }
 
 export function openRestaurant(goBack, start = 'room') {
-  const s = G.state; if (!restoOpen(s)) { toast('Build the Bookshop wing in town to open your restaurant.'); return; }
+  const s = G.state;
+  if (!restoOpen(s)) {
+    const wing = E.built(s, 'bookwing');
+    openModal(`<h2>The Book Nook Bistro</h2><div class="hero">${cowSVG(COWS[0])}</div><p style="text-align:center">${wing ? 'Your restaurant opens once the <b>Farmers Market</b> is open, because that is where your fruit and veggies come from.' : 'Build the <b>Bookshop wing</b> in town, and open the <b>Farmers Market</b>, to start your own restaurant.'}</p><div class="btns"><button class="pill" id="rsLater">Okay</button></div>`);
+    const b = document.getElementById('rsLater'); if (b) b.onclick = closeModal;
+    return;
+  }
   rs(s); back = goBack || null;
   view = rs(s).cooking ? 'kitchen' : start; selPlate = null;
   arrive();

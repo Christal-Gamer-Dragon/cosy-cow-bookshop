@@ -478,7 +478,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .season-line.sea-winter { background: #eef5ff; } .season-line.sea-spring { background: #ffeef4; } .season-line.sea-summer { background: #fff8d9; }
 .season-ico { font-size: 26px; }
 .garden-btns { flex-wrap: wrap; }
-.gh-toggle { position: absolute; right: 8px; top: 8px; z-index: 20; min-height: 36px; padding: 4px 10px; border: 2.5px solid var(--line); border-radius: 14px; background: rgba(232,250,255,.95); font: 600 13px var(--body); color: var(--ink); }
+.gh-toggles { position: absolute; right: 8px; top: 8px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.gh-toggle { min-height: 36px; padding: 4px 10px; border: 2.5px solid var(--line); border-radius: 14px; background: rgba(232,250,255,.95); font: 600 13px var(--body); color: var(--ink); }
 .gh-ready { font: 800 13px var(--head); color: #ff5c8a; font-style: normal; }
 .patio.gh-view .patio-fence, .patio.gh-view .patio-fx, .patio.gh-view .patio-sky::after { display: none; }
 .patio.gh-view .patio-sky { inset: 0 0 30% 0; background: linear-gradient(#cdeefe, #effaff); }
