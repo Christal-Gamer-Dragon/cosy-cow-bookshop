@@ -1,13 +1,13 @@
 // Little links between the places in town:
 // - one of your pets comes down to keep you company in the bookshop (a different one each day),
 // - flowers from the patio or a bouquet from the Flower Shop go in the vase on the bookshop counter.
-import { G, save, changed, dayKey, E } from './game.js?v=202612112355';
-import { $, esc, money, ico, openModal, closeModal, toast } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
-import { petSVG } from './pets.js?v=202612112355';
-import { myPets } from './petlife.js?v=202612112355';
-import { SEEDS, flowerSVG } from './garden.js?v=202612112355';
-import { bouquetSVG } from './flowershop.js?v=202612112355';
+import { G, save, changed, dayKey, E } from './game.js?v=202612121642';
+import { $, esc, money, ico, openModal, closeModal, toast } from './ui.js?v=202612121642';
+import { play } from './audio.js?v=202612121642';
+import { petSVG } from './pets.js?v=202612121642';
+import { myPets } from './petlife.js?v=202612121642';
+import { SEEDS, flowerSVG } from './garden.js?v=202612121642';
+import { bouquetSVG } from './flowershop.js?v=202612121642';
 
 const OUT = '#6b4a3f';
 export const PET_PATS = 10;      // shop-pet pats a day that give hearts

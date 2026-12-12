@@ -1,11 +1,11 @@
 // Town projects: big coin goals that fix up the street, one at a time. Each one appears on the
 // town map for good and brings a perk. They unlock once 5 bookshop shelves are open and a flower
 // has been sold, and they are kept through Book Fairs.
-import { G, save, changed, E } from './game.js?v=202612112355';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
-import { openTea } from './teahouse.js?v=202612112355';
-import { openLookPicker } from './townmap.js?v=202612112355';
+import { G, save, changed, E } from './game.js?v=202612121642';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121642';
+import { play } from './audio.js?v=202612121642';
+import { openTea } from './teahouse.js?v=202612121642';
+import { openLookPicker } from './townmap.js?v=202612121642';
 
 export const PROJECTS = [
   { id: 'fountain', name: 'Fountain square', icon: '⛲', bg: '#d6ecff', cost: 50000, stages: ['Scaffolding', 'Stonework', 'Water on'],
@@ -22,7 +22,7 @@ export const PROJECTS = [
   { id: 'theatre', name: 'Grand theatre', icon: '🎭', bg: '#ffe0e6', cost: 1000000, grand: true, stages: ['Foundations', 'Velvet seats', 'Opening night'],
     perk: 'Every shop sells for 5% more.' },
   { id: 'bookwing', name: 'Bookshop wing', icon: '📖', bg: '#ffe3ec', cost: 2500000, grand: true, stages: ['Knock through', 'New shelves', 'Ribbon cutting'],
-    perk: 'Your bookshop grows a new wing: books sell for 10% more, and 2 more cows can shop at once.' },
+    perk: 'Your bookshop grows a new wing: books sell for 10% more, 2 more cows can shop at once, and you get your own restaurant to cook and serve in.' },
   { id: 'glasshouse', name: 'Botanical glasshouse', icon: '🌿', bg: '#dff3e4', cost: 5000000, grand: true, stages: ['Iron frame', 'Glass panes', 'First blooms'],
     perk: 'Flowers and produce sell for 15% more, and new plantings grow 10% faster.' },
   { id: 'wheel', name: 'Big wheel', icon: '🎡', bg: '#fff3d6', cost: 7500000, grand: true, stages: ['Footings', 'The great wheel', 'First ride'],

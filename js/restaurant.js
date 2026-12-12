@@ -1,0 +1,436 @@
+// Your own restaurant, in the Bookshop wing. Walk into the kitchen, pick a recipe and cook it yourself in four
+// quick steps (add, stir, bake, decorate) with fruit and veggies from your market basket. A better bake earns more
+// stars, and each dish goes onto the pass. Out front, cows sit down and order: tap a dish, then the cow who ordered
+// it, for coins, a tip and a heart.
+// Extras: a recipe book (a new dish unlocks every few dishes you cook), a daily special that earns double tips,
+// decor (tablecloths, lamps and your own name sign) and now and then a food critic who hands out gold stars.
+// Butterbun's ovens and the pastry cart are separate and work as before.
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121642';
+import { COWS } from './data.js?v=202612121642';
+import { cowSVG } from './art.js?v=202612121642';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121642';
+import { play } from './audio.js?v=202612121642';
+import { cropOf, produceSVG } from './crops.js?v=202612121642';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612121642';
+
+const O = '#6b4a3f';
+const st = (w = 2.5) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+export const PASS_CAP = 12;          // plates waiting on the pass
+export const TABLES = 4;
+export const START_DISHES = 3;       // dishes in the recipe book from the start
+export const COOKS_PER_DISH = 3;     // one more dish unlocks every 3 dishes you cook
+export const STAR_MULT = [0, 1, 1.15, 1.3];
+export const DINE_IN = 1.5;          // a plate served at a table, before stars and tips
+export const HEART_CAP = 15;         // hearts a day from serving (the critic's gold star is extra)
+const PATIENCE = 150000;             // how long a cow waits for food, in ms
+const CRITIC_PATIENCE = 200000;
+const ARRIVE = [18000, 32000];       // a new cow sits down this often while a table is free
+
+export const CLOTHS = [
+  { id: 'pink', name: 'Rose pink', top: '#fff', skirt: '#ffd6e5', price: 0 },
+  { id: 'gingham', name: 'Blue gingham', top: '#eaf3ff', skirt: '#b9d4f5', check: '#8fb6e8', price: 20 },
+  { id: 'mint', name: 'Mint', top: '#f2fff6', skirt: '#c9eccf', price: 20 },
+  { id: 'lavender', name: 'Lavender', top: '#faf6ff', skirt: '#ddd0f7', price: 20 },
+  { id: 'gold', name: 'Golden damask', top: '#fffbe8', skirt: '#ffe08a', price: 40 },
+];
+export const LAMPS = [
+  { id: 'none', name: 'No lamps', price: 0 },
+  { id: 'candles', name: 'Table candles', price: 30 },
+  { id: 'fairy', name: 'Fairy lights', price: 30 },
+  { id: 'lanterns', name: 'Paper lanterns', price: 40 },
+];
+export const DEFAULT_NAME = 'The Book Nook Bistro';
+const CRITIC = { id: 'critic', name: 'the food critic', base: '#ffffff', spot: '#5d5a6e', snout: '#ffd0c0', acc: '' };
+
+// ---------- state ----------
+export function rs(s = G.state) {
+  const r = s.resto || (s.resto = {});
+  if (!r.book) r.book = {};
+  if (!Array.isArray(r.pass)) r.pass = [];
+  if (!Array.isArray(r.guests)) r.guests = [];
+  if (!r.decor) r.decor = {};
+  const d = r.decor;
+  d.cloth = d.cloth || 'pink'; d.lamp = d.lamp || 'none'; d.owned = d.owned || {};
+  d.owned.cloth = d.owned.cloth || ['pink']; d.owned.lamp = d.owned.lamp || ['none'];
+  if (typeof d.name !== 'string' || !d.name) d.name = DEFAULT_NAME;
+  for (const k of ['cooks', 'tips', 'served', 'earned', 'gold', 'seen', 'nextAt']) r[k] = r[k] || 0;
+  if (!r.hearts || r.hearts.day !== dayKey()) r.hearts = { day: dayKey(), n: 0 };
+  return r;
+}
+export const restoOpen = (s = G.state) => E.built(s, 'bookwing');
+export const tipCoins = (s = G.state) => (restoOpen(s) ? rs(s).tips || 0 : 0);
+
+// The recipe book: the first few dishes, then one more every few dishes you cook (in the book's order).
+export const dishesKnown = (s = G.state) => Math.min(RECIPES.length, START_DISHES + Math.floor(rs(s).cooks / COOKS_PER_DISH));
+export const dishKnown = (s, id) => RECIPES.findIndex((r) => r.id === id) < dishesKnown(s);
+export const cooksToNext = (s = G.state) => (dishesKnown(s) >= RECIPES.length ? 0 : COOKS_PER_DISH - (rs(s).cooks % COOKS_PER_DISH));
+const cookable = (s, r) => dishKnown(s, r.id) && recipeOpen(s, r);
+const haveAll = (s, r) => Object.entries(r.needs).every(([id, n]) => haveCrop(s, id) >= n);
+
+// Today's special: one dish you know, the same all day. Serving it earns double tips.
+export function specialToday(s = G.state) {
+  const list = RECIPES.filter((r) => cookable(s, r));
+  if (!list.length) return null;
+  const k = dayKey(); let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  return list[h % list.length].id;
+}
+
+export const plateValue = (s, id, stars) => pastryPrice(s, id) * STAR_MULT[stars] * DINE_IN;
+
+// ---------- guests ----------
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function seatGuest(s, now, critic = false) {
+  const r = rs(s);
+  const free = Array.from({ length: TABLES }, (_, i) => i).filter((i) => !r.guests.some((g) => g.t === i));
+  if (!free.length) return false;
+  const menu = RECIPES.filter((x) => cookable(s, x));
+  if (!menu.length) return false;
+  // Cows like what is on the pass and today's special.
+  const sp = specialToday(s); const onPass = new Set(r.pass.map((p) => p.id));
+  const bag = []; for (const x of menu) { const w = 1 + (onPass.has(x.id) ? 3 : 0) + (x.id === sp ? 2 : 0); for (let k = 0; k < w; k++) bag.push(x.id); }
+  const seated = new Set(r.guests.map((g) => g.cow));
+  const cows = COWS.filter((c) => !c.draw && !seated.has(c.id)).slice(0, 14);
+  r.guests.push({ t: pick(free), cow: critic ? 'critic' : pick(cows.length ? cows : COWS).id, dish: pick(bag), at: now, wait: critic ? CRITIC_PATIENCE : PATIENCE, critic });
+  return true;
+}
+// Runs every second while the restaurant is open on screen. Cows only come while you are there,
+// so nobody waits for food while you are away.
+export function tickResto(now = Date.now()) {
+  const s = G.state; if (!restoOpen(s)) return false;
+  const r = rs(s); let ch = false;
+  const before = r.guests.length;
+  r.guests = r.guests.filter((g) => now - g.at < g.wait);
+  if (r.guests.length !== before) ch = true;
+  if (r.guests.length < TABLES && now >= r.nextAt) {
+    const critic = r.cooks >= 3 && r.criticDay !== dayKey() && !r.guests.some((g) => g.critic) && Math.random() < 0.15;
+    if (seatGuest(s, now, critic)) { ch = true; if (critic) r.criticDay = dayKey(); }
+    r.nextAt = now + ARRIVE[0] + Math.random() * (ARRIVE[1] - ARRIVE[0]);
+  }
+  r.seen = now;
+  return ch;
+}
+// Coming back after a while: the old tables are cleared and two cows sit straight down.
+function arrive(now = Date.now()) {
+  const s = G.state; const r = rs(s);
+  if (now - r.seen > 120000) { r.guests = []; seatGuest(s, now); seatGuest(s, now); r.nextAt = now + ARRIVE[0]; }
+  r.seen = now;
+}
+export const patienceOf = (g, now = Date.now()) => Math.max(0, Math.ceil(3 * (1 - (now - g.at) / g.wait)));
+
+// Serve the plate at index pi to the guest at table t. Returns a result for the message, or a reason.
+export function serve(pi, t, now = Date.now()) {
+  const s = G.state; const r = rs(s);
+  const p = r.pass[pi]; const g = r.guests.find((x) => x.t === t);
+  if (!p || !g) return { err: 'none' };
+  if (p.id !== g.dish) return { err: 'wrong', want: g.dish, critic: g.critic };
+  const pat = patienceOf(g, now);
+  const special = p.id === specialToday(s);
+  const pay = plateValue(s, p.id, p.stars) * (g.critic && p.stars === 3 ? 2 : 1);
+  const tip = Math.round(plateValue(s, p.id, p.stars) * (0.1 + 0.1 * pat) * (special ? 2 : 1));
+  r.pass.splice(pi, 1);
+  r.guests = r.guests.filter((x) => x !== g);
+  earn(pay); r.tips += tip; r.served += 1; r.earned += pay;
+  let hearts = 0;
+  if (r.hearts.n < HEART_CAP) { hearts = 1; r.hearts.n += 1; }
+  let gold = false;
+  if (g.critic) { if (p.stars === 3) { gold = true; r.gold += 1; hearts += 25; } else if (p.stars === 2) hearts += 5; }
+  s.hearts += hearts;
+  r.nextAt = Math.min(r.nextAt, now + 6000);
+  save(); changed('money'); if (hearts) changed('hearts');
+  return { pay, tip, hearts, special, critic: g.critic, gold, stars: p.stars, cow: g.cow, id: p.id };
+}
+export function collectTips() {
+  const r = rs(); const n = Math.round(r.tips);
+  if (!n) return 0;
+  r.tips = 0; earn(n); r.earned += n; save(); changed('money');
+  return n;
+}
+
+// ---------- cooking ----------
+// Starting a dish takes its produce from the basket (or the market crates). The dish is kept
+// mid-cook in r.cooking, so closing the game partway does not lose it.
+export function startCook(id) {
+  const s = G.state; const r = rs(s); const rec = recipeOf(id);
+  if (!rec || r.cooking || !cookable(s, rec) || !haveAll(s, rec) || r.pass.length + rec.makes > PASS_CAP) return false;
+  for (const [cid, n] of Object.entries(rec.needs)) if (!takeCrop(s, cid, n)) return false;
+  r.cooking = { id, step: 'add', added: 0, stir: 0, stars: 0, topping: '' };
+  save(); changed('market');
+  return true;
+}
+export function finishCook(topping) {
+  const s = G.state; const r = rs(s); const c = r.cooking; if (!c || !c.stars) return null;
+  const rec = recipeOf(c.id);
+  const knewBefore = dishesKnown(s);
+  for (let k = 0; k < rec.makes && r.pass.length < PASS_CAP; k++) r.pass.push({ id: c.id, stars: c.stars, top: topping || '' });
+  const b = r.book[c.id] || (r.book[c.id] = { n: 0, best: 0 });
+  b.n += 1; b.best = Math.max(b.best, c.stars);
+  r.cooks += 1;
+  r.cooking = null;
+  save(); changed('resto');
+  const learned = dishesKnown(s) > knewBefore ? RECIPES[dishesKnown(s) - 1] : null;
+  return { id: rec.id, stars: c.stars, n: rec.makes, learned };
+}
+// Where the oven marker stops: the middle is perfect.
+export const bakeStars = (pos) => (Math.abs(pos - 0.5) < 0.09 ? 3 : Math.abs(pos - 0.5) < 0.22 ? 2 : 1);
+
+// ---------- decor ----------
+export function buyDecor(kind, id) {
+  const s = G.state; const d = rs(s).decor;
+  const list = kind === 'cloth' ? CLOTHS : LAMPS; const it = list.find((x) => x.id === id);
+  if (!it) return false;
+  if (!d.owned[kind].includes(id)) {
+    if (s.hearts < it.price) return false;
+    s.hearts -= it.price; d.owned[kind].push(id); changed('hearts');
+  }
+  d[kind] = id; save(); changed('resto');
+  return true;
+}
+export function setSign(name) {
+  const clean = String(name || '').replace(/<[^>]*>/g, '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  rs().decor.name = clean || DEFAULT_NAME; save(); changed('resto');
+  return rs().decor.name;
+}
+
+// ---------- art ----------
+const put = (svg, cls = '') => svg.replace('<svg ', `<svg class="${cls}" `);
+const cowArt = (id) => cowSVG(id === 'critic' ? CRITIC : COWS.find((c) => c.id === id) || COWS[0]);
+const cowName = (id) => (id === 'critic' ? 'The food critic' : (COWS.find((c) => c.id === id) || {}).name || 'A cow');
+const dishName = (id) => (recipeOf(id) || {}).name || '';
+const starRow = (n, max = 3) => `<span class="rs-stars">${'★'.repeat(n)}<i>${'★'.repeat(max - n)}</i></span>`;
+const heartRow = (n) => `<span class="rs-pat">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}">♥</i>`).join('')}</span>`;
+const TOP = { sprinkles: '#ff8fb1', icing: '#ffffff', berry: '#e8384f' };
+const toppingSVG = (top) => (top === 'sprinkles'
+  ? [[22, 22], [30, 18], [38, 23], [26, 28], [34, 27], [42, 19]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="5" height="2" rx="1" fill="${['#ff8fb1', '#ffd36e', '#8fd16f', '#a9b8f5'][i % 4]}" transform="rotate(${i * 50} ${x + 2} ${y + 1})"/>`).join('')
+  : top === 'icing' ? `<path d="M18 24 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M18 24 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" stroke="${O}" stroke-width=".8" fill="none" opacity=".5"/>`
+    : top === 'berry' ? `<circle cx="30" cy="16" r="4.5" fill="#e8384f" ${st(1.4)}/><path d="M30 12 q2 -4 5 -4" stroke="#6cbf5c" stroke-width="2" fill="none"/>` : '');
+const plateSVG = (id, top) => `<svg viewBox="0 0 60 60" class="rs-plate-art"><ellipse cx="30" cy="50" rx="25" ry="6.5" fill="#fff" ${st(1.8)}/><ellipse cx="30" cy="50" rx="17" ry="3.6" fill="none" stroke="#f0e2d8" stroke-width="1.4"/>${pieSVG(id).replace(/^<svg[^>]*>/, '<g transform="translate(6 7) scale(.8)">').replace(/<\/svg>$/, '</g>')}${top ? `<g transform="translate(0 10)">${toppingSVG(top)}</g>` : ''}</svg>`;
+
+function signSVG(r) {
+  return `<div class="rs-sign"><small>In the Bookshop wing</small><b>${esc(r.decor.name)}</b>${r.gold ? `<span class="rs-gold">${'★'.repeat(Math.min(5, r.gold))}${r.gold > 5 ? ` x${r.gold}` : ''}</span>` : ''}</div>`;
+}
+function lampsHTML(r) {
+  const l = r.decor.lamp;
+  if (l === 'fairy') return `<svg class="rs-lights" viewBox="0 0 360 30" preserveAspectRatio="none"><path d="M0 4 Q90 26 180 6 Q270 26 360 4" stroke="${O}" stroke-width="1.6" fill="none"/>${Array.from({ length: 13 }, (_, i) => { const x = 14 + i * 26; const y = 4 + Math.sin((x / 360) * Math.PI * 2 - 1.6) * -9 + 9; return `<circle cx="${x}" cy="${y + 4}" r="4" fill="${['#ffe08a', '#ff9fbd', '#9fd8ff', '#c9f0b0'][i % 4]}" stroke="${O}" stroke-width="1"/>`; }).join('')}</svg>`;
+  if (l === 'lanterns') return `<svg class="rs-lights" viewBox="0 0 360 46" preserveAspectRatio="none">${[60, 180, 300].map((x, i) => `<path d="M${x} 0 V10" stroke="${O}" stroke-width="1.6"/><ellipse cx="${x}" cy="26" rx="15" ry="16" fill="${['#ff9fbd', '#ffe08a', '#ffb48a'][i]}" ${st(1.8)}/><path d="M${x - 15} 26 H${x + 15} M${x} 10 V42" stroke="${O}" stroke-width="1" opacity=".4"/><rect x="${x - 6}" y="8" width="12" height="4" fill="${O}"/>`).join('')}</svg>`;
+  return '';
+}
+function tableHTML(s, r, t, now) {
+  const cloth = CLOTHS.find((c) => c.id === r.decor.cloth) || CLOTHS[0];
+  const g = r.guests.find((x) => x.t === t);
+  const check = cloth.check ? `<path d="M14 66 v14 M26 70 v14 M38 72 v14 M50 72 v14 M62 70 v14 M74 66 v14" stroke="${cloth.check}" stroke-width="3" opacity=".7"/>` : '';
+  const candle = r.decor.lamp === 'candles' ? `<rect x="68" y="44" width="6" height="14" rx="2" fill="#fff6e0" ${st(1.4)}/><path d="M71 44 q-3 -5 0 -9 q3 4 0 9Z" fill="#ffb84a" stroke="${O}" stroke-width=".8"/>` : '';
+  const tbl = `<svg viewBox="0 0 88 110" class="rs-table-art"><path d="M44 78 V104 M28 104 H60" ${st(4)}/><ellipse cx="44" cy="62" rx="40" ry="11" fill="${cloth.top}" ${st()}/><path d="M4 62 V70 Q44 92 84 70 V62" fill="${cloth.skirt}" ${st()}/>${check}${candle}</svg>`;
+  if (!g) return `<div class="rs-table empty" data-table="${t}">${tbl}<small class="rs-free">Free table</small></div>`;
+  const pat = patienceOf(g, now);
+  const sp = g.dish === specialToday(s);
+  return `<button class="rs-table ${g.critic ? 'critic' : ''} ${selPlate !== null ? 'aim' : ''}" data-table="${t}" aria-label="${esc(cowName(g.cow))} wants ${esc(dishName(g.dish))}">
+    <span class="rs-cow">${put(cowArt(g.cow))}${g.critic ? '<i class="rs-beret"></i><i class="rs-note">📝</i>' : ''}</span>${tbl}
+    <span class="rs-bubble ${sp ? 'special' : ''}">${plateSVG(g.dish)}${heartRow(pat)}</span>
+    ${g.critic ? '<small class="rs-critic-tag">Food critic</small>' : ''}</button>`;
+}
+
+// ---------- screens ----------
+let view = 'room'; let selPlate = null; let back = null; let tick = null; let lastSig = '';
+let bakeT0 = 0; let bakeRaf = 0; let stirLast = null;
+
+function roomHTML(s, now) {
+  const r = rs(s); const sp = specialToday(s);
+  const menu = RECIPES.filter((x) => cookable(s, x)).slice(0, 6);
+  const groups = [];
+  r.pass.forEach((p, i) => { const k = `${p.id}|${p.stars}|${p.top || ''}`; const g = groups.find((x) => x.k === k); if (g) g.n += 1; else groups.push({ k, i, p, n: 1 }); });
+  const passHTML = r.pass.length
+    ? groups.map((g) => `<button class="rs-dish ${selPlate === g.i ? 'sel' : ''}" data-plate="${g.i}" aria-label="${esc(dishName(g.p.id))}, ${g.p.stars} stars">${plateSVG(g.p.id, g.p.top)}${starRow(g.p.stars)}${g.n > 1 ? `<i class="rs-n">x${g.n}</i>` : ''}</button>`).join('')
+    : '<p class="rs-empty">Nothing ready yet. Cook something in the kitchen.</p>';
+  const tables = Array.from({ length: TABLES }, (_, t) => tableHTML(s, r, t, now)).join('');
+  const noMenu = !menu.length ? '<p class="hint">Grow fruit and veggies for the Farmers Market to start cooking. Each dish needs produce from your market basket.</p>' : '';
+  return `${signSVG(r)}
+    <div class="rs-wall">${lampsHTML(r)}<div class="rs-board"><b>Today's menu</b>${menu.length ? menu.map((x) => `<span class="${x.id === sp ? 'sp' : ''}">${esc(x.name)}${x.id === sp ? ' <em>Special</em>' : ''}<i>${money(plateValue(s, x.id, 1))}</i></span>`).join('') : '<span>Nothing yet</span>'}</div>
+      ${sp ? `<div class="rs-special">${plateSVG(sp)}<span><b>Today's special</b>${esc(dishName(sp))}<small>Double tips all day</small></span></div>` : ''}</div>
+    <div class="rs-pass"><small>Ready to serve${r.pass.length ? ` · ${r.pass.length}/${PASS_CAP}` : ''}</small><div class="rs-pass-row">${passHTML}</div></div>
+    ${noMenu}<div class="rs-floor">${tables}</div>
+    <p class="rs-tip-line">${selPlate !== null && r.pass[selPlate] ? `Now tap the cow who ordered the <b>${esc(dishName(r.pass[selPlate].id).toLowerCase())}</b>.` : 'Tap a dish, then tap the cow who ordered it.'}</p>
+    <div class="rs-btns"><button class="pill" data-rs="kitchen">🍳 Kitchen</button><button class="pill ${r.tips ? 'go' : ''}" data-rs="tips" ${r.tips ? '' : 'disabled'}>🫙 Tips ${money(r.tips)}</button><button class="pill" data-rs="book">📖 Recipes</button><button class="pill" data-rs="decor">🎀 Decor</button></div>
+    <div class="btns"><button class="pill" data-rs="close">Close</button></div>`;
+}
+
+const KITCHEN_ART = (s) => `<svg viewBox="0 0 360 170" class="rs-kitchen-art" aria-hidden="true">
+  ${Array.from({ length: 5 }, (_, r) => Array.from({ length: 10 }, (_, c) => `<rect x="${c * 40 + (r % 2 ? 20 : 0) - 20}" y="${r * 24}" width="40" height="24" fill="${(r + c) % 2 ? '#fde7ee' : '#fff'}" stroke="#f2cfd9" stroke-width="1"/>`).join('')).join('')}
+  <rect x="226" y="10" width="104" height="70" rx="9" fill="#cfeaff" ${st()}/><path d="M278 10 V80 M226 45 H330" ${st(2.2)}/><circle cx="306" cy="28" r="8" fill="#fff3b0"/><path d="M220 10 q29 26 58 0 q29 26 58 0" fill="#ff9fbd" ${st(1.8)}/>
+  <rect x="18" y="58" width="168" height="8" rx="3" fill="#e3b47c" ${st(1.8)}/>${[['#ffd36e', 'FLOUR'], ['#fff', 'SUGAR'], ['#ffc9dc', 'JAM'], ['#c9f0b0', 'MINT']].map(([c, l], i) => `<rect x="${26 + i * 40}" y="26" width="30" height="32" rx="6" fill="${c}" ${st(1.8)}/><rect x="${29 + i * 40}" y="21" width="24" height="7" rx="3" fill="#e08a5a" ${st(1.4)}/><text x="${41 + i * 40}" y="46" font-size="6.5" font-weight="800" fill="${O}" text-anchor="middle" font-family="sans-serif">${l}</text>`).join('')}
+  <rect x="0" y="120" width="360" height="50" fill="#e8c39a"/><rect x="0" y="112" width="360" height="14" fill="#fffaf0" ${st(2.2)}/>
+  <rect x="14" y="78" width="70" height="38" rx="6" fill="#d9a066" ${st(2.2)}/><path d="M14 96 H84" stroke="#b47a44" stroke-width="2"/>
+  <g transform="translate(18 58) scale(.75)">${produceSVG('carrot').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g><g transform="translate(46 60) scale(.7)">${produceSVG('apple').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+  <ellipse cx="150" cy="96" rx="36" ry="9" fill="#fff6e8" ${st(2.2)}/><path d="M114 96 Q117 122 150 122 Q183 122 186 96" fill="#a9d8f5" ${st(2.2)}/><path d="M160 92 L176 66" stroke="#c98a4a" stroke-width="5" stroke-linecap="round"/>
+  <rect x="262" y="78" width="80" height="36" rx="8" fill="#fff0f5" ${st(2.2)}/><rect x="272" y="86" width="60" height="22" rx="5" fill="#ffcf8a" ${st(1.8)}/>
+  <g transform="translate(196 52) scale(.62)">${cowArt(COWS[0].id).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+  <g transform="translate(227 58)"><path d="M-14 6 Q-21 -7 -10 -10 Q-7 -21 4 -16 Q14 -21 16 -9 Q25 -5 16 6Z" fill="#fff" ${st(1.8)}/><rect x="-13" y="4" width="28" height="8" rx="2" fill="#fff" ${st(1.8)}/></g></svg>`;
+
+function needsHTML(s, rec) {
+  return Object.entries(rec.needs).map(([id, n]) => { const have = haveCrop(s, id); return `<span class="rs-need ${have >= n ? 'ok' : 'short'}">${produceSVG(id)}<b>${Math.min(have, 99)}/${n}</b></span>`; }).join('');
+}
+function kitchenHTML(s) {
+  const r = rs(s); const sp = specialToday(s);
+  if (r.cooking) return cookHTML(s);
+  const known = RECIPES.filter((x) => dishKnown(s, x.id));
+  const rows = known.map((rec) => {
+    const open = recipeOpen(s, rec); const have = open && haveAll(s, rec); const room = r.pass.length + rec.makes <= PASS_CAP;
+    const why = !open ? `Grow ${esc(cropOf(Object.keys(rec.needs)[0]).many || cropOf(Object.keys(rec.needs)[0]).name)} first` : !have ? 'Not enough in your basket' : !room ? 'Serve some dishes first' : '';
+    return `<div class="rs-recipe ${have && room ? '' : 'off'}">${pieSVG(rec.id)}<div class="rs-rtxt"><b>${esc(rec.name)}${rec.id === sp ? ' <em class="rs-sp-tag">Special</em>' : ''}</b><small>Makes ${rec.makes} · ${money(plateValue(s, rec.id, 1))} each</small><span class="rs-needs">${needsHTML(s, rec)}</span>${why ? `<small class="rs-why">${why}</small>` : ''}</div>
+      <button class="pill ${have && room ? 'go' : ''}" data-cook="${rec.id}" ${have && room ? '' : 'disabled'}>Cook</button></div>`;
+  }).join('');
+  const next = cooksToNext(s);
+  return `<h2>🍳 Your kitchen</h2>${KITCHEN_ART(s)}
+    <p class="small rs-center">Pick a recipe and cook it yourself. A perfect bake gets 3 stars and sells for more.${next ? ` Cook ${next} more dish${next === 1 ? '' : 'es'} to learn a new recipe.` : ''}</p>
+    <div class="rs-recipes">${rows || '<p class="hint">No recipes yet.</p>'}</div>
+    <div class="btns"><button class="pill" data-rs="room">🍽️ Restaurant</button><button class="pill" data-rs="book">📖 Recipes</button></div>`;
+}
+
+const STEPS = [['add', 'Add'], ['stir', 'Stir'], ['bake', 'Bake'], ['decorate', 'Decorate']];
+function cookHTML(s) {
+  const r = rs(s); const c = r.cooking; const rec = recipeOf(c.id);
+  const chips = `<div class="rs-steps">${STEPS.map(([id, n], i) => `<span class="${id === c.step ? 'on' : STEPS.findIndex((x) => x[0] === c.step) > i ? 'done' : ''}">${i + 1} ${n}</span>`).join('')}</div>`;
+  const pieces = Object.entries(rec.needs).flatMap(([id, n]) => Array.from({ length: Math.min(n, 4) }, () => id)).slice(0, 6);
+  let body = '';
+  const bowl = (fill = '#ffe2b8', extra = '') => `<svg viewBox="0 0 200 120" class="rs-bowl" aria-hidden="true"><ellipse cx="100" cy="40" rx="78" ry="20" fill="#fff6e8" ${st()}/><path d="M22 40 Q26 112 100 112 Q174 112 178 40" fill="#a9d8f5" ${st()}/><ellipse cx="100" cy="40" rx="66" ry="14" fill="${fill}"/>${extra}</svg>`;
+  if (c.step === 'add') {
+    body = `<p class="rs-do">Tap each one to drop it in the bowl</p><div class="rs-pieces">${pieces.map((id, i) => `<button class="rs-piece ${i < c.added ? 'in' : ''}" data-piece="${i}" ${i < c.added ? 'disabled' : ''}>${produceSVG(id)}</button>`).join('')}</div>
+      <div class="rs-bowl-wrap">${bowl(c.added ? '#ffc98a' : '#fff1dc')}</div><p class="small rs-center">${c.added} of ${pieces.length} added</p>`;
+  } else if (c.step === 'stir') {
+    body = `<p class="rs-do">Draw circles around the bowl to mix</p><div class="rs-bowl-wrap rs-stir" id="rsStir">${bowl('#ffc98a', `<path d="M70 38 a30 8 0 1 1 60 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M128 34 L150 6" stroke="#c98a4a" stroke-width="7" stroke-linecap="round"/>`)}<svg viewBox="0 0 200 120" class="rs-swirl" aria-hidden="true"><path d="M40 70 a62 46 0 1 1 120 0" stroke="#ff8fb1" stroke-width="3.5" fill="none" stroke-dasharray="8 7"/><path d="M152 64 l10 10 l-14 4Z" fill="#ff8fb1"/></svg></div>
+      <div class="rs-meter"><i id="rsStirBar" style="width:${Math.round(c.stir * 100)}%"></i></div><p class="small rs-center">Or tap the bowl to stir</p>`;
+  } else if (c.step === 'bake') {
+    body = `<p class="rs-do">Tap Take it out when the marker is in the gold</p><div class="rs-oven"><svg viewBox="0 0 120 110" aria-hidden="true"><rect x="6" y="4" width="108" height="102" rx="12" fill="#fff0f5" ${st()}/>${[30, 60, 90].map((x) => `<circle cx="${x}" cy="20" r="6" fill="#fff" ${st(1.6)}/>`).join('')}<rect x="18" y="36" width="84" height="58" rx="9" fill="#ffcf8a" ${st(2.2)}/><rect x="26" y="44" width="68" height="42" rx="6" fill="#ff9f43" opacity=".45"/><g transform="translate(36 40) scale(.8)">${pieSVG(c.id).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg></div>
+      <div class="rs-bake"><span class="z1"></span><span class="z2"></span><span class="z3"></span><span class="z2"></span><span class="z1"></span><i id="rsMark"></i></div>
+      <div class="rs-bake-labels"><small>soft</small><small class="gold">perfect</small><small>burnt</small></div>
+      <div class="btns"><button class="pill go" data-bake="1">🔥 Take it out!</button></div>`;
+  } else if (c.step === 'decorate') {
+    body = `<p class="rs-do">${starRow(c.stars)} ${['', 'A little uneven, still tasty!', 'Lovely bake!', 'Perfect bake!'][c.stars]} Now pick a topping</p><div class="rs-deco">${plateSVG(c.id, c.topping)}</div>
+      <div class="rs-toppings">${[['sprinkles', 'Sprinkles'], ['icing', 'Icing'], ['berry', 'Berry']].map(([id, n]) => `<button class="pill ${c.topping === id ? 'on' : ''}" data-top="${id}">${n}</button>`).join('')}</div>
+      <div class="btns"><button class="pill go" data-finish="1">🍽️ Send to the restaurant</button></div>`;
+  }
+  return `<h2>Making ${esc(rec.name.toLowerCase())}</h2>${chips}<div class="rs-cook">${body}</div>`;
+}
+
+function bookHTML(s) {
+  const r = rs(s); const known = dishesKnown(s);
+  const cells = RECIPES.map((rec, i) => {
+    const b = r.book[rec.id];
+    if (i >= known) return `<div class="rs-page locked"><b class="rs-q">?</b><b>Secret recipe</b><small>Learn it by cooking ${COOKS_PER_DISH * (i - known) + cooksToNext(s)} more dish${COOKS_PER_DISH * (i - known) + cooksToNext(s) === 1 ? '' : 'es'}</small></div>`;
+    return `<div class="rs-page">${pieSVG(rec.id)}<b>${esc(rec.name)}</b><small>${b ? `Cooked ${b.n} time${b.n === 1 ? '' : 's'}` : 'Not cooked yet'}</small>${b ? `<small>Best ${starRow(b.best)}</small>` : ''}<small class="rs-needs">${needsHTML(s, rec)}</small></div>`;
+  }).join('');
+  return `<h2>📖 Recipe book</h2><p class="small rs-center">${known} of ${RECIPES.length} recipes learned. ${cooksToNext(s) ? `Cook ${cooksToNext(s)} more dish${cooksToNext(s) === 1 ? '' : 'es'} for the next one.` : 'You know every recipe!'}${r.gold ? ` Gold stars from the critic: ${r.gold}.` : ''}</p>
+    <div class="rs-book">${cells}</div><div class="btns"><button class="pill" data-rs="room">Back</button></div>`;
+}
+
+function decorHTML(s) {
+  const r = rs(s); const d = r.decor;
+  const sw = (kind, it, art) => { const own = d.owned[kind].includes(it.id); const on = d[kind] === it.id;
+    return `<button class="rs-sw ${on ? 'sel' : ''}" data-decor="${kind}:${it.id}" ${!own && s.hearts < it.price ? 'disabled' : ''}>${art}<b>${esc(it.name)}</b><small>${on ? 'Using' : own ? 'Owned' : `${ico('heart')} ${it.price}`}</small></button>`; };
+  const clothArt = (c) => `<svg viewBox="0 0 60 36" aria-hidden="true"><ellipse cx="30" cy="12" rx="26" ry="8" fill="${c.top}" ${st(1.8)}/><path d="M4 12 V18 Q30 34 56 18 V12" fill="${c.skirt}" ${st(1.8)}/>${c.check ? `<path d="M14 18 v8 M24 21 v9 M36 21 v9 M46 18 v8" stroke="${c.check}" stroke-width="2.4"/>` : ''}</svg>`;
+  const lampArt = (l) => `<svg viewBox="0 0 60 36" aria-hidden="true">${l.id === 'none' ? `<path d="M18 28 h24" ${st(2)}/>` : l.id === 'candles' ? `<rect x="26" y="14" width="8" height="18" rx="2" fill="#fff6e0" ${st(1.6)}/><path d="M30 14 q-4 -6 0 -11 q4 5 0 11Z" fill="#ffb84a" ${st(1)}/>` : l.id === 'fairy' ? `<path d="M2 6 Q30 26 58 6" stroke="${O}" stroke-width="1.4" fill="none"/>${[10, 20, 30, 40, 50].map((x, i) => `<circle cx="${x}" cy="${10 + Math.sin(i) * 3 + (i === 2 ? 6 : 3)}" r="3.4" fill="${['#ffe08a', '#ff9fbd', '#9fd8ff', '#c9f0b0', '#ffe08a'][i]}" stroke="${O}" stroke-width="1"/>`).join('')}` : `<path d="M30 0 V6" ${st(1.4)}/><ellipse cx="30" cy="19" rx="12" ry="13" fill="#ff9fbd" ${st(1.8)}/><path d="M18 19 H42" stroke="${O}" stroke-width="1" opacity=".4"/>`}</svg>`;
+  return `<h2>🎀 Restaurant decor</h2>
+    <div class="swatch-head">Name sign</div><div class="rs-name"><input id="rsName" maxlength="24" value="${esc(d.name)}" aria-label="Restaurant name"><button class="pill go" data-rs="name">Save</button></div>
+    <div class="swatch-head">Tablecloths</div><div class="rs-swatches">${CLOTHS.map((c) => sw('cloth', c, clothArt(c))).join('')}</div>
+    <div class="swatch-head">Lamps</div><div class="rs-swatches">${LAMPS.map((l) => sw('lamp', l, lampArt(l))).join('')}</div>
+    <div class="btns"><button class="pill" data-rs="room">Back</button></div>`;
+}
+
+function screenHTML(s, now = Date.now()) {
+  return view === 'kitchen' ? kitchenHTML(s) : view === 'book' ? bookHTML(s) : view === 'decor' ? decorHTML(s) : roomHTML(s, now);
+}
+const sigOf = (s, now) => { const r = rs(s); return view === 'room' ? JSON.stringify([r.guests.map((g) => [g.t, g.cow, g.dish, patienceOf(g, now)]), r.pass.length, r.tips, selPlate, r.decor]) : ''; };
+
+function draw() {
+  const box = document.getElementById('resto'); if (!box) return;
+  const s = G.state; const now = Date.now();
+  box.className = `resto view-${view}`;
+  box.innerHTML = screenHTML(s, now);
+  lastSig = sigOf(s, now);
+  bindLive(box);
+}
+
+// The stir and bake steps update on their own, without redrawing the screen.
+function bindLive(box) {
+  cancelAnimationFrame(bakeRaf);
+  const c = rs().cooking;
+  if (view === 'kitchen' && c && c.step === 'stir') {
+    const el = box.querySelector('#rsStir'); if (!el) return;
+    const add = (a) => { c.stir = Math.min(1, c.stir + a); const bar = box.querySelector('#rsStirBar'); if (bar) bar.style.width = `${Math.round(c.stir * 100)}%`; if (c.stir >= 0.999 && c.step === 'stir') { c.stir = 1; c.step = 'bake'; save(); play('yay'); setTimeout(draw, 250); } };
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture && el.setPointerCapture(e.pointerId); stirLast = null; });
+    el.addEventListener('pointermove', (e) => {
+      if (!e.buttons && e.pointerType === 'mouse') return;
+      const b = el.getBoundingClientRect(); const a = Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2));
+      if (stirLast !== null) { let d = a - stirLast; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; add(Math.abs(d) / (Math.PI * 2 * 2.5)); }
+      stirLast = a;
+    });
+    el.addEventListener('pointerup', () => { stirLast = null; });
+    el.addEventListener('click', () => add(0.1));
+  }
+  if (view === 'kitchen' && c && c.step === 'bake') {
+    bakeT0 = performance.now();
+    const mark = box.querySelector('#rsMark'); if (!mark) return;
+    const loop = (t) => { const k = ((t - bakeT0) % 2400) / 2400; const pos = k < 0.5 ? k * 2 : 2 - k * 2; if (!mark.isConnected) return; mark.style.left = `${pos * 100}%`; mark.dataset.pos = pos; bakeRaf = requestAnimationFrame(loop); };
+    bakeRaf = requestAnimationFrame(loop);
+  }
+}
+
+function onClick(e) {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const d = b.dataset; const s = G.state; const r = rs(s);
+  if (d.rs === 'close') { closeModal(); return; }
+  if (d.rs === 'room' || d.rs === 'kitchen' || d.rs === 'book' || d.rs === 'decor') { view = d.rs; selPlate = null; play('tap'); draw(); const m = document.getElementById('modal'); if (m) m.scrollTop = 0; return; }
+  if (d.rs === 'tips') { const n = collectTips(); if (n) { play('coin'); toast(`🫙 Collected ${money(n)} in tips!`); } draw(); return; }
+  if (d.rs === 'name') { const v = document.getElementById('rsName'); const n = setSign(v ? v.value : ''); toast(`Your sign now reads <b>${esc(n)}</b>.`); draw(); return; }
+  if (d.decor) { const [kind, id] = d.decor.split(':'); if (buyDecor(kind, id)) play('yay'); draw(); return; }
+  if (d.plate !== undefined) { const i = +d.plate; selPlate = selPlate === i ? null : i; play('tap'); draw(); return; }
+  if (d.table !== undefined && b.tagName === 'BUTTON') {
+    if (selPlate === null) { const g = r.guests.find((x) => x.t === +d.table); if (g) toast(`${esc(cowName(g.cow))} would like <b>${esc(dishName(g.dish).toLowerCase())}</b>.`); return; }
+    const res = serve(selPlate, +d.table);
+    if (res.err === 'wrong') { toast(`${res.critic ? 'The critic' : 'This cow'} ordered <b>${esc(dishName(res.want).toLowerCase())}</b>.`); return; }
+    selPlate = null;
+    if (!res.err) {
+      play('coin');
+      if (res.critic) { if (res.gold) { confetti(80); toast(`⭐ The food critic loved it! A gold star for ${esc(r.decor.name)}, ${money(res.pay)} and ${res.hearts} hearts.`, 5000); } else toast(`📝 The critic says: "${res.stars === 2 ? 'Lovely, but not quite perfect.' : 'Hmm. Edible.'}" ${money(res.pay)}${res.hearts ? ` and ${res.hearts} hearts` : ''}.`, 4500); }
+      else toast(`Served! ${money(res.pay)} + ${money(res.tip)} tip${res.special ? ' (special: double tips!)' : ''}${res.hearts ? ` · ${ico('heart')} ${res.hearts}` : ''}`);
+    }
+    draw(); return;
+  }
+  if (d.cook) { if (startCook(d.cook)) { play('pat'); draw(); } else toast('You need more produce or room on the pass for that.'); return; }
+  const c = r.cooking;
+  if (d.piece !== undefined && c && c.step === 'add') {
+    c.added += 1; play('tap');
+    const total = Object.entries(recipeOf(c.id).needs).flatMap(([id, n]) => Array.from({ length: Math.min(n, 4) }, () => id)).slice(0, 6).length;
+    if (c.added >= total) { c.step = 'stir'; save(); setTimeout(draw, 300); }
+    draw(); return;
+  }
+  if (d.bake && c && c.step === 'bake') {
+    const mark = document.getElementById('rsMark'); const pos = mark ? +mark.dataset.pos || 0 : 0.5;
+    cancelAnimationFrame(bakeRaf);
+    c.stars = bakeStars(pos); c.step = 'decorate'; save(); play(c.stars === 3 ? 'yay' : 'pat'); if (c.stars === 3) confetti(40);
+    draw(); return;
+  }
+  if (d.top && c && c.step === 'decorate') { c.topping = d.top; play('tap'); draw(); return; }
+  if (d.finish && c && c.step === 'decorate') {
+    const res = finishCook(c.topping); if (!res) return;
+    view = 'room';
+    toast(`${starRow(res.stars)} ${res.n} ${esc(recipeOf(res.id).many)} are on the pass!${res.learned ? ` New recipe learned: <b>${esc(res.learned.name)}</b>!` : ''}`, res.learned ? 5000 : 3200);
+    if (res.learned) confetti(60);
+    draw(); return;
+  }
+}
+
+export function openRestaurant(goBack, start = 'room') {
+  const s = G.state; if (!restoOpen(s)) { toast('Build the Bookshop wing in town to open your restaurant.'); return; }
+  rs(s); back = goBack || null;
+  view = rs(s).cooking ? 'kitchen' : start; selPlate = null;
+  arrive();
+  const m = openModal('<div id="resto" class="resto"></div>', { onClose: () => { clearInterval(tick); tick = null; cancelAnimationFrame(bakeRaf); save(); } });
+  m.onclick = onClick;
+  draw();
+  clearInterval(tick);
+  tick = setInterval(() => {
+    if (!document.getElementById('resto')) { clearInterval(tick); tick = null; return; }
+    const now = Date.now(); tickResto(now);
+    if (view === 'room') { const sig = sigOf(G.state, now); if (sig !== lastSig) draw(); }
+  }, 1000);
+}
