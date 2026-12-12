@@ -4,15 +4,15 @@
 // it, for coins, a tip and a heart.
 // Extras: a recipe book (a new dish unlocks every few dishes you cook), a daily special that earns double tips,
 // decor (tablecloths, lamps and your own name sign) and now and then a food critic who hands out gold stars.
-// Butterbun's ovens and the pastry cart are separate and work as before.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121649';
-import { COWS } from './data.js?v=202612121649';
-import { cowSVG } from './art.js?v=202612121649';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121649';
-import { play } from './audio.js?v=202612121649';
-import { cropOf, produceSVG } from './crops.js?v=202612121649';
-import { marketOpen } from './market.js?v=202612121649';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612121649';
+// The restaurant took over from Butterbun's ovens and the pastry cart, which have closed (ovens.js).
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121832';
+import { COWS } from './data.js?v=202612121832';
+import { cowSVG } from './art.js?v=202612121832';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121832';
+import { play } from './audio.js?v=202612121832';
+import { cropOf, produceSVG } from './crops.js?v=202612121832';
+import { marketOpen } from './market.js?v=202612121832';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612121832';
 
 const O = '#6b4a3f';
 const st = (w = 2.5) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

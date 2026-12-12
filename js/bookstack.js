@@ -1,11 +1,11 @@
 // Book Stack: a mini game. A book slides back and forth; tap to drop it on the pile.
 // Only the part that lands on the book below stays, so the pile gets narrower as it grows.
 // Three games a day, each giving hearts and money. Beating your best score adds a little bonus.
-import { G, earn, save, changed, dayKey, E } from './game.js?v=202612121649';
-import { BOOKS } from './data.js?v=202612121649';
-import { money, ico, esc, confetti } from './ui.js?v=202612121649';
-import { play } from './audio.js?v=202612121649';
-import { addHelp } from './gamehelp.js?v=202612121649';
+import { G, earn, save, changed, dayKey, E } from './game.js?v=202612121832';
+import { BOOKS } from './data.js?v=202612121832';
+import { money, ico, esc, confetti } from './ui.js?v=202612121832';
+import { play } from './audio.js?v=202612121832';
+import { addHelp } from './gamehelp.js?v=202612121832';
 
 // The game's daily games and best score (the Toy Shelf's game is Toy Catch, in toycatch.js).
 const MODES = {

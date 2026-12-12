@@ -2,7 +2,7 @@
 // building on the town map and gives the place's own screen a matching frame. Classic, the
 // original art, is always free; each other look costs hearts, once per place, and kept for good,
 // so switching between looks you own is free.
-import { G, changed } from './game.js?v=202612121649';
+import { G, changed } from './game.js?v=202612121832';
 
 export const LOOK_HEARTS = 40;
 
