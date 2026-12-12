@@ -1,9 +1,9 @@
 // Optional cloud save with Firebase. Loaded only when a player uses it.
 // Each shop is one Firestore document at shops/{cloudCode}. The code is the secret:
 // there is no listing, so a shop can only be fetched by someone who knows its code.
-import { CODE_WORDS } from './data.js?v=202612112243';
-import { wrap, unwrap, MAX_SAVE_BYTES } from './save.js?v=202612112243';
-import { SAVE_VERSION } from './state.js?v=202612112243';
+import { CODE_WORDS } from './data.js?v=202612112355';
+import { wrap, unwrap, MAX_SAVE_BYTES } from './save.js?v=202612112355';
+import { SAVE_VERSION } from './state.js?v=202612112355';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCjPSmA9whaV1745qbQEAQwHcGn3Y80q2k',
@@ -18,7 +18,7 @@ let ready = null;
 function connect() {
   if (ready) return ready;
   ready = (async () => {
-    const fb = await import('../vendor/firebase.js?v=202612112243');
+    const fb = await import('../vendor/firebase.js?v=202612112355');
     const app = fb.initializeApp(firebaseConfig);
     const auth = fb.getAuth(app);
     await fb.signInAnonymously(auth);

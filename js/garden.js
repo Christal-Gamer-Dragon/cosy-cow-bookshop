@@ -1,9 +1,9 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612112243';
+import { heart } from './cowstyles.js?v=202612112355';
 
-import { bluify } from './midnight.js?v=202612112243';
-import { cropOf, cropPlantSVG } from './crops.js?v=202612112243';
+import { bluify } from './midnight.js?v=202612112355';
+import { cropOf, cropPlantSVG } from './crops.js?v=202612112355';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -95,6 +95,11 @@ export const SEASONAL_BONUS = 0.2;
 export const peakNow = (id, t = Date.now()) => { const sd = SEEDS.find((x) => x.id === id); const sea = seasonNow(t); return !!sd && (sd.season ? sd.season === sea : PEAK[id] === sea); };
 // Can this seed go in a pot today? Seasonal seeds need their season or the Glass greenhouse.
 export const seasonOK = (s, sd) => !sd.season || sd.season === seasonNow() || gardenLvl(s, 'glass') >= 1;
+// Out of season: a seasonal flower planted outside its season (the Glass greenhouse allows it).
+// It grows 10% slower, and about 1 in 20 wilts instead of blooming.
+export const OFF_SLOW = 1.1;
+export const OFF_WILT = 0.05;
+export const offSeason = (sd) => !!(sd && sd.season && !sd.crop && sd.season !== seasonNow());
 export const plantableNow = (s, sd) => !sd.mutant && seedUnlocked(s, sd) && seasonOK(s, sd);
 export const colourOf = (id) => COLOURS.find((c) => c.id === id);
 
@@ -467,13 +472,19 @@ function growingSVG(stage) {
   return stem(32) + leafPair(60) + leafPair(48) + `<ellipse cx="30" cy="32" rx="5" ry="7" fill="#9bd48a" stroke="${OUT}" stroke-width="1.6"/><path d="M27 30 Q30 24 33 30" fill="#ffc9d9" stroke="${OUT}" stroke-width="1.2"/>`;
 }
 
+// A flower that wilted: a bent brown stem, a drooping head and petals on the soil.
+const WILTED = `<path d="M30 66 C30 52 31 44 36 38 C40 34 42 36 41 42" stroke="#a88a5a" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  + `<path d="M30 58 C25 55 21 58 20 62 C25 63 28 61 30 58Z" fill="#c4b07a" stroke="${OUT}" stroke-width="1.3"/><path d="M31 52 C35 50 39 52 40 56 C36 57 33 55 31 52Z" fill="#b9a46c" stroke="${OUT}" stroke-width="1.3"/>`
+  + `<ellipse cx="41" cy="45" rx="4.5" ry="3.4" fill="#b98a6a" stroke="${OUT}" stroke-width="1.4"/><path d="M38 47 q-1 4 1 6 M42 48 q1 4 -1 6 M44 46 q3 3 2 6" stroke="#c9a07a" stroke-width="2" fill="none" stroke-linecap="round"/>`
+  + `<ellipse cx="20" cy="66" rx="3" ry="1.4" fill="#d6a98c" stroke="${OUT}" stroke-width="1"/><ellipse cx="40" cy="67" rx="3" ry="1.4" fill="#d6a98c" stroke="${OUT}" stroke-width="1" transform="rotate(14 40 67)"/>`;
+
 export function slotSVG(slot, g) {
   if (!slot || !slot.pot) {
     return `<svg viewBox="0 0 60 100"><ellipse cx="30" cy="92" rx="20" ry="6" fill="rgba(107,74,63,.18)" stroke="${OUT}" stroke-width="1.6" stroke-dasharray="4 3"/>
       <text x="30" y="80" text-anchor="middle" font-size="20" font-weight="800" fill="${OUT}" opacity=".45" font-family="Cherry Bomb One, sans-serif">+</text></svg>`;
   }
   const stage = stageOf(g);
-  const plant = !slot.seed ? '' : stage === 3 ? bloomSVG(slot.mut || slot.seed) : growingSVG(stage);
+  const plant = !slot.seed ? '' : stage === 3 ? (slot.wilt ? WILTED : bloomSVG(slot.mut || slot.seed)) : growingSVG(stage);
   const soil = slot.seed ? `<ellipse cx="30" cy="68" rx="16" ry="3" fill="#8a5a3a"/>` : '';
   return `<svg viewBox="0 0 60 100"><ellipse cx="30" cy="97" rx="18" ry="3" fill="rgba(107,74,63,.2)"/>${plant}${potSVG(slot.pot)}${soil}</svg>`;
 }
