@@ -1,8 +1,8 @@
 // Photo mode: hide the buttons so a shop, the apartment or the town map can be snapped.
 // Shops and the apartment: everything but the scene fades away; take a phone screenshot, then tap
 // to come back. The town map can also be saved straight to a picture file.
-import { toast } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
+import { toast } from './ui.js?v=202612121649';
+import { play } from './audio.js?v=202612121649';
 
 let leave = null;
 export function startPhoto() {

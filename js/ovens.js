@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612112355';
-import { COWS } from './data.js?v=202612112355';
-import { cowSVG } from './art.js?v=202612112355';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
-import { friendPat, isRegular } from './friends.js?v=202612112355';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612112355';
-import { marketOpen, inSeason } from './market.js?v=202612112355';
-import { BAKER, openBakery } from './bakery.js?v=202612112355';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612121649';
+import { COWS } from './data.js?v=202612121649';
+import { cowSVG } from './art.js?v=202612121649';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121649';
+import { play } from './audio.js?v=202612121649';
+import { friendPat, isRegular } from './friends.js?v=202612121649';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612121649';
+import { marketOpen, inSeason } from './market.js?v=202612121649';
+import { BAKER, openBakery } from './bakery.js?v=202612121649';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -99,7 +99,7 @@ const crates = (s) => (s.market && s.market.crates) || [];
 // Produce you can bake with: the market basket, then anything still in the stall's crates.
 export const haveCrop = (s, id) => (basket(s)[id] || 0) + crates(s).reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
 export const canBake = (s, r) => recipeOpen(s, r) && Object.entries(r.needs).every(([id, n]) => haveCrop(s, id) >= n);
-function takeCrop(s, id, n) {
+export function takeCrop(s, id, n) {
   const m = s.market; m.inv = m.inv || {};
   for (let k = 0; k < n; k++) {
     if (m.inv[id] > 0) { m.inv[id] -= 1; continue; }

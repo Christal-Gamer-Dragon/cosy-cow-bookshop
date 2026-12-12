@@ -1,31 +1,32 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save } from './game.js?v=202612112355';
-import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
-import { readyBlooms } from './patio.js?v=202612112355';
-import { tillCap } from './flowershop.js?v=202612112355';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612112355';
-import { basketHearts } from './park.js?v=202612112355';
-import { myPets, feedsLeft } from './petlife.js?v=202612112355';
-import { totalPlaysLeft } from './minigames.js?v=202612112355';
-import { dayKey } from './game.js?v=202612112355';
-import { showcase, showcaseNew } from './store.js?v=202612112355';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612112355';
-import { canClaim } from './calendar.js?v=202612112355';
-import { bakesLeft } from './bakery.js?v=202612112355';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612112355';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612112355';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612112355';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612112355';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612112355';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612112355';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612112355';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612112355';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612112355';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612112355';
-import { startPhoto, townPhoto } from './photo.js?v=202612112355';
-import { openCollections, collectReady } from './collections.js?v=202612112355';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612112355';
+import { G, E, save } from './game.js?v=202612121649';
+import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612121649';
+import { play } from './audio.js?v=202612121649';
+import { readyBlooms } from './patio.js?v=202612121649';
+import { tillCap } from './flowershop.js?v=202612121649';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612121649';
+import { basketHearts } from './park.js?v=202612121649';
+import { myPets, feedsLeft } from './petlife.js?v=202612121649';
+import { totalPlaysLeft } from './minigames.js?v=202612121649';
+import { dayKey } from './game.js?v=202612121649';
+import { showcase, showcaseNew } from './store.js?v=202612121649';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612121649';
+import { canClaim } from './calendar.js?v=202612121649';
+import { bakesLeft } from './bakery.js?v=202612121649';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612121649';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612121649';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612121649';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612121649';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612121649';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612121649';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612121649';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612121649';
+import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612121649';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612121649';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612121649';
+import { startPhoto, townPhoto } from './photo.js?v=202612121649';
+import { openCollections, collectReady } from './collections.js?v=202612121649';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612121649';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -63,6 +64,8 @@ export function places() {
       text: !vanOpen(s) ? (s.money >= VAN_COST ? 'Dot wants to drive your books around town!' : `Buy the van for ${money(VAN_COST)}`) : vanBack(s) ? `Dot is back from ${vanRoute(s.van.trip.route).name}` : vanAway(s) ? `Driving to ${vanRoute(s.van.trip.route).name}` : 'Loaded and ready to drive' }] : []),
     { id: 'cowbook', icon: '📔', name: 'Cow book', ready: cowBookWants(s), text: newStamps(s) ? `${plural(newStamps(s), 'new stamp')} to collect` : `${stampCount(s)}/${CB_TOTAL} stamps` },
     { id: 'store', icon: '🛋️', name: 'Home Store', ready: showcaseNew() && !(s.store && s.store.seen === dayKey()), text: `Today: ${showcase().name} collection` },
+    ...(restoOpen(s) ? [{ id: 'resto', icon: '🍽️', name: 'Restaurant', ready: tipCoins(s) > 0 || !!restoState(s).cooking,
+      text: restoState(s).cooking ? 'A dish is waiting in the kitchen' : tipCoins(s) > 0 ? `${money(tipCoins(s))} in the tip jar` : 'Cook, then serve the cows' }] : []),
     ...(teaOpen(s) ? [{ id: 'tea', icon: '🍵', name: 'Tea house', ready: potFull(s) || !s.tea.menu.length, text: potFull(s) ? 'The teapot is full' : `${money(s.tea.pot || 0)} in the teapot` }] : []),
     ...(knitUnlocked(s) || knitOpen(s) ? [{ id: 'yarn', icon: '🧶', name: 'Woolly Nook', ready: (!knitOpen(s) && s.money >= KNIT_OPEN_COST) || basketFull(s) || ordersWaiting(s) > 0,
       text: !knitOpen(s) ? (s.money >= KNIT_OPEN_COST ? 'Ready for its grand opening!' : `Grand opening: ${money(KNIT_OPEN_COST)}`) : basketFull(s) ? 'The yarn basket is full' : ordersWaiting(s) ? `${plural(ordersWaiting(s), 'custom order')} on the board` : `${money(s.yarn.basket || 0)} in the yarn basket` }] : []),
@@ -289,6 +292,8 @@ function mapSVG(list) {
   const tap = (id, inner) => `<g class="tm-spot" data-go="${id}" role="button" tabindex="0" aria-label="${(R[id] && R[id].name) || id}">${inner}</g>`;
   const spot = (p, x, y, w, h, lx, ly) => {
     if (isBuilt(p.id) && p.id === 'library' && R.club) return tap('club', K(p.id, ART[p.id](x, y)) + label(lx, ly, shortName(p), R.club.ready));
+    if (isBuilt(p.id) && p.id === 'bookwing') return tap('resto', K(p.id, ART[p.id](x, y)) + label(lx, ly, 'Restaurant', !!(R.resto && R.resto.ready)));
+    if (isBuilt(p.id) && p.id === 'glasshouse') return tap('glasshouse', K(p.id, ART[p.id](x, y)) + label(lx, ly, shortName(p), false));
     if (isBuilt(p.id)) return tap(p.id === 'tea' ? 'tea' : 'projects', K(p.id, ART[p.id](x, y)) + label(lx, ly, p.id === 'tea' ? 'Tea house' : shortName(p), p.id === 'tea' && R.tea && R.tea.ready));
     if (open && act === p) return tap('projects', scaffold(x, y, w, h, progress(p)) + label(lx, ly, `${shortName(p)} ${Math.floor(progress(p) * 100)}%`, false));
     return tap('projects', lot(x, y, w, h));

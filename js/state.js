@@ -41,6 +41,7 @@ export function newState(now = Date.now()) {
     // The Farmers Market: opens after the Woolly Nook. inv is the produce basket from the patio.
     market: { open: false, openedAt: 0, t: 0, acc: 0, rr: 0, tin: 0, up: {}, inv: {}, grown: {}, crates: [], lists: [], listAt: 0, sold: 0, done: 0, earned: 0, day: { key: '', n: 0 } },
     // Butterbun's ovens and the pastry cart by the tea house: opens after the Farmers Market.
+    resto: { cooks: 0, book: {}, pass: [], guests: [], nextAt: 0, seen: 0, tips: 0, served: 0, earned: 0, gold: 0, criticDay: '', cooking: null, decor: { cloth: 'pink', lamp: 'none', owned: { cloth: ['pink'], lamp: ['none'] }, name: 'The Book Nook Bistro' } },
     ovens: { open: false, openedAt: 0, t: 0, acc: 0, rr: 0, tin: 0, up: {}, slots: [], case: {}, baked: {}, orders: [], orderAt: 0, last: '', trays: 0, sold: 0, done: 0, earned: 0, day: { key: '', n: 0 } },
     // The Cow book: stamps ('cow:stamp' -> time), milestones reached, and whether it is all filled in.
     cowbook: { stamps: {}, miles: {}, done: false },
@@ -183,7 +184,7 @@ export function migrate(s) {
   fillDefaults(s, newState(s.createdAt || Date.now()));
   if (!s.shelves || Object.keys(s.shelves).length === 0) s.shelves = { picture: 0 };
   // The bigger garden: room for 16 patio spots and 4 greenhouse pots. Empty spots are null.
-  if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 20; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
+  if (Array.isArray(s.patio.slots)) { for (let i = 0; i < 26; i++) if (s.patio.slots[i] === undefined) s.patio.slots[i] = null; }
   return s;
 }
 

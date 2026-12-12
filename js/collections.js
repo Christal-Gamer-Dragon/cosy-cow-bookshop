@@ -2,15 +2,15 @@
 // homes lived in, festival pieces and cow friends). Fill a page to claim its hearts; fill every
 // page for a bonus. Everything here is counted from what the save already holds, so existing
 // progress counts straight away.
-import { G, save, changed } from './game.js?v=202612112355';
-import { COWS, FURNITURE } from './data.js?v=202612112355';
-import { SEEDS, flowerSVG } from './garden.js?v=202612112355';
-import { HOMES } from './homes.js?v=202612112355';
-import { LOOKS, PLACE_NAMES } from './looks.js?v=202612112355';
-import { LETTERS, GIFT_LVL } from './friends.js?v=202612112355';
-import { cowSVG, furnitureSVG } from './art.js?v=202612112355';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
+import { G, save, changed } from './game.js?v=202612121649';
+import { COWS, FURNITURE } from './data.js?v=202612121649';
+import { SEEDS, flowerSVG } from './garden.js?v=202612121649';
+import { HOMES } from './homes.js?v=202612121649';
+import { LOOKS, PLACE_NAMES } from './looks.js?v=202612121649';
+import { LETTERS, GIFT_LVL } from './friends.js?v=202612121649';
+import { cowSVG, furnitureSVG } from './art.js?v=202612121649';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612121649';
+import { play } from './audio.js?v=202612121649';
 
 const BONUS = 200;
 const col = (s) => s.collections || (s.collections = { claimed: {} });

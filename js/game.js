@@ -1,14 +1,14 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612112355';
-import * as E from './economy.js?v=202612112355';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612112355';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612112355';
-import { saveNow, safetyBackup } from './save.js?v=202612112355';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612112355';
-import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612112355';
-import { toast, confetti, money } from './ui.js?v=202612112355';
-import { play } from './audio.js?v=202612112355';
-import { floralOpen } from './floral.js?v=202612112355';
+import { giveTokens } from './festcal.js?v=202612121649';
+import * as E from './economy.js?v=202612121649';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612121649';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612121649';
+import { saveNow, safetyBackup } from './save.js?v=202612121649';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612121649';
+import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612121649';
+import { toast, confetti, money } from './ui.js?v=202612121649';
+import { play } from './audio.js?v=202612121649';
+import { floralOpen } from './floral.js?v=202612121649';
 
 export const G = {
   state: null,
@@ -389,7 +389,7 @@ export function unlockSlot(k) {
 
 export function swapSlots(i, j) {
   const s = G.state; const sl = s.patio.slots;
-  if (i === j || isGh(i) !== isGh(j) || !slotOpen(s, i) || !slotOpen(s, j) || !sl[i] || !sl[i].pot) return false;
+  if (i === j || zoneOf(i) !== zoneOf(j) || !slotOpen(s, i) || !slotOpen(s, j) || !sl[i] || !sl[i].pot) return false;
   [sl[i], sl[j]] = [sl[j], sl[i]]; play('pat'); save(); changed('patio'); return true;
 }
 export function repot(i, potId) {
@@ -488,7 +488,7 @@ export function harvest(i) {
   const s = G.state;
   const slot = s.patio.slots[i];
   if (!slot || !slot.seed || growth(slot) < 1) return null;
-  if (cropOf(slot.seed)) return harvestCrop(s, slot);
+  if (cropOf(slot.seed)) return harvestCrop(s, slot, harvestMult(i));
   // A wilted out-of-season flower: clearing the pot gives nothing, and the pot is ready again.
   if (slot.wilt) {
     const id = slot.seed;
@@ -499,7 +499,7 @@ export function harvest(i) {
     return { id, n: 0, wilted: true };
   }
   const sun = weatherToday() === 'sunny' && SUN_LOVERS.includes(slot.seed) && Math.random() < 0.35 ? 1 : 0;
-  const n = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
+  const n = (1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun) * harvestMult(i);
   settleMutations();
   giveTokens(s, 1);
   const g = s.garden;
@@ -529,10 +529,10 @@ export function harvest(i) {
 
 // Fruit and veggies go into the produce basket, to sell at the Farmers Market.
 // A harvest gives the crop's yield, plus Bumper crop and Bloom-boost, plus one more on a sunny day (35%).
-function harvestCrop(s, slot) {
+function harvestCrop(s, slot, mult = 1) {
   const c = cropOf(slot.seed);
   const sun = weatherToday() === 'sunny' && Math.random() < 0.35 ? 1 : 0;
-  const n = c.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun;
+  const n = (c.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun) * mult;
   const m = s.market || (s.market = {});
   m.inv = m.inv || {}; m.grown = m.grown || {};
   m.inv[c.id] = (m.inv[c.id] || 0) + n;

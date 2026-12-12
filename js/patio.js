@@ -1,22 +1,26 @@
 // The back patio: sixteen pot spots in two raised beds. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612112355';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612112355';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612112355';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612112355';
-import { marketPrice, marketOpen } from './market.js?v=202612112355';
-import { plantInfo } from './garden.js?v=202612112355';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612121649';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612121649';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612121649';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612121649';
+import { marketPrice, marketOpen } from './market.js?v=202612121649';
+import { plantInfo } from './garden.js?v=202612121649';
 
 // Four rows of four in two raised beds, with a stepping-stone path between them. Back rows sit a
 // little smaller and closer together, so the garden has some depth. Each entry is [x%, y%, size, slot].
 const ROWS = [[44, 0.86], [62, 0.93], [83, 1], [99.5, 1.06]];
 const POS = PATIO_SLOTS.map((i, k) => { const [y, sc] = ROWS[k >> 2]; return [+(50 + [-36, -12, 12, 36][k % 4] * (0.9 + 0.1 * sc)).toFixed(1), y, sc, i]; });
 const GH_LIST = [GH_FIRST, GH_FIRST + 1, GH_FIRST + 2, GH_FIRST + 3];
-const viewSlots = (gh) => (gh ? GH_LIST : PATIO_SLOTS);
-const spotName = (i) => (isGh(i) ? `G${i - GH_FIRST + 1}` : spotOf(i) + 1);
+const GLASS_LIST = Array.from({ length: GLASS_POTS }, (_, k) => GLASS_FIRST + k);
+const viewSlots = (v) => (v === 'gh' ? GH_LIST : v === 'glass' ? GLASS_LIST : PATIO_SLOTS);
+const spotName = (i) => (isGh(i) ? `G${i - GH_FIRST + 1}` : isGlass(i) ? `B${i - GLASS_FIRST + 1}` : spotOf(i) + 1);
 // Inside the Glass greenhouse: four pots on the potting bench (slots 8 to 11).
 const GH_POS = [[18, 90], [39, 90], [61, 90], [82, 90]];
-let ghView = false;
+// Inside the Botanical glasshouse: six pots, three on the high shelf and three on the bench (slots 20 to 25).
+const GLASS_POS = [[25, 60], [50, 60], [75, 60], [25, 92], [50, 92], [75, 92]];
+let view = 'garden'; // 'garden', 'gh' (Glass greenhouse) or 'glass' (Botanical glasshouse)
+export function setGardenView(v) { view = v; sel = v === 'gh' ? GH_FIRST : v === 'glass' ? GLASS_FIRST : 0; repotOpen = false; }
 let sel = 0; let repotOpen = false; let tab = null; let fertOpen = false;
 let offAsk = null; // a seed waiting on the first-time out-of-season note
 // Grow time for a seed card: 45m, 2h, 2h 12m or 1d 4h.
@@ -60,16 +64,23 @@ export function renderPatio() {
   $('#patio .patio-bunting').innerHTML ||= buntingSVG();
   ensureGhSlots(G.state);
   const hasGh = gardenLvl(G.state, 'glass') >= 1;
-  if (!hasGh) ghView = false;
-  $('#patio').classList.toggle('gh-view', ghView);
-  let tg = $('#patio').querySelector('.gh-toggle');
-  if (hasGh && !tg) { tg = document.createElement('button'); tg.className = 'gh-toggle'; $('#patio').appendChild(tg);
-    tg.onclick = () => { ghView = !ghView; sel = ghView ? GH_FIRST : 0; repotOpen = false; renderPatio(); renderPatioPanel(); }; }
-  if (tg) tg.innerHTML = ghView ? '🌼 <b>Garden</b>' : `🏡 <b>Greenhouse</b>${p.slots.slice(GH_FIRST, GH_FIRST + GH_POTS).some((x) => x && x.seed && growth(x) >= 1) ? ' <i class="gh-ready">!</i>' : ''}`;
-  if (hasGh && !$('#patio').querySelector('.gh-interior')) { const gi = document.createElement('div'); gi.className = 'gh-interior'; gi.setAttribute('aria-hidden', 'true'); gi.innerHTML = GH_INSIDE; $('#patio').insertBefore(gi, $('#patioSlots')); }
+  const hasGlass = glasshouseBuilt(G.state);
+  if ((view === 'gh' && !hasGh) || (view === 'glass' && !hasGlass)) setGardenView('garden');
+  $('#patio').classList.toggle('gh-view', view !== 'garden');
+  $('#patio').classList.toggle('glass-view', view === 'glass');
+  // Buttons for the other places: the garden, the Glass greenhouse and the Botanical glasshouse.
+  let tg = $('#patio').querySelector('.gh-toggles');
+  if ((hasGh || hasGlass) && !tg) { tg = document.createElement('div'); tg.className = 'gh-toggles'; $('#patio').appendChild(tg);
+    tg.onclick = (e) => { const b = e.target.closest('[data-gview]'); if (!b) return; setGardenView(b.dataset.gview); renderPatio(); renderPatioPanel(); }; }
+  const readyIn = (v) => viewSlots(v).some((i) => { const x = p.slots[i]; return x && x.seed && growth(x) >= 1 && slotOpen(G.state, i); }) ? ' <i class="gh-ready">!</i>' : '';
+  if (tg) tg.innerHTML = [['garden', '🌼', 'Garden', true], ['gh', '🏡', 'Greenhouse', hasGh], ['glass', '🌿', 'Glasshouse', hasGlass]]
+    .filter(([v, , , on]) => on && v !== view).map(([v, i, n]) => `<button class="gh-toggle" data-gview="${v}">${i} <b>${n}</b>${v === 'garden' ? '' : readyIn(v)}</button>`).join('');
+  let gi = $('#patio').querySelector('.gh-interior');
+  if ((hasGh || hasGlass) && !gi) { gi = document.createElement('div'); gi.className = 'gh-interior'; gi.setAttribute('aria-hidden', 'true'); $('#patio').insertBefore(gi, $('#patioSlots')); }
+  if (gi && gi.dataset.v !== view) { gi.dataset.v = view; gi.innerHTML = view === 'glass' ? GLASS_INSIDE : GH_INSIDE; }
   renderPatioFx(w);
   let html = '';
-  (ghView ? GH_POS.map(([x, y], k) => [x, y, 0, GH_FIRST + k]) : POS).forEach(([x, y, sc, i]) => {
+  (view === 'gh' ? GH_POS.map(([x, y], k) => [x, y, 0, GH_FIRST + k]) : view === 'glass' ? GLASS_POS.map(([x, y], k) => [x, y, 0, GLASS_FIRST + k]) : POS).forEach(([x, y, sc, i]) => {
     const slot = p.slots[i];
     const g = growth(slot);
     const locked = !slotOpen(G.state, i);
@@ -167,7 +178,7 @@ function potCard(s) {
       ${crop ? '' : '<button class="pill" data-tab="more">🎨 Colours</button>'}</div>
     ${fertOpen ? `<div class="g-ferts">${ferts.map((f) => { const have = s.garden.supply[f.id] || 0; return `<button class="pill" data-${have ? 'fert' : 'buyfert'}="${f.id}" ${!have && s.money < f.price ? 'disabled' : ''}>${esc(f.name)} ${have ? `x${have}` : money(f.price)}</button>`; }).join('')}</div>` : ''}
     ${repotOpen ? potGrid(s, 'repot', slot.pot) : ''}
-    ${crop ? `<div class="mut-line">🧺 Gives ${esc(cropWord(crop, crop.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0)))} for the Farmers Market, worth ${money(marketPrice(s, crop.id))} each there today.</div>` : `<div class="mut-line">${mutLine(s, sel)}</div>`}</div>`;
+    ${crop ? `<div class="mut-line">🧺 Gives ${esc(cropWord(crop, (crop.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0)) * harvestMult(sel)))}${isHouse(sel) ? ' (5 times the harvest under glass)' : ''} for the Farmers Market, worth ${money(marketPrice(s, crop.id))} each there today.</div>` : `<div class="mut-line">${mutLine(s, sel)}</div>`}</div>`;
 }
 const potGrid = (s, key, skip) => `<div class="cat-grid g-grid">${POTS.filter((pt) => (!pt.book || s.garden.book.all) && pt.id !== skip).map((pt) => `<button class="cat" data-${key}="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
 const repotRow = (s, slot) => `<div class="row"><div class="grow"><div class="name">🪴 ${esc((POTS.find((x) => x.id === slot.pot) || {}).name || 'Pot')}</div><div class="sub">Swap the pot any time. Your plant stays put.</div></div><button class="buy" data-repotopen="1">${repotOpen ? 'Close' : 'Change pot'}</button></div>${repotOpen ? potGrid(s, 'repot', slot.pot) : ''}`;
@@ -176,7 +187,7 @@ const repotRow = (s, slot) => `<div class="row"><div class="grow"><div class="na
 function plantTarget(s) {
   const ok = (i) => slotOpen(s, i) && s.patio.slots[i] && s.patio.slots[i].pot && !s.patio.slots[i].seed;
   if (ok(sel)) return sel;
-  for (const i of viewSlots(isGh(sel))) if (ok(i)) return i;
+  for (const i of viewSlots(zoneOf(sel))) if (ok(i)) return i;
   return -1;
 }
 // One seed card: picture, tag, name, then price and time chips, what it sells for, and any note.
@@ -197,7 +208,7 @@ function offNote(id) {
 function seedsTab(s) {
   const t = plantTarget(s);
   const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
-  const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap seeds to plant them in <b>spot ${spotName(t)}</b>.</p>`;
+  const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap seeds to plant them in <b>spot ${spotName(t)}</b>.${isHouse(t) ? ` Under glass, every harvest is <b>${HOUSE_MULT} times</b> bigger.` : ''}</p>`;
   const crops = cropSeeds(s, t, gs);
   return head + (marketOpen(s) ? crops : '') + `<div class="swatch-head">Flower seeds</div><div class="cat-grid g-grid seed-grid">${SEEDS.filter((sd) => !sd.mutant && !sd.season).map((sd) => { const open = seedUnlocked(s, sd); const free = s.garden.seeds[sd.id] > 0 ? s.garden.seeds[sd.id] : 0; const cost = E.seedCost(s, sd);
     return seedCard({ id: sd.id, tag: rarTag(sd) + (sd.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''), name: sd.name, open, free, cost, secs: sd.hours * 3600 * gs, sell: `Sells for ${money(E.flowerValue(s, sd))}`, lock: `Unlock: ${esc(unlockText(s, sd))}`, disabled: t < 0 || !open || (s.money < cost && !free) }); }).join('')}</div>` + seasonalSeeds(s, gs, t) + (marketOpen(s) ? '' : crops);
@@ -209,7 +220,7 @@ function cropSeeds(s, t, gs) {
     ${open ? '' : '<p class="hint">Open the Farmers Market in town (after the Woolly Nook) to grow fruit and veggies.</p>'}
     <div class="cat-grid g-grid seed-grid">${CROPS.map((c) => { const unl = cropUnlocked(s, c); const sea = cropSeasonOK(s, c); const ok = unl && sea; const free = s.garden.seeds[c.id] > 0; const S = c.season && SEASONS[c.season];
       return seedCard({ id: c.id, cls: 'crop-seed', tag: `<i class="rar-tag" style="background:${S ? RARITY.seasonal : c.kind === 'fruit' ? '#ffb3c4' : '#b8e68f'}">${S ? `${S.icon} ${S.name.toLowerCase()}` : c.kind === 'fruit' ? 'fruit' : 'veggie'}</i>`, name: c.name, open: ok, free: free ? s.garden.seeds[c.id] : 0, cost: E.seedCost(s, c), secs: c.hours * 3600 * gs,
-        sell: `${c.yield} × ${money(marketPrice(s, c.id))} at market`, note: S && c.season !== seasonNow() ? '<small class="seed-gh">🏡 Greenhouse</small>' : '',
+        sell: `${c.yield * harvestMult(t)} × ${money(marketPrice(s, c.id))} at market`, note: S && c.season !== seasonNow() ? '<small class="seed-gh">🏡 Greenhouse</small>' : '',
         lock: unl ? `${esc(cropSeasonText(c))}${free ? ` &middot; x${s.garden.seeds[c.id]} saved` : ''}` : `Unlock: ${esc(cropLockText(s, c))}`, disabled: t < 0 || !ok || (s.money < E.seedCost(s, c) && !free) }); }).join('')}</div>`;
 }
 function upsTab(s) { return `<div class="gup-list">${gupRows(s).join('')}</div><p class="hint">Cross-pollination base: ${(mutationChance({ ...s, patio: { slots: [] } }, 0).full * 100).toFixed(1)}% before neighbours and fertilizers. Sunny patio speeds up new plantings. Lucky clover level 1 unlocks Starlily seeds.</p>`; }
@@ -301,7 +312,7 @@ function gupRows(s) {
 function allAction(kind) {
   const s = G.state;
   let n = 0; let wilted = 0; const got = {};
-  for (const i of viewSlots(ghView)) {
+  for (const i of viewSlots(view)) {
     const sl = s.patio.slots[i]; if (!sl || !sl.seed || !slotOpen(s, i)) continue;
     if (kind === 'harvest') { const r = harvest(i); if (r && r.wilted) wilted += 1; else if (r) { n += 1; got[r.mut || r.id] = (got[r.mut || r.id] || 0) + r.n; } }
     else if (kind === 'water' ? waterPlant(i) : tend(i)) n += 1;
@@ -414,6 +425,14 @@ const GREENHOUSE = `<svg viewBox="0 0 120 90"><path d="M6 88 V40 L60 8 L114 40 V
   <path d="M46 88 V60 H74 V88" fill="rgba(190,235,250,.7)" stroke="#6b4a3f" stroke-width="2.4"/><circle cx="69" cy="75" r="1.8" fill="#6b4a3f"/>
   <path d="M14 86 q4 -14 8 0 M22 86 q3 -10 6 0 M92 86 q4 -14 8 0 M100 86 q3 -10 6 0" stroke="#6cbf5c" stroke-width="2.4" fill="#8fd16f"/><circle cx="18" cy="74" r="3" fill="#ff8fb1"/><circle cx="96" cy="74" r="3" fill="#e8384f"/><circle cx="104" cy="78" r="2.4" fill="#ffd36e"/>
   <path d="M16 46 L26 42 M90 44 L102 48" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg>`;
+
+// Inside the Botanical glasshouse: tall arched panes, palms and ferns, and a high wooden shelf for the back row of pots.
+const GLASS_INSIDE = `<svg viewBox="0 0 400 200" preserveAspectRatio="none"><rect width="400" height="200" fill="#e6f7ef"/>
+  ${[0, 80, 160, 240, 320].map((x) => `<path d="M${x + 6} 200 V40 Q${x + 40} 0 ${x + 74} 40 V200" fill="#d4f0ff" stroke="#fff" stroke-width="5"/><path d="M${x + 6} 200 V40 Q${x + 40} 0 ${x + 74} 40 V200" fill="none" stroke="#7fb3a0" stroke-width="1.6"/><path d="M${x + 40} 12 V200 M${x + 6} 96 H${x + 74}" stroke="#fff" stroke-width="3"/><circle cx="${x + 40}" cy="40" r="10" fill="none" stroke="#fff" stroke-width="3"/>`).join('')}
+  <path d="M20 30 L44 54 M180 22 L200 42 M330 30 L352 52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  ${[[30, 1], [370, -1]].map(([x, d]) => `<path d="M${x} 168 V120" stroke="#8a5a3a" stroke-width="5"/>${[-60, -25, 15, 50].map((a) => `<path d="M${x} 120 q${d * 22} ${a / 3 - 14} ${d * 40} ${a / 2}" stroke="#4f9a5c" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}`).join('')}
+  ${[120, 280].map((x) => `<path d="M${x} 0 V30" stroke="#6b4a3f" stroke-width="2"/><path d="M${x - 14} 30 H${x + 14} L${x + 10} 48 H${x - 10}Z" fill="#e08a5a" stroke="#6b4a3f" stroke-width="2.4" stroke-linejoin="round"/><path d="M${x - 10} 44 q-6 22 -2 36 M${x} 48 q0 20 2 32 M${x + 10} 44 q6 20 2 30" stroke="#6cbf5c" stroke-width="3" fill="none"/>`).join('')}
+  <rect x="40" y="168" width="320" height="10" rx="2" fill="#c98a5a" stroke="#6b4a3f" stroke-width="2.4"/><path d="M70 178 L60 200 M330 178 L340 200" stroke="#6b4a3f" stroke-width="4"/></svg>`;
 
 // Inside the greenhouse: glass panes, a shelf of seedlings and hanging pots.
 const GH_INSIDE = `<svg viewBox="0 0 400 200" preserveAspectRatio="none"><g stroke="#fff" stroke-width="5" opacity=".95"><path d="M100 0 V200 M200 0 V200 M300 0 V200 M0 70 H400"/></g><g stroke="#9fc7da" stroke-width="1.5" opacity=".7"><path d="M100 0 V200 M200 0 V200 M300 0 V200 M0 70 H400"/></g>
