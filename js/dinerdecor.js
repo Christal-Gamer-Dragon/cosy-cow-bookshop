@@ -2,8 +2,8 @@
 // Each kind is a list of items; the first item of each list is free and is what a new diner starts with.
 // Items also add cosiness, which brings cows in a little faster and makes them tip a little more (restaurant.js).
 // The same art is used in the room itself, on the decor swatches and in the little preview on the decor screen.
-import { cowSVG } from './art.js?v=202612130002';
-import { COWS } from './data.js?v=202612130002';
+import { cowSVG } from './art.js?v=202612130118';
+import { COWS } from './data.js?v=202612130118';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -237,4 +237,57 @@ export function previewSVG(d, name = '', cls = 'rs-preview') {
     <g transform="translate(0 154) scale(1 .9)">${counterInner(d)}</g>
     ${table(96, cowA)}${table(264, cowB)}
     <rect x="1" y="1" width="358" height="310" rx="14" fill="none" ${st(2.4)}/></svg>`;
+}
+
+// ---------- the dining room, as one scene ----------
+// The live dining room and the decor preview are drawn from this one layout, so what you pick in Decor is
+// exactly what your cows see. Units: the scene is 360 wide; its height grows with the number of tables.
+// The wall runs from 30 to 152, the counter top sits at 150 to 160 and the floor starts at 196.
+export const SCENE = {
+  W: 360,
+  sign: [104, 14, 152, 32],      // the name sign hanging under the awning
+  door: [8, 70, 46, 82],         // the swinging door to the kitchen
+  art: [56, 78, 70, 56],         // wall art, if any
+  board: [134, 52, 112, 62],     // today's menu (opens the recipe book)
+  special: [254, 60, 76, 46],    // today's special card
+  jar: [50, 118, 30, 40],        // the tip jar, on the counter
+  machine: [252, 112, 42, 46],   // the coffee machine, on the counter
+  plates: [84, 164],             // the pass: plates sit on the counter between the jar and the machine
+  plant: [0, 158, 44, 64],
+  corner: [298, 158, 60, 64],
+};
+// Where each table goes: two to a row up to four tables, three to a row for five or six.
+export function sceneLayout(tables) {
+  const cols = tables > 4 ? 3 : 2; const rows = Math.ceil(tables / cols);
+  const k = cols === 3 ? 0.84 : 1; const rowH = cols === 3 ? 92 : 106; const top = 222;
+  const xs = cols === 3 ? [66, 180, 294] : [92, 262];
+  const slots = Array.from({ length: tables }, (_, i) => {
+    const r = Math.floor(i / cols); const c = i % cols; const shift = cols === 2 ? (r % 2 ? 14 : -6) : 0;
+    const w = 80 * k; const h = 100 * k;
+    return { x: xs[c] + shift - w / 2, y: top + r * rowH, w, h };
+  });
+  return { H: top + rows * rowH + 8, slots, k };
+}
+const doorSVG = (x, y, w, h) => `<g transform="translate(${x} ${y})"><rect x="-3" y="-3" width="${w + 6}" height="${h + 3}" rx="6" fill="#fffaf0" ${st(2)}/><rect width="${w}" height="${h}" rx="4" fill="#f7c9d6" ${st(2)}/><rect x="${w / 2 - 1}" y="0" width="2" height="${h}" fill="${O}" opacity=".5"/><circle cx="${w / 4}" cy="30" r="8" fill="#dff1ff" ${st(1.8)}/><circle cx="${w * 3 / 4}" cy="30" r="8" fill="#dff1ff" ${st(1.8)}/><path d="M${w / 4 - 4} 27 q3 -4 7 -3 M${w * 3 / 4 - 4} 27 q3 -4 7 -3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="${w / 4 - 6}" y="${h - 22}" width="12" height="3" rx="1.5" fill="#e8b84a"/><rect x="${w * 3 / 4 - 6}" y="${h - 22}" width="12" height="3" rx="1.5" fill="#e8b84a"/><rect x="2" y="-15" width="${w - 4}" height="12" rx="4" fill="#fff3f7" ${st(1.4)}/><text x="${w / 2}" y="-6" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="7.4" fill="#d9467a">KITCHEN</text></g>`;
+const machineSVG = (x, y) => `<g transform="translate(${x} ${y})"><rect x="2" y="40" width="38" height="6" rx="2" fill="#cfd6e0" ${st(1.6)}/><rect x="4" y="4" width="34" height="36" rx="6" fill="#ffb3c9" ${st(2)}/><rect x="9" y="9" width="24" height="9" rx="3" fill="#fff" ${st(1.3)}/><circle cx="15" cy="13.5" r="2" fill="#9fdcae"/><circle cx="21" cy="13.5" r="2" fill="#ffd76a"/><circle cx="27" cy="13.5" r="2" fill="#8fc4f2"/><path d="M15 18 V24 H27 V18" fill="#cfd6e0" ${st(1.3)}/><path d="M16 30 H26 L25 39 H17Z" fill="#fff" ${st(1.4)}/><path d="M26 32 q4 0 3 3 q-1 2 -3 1.6" fill="none" ${st(1.2)}/><path d="M18 1 q-3 -6 1 -10 M24 1 q-3 -6 1 -10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" class="dn-steam"/></g>`;
+// The scene behind the cows: awning, wall, lamps, kitchen door, art, menu board, counter, plant, corner piece and floor.
+export function sceneSVG(d, tables, pid = 'dn') {
+  const W = decorItem('wall', d.wall); const F = decorItem('floor', d.floor);
+  const { H } = sceneLayout(tables); const S = SCENE;
+  const [bx, by, bw, bh] = S.board; const [sx, sy, sw, sh] = S.special;
+  return `<svg class="dn-back" viewBox="0 0 360 ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${patternDef(`${pid}-wall-${W.id}`, W)}${patternDef(`${pid}-floor-${F.id}`, F)}</defs>
+    <rect x="0" y="0" width="360" height="160" fill="url(#${pid}-wall-${W.id})"/>
+    <rect x="0" y="190" width="360" height="${H - 190}" fill="url(#${pid}-floor-${F.id})"/>
+    <path d="M0 194 H360" ${st(2)}/>
+    ${doorSVG(...S.door)}
+    ${artInner(d.art) ? `<g transform="translate(${S.art[0]} ${S.art[1]})">${artInner(d.art)}</g>` : ''}
+    <g transform="translate(${bx} ${by})"><rect width="${bw}" height="${bh}" rx="6" fill="#5b6b5e" stroke="#a9744a" stroke-width="4"/><rect x="4" y="4" width="${bw - 8}" height="${bh - 8}" rx="3" fill="none" stroke="#7a8a7c" stroke-width="1"/></g>
+    <g transform="translate(${sx} ${sy})"><rect width="${sw}" height="${sh}" rx="8" fill="#fffbe8" stroke="#e8b84a" stroke-width="2"/></g>
+    <rect x="0" y="146" width="360" height="6" fill="#fffaf0" ${st(1.6)}/>
+    <rect x="42" y="150" width="256" height="10" rx="3" fill="#fffaf0" ${st(2)}/>
+    <g transform="translate(0 158)">${counterInner(d)}</g>
+    ${machineSVG(S.machine[0], S.machine[1])}
+    ${awningSVG(d.awning).replace(/^<svg[^>]*>/, '<svg x="0" y="0" width="360" height="28" viewBox="0 0 360 34" preserveAspectRatio="none">')}
+    <g transform="translate(0 30)">${lampLayer(d.lamp)}</g>
+  </svg>`;
 }

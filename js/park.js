@@ -4,16 +4,16 @@
 // cosy things to do together: fetch, bubbles, a daily picnic, feeding the ducks, and a toy basket
 // that slowly fills with hearts while your pets play. Nothing here can go wrong: no timers to beat,
 // no unhappy pets, and every pet can always go home.
-import { G, save, changed, dayKey } from './game.js?v=202612130002';
-import { FURNITURE, COWS } from './data.js?v=202612130002';
-import { furnitureSVG, ICONS } from './art.js?v=202612130002';
-import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612130002';
-import { petSlots, openKinds, myPets } from './petlife.js?v=202612130002';
-import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612130002';
-import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612130002';
-import { castsLeft, openFishing } from './fish.js?v=202612130002';
-import { weatherToday } from './garden.js?v=202612130002';
-import { play } from './audio.js?v=202612130002';
+import { G, save, changed, dayKey } from './game.js?v=202612130118';
+import { FURNITURE, COWS } from './data.js?v=202612130118';
+import { furnitureSVG, ICONS } from './art.js?v=202612130118';
+import { PETS, PET_FALLBACK, petSVG, PET_BEDS } from './pets.js?v=202612130118';
+import { petSlots, openKinds, myPets } from './petlife.js?v=202612130118';
+import { TRAITS, TOYS, fullUp, capacity } from './petshop.js?v=202612130118';
+import { $, $$, esc, ico, toast, openModal, closeModal, confetti, money, fillIcons } from './ui.js?v=202612130118';
+import { castsLeft, openFishing } from './fish.js?v=202612130118';
+import { weatherToday } from './garden.js?v=202612130118';
+import { play } from './audio.js?v=202612130118';
 
 const OUT = '#6b4a3f';
 const sk = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -640,7 +640,7 @@ export function openParkPet(uid, note = '') {
 // ---------- beds ----------
 function placeBed(id) {
   const s = G.state; const k = park();
-  const free = (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length;
+  const free = (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length - Object.values(s.apartment.layouts || {}).flat().filter((p) => p.id === id).length;
   if (free <= 0) return;
   let x = 50, best = -1;
   for (const cx of [30, 70, 50, 18, 82, 40, 60]) {
@@ -897,9 +897,9 @@ export function renderParkPanel() {
     html += albumHTML();
   } else if (tab === 'beds') {
     const ids = [...BED_IDS].filter((id) => FURNITURE.find((f) => f.id === id));
-    const inStore = ids.filter((id) => (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length > 0);
+    const inStore = ids.filter((id) => (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length - Object.values(s.apartment.layouts || {}).flat().filter((p) => p.id === id).length > 0);
     html += `<p class="hint">Put pet beds out on the grass and your pets will curl up in them for naps. Beds come from your apartment Storage. Drag a bed to move it, and tap it to flip it or put it away. To use a bed that's upstairs, put it away there first.</p>`;
-    html += inStore.length ? `<div class="cat-grid tray">${inStore.map((id) => { const f = FURNITURE.find((x) => x.id === id); const n = (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length;
+    html += inStore.length ? `<div class="cat-grid tray">${inStore.map((id) => { const f = FURNITURE.find((x) => x.id === id); const n = (s.apartment.owned[id] || 0) - s.apartment.placed.filter((p) => p.id === id).length - k.beds.filter((b) => b.id === id).length - Object.values(s.apartment.layouts || {}).flat().filter((p) => p.id === id).length;
       return `<button class="cat" data-pkbed="${id}"><div class="tthumb">${furnitureSVG(id, COWS)}</div>${esc(f.name)}${n > 1 ? ` <b>x${n}</b>` : ''}</button>`; }).join('')}</div>`
       : `<div class="fs-emptybox"><div class="fs-empty-emoji">🛏️</div><b>No pet beds in Storage.</b><p>Buy pet beds upstairs in the furniture <b>Shop</b> under <b>Pets</b>, or put one away in the apartment to bring it here.</p></div>`;
     if (k.beds.length) html += `<div class="swatch-head">In the park</div><div class="cat-grid tray">${k.beds.map((b) => { const f = FURNITURE.find((x) => x.id === b.id) || { name: b.id };

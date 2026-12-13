@@ -1,18 +1,18 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612130002';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612130002';
-import { furnitureSVG } from './art.js?v=202612130002';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612130002';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612130002';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612130002';
-import { play } from './audio.js?v=202612130002';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612130002';
-import { floralOpen } from './floral.js?v=202612130002';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612130002';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612130002';
-import { fromApartment, toApartment, park } from './park.js?v=202612130002';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome } from './homes.js?v=202612130002';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612130002';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612130118';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612130118';
+import { furnitureSVG } from './art.js?v=202612130118';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612130118';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612130118';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612130118';
+import { play } from './audio.js?v=202612130118';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612130118';
+import { floralOpen } from './floral.js?v=202612130118';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612130118';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612130118';
+import { fromApartment, toApartment, park } from './park.js?v=202612130118';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612130118';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612130118';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -58,6 +58,32 @@ function openFix(p) {
   };
 }
 
+// Moving to a home you own. A home with no furniture of its own yet asks whether to bring what fits.
+function askMove(id) {
+  const h = HOMES.find((x) => x.id === id); if (!h) return;
+  const done = () => {
+    selected = null; renderRoom(); renderAptPanel();
+    const sc = $('#roomScroll'); if (sc) sc.scrollLeft = 0;
+    toast(`🏡 Home sweet home: you're in your <b>${esc(h.name.toLowerCase())}</b>.`, 3000);
+  };
+  if (!needsChoice(G.state, id)) { if (moveHome(id)) done(); return; }
+  const all = G.state.apartment.placed.length;
+  const fits = G.state.apartment.placed.filter((p) => p.x <= h.w * 100 - 2).length;
+  const from = homeOf().name.toLowerCase();
+  openModal(`<h2>${h.icon} Move to your ${esc(h.name.toLowerCase())}</h2><p style="text-align:center">Bring your furniture along, or start this home fresh? Anything you leave stays just where it is in your ${esc(from)}, ready for when you go back.</p>
+    <div class="btns col"><button class="pill go" id="mvBring">${fits === all ? 'Bring all my furniture' : `Bring the ${fits} pieces that fit`}</button><button class="pill" id="mvEmpty">Start fresh and empty</button><button class="pill" id="mvNo">Not now</button></div>`);
+  $('#mvBring').onclick = () => { closeModal(); if (moveHome(id, true)) done(); };
+  $('#mvEmpty').onclick = () => { closeModal(); if (moveHome(id, false)) done(); };
+  $('#mvNo').onclick = closeModal;
+}
+function askPack(id) {
+  const h = HOMES.find((x) => x.id === id); if (!h) return;
+  const nm = esc(h.name.toLowerCase());
+  openModal(`<h2>📦 Pack up the ${nm}?</h2><p style="text-align:center">Every piece of furniture in your ${nm} goes back into Storage, so you can use it where you live now. It counts toward your shop's decor again once you place it.</p><div class="btns"><button class="pill go" id="packYes">Pack it up</button><button class="pill" id="packNo">Keep it there</button></div>`);
+  $('#packYes').onclick = () => { const n = packHome(h.id); closeModal(); if (n) toast(`📦 ${n} piece${n === 1 ? '' : 's'} went into Storage.`); renderAptPanel(); };
+  $('#packNo').onclick = closeModal;
+}
+
 export function renderRoom() {
   const a = G.state.apartment;
   const made = checkScratches();
@@ -99,6 +125,8 @@ export function renderRoom() {
     el.addEventListener('pointerdown', (e) => startDrag(e, p, el));
     box.appendChild(el);
   }
+  box.insertAdjacentHTML('afterbegin', homeHotHTML());
+  const night = $('#roomNight'); if (night) night.innerHTML = homeNightHTML();
   renderPet(box, openFurnitureShop);
   $('#itemTools').classList.toggle('hidden', !selected || !a.placed.some((p) => p.uid === selected));
   spiritBtn();
@@ -496,9 +524,18 @@ export function bindApartment() {
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onUp);
   $('#room').addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.ritem') || e.target.closest('.item-tools')) return;
+    if (e.target.closest('.ritem') || e.target.closest('.item-tools') || e.target.closest('.home-hot')) return;
     selected = null;
     renderRoom();
+  });
+  // Things to tap in the home: the light switch, curtains, the fire and so on.
+  $('#room').addEventListener('click', (e) => {
+    const hb = e.target.closest('.home-hot'); if (!hb) return;
+    const res = tapFx(hb.dataset.fx); if (!res) return;
+    play(res.heart ? 'yay' : 'tap');
+    const say = FX_SAY[res.key];
+    toast(`${say ? say(res.value) : esc(res.label)}${res.heart ? ` · ${ico('heart')} +${res.heart}` : ''}`, 2200);
+    renderRoom(); if (mode === 'home') renderAptPanel();
   });
   $$('[data-apt]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.apt === 'shop') { openFurnitureShop('grid'); return; }
@@ -510,6 +547,8 @@ export function bindApartment() {
     if (!b || b.disabled) return;
     if (b.dataset.adoptcta) { openAdopt(); return; }
     if (b.dataset.home) { if (buyHome(b.dataset.home)) { renderRoom(); renderAptPanel(); } return; }
+    if (b.dataset.move) { askMove(b.dataset.move); return; }
+    if (b.dataset.pack) { askPack(b.dataset.pack); return; }
     if (b.dataset.tray) { trayFilter = b.dataset.tray; renderAptPanel(); return; }
     if (b.dataset.dk) { decorKind = b.dataset.dk; renderAptPanel(); return; }
     if (b.dataset.petfeed) { openPetMenu(b.dataset.petfeed, openFurnitureShop); return; }
