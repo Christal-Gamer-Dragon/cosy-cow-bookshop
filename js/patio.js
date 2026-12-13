@@ -1,11 +1,12 @@
 // The back patio: sixteen pot spots in two raised beds. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612131812';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612131812';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612131812';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612131812';
-import { marketPrice, marketOpen } from './market.js?v=202612131812';
-import { plantInfo } from './garden.js?v=202612131812';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612131851';
+import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612131851';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612131851';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612131851';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612131851';
+import { marketPrice, marketOpen } from './market.js?v=202612131851';
+import { plantInfo } from './garden.js?v=202612131851';
 
 // Four rows of four in two raised beds, with a stepping-stone path between them. Back rows sit a
 // little smaller and closer together, so the garden has some depth. Each entry is [x%, y%, size, slot].
@@ -87,7 +88,7 @@ export function renderPatio() {
     const locked = !slotOpen(G.state, i);
     const ready = slot && slot.seed && g >= 1;
     html += `<button class="pslot ${i === sel ? 'sel' : ''} ${locked ? 'locked' : ''} ${ready ? 'ready' : ''} ${ready && slot.mut ? 'mut mut-' + slot.mut : ''}" data-slot="${i}" style="left:${x}%;top:${y}%${sc ? `;--sc:${sc}` : ''}">
-      ${slotSVG(locked ? null : slot, g)}${locked && spotOf(i) === p.unlocked ? `<span class="lockt">${money(SLOT_COSTS[spotOf(i)])}</span>` : ''}${ready ? '<span class="sparkle">!</span>' : ''}${badge(slot, g, locked)}</button>`;
+      ${slotSVG(locked ? null : slot, g)}${locked && spotOf(i) === p.unlocked ? `<span class="lockt">${money(SLOT_COSTS[spotOf(i)])}</span>` : ''}${ready ? '<span class="sparkle">!</span>' : ''}${badge(slot, g, locked)}${locked || ready ? '' : choreHTML(slot, i)}${!locked && !ready && tidy(slot) ? '<span class="tidy-star" aria-hidden="true">🌟</span>' : ''}</button>`;
   });
   $('#patioSlots').innerHTML = html;
   lastSig = sig();
@@ -153,7 +154,7 @@ function potCard(s) {
   const g = growth(slot);
   const crop = cropOf(slot.seed);
   if (g >= 1 && crop) {
-    const n2 = crop.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
+    const n2 = crop.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + tidyBonus(slot);
     return `<div class="row"><div class="grow"><div class="name">${esc(crop.name)} are ripe!</div><div class="sub">Pick ${esc(cropWord(crop, n2))} for your market basket, plus ${BLOOM_REWARD.hearts} hearts.</div></div>
       <button class="buy pink" data-harvest="${sel}">Pick ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>${repotRow(s, slot)}`;
   }
@@ -162,7 +163,7 @@ function potCard(s) {
       <button class="buy" data-harvest="${sel}">Clear pot</button></div>${repotRow(s, slot)}`;
   }
   if (g >= 1) {
-    const n2 = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0);
+    const n2 = 1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + tidyBonus(slot);
     const mz = slot.mut && SEEDS.find((x) => x.id === slot.mut);
     return `<div class="row ${mz ? 'mut-row' : ''}"><div class="grow"><div class="name">${mz ? `Cross-pollinated! A ${esc(mz.name)}!` : `${esc(seed.name)} bloomed!`}</div><div class="sub">Harvest ${n2}${mz ? ` (1 ${esc(mz.name)})` : ''}, plus ${BLOOM_REWARD.hearts} hearts.</div></div>
       <button class="buy pink" data-harvest="${sel}">Harvest ${ico('heart')} ${BLOOM_REWARD.hearts}</button></div>${repotRow(s, slot)}`;
@@ -179,7 +180,8 @@ function potCard(s) {
       ${crop ? '' : '<button class="pill" data-tab="more">🎨 Colours</button>'}</div>
     ${fertOpen ? `<div class="g-ferts">${ferts.map((f) => { const have = s.garden.supply[f.id] || 0; return `<button class="pill" data-${have ? 'fert' : 'buyfert'}="${f.id}" ${!have && s.money < f.price ? 'disabled' : ''}>${esc(f.name)} ${have ? `x${have}` : money(f.price)}</button>`; }).join('')}</div>` : ''}
     ${repotOpen ? potGrid(s, 'repot', slot.pot) : ''}
-    ${crop ? `<div class="mut-line">🧺 Gives ${esc(cropWord(crop, (crop.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0)) * harvestMult(sel)))}${isHouse(sel) ? ' (5 times the harvest under glass)' : ''} for the Farmers Market, worth ${money(marketPrice(s, crop.id))} each there today.</div>` : `<div class="mut-line">${mutLine(s, sel)}</div>`}</div>`;
+    <div class="chore-line ${tidy(slot) ? 'tidy' : ''}">${tidy(slot) ? `🌟 <b>Tidy pot!</b> +1 ${crop ? 'crop' : 'flower'} at harvest.` : slot.chore ? `${CHORES[slot.chore].icon} <b>${CHORES[slot.chore].name}</b> on this pot! Tap it up there.` : `🧹 Garden chores: <b>${slot.chores || 0} of ${CHORES_FOR_BONUS}</b> done. Bugs, weeds and petals pop up while you're here. Do ${CHORES_FOR_BONUS} for +1 at harvest.`}</div>
+    ${crop ? `<div class="mut-line">🧺 Gives ${esc(cropWord(crop, (crop.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + tidyBonus(slot)) * harvestMult(sel)))}${isHouse(sel) ? ' (5 times the harvest under glass)' : ''} for the Farmers Market, worth ${money(marketPrice(s, crop.id))} each there today.</div>` : `<div class="mut-line">${mutLine(s, sel)}</div>`}</div>`;
 }
 const potGrid = (s, key, skip) => `<div class="cat-grid g-grid">${POTS.filter((pt) => (!pt.book || s.garden.book.all) && pt.id !== skip).map((pt) => `<button class="cat" data-${key}="${pt.id}" data-cost="${pt.price}" ${s.money < pt.price ? 'disabled' : ''}>${potPreviewSVG(pt.id)}${pt.set === 'katrina' ? '<i class="kat-tag">Katrina</i>' : ''}${esc(pt.name)}<br><b>${money(pt.price)}</b></button>`).join('')}</div>`;
 const repotRow = (s, slot) => `<div class="row"><div class="grow"><div class="name">🪴 ${esc((POTS.find((x) => x.id === slot.pot) || {}).name || 'Pot')}</div><div class="sub">Swap the pot any time. Your plant stays put.</div></div><button class="buy" data-repotopen="1">${repotOpen ? 'Close' : 'Change pot'}</button></div>${repotOpen ? potGrid(s, 'repot', slot.pot) : ''}`;
@@ -257,6 +259,7 @@ function moreTab(s) {
 // Called every second while the patio is open: redraw only when a plant changes stage.
 export function tickPatio() {
   critterTick();
+  choreTick();
   if (sig() !== lastSig) { renderPatio(); renderPatioPanel(); return; }
   const slot = G.state.patio.slots[sel];
   const el = document.getElementById('growLeft');
@@ -279,6 +282,25 @@ function packetRows(s, id, slot) {
   const use = id === 'mystery' ? `<button class="buy pink" data-openpk="1" ${have ? '' : 'disabled'}>Open</button>` : `<button class="buy ${slot.fertDust ? '' : 'pink'}" data-dust="${sel}" ${!have || slot.fertDust ? 'disabled' : ''}>${slot.fertDust ? 'Added' : 'Sprinkle'}</button>`;
   return `<div class="row pk-row"><div class="grow"><div class="name">🎁 ${esc(p.name)} <small>x${have}</small></div><div class="sub">${esc(p.what)}</div></div>
     <button class="buy" data-buypk="${id}" data-cost="${p.price}" ${s.money < p.price ? 'disabled' : ''}>+1 ${money(p.price)}</button>${use}</div>`;
+}
+
+// Garden chores: while the garden is open, a growing pot asks for a hand every minute or so.
+let choreIn = 15 + Math.random() * 15;
+function choreTick() {
+  choreIn -= 1;
+  if (choreIn > 0) return;
+  choreIn = 45 + Math.random() * 45;
+  if (addChore(viewSlots(view)) >= 0) renderPatio();
+}
+const CHORE_TOAST = { bug: 'The bug hopped! One more tap.', weed: 'Tug! Keep pulling.', petals: 'Caught one! Catch the rest.' };
+function onChore(i) {
+  const r = choreTap(i);
+  if (!r) return;
+  if (!r.done) { if (r.kind !== 'petals' || r.hits === 1) toast(CHORE_TOAST[r.kind], 1400); return; }
+  const slot = G.state.patio.slots[i];
+  const crop = slot && slot.seed && cropOf(slot.seed);
+  toast(r.tidy ? `🌟 ${CHORES[r.kind].done}! Tidy pot: +1 ${crop ? 'extra crop' : 'extra flower'} at harvest. +${CHORE_HEARTS} ${ico('heart')}`
+    : `${CHORES[r.kind].done}! +${CHORE_HEARTS} ${ico('heart')} and a little growth. ${slot && (slot.chores || 0) < CHORES_FOR_BONUS ? `${CHORES_FOR_BONUS - slot.chores} more chore for a tidy pot.` : ''}`, 2600);
 }
 
 // Garden critters: while the patio is open, a bee or butterfly drops by now and then.
@@ -387,6 +409,8 @@ export function bindPatio() {
   $('#patioSlots').addEventListener('click', (e) => {
     const b = e.target.closest('[data-slot]');
     if (!b || dragged) return;
+    const ch = e.target.closest('[data-chore]');
+    if (ch) { sel = +ch.dataset.chore; onChore(sel); renderPatio(); renderPatioPanel(); return; }
     sel = +b.dataset.slot; tab = 'pot'; fertOpen = false; repotOpen = false;
     const slot = G.state.patio.slots[sel];
     if (slot && slot.seed && growth(slot) >= 1) doHarvest(sel);

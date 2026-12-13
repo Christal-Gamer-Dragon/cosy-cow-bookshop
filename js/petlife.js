@@ -1,9 +1,9 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey } from './game.js?v=202612131812';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612131812';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131812';
-import { aptWidth } from './homes.js?v=202612131812';
-import { play } from './audio.js?v=202612131812';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612131851';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612131851';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131851';
+import { aptWidth } from './homes.js?v=202612131851';
+import { play } from './audio.js?v=202612131851';
 
 export const FEEDS_PER_DAY = 3;
 // Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
@@ -87,6 +87,7 @@ export function feedPet(kind, id) {
   save();
   changed('hearts');
   celebrate(kind, t.hearts);
+  checkGift(kind);
   return true;
 }
 
@@ -117,6 +118,7 @@ export function careFor(kind, how) {
     w.el.classList.add(how === 'hug' ? 'hugged' : 'patted', 'happy');
   }
   celebrate(kind, first ? CARE_HEARTS : 0, how === 'hug' ? `${name} loves your hug!` : `${name} loves being petted!`);
+  checkGift(kind);
   return true;
 }
 // Once a day: any pet nobody loved yesterday scratches one piece of furniture (one scratch per pet at a time).
@@ -210,7 +212,8 @@ export function openPetMenu(kind, openShop) {
     const left = feedsLeft(kind);
     const owned = TREATS.filter((t) => s.pet.treats[t.id] > 0);
     return `<div class="hero pet-hero">${petSVG(p, { mood: left ? 'happy' : 'sleepy' })}</div><h2>${esc(pt.name)} <button class="pill small rename-btn" id="petRename">Rename</button></h2>
-      <div class="pet-care"><button class="pill ${pt.hugDay === dayKey() ? 'done' : 'go'}" id="petHug">🤗 Hug</button><button class="pill ${pt.patDay === dayKey() ? 'done' : 'go'}" id="petPat">✋ Pet</button></div>
+      <div class="pet-care"><button class="pill ${pt.hugDay === dayKey() ? 'done' : 'go'}" id="petHug">🤗 Hug</button><button class="pill ${pt.patDay === dayKey() ? 'done' : 'go'}" id="petPat">✋ Pet</button><button class="pill ${pt.brushDay === dayKey() ? 'done' : 'go'}" id="petBrush">✨ Brush</button><button class="pill ${pt.playDay === dayKey() ? 'done' : 'go'}" id="petPlay">${TOY_ICON[toyOf(kind)]} Play</button></div>
+      ${careMeterHTML(kind)}
       <p class="pet-love ${lovedToday(kind) ? 'ok' : ''}">${lovedToday(kind) ? `${esc(pt.name)} feels loved today ♥` : `${esc(pt.name)} misses you! A hug, a pet or a treat each day keeps the furniture safe from scratches.`}</p>
       <div class="pet-meals">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < fedToday(kind) ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div>
       <p style="text-align:center">${left ? `${esc(pt.name)} can have <b>${left} more treat${left > 1 ? 's' : ''}</b> today.` : `${esc(pt.name)} has a full tummy! Come back tomorrow for more treats.`}</p>
@@ -224,6 +227,8 @@ export function openPetMenu(kind, openShop) {
     if (!b || b.disabled) return;
     if (b.id === 'petClose') { closeModal(); return; }
     if (b.id === 'petHug' || b.id === 'petPat') { closeModal(); careFor(kind, b.id === 'petHug' ? 'hug' : 'pat'); return; }
+    if (b.id === 'petBrush') { openBrush(kind, () => openPetMenu(kind, openShop)); return; }
+    if (b.id === 'petPlay') { openPlay(kind, () => openPetMenu(kind, openShop)); return; }
     if (b.id === 'petRename') { renamePet(kind, () => openPetMenu(kind, openShop)); return; }
     if (b.id === 'petShop') { closeModal(); openShop && openShop('pets'); return; }
     if (b.dataset.feed && feedPet(kind, b.dataset.feed)) {
@@ -266,6 +271,7 @@ export function renderPet(box, openShop) {
     el.addEventListener('click', (e) => { e.stopPropagation(); openPetMenu(kind, openShop); });
     box.appendChild(el);
     walkers.push({ el, p, kind, nap: 0, bed: null });
+    if (giftWaiting(kind)) placeGift(kind, box);
   });
   if (!timer) timer = setInterval(() => walkers.forEach(wander), 3200);
   const amb = walkers.find((w) => w.kind === 'ambulance');
@@ -343,4 +349,170 @@ function celebrate(kind, n, msg) {
     el.appendChild(h);
     setTimeout(() => h.remove(), 1600);
   }
+}
+
+// ---------- brushing, playtime and little gifts ----------
+// Four kinds of care a day: a treat, a hug or a pat, a brush and a play. Do all four and the pet
+// brings you a little present, once a day. Brushing and playing are small tap games.
+export const BRUSH_STROKES = 8;
+export const PLAY_CATCHES = 5;
+const TOYS = { dog: 'ball', cat: 'yarn', axolotl: 'bubble', flower: 'petal', bird: 'feather', hamster: 'seed', rabbit: 'carrot', pig: 'ball', ambulance: 'ball', rare: 'star' };
+export const toyOf = (kind) => TOYS[kind] || 'ball';
+const TOY_ICON = { ball: '🎾', yarn: '🧶', bubble: '🫧', petal: '🌸', feather: '🪶', seed: '🌻', carrot: '🥕', star: '⭐' };
+const TOY_WORD = { ball: 'ball', yarn: 'yarn ball', bubble: 'bubble', petal: 'petal', feather: 'feather', seed: 'sunflower seed', carrot: 'carrot', star: 'star' };
+export function careDone(kind) {
+  const pt = petSlots()[kind]; const d = dayKey();
+  return { treat: pt.fedDay === d && pt.fed > 0, love: pt.hugDay === d || pt.patDay === d, brush: pt.brushDay === d, play: pt.playDay === d };
+}
+export const careCount = (kind) => Object.values(careDone(kind)).filter(Boolean).length;
+export const giftWaiting = (kind) => { const pt = petSlots()[kind]; return !!pt.id && pt.giftDay === dayKey() && !pt.giftOpen; };
+function careMeterHTML(kind) {
+  const c = careDone(kind); const pt = petSlots()[kind]; const n = careCount(kind);
+  const chip = (on, icon, word) => `<span class="cm-chip ${on ? 'on' : ''}"><i>${on ? '✓' : icon}</i>${word}</span>`;
+  const note = pt.giftDay === dayKey() ? (pt.giftOpen ? `${esc(pt.name)} already brought you a gift today. More tomorrow!` : `${esc(pt.name)} left you a present in the room. Tap it to open!`)
+    : n === 3 ? `One more and ${esc(pt.name)} will bring you a little gift!` : `Do all four today and ${esc(pt.name)} will bring you a little gift.`;
+  return `<div class="care-meter"><div class="cm-chips">${chip(c.treat, '🍪', 'Treat')}${chip(c.love, '🤗', 'Hug or pet')}${chip(c.brush, '✨', 'Brush')}${chip(c.play, TOY_ICON[toyOf(kind)], 'Play')}</div><p class="cm-note">${note}</p></div>`;
+}
+function finishCare(kind, key) {
+  const pt = petSlots()[kind];
+  const first = pt[key] !== dayKey();
+  pt[key] = dayKey();
+  markLoved(kind);
+  if (first) { G.state.hearts += CARE_HEARTS; changed('hearts'); }
+  save();
+  return first;
+}
+// All four kinds of care done today: the pet trots off and comes back with a present.
+export function checkGift(kind) {
+  const pt = petSlots()[kind];
+  if (!pt.id || careCount(kind) < 4 || pt.giftDay === dayKey()) return false;
+  pt.giftDay = dayKey(); pt.giftOpen = false;
+  save();
+  setTimeout(() => toast(`🎁 ${esc(pt.name)} trotted off and came back with a present! Tap it in the room to open.`, 4200), 900);
+  const w = walkers.find((x) => x.kind === kind);
+  if (w && w.el.isConnected) placeGift(kind, w.el.parentNode);
+  return true;
+}
+const GIFT_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="37" rx="14" ry="2.5" fill="#6b4a3f" opacity=".15"/><rect x="7" y="17" width="26" height="19" rx="3" fill="#ffc9d9" stroke="#6b4a3f" stroke-width="2"/><rect x="5" y="12" width="30" height="7" rx="2.5" fill="#ff9fbd" stroke="#6b4a3f" stroke-width="2"/><path d="M20 12 V36" stroke="#fff3b0" stroke-width="4"/><path d="M20 12 C14 4 8 8 12 12Z M20 12 C26 4 32 8 28 12Z" fill="#fff3b0" stroke="#6b4a3f" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="26" r="1.4" fill="#fff"/><circle cx="28" cy="30" r="1.4" fill="#fff"/></svg>`;
+export const giftSVG = () => GIFT_SVG;
+function placeGift(kind, box) {
+  if (!box || box.querySelector(`.pet-gift[data-gift="${kind}"]`)) return;
+  const st = petSlots()[kind];
+  const b = document.createElement('button');
+  b.className = 'pet-gift'; b.dataset.gift = kind;
+  b.setAttribute('aria-label', `A present from ${st.name}. Tap to open`);
+  b.innerHTML = GIFT_SVG;
+  b.style.left = Math.min(94, (st._x == null ? 50 : st._x) + 6) + '%';
+  b.style.top = Math.min(98, (st._y == null ? 90 : st._y) + 1) + '%';
+  b.addEventListener('pointerdown', (e) => e.stopPropagation());
+  b.addEventListener('click', (e) => { e.stopPropagation(); openGift(kind); });
+  box.appendChild(b);
+}
+// What's inside: hearts, a treat, some coins or (now and then) a Mystery seed packet.
+export function rollGift(kind, r = Math.random()) {
+  const s = G.state;
+  if (r < 0.4) { const n = 5 + Math.floor(Math.random() * 4); s.hearts += n; changed('hearts'); return { type: 'hearts', n, text: `${n} hearts` }; }
+  if (r < 0.65) { const t = TREATS[Math.floor(Math.random() * TREATS.length)]; s.pet.treats[t.id] = (s.pet.treats[t.id] || 0) + 1; return { type: 'treat', id: t.id, text: `a ${t.name.toLowerCase()}` }; }
+  if (r < 0.85 || !s.garden) { const n = Math.max(50, Math.round(E.activeMoneyPerMinute(s) * 3)); earn(n); changed('money'); return { type: 'coins', n, text: `${money(n)} in shiny coins` }; }
+  s.garden.packets.mystery = (s.garden.packets.mystery || 0) + 1;
+  return { type: 'packet', text: 'a Mystery seed packet for the garden' };
+}
+const FOUND = { dog: 'dug up', cat: 'found under the sofa', bird: 'carried home', axolotl: 'blew a bubble around', flower: 'grew' };
+export function openGift(kind) {
+  const pt = petSlots()[kind];
+  if (!giftWaiting(kind)) return null;
+  pt.giftOpen = true;
+  const g = rollGift(kind);
+  save();
+  document.querySelectorAll(`.pet-gift[data-gift="${kind}"]`).forEach((el) => el.remove());
+  play('yay');
+  const pic = g.type === 'treat' ? treatSVG(g.id) : g.type === 'hearts' ? `<div class="gift-big">${ico('heart')}</div>` : g.type === 'coins' ? `<div class="gift-big">${ico('coin')}</div>` : '<div class="gift-big">🌱</div>';
+  const m = openModal(`<div class="hero gift-hero"><div class="gift-open">${GIFT_SVG}</div><div class="gift-prize">${pic}</div></div>
+    <h2>A present from ${esc(pt.name)}!</h2><p style="text-align:center">${esc(pt.name)} ${FOUND[kind] || 'found'} <b>${esc(g.text)}</b> just for you.</p>
+    <p class="hint" style="text-align:center">Give ${esc(pt.name)} a treat, a hug, a brush and a play each day for another present tomorrow.</p>
+    <div class="btns"><button class="pill go" id="giftOk">Thank you, ${esc(pt.name)}!</button></div>`);
+  m.querySelector('#giftOk').onclick = () => { closeModal(); celebrate(kind, 0, `${esc(pt.name)} is so proud!`); };
+  return g;
+}
+
+// Brushing: stroke the pet (or tap it) and the fur gets fluffier and sparklier.
+export function openBrush(kind, back) {
+  const p = myPet(kind); const pt = petSlots()[kind];
+  if (!p) return;
+  let n = pt.brushDay === dayKey() ? BRUSH_STROKES : 0; let dist = 0; let last = null;
+  const m = openModal(`<h2>Brush ${esc(pt.name)}</h2><p class="hint" style="text-align:center">${n ? `${esc(pt.name)} is already brushed today, but a little more never hurts!` : `Stroke ${esc(pt.name)} with your finger, or tap, to brush.`}</p>
+    <div class="brush-pad" id="brushPad"><div class="brush-pet">${petSVG(p)}</div></div>
+    <div class="care-bar"><div style="width:${n ? 100 : 0}%"></div></div><p class="care-count" id="brushCount">${n ? 'So fluffy! ✨' : `0 of ${BRUSH_STROKES} strokes`}</p>
+    <div class="btns"><button class="pill" id="brushBack">${n ? 'Done' : 'Back'}</button></div>`);
+  const pad = m.querySelector('#brushPad');
+  const stroke = (x, y) => {
+    const r = pad.getBoundingClientRect();
+    const sp = document.createElement('span'); sp.className = 'brush-spark'; sp.textContent = ['✨', '💗', '✨', '🫧'][Math.floor(Math.random() * 4)];
+    sp.style.left = (x == null || !r.width ? 30 + Math.random() * 40 : ((x - r.left) / r.width) * 100) + '%';
+    sp.style.top = (y == null || !r.height ? 30 + Math.random() * 40 : ((y - r.top) / r.height) * 100) + '%';
+    pad.appendChild(sp); setTimeout(() => sp.remove(), 900);
+    const pet = pad.querySelector('.brush-pet'); pet.classList.remove('wiggle'); void pet.offsetWidth; pet.classList.add('wiggle');
+    if (n >= BRUSH_STROKES) return;
+    n += 1;
+    m.querySelector('.care-bar > div').style.width = Math.round((n / BRUSH_STROKES) * 100) + '%';
+    m.querySelector('#brushCount').textContent = n < BRUSH_STROKES ? `${n} of ${BRUSH_STROKES} strokes` : 'So fluffy! ✨';
+    play('pat');
+    if (n === BRUSH_STROKES) {
+      const first = finishCare(kind, 'brushDay');
+      pad.classList.add('shiny'); play('yay');
+      m.querySelector('#brushBack').textContent = 'Done';
+      toast(`${esc(pt.name)} looks so fluffy!${first ? ` +${CARE_HEARTS} hearts` : ''}`);
+      checkGift(kind);
+    }
+  };
+  pad.addEventListener('pointerdown', (e) => { last = { x: e.clientX, y: e.clientY }; dist = 0; });
+  pad.addEventListener('pointermove', (e) => {
+    if (!last) return;
+    dist += Math.hypot(e.clientX - last.x, e.clientY - last.y); last = { x: e.clientX, y: e.clientY };
+    if (dist >= 60) { dist = 0; stroke(e.clientX, e.clientY); }
+  });
+  const up = () => { last = null; };
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointerleave', up); pad.addEventListener('pointercancel', up);
+  pad.addEventListener('click', (e) => stroke(e.clientX || null, e.clientY || null));
+  m.querySelector('#brushBack').onclick = () => (back ? back() : closeModal());
+}
+
+// Playtime: the toy hops around the play mat. Tap it and the pet pounces after it.
+export function openPlay(kind, back) {
+  const p = myPet(kind); const pt = petSlots()[kind];
+  if (!p) return;
+  const toy = toyOf(kind);
+  const done0 = pt.playDay === dayKey();
+  let n = done0 ? PLAY_CATCHES : 0;
+  const m = openModal(`<h2>Play with ${esc(pt.name)}</h2><p class="hint" style="text-align:center">Tap the ${TOY_WORD[toy]} and ${esc(pt.name)} will pounce on it!</p>
+    <div class="play-mat" id="playMat"><button class="play-toy" id="playToy" aria-label="Tap the ${TOY_WORD[toy]}">${TOY_ICON[toy]}</button><div class="play-pet" id="playPet">${petSVG(p)}</div></div>
+    <div class="care-bar"><div style="width:${done0 ? 100 : 0}%"></div></div><p class="care-count" id="playCount">${done0 ? 'What a fun game! 🎉' : `0 of ${PLAY_CATCHES} catches`}</p>
+    <div class="btns"><button class="pill" id="playBack">${done0 ? 'Done' : 'Back'}</button></div>`);
+  const mat = m.querySelector('#playMat'); const tb = m.querySelector('#playToy'); const pet = m.querySelector('#playPet');
+  let tx = 70; let ty = 30;
+  const hop = () => { tx = 12 + Math.random() * 76; ty = 12 + Math.random() * 46; tb.style.left = tx + '%'; tb.style.top = ty + '%'; };
+  hop();
+  const timer = setInterval(() => { if (!tb.isConnected || document.getElementById('playToy') !== tb) { clearInterval(timer); return; } hop(); }, 1500);
+  tb.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pet.classList.toggle('face-left', tx < parseFloat(pet.style.left || 50));
+    pet.style.left = Math.max(14, Math.min(86, tx)) + '%';
+    pet.classList.remove('pounce'); void pet.offsetWidth; pet.classList.add('pounce');
+    const sp = document.createElement('span'); sp.className = 'brush-spark'; sp.textContent = '💗'; sp.style.left = tx + '%'; sp.style.top = ty + '%';
+    mat.appendChild(sp); setTimeout(() => sp.remove(), 900);
+    hop();
+    if (n >= PLAY_CATCHES) return;
+    n += 1;
+    m.querySelector('.care-bar > div').style.width = Math.round((n / PLAY_CATCHES) * 100) + '%';
+    m.querySelector('#playCount').textContent = n < PLAY_CATCHES ? `${n} of ${PLAY_CATCHES} catches` : 'What a fun game! 🎉';
+    play('pat');
+    if (n === PLAY_CATCHES) {
+      const first = finishCare(kind, 'playDay');
+      play('yay');
+      m.querySelector('#playBack').textContent = 'Done';
+      toast(`${esc(pt.name)} had so much fun!${first ? ` +${CARE_HEARTS} hearts` : ''}`);
+      checkGift(kind);
+    }
+  });
+  m.querySelector('#playBack').onclick = () => { clearInterval(timer); back ? back() : closeModal(); };
 }
