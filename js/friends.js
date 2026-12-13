@@ -1,12 +1,12 @@
 // Cow friendships: regular cows grow fond of you as you pat them and sell them books
 // (their favourite shelf counts triple). Each new level brings a short letter, some hearts,
 // and best friends leave an extra heart every time they buy a book.
-import { G, save, changed } from './game.js?v=202612130118';
-import { COWS, FURNITURE, SETS } from './data.js?v=202612130118';
-import { F2 } from './furniture2.js?v=202612130118';
-import { cowSVG } from './art.js?v=202612130118';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130118';
-import { play } from './audio.js?v=202612130118';
+import { G, save, changed } from './game.js?v=202612130153';
+import { COWS, FURNITURE, SETS } from './data.js?v=202612130153';
+import { F2 } from './furniture2.js?v=202612130153';
+import { cowSVG } from './art.js?v=202612130153';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
+import { play } from './audio.js?v=202612130153';
 
 export const LEVELS = [
   { at: 0, name: 'New face' },
@@ -166,7 +166,7 @@ export function openLetters(id) {
   const m = openModal(`<div class="hero">${cowSVG(c, 'happy')}</div><h2>Letters from ${esc(c.name)}</h2>
     <p class="small" style="text-align:center">${LEVELS[f.lvl].name}${f.lvl >= MAX_LVL ? ': she leaves an extra heart every time she buys a book.' : `. ${LEVELS[f.lvl + 1].at - f.pts} more friendship to become ${LEVELS[f.lvl + 1].name}.`}</p>
     ${list.map((t, i) => `<div class="fr-letter"><b>${LEVELS[i + 1].name}</b><p>${esc(t)}</p><span>Love, ${esc(c.name.replace(' Cow', ''))}</span></div>`).reverse().join('')}
-    <p class="hint" style="text-align:center">Pat ${esc(c.name)} and sell her books to grow your friendship. Her favourite shelf counts triple!${f.lvl < GIFT_LVL ? ` At ${LEVELS[GIFT_LVL].name} she brings you a framed portrait for your apartment.` : ''}</p>
+    <p class="hint" style="text-align:center">Pat ${esc(c.name)}, sell her books, serve her at the diner and have her over to grow your friendship. Her favourite shelf counts triple!${f.lvl < GIFT_LVL ? ` At ${LEVELS[GIFT_LVL].name} she brings you a framed portrait for your apartment.` : ''}</p>
     <div class="btns"><button class="pill go" id="frClose">Lovely</button></div>`);
   if (f.lvl >= MAX_LVL) confetti(30);
   m.querySelector('#frClose').onclick = closeModal;
