@@ -3,13 +3,13 @@
 // hearts. Golden stars are worth 3, and dust bunnies are not toys: catch one and you lose a heart too.
 // Things fall faster and more often as you go. Three games a day, each giving hearts and money.
 // It uses the old Block Tower's daily games (blockDay, blockPlays) and keeps its own best score.
-import { G, earn, save, changed, dayKey } from './game.js?v=202612122219';
-import { money, ico, confetti } from './ui.js?v=202612122219';
-import { play } from './audio.js?v=202612122219';
-import { addHelp } from './gamehelp.js?v=202612122219';
-import { cowSVG } from './art.js?v=202612122219';
-import { toySVG, TINKER } from './toystore.js?v=202612122219';
-import { stackReward, BEST_BONUS, REWARDED_PLAYS } from './bookstack.js?v=202612122219';
+import { G, earn, save, changed, dayKey } from './game.js?v=202612130002';
+import { money, ico, confetti } from './ui.js?v=202612130002';
+import { play } from './audio.js?v=202612130002';
+import { addHelp } from './gamehelp.js?v=202612130002';
+import { cowSVG } from './art.js?v=202612130002';
+import { toySVG, TINKER } from './toystore.js?v=202612130002';
+import { stackReward, BEST_BONUS, REWARDED_PLAYS } from './bookstack.js?v=202612130002';
 
 const KEY = { day: 'blockDay', plays: 'blockPlays', best: 'catchBest' };
 const LIVES = 3;
