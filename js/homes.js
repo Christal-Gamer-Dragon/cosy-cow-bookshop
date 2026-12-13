@@ -3,10 +3,16 @@
 // homeart.js: nooks, shelves, window seats, a sleeping platform, fireplaces, stairs and a conservatory.
 // Furniture keeps its place: positions are measured in studio widths (0 to 100 is the studio), and a
 // bigger home just adds more room to the right.
-import { G, save, changed } from './game.js?v=202612130002';
-import { esc, money, ico, confetti, toast } from './ui.js?v=202612130002';
-import { play } from './audio.js?v=202612130002';
-import { homeArtSVG } from './homeart.js?v=202612130002';
+// You can move back and forth between homes you own. Each home keeps its own furniture where you left it
+// (apartment.layouts holds the homes you are not living in), and every piece in every home still counts
+// as decor. Each home also has things to tap: a light switch for a cosy evening, curtains, a fireplace and more.
+import { G, save, changed } from './game.js?v=202612130118';
+import { esc, money, ico, confetti, toast } from './ui.js?v=202612130118';
+import { play } from './audio.js?v=202612130118';
+import { homeArtSVG, homeFxSVG, homeNightSVG, fxDefs, fxValue } from './homeart.js?v=202612130118';
+import { furnitureSVG } from './art.js?v=202612130118';
+import { COWS } from './data.js?v=202612130118';
+import { FURNITURE } from './data.js?v=202612130118';
 
 // w: how many studio widths wide. cost: coins (about a quarter of the first prices, so the manor is
 // weeks of everyday play, not months).
@@ -21,43 +27,129 @@ export const HOMES = [
 export const homeOf = (s = G.state) => HOMES.find((h) => h.id === (s.apartment && s.apartment.home)) || HOMES[0];
 export const homeIndex = (s = G.state) => HOMES.indexOf(homeOf(s));
 export const aptWidth = (s = G.state) => homeOf(s).w;
-export const nextHome = (s = G.state) => HOMES[homeIndex(s) + 1] || null;
+// The biggest home you have bought (you can live in a smaller one).
+export const bestIndex = (s = G.state) => Math.max(homeIndex(s), ...Object.keys((s.apartment && s.apartment.homes) || {}).map((id) => HOMES.findIndex((h) => h.id === id)));
+export const ownsHome = (s, id) => { const i = HOMES.findIndex((h) => h.id === id); return i >= 0 && i <= bestIndex(s); };
+export const nextHome = (s = G.state) => HOMES[bestIndex(s) + 1] || null;
+const layouts = (s) => s.apartment.layouts || (s.apartment.layouts = {});
+// Furniture standing in the homes you are not living in right now.
+export const elsewhere = (s = G.state) => Object.values((s.apartment && s.apartment.layouts) || {}).flat();
+export const piecesIn = (s, id) => (id === homeOf(s).id ? s.apartment.placed : (layouts(s)[id] || [])).length;
+// A home you own but have not lived in since homes kept their own furniture.
+export const needsChoice = (s, id) => id !== homeOf(s).id && !layouts(s)[id];
 
-// Move up one home at a time.
+// Move to a home you own. bring: for a home with no furniture of its own yet, bring along the
+// pieces that fit (true) or start it empty (false). Pieces that stay behind keep their places.
+export function moveHome(id, bring = true) {
+  const s = G.state; const a = s.apartment; const h = HOMES.find((x) => x.id === id);
+  if (!h || !ownsHome(s, id) || id === homeOf(s).id) return false;
+  const L = layouts(s); const from = homeOf(s).id;
+  if (L[id]) {
+    L[from] = a.placed; a.placed = L[id]; delete L[id];
+  } else {
+    const fits = (p) => bring && p.x <= h.w * 100 - 2;
+    const go = a.placed.filter(fits); const stay = a.placed.filter((p) => !fits(p));
+    if (stay.length) L[from] = stay; else delete L[from];
+    a.placed = go;
+  }
+  // the home you left keeps an empty layout, so it never asks again
+  if (!L[from]) L[from] = [];
+  a.home = h.id;
+  play('yay'); save(); changed('apartment');
+  return true;
+}
+// Put every piece in a home you are not living in back into Storage.
+export function packHome(id) {
+  const s = G.state; const L = layouts(s);
+  if (id === homeOf(s).id || !L[id] || !L[id].length) return 0;
+  const n = L[id].length; L[id] = []; save(); changed('apartment');
+  return n;
+}
+
+// Buy the next home and move straight in, bringing everything from the home you are in.
 export function buyHome(id) {
   const s = G.state; const h = HOMES.find((x) => x.id === id);
   if (!h || h !== nextHome(s) || s.money < h.cost) return false;
   s.money -= h.cost;
-  s.apartment.home = h.id;
   s.apartment.homes = s.apartment.homes || {};
   s.apartment.homes[h.id] = Date.now();
+  moveHome(h.id, true);
   play('yay'); confetti(120); save(); changed('money'); changed('apartment');
   toast(`🏡 <b>Welcome to your ${esc(h.name.toLowerCase())}!</b> Scroll the room sideways to see all the new space.`, 4500);
   return true;
 }
 
+// ---------- things to tap ----------
+export const fxOf = (s, id) => { const a = s.apartment; a.fx = a.fx || {}; return a.fx[id] || (a.fx[id] = {}); };
+export const FX_HEART_DAY = 1;    // hearts for the first tap of each thing, once a day
+export function tapFx(key) {
+  const s = G.state; const h = homeOf(s); const d = fxDefs(h.id).find((f) => f.key === key);
+  if (!d) return null;
+  const fx = fxOf(s, h.id); const v = fxValue(h.id, fx, key);
+  fx[key] = d.kind === 'cycle' ? (v + 1) % d.n : !v;
+  const a = s.apartment; const day = new Date().toDateString();
+  if (!a.fxDay || a.fxDay.day !== day) a.fxDay = { day, keys: [] };
+  const k = `${h.id}:${key}`; let heart = 0;
+  if (!a.fxDay.keys.includes(k)) { a.fxDay.keys.push(k); heart = FX_HEART_DAY; s.hearts += heart; changed('hearts'); }
+  save(); changed('apartment');
+  return { key, value: fx[key], heart, label: d.label };
+}
+const fxNew = (s, h, key) => { const a = s.apartment; const day = new Date().toDateString(); return !(a.fxDay && a.fxDay.day === day && a.fxDay.keys.includes(`${h.id}:${key}`)); };
+// Tap areas, laid over the room under the furniture. A little sparkle shows the ones not tapped today.
+export function homeHotHTML(s = G.state) {
+  const h = homeOf(s); const aw = h.w;
+  return fxDefs(h.id).map((f) => `<button class="home-hot" data-fx="${f.key}" style="left:${f.x / aw}%;top:${f.y}%;width:${f.w / aw}%;height:${f.h}%" aria-label="${esc(f.label)}">${fxNew(s, h, f.key) ? '<i class="hot-spark">✦</i>' : ''}</button>`).join('');
+}
+export function homeNightHTML(s = G.state) {
+  const h = homeOf(s); const fx = fxOf(s, h.id);
+  return fxValue(h.id, fx, 'night') ? homeNightSVG(h.id, h.w, fx) : '';
+}
+export const FX_SAY = {
+  night: (v) => (v ? '🌙 A cosy evening in' : '☀️ Lights back to day'),
+  curtains: (v) => (v ? 'Curtains closed, snug as a bug' : 'Curtains open'),
+  twinkle: (v) => (v ? '✨ The fairy lights twinkle' : 'Fairy lights steady'),
+  cat: (v) => (v ? '🐈 The cat wakes up and purrs' : '🐈 Back to sleep, little cat'),
+  table: (v) => (v ? '🥧 Dinner is on the table' : 'Table cleared'),
+  fire: (v) => (v ? '🔥 The fire crackles' : 'Fire out'),
+  door: (v) => ['Top door open', '🐮 A cow pops by to say moo!', 'Stable door shut'][v],
+  chandelier: (v) => (v ? '🕯️ The chandelier sparkles' : 'Chandelier dimmed'),
+};
+
 // ---------- the panel in the apartment ----------
 export function homesPanelHTML(s = G.state) {
-  const cur = homeIndex(s);
-  return `<p class="hint">Move to a bigger home. Your furniture comes with you, and every home adds more room to decorate. Scroll the room sideways to see it all.</p>
+  const cur = homeIndex(s); const best = bestIndex(s);
+  return `<p class="hint">Live in any home you own and move back and forth whenever you like. Each home keeps its furniture just where you left it. Tap the little sparkles in a home to switch on lights, fires and more.</p>
     <div class="home-list">${HOMES.map((h, i) => {
-    const here = i === cur; const past = i < cur; const next = i === cur + 1;
-    const right = here ? '<span class="secret-tag">You live here</span>' : past ? '<span class="secret-tag">✓</span>'
+    const here = i === cur; const owned = i <= best; const next = i === best + 1;
+    const n = owned ? piecesIn(s, h.id) : 0;
+    const act = here ? '<span class="home-here-tag">🏡 You live here</span>'
+      : owned ? `<button class="pill go home-move" data-move="${h.id}">Move here</button>`
       : next ? `<button class="buy" data-home="${h.id}" data-cost="${h.cost}" ${s.money < h.cost ? 'disabled' : ''}>${ico('coin')} ${money(h.cost)}</button>`
       : `<span class="home-lock">🔒 ${money(h.cost)}</span>`;
-    return `<div class="row home-row ${here ? 'here' : ''} ${i > cur + 1 ? 'later' : ''}"><div class="home-thumb">${homeThumb(h)}</div><div class="grow"><div class="name">${h.icon} ${esc(h.name)} <small>${h.w === 1 ? '1 room' : `${h.w}× the studio`}</small></div><div class="sub">${esc(h.blurb)}</div></div>${right}</div>`;
+    const extra = owned && !here && n ? `<button class="home-pack" data-pack="${h.id}">Pack into Storage</button>` : '';
+    return `<div class="home-card ${here ? 'here' : ''} ${owned ? 'owned' : ''} ${i > best + 1 ? 'later' : ''}">
+      <div class="home-pic">${homeMini(s, h)}</div>
+      <div class="home-info"><div class="home-name">${h.icon} ${esc(h.name)} <small>${h.w === 1 ? '1 room' : `${h.w}× the studio`}</small></div>
+      <div class="sub">${esc(h.blurb)}</div>
+      ${owned ? `<div class="home-meta"><span>🛋️ ${n} piece${n === 1 ? '' : 's'} of furniture</span><span>${fxDefs(h.id).map((f) => f.icon).join(' ')}</span></div>` : ''}
+      <div class="home-acts">${act}${extra}</div></div></div>`;
   }).join('')}</div>`;
 }
-
-// A tiny picture of each home: the newest room of it, shrunk down.
-function homeThumb(h) {
-  const W = h.w * 100; const x0 = Math.max(0, W - 100);
-  const art = h.w > 1 ? homeArtSVG(h.id, h.w, { prefix: 't', line: 0.5 }).replace(/^<svg[^>]*>|<\/svg>$/g, '') : '<rect x="38" y="9" width="26" height="34" rx="12" fill="#cfeefe" stroke="#6b4a3f" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="8" y="70" width="30" height="12" rx="3" fill="#fff" stroke="#6b4a3f" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="64" y="72" width="14" height="12" rx="1" fill="#d9a877" stroke="#6b4a3f" stroke-width=".8" vector-effect="non-scaling-stroke"/>';
-  return `<svg viewBox="${x0} 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="62" fill="#fff6e8"/><rect y="62" width="${W}" height="38" fill="#e8c9a0"/><path d="M0 62 H${W}" stroke="#6b4a3f" stroke-width=".8" vector-effect="non-scaling-stroke"/>${art}<rect x="${x0}" width="100" height="100" fill="none" stroke="#6b4a3f" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+const fdef = (id) => FURNITURE.find((f) => f.id === id);
+// A little picture of a whole home, with its own furniture in it for homes you own.
+function homeMini(s, h) {
+  const a = s.apartment; const owned = ownsHome(s, h.id);
+  const items = !owned ? [] : h.id === homeOf(s).id ? a.placed : (layouts(s)[h.id] || []);
+  const fx = fxOf(s, h.id);
+  const art = h.w > 1 ? homeArtSVG(h.id, h.w, { prefix: `m${h.id}`, line: 0.6 }) : '';
+  const fxs = homeFxSVG(h.id, h.w, fx, { prefix: `m${h.id}`, line: 0.6 });
+  const things = items.slice(0, 80).map((p) => { const f = fdef(p.id); if (!f) return ''; return `<div class="mini-item ${f.kind === 'rug' ? 'rug' : ''} ${p.flip ? 'flip' : ''}" style="left:${p.x / h.w}%;top:${p.y}%;width:${f.w / h.w}%;z-index:${f.kind === 'rug' ? 1 : f.kind === 'wall' ? 2 : 3 + Math.round(p.y)}">${furnitureSVG(p.id, COWS)}</div>`; }).join('');
+  const night = fxValue(h.id, fx, 'night') ? homeNightSVG(h.id, h.w, fx, { prefix: `m${h.id}` }) : '';
+  return `<div class="home-mini" style="--aw:${h.w}"><div class="room-wall wp-${owned ? a.wallpaper : 'cream'}"></div><div class="room-floor fl-${owned ? a.floor : 'oak'}"></div><div class="mini-arch">${art}${fxs}</div><div class="mini-items">${things}</div><div class="mini-night">${night}</div>${owned ? '' : '<div class="mini-lock">🔒</div>'}</div>`;
 }
 
 // ---------- the built-in look, drawn behind the furniture ----------
 export function homeLookHTML(s = G.state) {
   const h = homeOf(s);
-  return h.w > 1 ? homeArtSVG(h.id, h.w) : '';
+  return (h.w > 1 ? homeArtSVG(h.id, h.w) : '') + homeFxSVG(h.id, h.w, fxOf(s, h.id));
 }

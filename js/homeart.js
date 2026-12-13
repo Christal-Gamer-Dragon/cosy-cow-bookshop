@@ -303,3 +303,103 @@ const ART = {
     return o;
   },
 };
+
+// ---------- things to tap in each home ----------
+// Every home has a light switch for a cosy evening, and the bigger homes have two more things to tap:
+// curtains, fairy lights, a sleepy cat, a dinner table, a fireplace, a stable door or the chandelier.
+// x, y, w, h are the tap area (x in studio widths, y in % of the room). on: what a new home starts with.
+// kind 'cycle' steps through n looks; everything else switches on and off.
+const SWITCH = { key: 'night', label: 'Light switch', icon: '💡', x: 1.5, y: 34, w: 5, h: 10, on: false };
+export const HOME_FX = {
+  studio: [SWITCH],
+  flat: [SWITCH, { key: 'curtains', label: 'Curtains', icon: '🪟', x: 126, y: 25, w: 23, h: 22, on: false, c: '#ffb3cf', box: [126, 25, 23, 22] },
+    { key: 'twinkle', label: 'Fairy lights', icon: '✨', x: 108, y: 2, w: 40, h: 16, on: false, fairy: [107, 3, 148, 24, 3, 12] }],
+  loft: [SWITCH, { key: 'cat', label: 'Sleepy cat', icon: '🐈', x: 125, y: 7, w: 13, h: 11, on: false, at: [131, 14] },
+    { key: 'twinkle', label: 'Fairy lights', icon: '✨', x: 102, y: 17, w: 44, h: 10, on: false, fairy: [102, 21, 146, 21, 4, 12] }],
+  townhouse: [SWITCH, { key: 'curtains', label: 'Curtains', icon: '🪟', x: 143, y: 11, w: 30, h: 32, on: false, c: '#c9b6f2', box: [143, 11, 30, 31] },
+    { key: 'table', label: 'Dinner table', icon: '🥧', x: 180, y: 36, w: 36, h: 22, on: false, at: [198, 57] }],
+  cottage: [SWITCH, { key: 'fire', label: 'Fireplace', icon: '🔥', x: 192, y: 33, w: 36, h: 29, on: true, box: [192.6, 44.5, 34.8, 17.3], at: [210, 61.6] },
+    { key: 'door', label: 'Stable door', icon: '🚪', kind: 'cycle', n: 3, x: 162, y: 14, w: 16, h: 23, on: 0, box: [163, 15, 14, 21] }],
+  manor: [SWITCH, { key: 'fire', label: 'Fireplace', icon: '🔥', x: 112, y: 40, w: 24, h: 22, on: true, box: [115.4, 46.5, 17.2, 15.3], at: [124, 61.6] },
+    { key: 'chandelier', label: 'Chandelier', icon: '🕯️', x: 166, y: 0, w: 24, h: 16, on: false, at: [178, 3, 1.4] }],
+};
+// Lamps that glow when the evening light is on: [x, y, radius in studio widths, warm or moonlight].
+export const HOME_LIGHTS = {
+  studio: [[50, 26, 34, 'warm'], [52, 30, 14, 'moon']],
+  flat: [[50, 26, 30, 'warm'], [127, 14, 20, 'warm'], [137, 36, 10, 'moon']],
+  loft: [[50, 26, 30, 'warm'], [124, 22, 22, 'warm'], [177, 34, 18, 'moon'], [189, 11, 5, 'moon']],
+  townhouse: [[50, 26, 30, 'warm'], [198, 18, 18, 'warm'], [181.5, 31, 6, 'warm'], [214.5, 31, 6, 'warm'], [158, 28, 12, 'moon'], [239.5, 8, 6, 'moon']],
+  cottage: [[50, 26, 30, 'warm'], [116, 28, 12, 'warm'], [210, 50, 22, 'fire'], [170, 25, 7, 'moon'], [271, 30, 26, 'moon']],
+  manor: [[50, 26, 30, 'warm'], [178, 14, 28, 'warm'], [124, 54, 13, 'fire'], [250, 39, 9, 'moon'], [321, 18, 14, 'warm'], [386, 18, 14, 'warm'], [350, 30, 20, 'moon']],
+};
+export const fxDefs = (id) => HOME_FX[id] || [SWITCH];
+// The value of each thing to tap in a home, from what is saved or the home's starting look.
+export const fxValue = (id, fx, key) => { const d = fxDefs(id).find((f) => f.key === key); const v = (fx || {})[key]; return v === undefined ? (d ? d.on : false) : v; };
+
+const fairyPoints = (x1, y1, x2, y2, sag, n) => Array.from({ length: n - 1 }, (_, k) => { const t = (k + 1) / n; return [(1 - t) * (1 - t) * x1 + 2 * t * (1 - t) * (x1 + x2) / 2 + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * ((y1 + y2) / 2 + sag) + t * t * y2 + 0.9]; });
+
+// What the things you tapped change in the picture, drawn over the home's built-in look.
+export function homeFxSVG(id, aw, fx, { prefix = 'f', line = 1 } = {}) {
+  let n = 0; const uid = () => `hf-${prefix}-${id}-${++n}`;
+  const S = (w = 1.6) => `stroke="${O}" stroke-width="${(w * line).toFixed(2)}" vector-effect="non-scaling-stroke" stroke-linejoin="round"`;
+  const T = { S, uid, r: seeded(7) };
+  let o = '';
+  // the light switch on the left wall
+  o += `<rect x="2.4" y="36" width="3.2" height="5.6" rx=".8" fill="#fffaf2" ${S(1.1)}/><rect x="3.4" y="${fxValue(id, fx, 'night') ? 38.8 : 37}" width="1.2" height="1.8" rx=".4" fill="${fxValue(id, fx, 'night') ? '#e0709a' : '#c9b6a8'}"/>`;
+  for (const f of fxDefs(id)) {
+    const v = fxValue(id, fx, f.key);
+    if (f.key === 'curtains' && v) {
+      const [x, y, w, h] = f.box; const half = w / 2;
+      o += `<rect x="${x}" y="${y}" width="${w}" height="2.2" fill="${DARK}" ${S(1)}/>`;
+      for (const [cx, side] of [[x, 1], [x + half, -1]]) o += `<path d="M${cx} ${y + 1} H${cx + half} V${y + h} Q${cx + half * 0.5} ${y + h + 1.6} ${cx} ${y + h}Z" fill="${f.c}" ${S(1.2)}/>${[0.25, 0.5, 0.75].map((k) => `<path d="M${cx + half * k} ${y + 2} V${y + h - 0.6}" stroke="rgba(107,74,63,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}`;
+      o += `<circle cx="${x + half}" cy="${y + h * 0.55}" r="1" fill="#fff3a0" ${S(0.8)}/>`;
+    }
+    if (f.key === 'twinkle' && v) {
+      fairyPoints(...f.fairy).forEach(([bx, by], i) => { o += `<circle class="hfx-tw" style="animation-delay:${(i % 4) * 0.35}s" cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="2.2" fill="${['#ffe08a', '#ffc2d6', '#bfe6ff', '#d6f5c4'][i % 4]}" opacity=".75"/>`; });
+    }
+    if (f.key === 'cat') {
+      const [cx, cy] = f.at;
+      o += v ? `<circle cx="${cx + 2}" cy="${cy - 1.4}" r=".42" fill="${O}"/><circle cx="${cx + 2.8}" cy="${cy - 1.4}" r=".42" fill="${O}"/><path d="M${cx + 3.6} ${cy - 5.8} c-1 -1.6 -3 -.6 -1.6 1 l1.6 1.6 l1.6 -1.6 c1.4 -1.6 -.6 -2.6 -1.6 -1Z" class="hfx-float" fill="#ff8fae"/><path d="M${cx - 3} ${cy + 0.4} q-2 -1 -1.6 -3" stroke="${O}" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>`
+        : `<text x="${cx + 4.4}" y="${cy - 3}" font-size="3" font-family="sans-serif" font-weight="800" fill="#8a6c9e" class="hfx-float">z</text><text x="${cx + 6}" y="${cy - 5.4}" font-size="2.2" font-family="sans-serif" font-weight="800" fill="#8a6c9e" class="hfx-float" style="animation-delay:.6s">z</text>`;
+    }
+    if (f.key === 'table' && v) {
+      const [cx, fy] = f.at;
+      o += `<ellipse cx="${cx}" cy="${fy - 0.4}" rx="10" ry="1.4" fill="rgba(107,74,63,.18)"/><rect x="${cx - 1}" y="${fy - 9}" width="2" height="8.6" fill="${WOOD}" ${S(1)}/><rect x="${cx - 5}" y="${fy - 1.6}" width="10" height="1.4" rx=".6" fill="${WOOD}" ${S(1)}/>`;
+      o += `<path d="M${cx - 10} ${fy - 10} H${cx + 10} V${fy - 6} Q${cx} ${fy - 3.6} ${cx - 10} ${fy - 6}Z" fill="#fff" ${S(1.2)}/><path d="M${cx - 10} ${fy - 10} H${cx + 10}" ${S(1.4)}/>`;
+      o += `<ellipse cx="${cx}" cy="${fy - 10.4}" rx="4" ry=".9" fill="#fff" ${S(0.9)}/><path d="M${cx - 3.2} ${fy - 10.6} Q${cx - 3.2} ${fy - 14} ${cx} ${fy - 14} Q${cx + 3.2} ${fy - 14} ${cx + 3.2} ${fy - 10.6}Z" fill="#f2b56b" ${S(1)}/><path d="M${cx - 2} ${fy - 12.4} h4 M${cx - 1} ${fy - 13.4} v2.4 M${cx + 1} ${fy - 13.4} v2.4" stroke="#d98a3a" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      for (const dx of [-7, 7]) o += `${glow(T, cx + dx, fy - 16, 4, 4)}<rect x="${cx + dx - 0.5}" y="${fy - 15}" width="1" height="4.6" fill="#fffdf4" ${S(0.8)}/><path d="M${cx + dx} ${fy - 15} q-.8 -1.2 0 -2.2 q.8 1 0 2.2Z" fill="#ffb84a" class="hfx-flick"/>`;
+    }
+    if (f.key === 'fire') {
+      const [x, y, w, h] = f.box; const [cx, base] = f.at;
+      if (!v) {
+        o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#4a3a36"/>${[-3, 0, 3].map((dx, i) => `<rect x="${cx + dx - 2.6}" y="${base - 2.6 - (i === 1 ? 1.4 : 0)}" width="5.2" height="1.8" rx=".9" fill="#a9744a" ${S(0.9)}/>`).join('')}<path d="M${cx} ${base - 6} q-1.6 -2 0 -4 q1.6 -2 0 -4" stroke="#cfc6c0" stroke-width="1.2" fill="none" opacity=".7" vector-effect="non-scaling-stroke" class="hfx-float"/>`;
+      } else o += `<g class="hfx-flick">${glow(T, cx, base - 6, w * 0.5, h * 0.7)}</g>`;
+    }
+    if (f.key === 'door') {
+      const [x, y, w, h] = f.box;
+      if (v === 1) { const cx = x + w * 0.52; const cy = y + h * 0.72; o += `<ellipse cx="${cx - 3.2}" cy="${cy - 3.2}" rx="1.6" ry="1" fill="#fff" ${S(0.9)}/><ellipse cx="${cx + 3.2}" cy="${cy - 3.2}" rx="1.6" ry="1" fill="#fff" ${S(0.9)}/>${cowFace(T, cx, cy, 1.25, '#c9a07a')}<path d="M${cx - 1.6} ${cy - 1} h.01 M${cx + 1.6} ${cy - 1} h.01" stroke="${O}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/><rect x="${x}" y="${y + h - 0.5}" width="${w}" height="1.4" fill="#d98b6a" ${S(0.9)}/>`; }
+      if (v === 2) o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d98b6a" ${S()}/>${[3.5, 7, 10.5].map((dx) => `<path d="M${x + dx} ${y} V${y + h}" stroke="rgba(107,74,63,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<path d="M${x} ${y + 2} L${x + w} ${y + h - 2}" stroke="#c76f50" stroke-width="2.6" vector-effect="non-scaling-stroke"/><circle cx="${x + w - 2}" cy="${y + h * 0.5}" r=".8" fill="#4a4450"/>`;
+    }
+    if (f.key === 'chandelier' && v) {
+      const [cx, len, k] = f.at;
+      o += `<g class="hfx-flick">${glow(T, cx, len + 8 * k, 26 * k, 14 * k)}</g>${[[-12, 4], [-6, 13], [7, 14], [13, 5], [0, 17], [-15, 11], [15, 12]].map(([dx, dy], i) => `<path class="hfx-tw" style="animation-delay:${(i % 3) * 0.4}s" d="M${cx + dx} ${len + dy - 1.6} l.5 1.1 1.1 .5 -1.1 .5 -.5 1.1 -.5 -1.1 -1.1 -.5 1.1 -.5Z" fill="#fff6b0"/>`).join('')}`;
+    }
+  }
+  return `<svg class="home-fx" viewBox="0 0 ${aw * 100} 100" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`;
+}
+
+// The evening light: the room goes dusky blue, and its lamps, fires and windows glow.
+export function homeNightSVG(id, aw, fx, { prefix = 'n' } = {}) {
+  const mid = `hn-${prefix}-${id}`;
+  const lights = (HOME_LIGHTS[id] || HOME_LIGHTS.studio).filter((l) => l[3] !== 'fire' || fxDefs(id).some((f) => f.key === 'fire' && fxValue(id, fx, 'fire')));
+  const extra = [];
+  if (fxValue(id, fx, 'table')) { const t = fxDefs(id).find((f) => f.key === 'table'); extra.push([t.at[0], t.at[1] - 16, 12, 'warm']); }
+  if (fxValue(id, fx, 'chandelier')) extra.push([178, 14, 38, 'warm']);
+  for (const f of fxDefs(id)) if (f.key === 'twinkle' && fxValue(id, fx, 'twinkle')) { const [x1, y1, x2, y2] = f.fairy; extra.push([(x1 + x2) / 2, (y1 + y2) / 2 + 4, 16, 'warm']); }
+  const all = [...lights, ...extra];
+  const col = { warm: '#ffd98a', fire: '#ffae5a', moon: '#cfe4ff' };
+  const grads = all.map((l, i) => `<radialGradient id="${mid}-g${i}"><stop offset="0" stop-color="${col[l[3]]}" stop-opacity="${l[3] === 'moon' ? 0.35 : 0.5}"/><stop offset="1" stop-color="${col[l[3]]}" stop-opacity="0"/></radialGradient><radialGradient id="${mid}-m${i}"><stop offset="0" stop-color="#000" stop-opacity="${l[3] === 'moon' ? 0.5 : 0.9}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`).join('');
+  // The glows are round on screen: the room is about as tall as one studio is wide, so ry = rx.
+  return `<svg class="home-night" viewBox="0 0 ${aw * 100} 100" preserveAspectRatio="none" aria-hidden="true"><defs>${grads}<mask id="${mid}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${aw * 100}" height="100"><rect width="${aw * 100}" height="100" fill="#fff"/>${all.map((l, i) => `<ellipse cx="${l[0]}" cy="${l[1]}" rx="${l[2]}" ry="${l[2]}" fill="url(#${mid}-m${i})"/>`).join('')}</mask></defs>
+    <rect width="${aw * 100}" height="100" fill="#2b2557" opacity=".46" mask="url(#${mid}-mask)"/>${all.map((l, i) => `<ellipse cx="${l[0]}" cy="${l[1]}" rx="${l[2]}" ry="${l[2]}" fill="url(#${mid}-g${i})"/>`).join('')}</svg>`;
+}

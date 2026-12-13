@@ -37,6 +37,7 @@ export function play(name) {
     else if (name === 'moo') { tone(190, 0, 0.55, 'sawtooth', 0.035, 150); tone(380, 0, 0.5, 'sine', 0.02, 300); }
     else if (name === 'bell') { tone(1568, 0, 0.6, 'sine', 0.05); tone(2093, 0.02, 0.5, 'sine', 0.03); }
     else if (name === 'yay') { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, 'triangle', 0.05)); }
+    else if (name === 'tune') { [659, 784, 880, 784, 659, 587, 659, 784].forEach((f, i) => tone(f, i * 0.16, 0.2, 'triangle', 0.04)); }
     else if (name === 'tap') { tone(660, 0, 0.06, 'sine', 0.04); }
   } catch { /* sound is optional */ }
 }

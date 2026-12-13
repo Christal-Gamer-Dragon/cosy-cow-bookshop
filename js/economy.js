@@ -1,6 +1,6 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612130002';
-import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612130002';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612130118';
+import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612130118';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -62,8 +62,8 @@ export function storyGroup(s) { return 2 + 2 * upgradeLevel(s, 'storytime') + (b
 export function capacity(s) { return TUNING.baseCapacity + 2 * upgradeLevel(s, 'cushions') + (built(s, 'bookwing') ? 2 : 0); }
 
 export function placedDecor(s) {
-  // Pet beds out in the park still count as decor.
-  return [...(s.apartment.placed || []), ...((s.park && s.park.beds) || [])].filter((p) => {
+  // Pet beds out in the park, and furniture in your other homes, still count as decor.
+  return [...(s.apartment.placed || []), ...Object.values(s.apartment.layouts || {}).flat(), ...((s.park && s.park.beds) || [])].filter((p) => {
     const f = FURNITURE.find((x) => x.id === p.id);
     return f && !f.starter && !p.scratch;
   });
