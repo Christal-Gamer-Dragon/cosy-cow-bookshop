@@ -12,16 +12,16 @@
 // Diner simulator: decor of every kind (walls, floor, booths, counter, lamps, art, plants, awning; see dinerdecor.js)
 // adds cosiness, and each cosiness heart brings cows in a little faster and makes them tip a little more.
 // Two extra tables can be bought with coins, and a daily goal pays hearts for serving enough cows.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612130153';
-import { COWS } from './data.js?v=202612130153';
-import { cowSVG } from './art.js?v=202612130153';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
-import { play } from './audio.js?v=202612130153';
-import { cropOf, produceSVG } from './crops.js?v=202612130153';
-import { marketOpen } from './market.js?v=202612130153';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612130153';
-import { dinerFriend, pickDish } from './cowfriends.js?v=202612130153';
-import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612130153';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131512';
+import { COWS } from './data.js?v=202612131512';
+import { cowSVG } from './art.js?v=202612131512';
+import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612131512';
+import { play } from './audio.js?v=202612131512';
+import { cropOf, produceSVG } from './crops.js?v=202612131512';
+import { marketOpen } from './market.js?v=202612131512';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612131512';
+import { dinerFriend, pickDish } from './cowfriends.js?v=202612131512';
+import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612131512';
 
 export { CLOTHS, LAMPS };
 
@@ -694,6 +694,7 @@ function onClick(e) {
         if (res.hearts) popAt(sl.x + sl.w * 0.8, sl.y + 26, `${ico('heart')} +${res.hearts}`, 'heart');
         if (res.done) leaving.push({ t: +d.table, cow: res.cow, until: now + 1500 });
       }
+      if (res.stars === 3) burstAt(document.querySelector(`.dn-slot[data-table="${+d.table}"]`), 'star', 12);
       combo = now - combo.last < COMBO_MS ? { n: combo.n + 1, last: now } : { n: 1, last: now };
       if (combo.n >= 3) play('yay');
       setTimeout(() => { if (view === 'room') draw(); }, 1700);
@@ -723,7 +724,9 @@ function onClick(e) {
     view = 'room';
     toast(`${starRow(res.stars)} ${res.n} ${esc(recipeOf(res.id).many)} are on the pass!${res.learned ? ` New recipe learned: <b>${esc(res.learned.name)}</b>!` : ''}`, res.learned ? 5000 : 3200);
     if (res.learned) confetti(60);
-    draw(); return;
+    draw();
+    if (res.stars === 3) burstAt(document.querySelector('.dn-plate:last-of-type'), 'star', 12);
+    return;
   }
 }
 

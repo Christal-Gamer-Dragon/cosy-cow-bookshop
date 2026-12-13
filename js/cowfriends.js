@@ -5,15 +5,15 @@
 //  - home visits: each day one Close friend drops by your home, and you can invite one Pal or closer
 //    over. Tap a visitor to chat. The first chat of her visit, she gives you a present: hearts, and
 //    from Close friends sometimes a piece of furniture for Storage.
-import { G, save, changed, dayKey } from './game.js?v=202612130153';
-import { COWS, FURNITURE, SHELVES } from './data.js?v=202612130153';
-import { cowSVG, furnitureSVG } from './art.js?v=202612130153';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
-import { play } from './audio.js?v=202612130153';
-import { LEVELS, MAX_LVL, GIFT_LVL, isRegular, friendClub, openLetters } from './friends.js?v=202612130153';
-import { homeOf, fxOf, aptWidth } from './homes.js?v=202612130153';
-import { fxValue } from './homeart.js?v=202612130153';
-import { RECIPES } from './ovens.js?v=202612130153';
+import { G, save, changed, dayKey } from './game.js?v=202612131512';
+import { COWS, FURNITURE, SHELVES } from './data.js?v=202612131512';
+import { cowSVG, furnitureSVG } from './art.js?v=202612131512';
+import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612131512';
+import { play } from './audio.js?v=202612131512';
+import { LEVELS, MAX_LVL, GIFT_LVL, isRegular, friendClub, openLetters } from './friends.js?v=202612131512';
+import { homeOf, fxOf, aptWidth } from './homes.js?v=202612131512';
+import { fxValue } from './homeart.js?v=202612131512';
+import { RECIPES } from './ovens.js?v=202612131512';
 
 export const INVITE_LVL = 2;   // Pals and up can be invited over
 export const DROP_LVL = GIFT_LVL; // Close friends and up drop by on their own
@@ -130,7 +130,7 @@ export function openVisitor(cow, after) {
     ${gift ? `<div class="cv-gift"><span class="cv-box">🎁</span><div><b>She brought you ${esc(L.brings)}.</b><br>+${gift.hearts} ${ico('heart')} and +${VISIT_PTS} friendship${gift.furn ? `, and a <b>${esc(gift.furn.name)}</b> for your home (in Storage)` : ''}.</div>${gift.furn ? `<div class="cv-furn">${furnitureSVG(gift.furn.id, COWS)}</div>` : ''}</div>`
       : `<p class="hint" style="text-align:center">${esc(first(c))} is hanging out at your place today. ${LEVELS[f.lvl].name}.</p>`}
     <div class="btns"><button class="pill go" id="cvOk">${gift ? 'Thank you!' : 'Lovely'}</button><button class="pill" id="cvBye">Say bye</button></div>`);
-  if (gift && gift.furn) confetti(30);
+  if (gift) { burstAt(m.querySelector('.cv-box'), 'mix', 14); if (gift.furn) confetti(30); }
   m.querySelector('#cvOk').onclick = () => { closeModal(); if (after) after(); };
   m.querySelector('#cvBye').onclick = () => { v.gone = true; save(); closeModal(); toast(`${esc(first(c))} waves goodbye. "See you soon!"`, 2400); if (after) after(); };
   if (after) after();

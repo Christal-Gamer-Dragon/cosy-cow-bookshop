@@ -2,13 +2,13 @@
 // Purl and her knitting circle knit all day (even while you are away), and the coins from what they
 // sell collect in the yarn basket until you tap it. Cows also pin custom orders on the board: knit
 // each one stripe by stripe in the colours they asked for, for coins, a heart and friendship.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612130153';
-import { COWS } from './data.js?v=202612130153';
-import { cowSVG } from './art.js?v=202612130153';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
-import { play } from './audio.js?v=202612130153';
-import { teaOpen } from './teahouse.js?v=202612130153';
-import { friendPat, isRegular } from './friends.js?v=202612130153';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131512';
+import { COWS } from './data.js?v=202612131512';
+import { cowSVG } from './art.js?v=202612131512';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131512';
+import { play } from './audio.js?v=202612131512';
+import { teaOpen } from './teahouse.js?v=202612131512';
+import { friendPat, isRegular } from './friends.js?v=202612131512';
 
 export const KNIT_OPEN_COST = 80000;
 export const PURL = { id: 'purl', name: 'Purl', base: '#fffaf6', spot: '#c6a8f0', snout: '#ffd0dc', acc: '' };

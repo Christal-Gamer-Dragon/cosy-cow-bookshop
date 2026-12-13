@@ -3,19 +3,19 @@
 // your restaurant. Tap Deliver once you have it, for coins, hearts and friendship with that cow, and now
 // and then a thank-you gift for your apartment. A letter waits 3 days, and you can turn one down for a
 // different one a few times a day.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612130153';
-import { COWS, FURNITURE } from './data.js?v=202612130153';
-import { cowSVG } from './art.js?v=202612130153';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
-import { play } from './audio.js?v=202612130153';
-import { SEEDS, flowerSVG, seedUnlocked } from './garden.js?v=202612130153';
-import { CROPS, cropOf, cropWord, cropUnlocked, produceSVG } from './crops.js?v=202612130153';
-import { marketPrice } from './market.js?v=202612130153';
-import { RECIPES, recipeOf, recipeOpen, pastryWord, pieSVG } from './ovens.js?v=202612130153';
-import { restoOpen, rs, dishKnown, plateValue } from './restaurant.js?v=202612130153';
-import { FISH, pondSVG } from './fishdata.js?v=202612130153';
-import { fs as fishState, pondReady } from './fish.js?v=202612130153';
-import { friendClub, isRegular } from './friends.js?v=202612130153';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131512';
+import { COWS, FURNITURE } from './data.js?v=202612131512';
+import { cowSVG } from './art.js?v=202612131512';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131512';
+import { play } from './audio.js?v=202612131512';
+import { SEEDS, flowerSVG, seedUnlocked } from './garden.js?v=202612131512';
+import { CROPS, cropOf, cropWord, cropUnlocked, produceSVG } from './crops.js?v=202612131512';
+import { marketPrice } from './market.js?v=202612131512';
+import { RECIPES, recipeOf, recipeOpen, pastryWord, pieSVG } from './ovens.js?v=202612131512';
+import { restoOpen, rs, dishKnown, plateValue } from './restaurant.js?v=202612131512';
+import { FISH, pondSVG } from './fishdata.js?v=202612131512';
+import { fs as fishState, pondReady } from './fish.js?v=202612131512';
+import { friendClub, isRegular } from './friends.js?v=202612131512';
 
 export const PER_DAY = 2;
 export const MAX_WAITING = 4;

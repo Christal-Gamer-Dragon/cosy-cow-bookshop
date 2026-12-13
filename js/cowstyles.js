@@ -1,7 +1,7 @@
 // Alternative cow looks. Each style draws into the same 100 x 112 box as the original cow,
 // so any of them can drop straight into the shop.
-import { accessoryAt } from './art.js?v=202612130153';
-import { marigoldFlower as mari } from './spirits.js?v=202612130153';
+import { accessoryAt } from './art.js?v=202612131512';
+import { marigoldFlower as mari } from './spirits.js?v=202612131512';
 
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -23,11 +23,11 @@ function eyesFor(mood, lx, rx, y, big) {
       <path d="M${rx - 5} ${y} Q${rx} ${y + 4} ${rx + 5} ${y}" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   }
   if (big) {
-    const e = (x) => `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="6.4" fill="${OUT}"/>
-      <circle cx="${x + 1.8}" cy="${y - 2.4}" r="2.1" fill="#fff"/><circle cx="${x - 1.8}" cy="${y + 2.6}" r="1" fill="#fff"/>`;
+    const e = (x) => `<g class="cw-eye"><ellipse cx="${x}" cy="${y}" rx="5.2" ry="6.4" fill="${OUT}"/>
+      <circle cx="${x + 1.8}" cy="${y - 2.4}" r="2.1" fill="#fff"/><circle cx="${x - 1.8}" cy="${y + 2.6}" r="1" fill="#fff"/></g>`;
     return e(lx) + e(rx);
   }
-  return `<ellipse cx="${lx}" cy="${y}" rx="2.6" ry="3.4" fill="${OUT}"/><ellipse cx="${rx}" cy="${y}" rx="2.6" ry="3.4" fill="${OUT}"/>`;
+  return `<g class="cw-eye"><ellipse cx="${lx}" cy="${y}" rx="2.6" ry="3.4" fill="${OUT}"/></g><g class="cw-eye"><ellipse cx="${rx}" cy="${y}" rx="2.6" ry="3.4" fill="${OUT}"/></g>`;
 }
 
 // Style 1, "Mochi": one squishy round shape, big sparkly eyes, a heart spot on the tummy.
@@ -181,15 +181,15 @@ export function sweetCow(cow, mood = 'normal') {
     ? `<path d="M${x - 7} ${54} Q${x} ${45} ${x + 7} ${54}" stroke="${OUT}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
     : mood === 'sleepy'
       ? `<path d="M${x - 7} 52 Q${x} 57 ${x + 7} 52" stroke="${OUT}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
-      : `<ellipse cx="${x}" cy="53" rx="8.4" ry="10" fill="#4a2236"/>
+      : `<g class="cw-eye"><ellipse cx="${x}" cy="53" rx="8.4" ry="10" fill="#4a2236"/>
          <ellipse cx="${x}" cy="57" rx="6.4" ry="5.4" fill="${shade(cow.spot, 0.1)}" opacity=".95"/>
          <circle cx="${x + 2.8 * flip}" cy="49" r="3.3" fill="#fff"/><circle cx="${x - 3 * flip}" cy="58" r="1.5" fill="#fff"/><circle cx="${x + 3.4 * flip}" cy="57" r="1" fill="#fff"/>
-         <path d="M${x + 7.5 * flip} 46 l${3.5 * flip} -2.5 M${x + 8.5 * flip} 49.5 l${4 * flip} -.5" stroke="#4a2236" stroke-width="1.8" stroke-linecap="round"/>`;
+         <path d="M${x + 7.5 * flip} 46 l${3.5 * flip} -2.5 M${x + 8.5 * flip} 49.5 l${4 * flip} -.5" stroke="#4a2236" stroke-width="1.8" stroke-linecap="round"/></g>`;
   return `<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><clipPath id="${id}h"><path d="${head}"/></clipPath><clipPath id="${id}b"><ellipse cx="50" cy="88" rx="22" ry="17"/></clipPath></defs>
   <ellipse cx="50" cy="108" rx="26" ry="3.5" fill="rgba(107,74,63,.18)"/>
-  <path d="M27 92 Q16 88 18 78" stroke="${OUT}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <path d="M18 78 C14 74 16 70 20 71 C22 74 21 77 18 78Z" fill="${hair}" stroke="${OUT}" stroke-width="1.6"/>
+  <g class="cw-tail"><path d="M27 92 Q16 88 18 78" stroke="${OUT}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M18 78 C14 74 16 70 20 71 C22 74 21 77 18 78Z" fill="${hair}" stroke="${OUT}" stroke-width="1.6"/></g>
   <ellipse cx="50" cy="88" rx="22" ry="17" fill="${cow.base}"/>
   <g clip-path="url(#${id}b)" fill="${cow.spot}"><circle cx="32" cy="82" r="5"/><circle cx="66" cy="80" r="4"/><circle cx="68" cy="94" r="5"/><circle cx="34" cy="96" r="3.5"/></g>
   <ellipse cx="50" cy="88" rx="22" ry="17" fill="none" stroke="${OUT}" stroke-width="2.5"/>
