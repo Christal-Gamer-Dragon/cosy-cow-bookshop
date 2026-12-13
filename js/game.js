@@ -1,14 +1,15 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612131812';
-import * as E from './economy.js?v=202612131812';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612131812';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612131812';
-import { saveNow, safetyBackup } from './save.js?v=202612131812';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612131812';
-import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612131812';
-import { toast, confetti, money, burstAt } from './ui.js?v=202612131812';
-import { play } from './audio.js?v=202612131812';
-import { floralOpen } from './floral.js?v=202612131812';
+import { giveTokens } from './festcal.js?v=202612131851';
+import * as E from './economy.js?v=202612131851';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612131851';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612131851';
+import { saveNow, safetyBackup } from './save.js?v=202612131851';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612131851';
+import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612131851';
+import { toast, confetti, money, burstAt } from './ui.js?v=202612131851';
+import { play } from './audio.js?v=202612131851';
+import { floralOpen } from './floral.js?v=202612131851';
+import { tidyBonus } from './chores.js?v=202612131851';
 
 export const G = {
   state: null,
@@ -420,7 +421,7 @@ export function plantSeed(i, seedId) {
   if (free) G.state.garden.seeds[seedId] -= 1;
   const off = offSeason(seed);
   Object.assign(slot, { offSeason: off, wilt: off && Math.random() < OFF_WILT });
-  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (E.built(G.state, 'glasshouse') ? 0.9 : 1) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) * (off ? OFF_SLOW : 1) });
+  Object.assign(slot, { seed: seedId, planted: Date.now(), watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, fertDust: false, rainWatered: false, tended: 0, chore: null, choreHits: 0, chores: 0, rain: weatherToday() === 'rainy', gs: (1 - 0.08 * gardenLvl(G.state, 'sunny')) * (E.built(G.state, 'glasshouse') ? 0.9 : 1) * (gardenLvl(G.state, 'glass') >= 3 && ['fall', 'winter'].includes(seasonNow()) ? 0.85 : 1) * (off ? OFF_SLOW : 1) });
   play('pat');
   save(); changed('patio');
   return true;
@@ -495,13 +496,13 @@ export function harvest(i) {
   if (slot.wilt) {
     const id = slot.seed;
     s.garden.wilted = (s.garden.wilted || 0) + 1;
-    Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1, fertDust: false, tended: 0, rain: false, offSeason: false, wilt: false });
+    Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1, fertDust: false, tended: 0, chore: null, choreHits: 0, chores: 0, rain: false, offSeason: false, wilt: false });
     play('tap');
     save(); changed('patio');
     return { id, n: 0, wilted: true };
   }
   const sun = weatherToday() === 'sunny' && SUN_LOVERS.includes(slot.seed) && Math.random() < 0.35 ? 1 : 0;
-  const n = (1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun) * harvestMult(i);
+  const n = (1 + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun + tidyBonus(slot)) * harvestMult(i);
   settleMutations();
   giveTokens(s, 1);
   const g = s.garden;
@@ -522,7 +523,7 @@ export function harvest(i) {
   s.garden.harvested += n + (bonus ? 1 : 0);
   if (!slot.rewarded) { s.hearts += BLOOM_REWARD.hearts; addReview(BLOOM_REWARD.points); }
   Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1 });
-  Object.assign(slot, { fertDust: false, tended: 0, rain: false, offSeason: false, wilt: false });
+  Object.assign(slot, { fertDust: false, tended: 0, chore: null, choreHits: 0, chores: 0, rain: false, offSeason: false, wilt: false });
   const book = checkBook(s);
   play('yay'); confetti(bonus || mut ? 70 : 25);
   save(); changed('patio'); changed('hearts');
@@ -534,7 +535,7 @@ export function harvest(i) {
 function harvestCrop(s, slot, mult = 1) {
   const c = cropOf(slot.seed);
   const sun = weatherToday() === 'sunny' && Math.random() < 0.35 ? 1 : 0;
-  const n = (c.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun) * mult;
+  const n = (c.yield + gardenLvl(s, 'bumper') + (slot.fertBoost ? 1 : 0) + sun + tidyBonus(slot)) * mult;
   const m = s.market || (s.market = {});
   m.inv = m.inv || {}; m.grown = m.grown || {};
   m.inv[c.id] = (m.inv[c.id] || 0) + n;
@@ -542,7 +543,7 @@ function harvestCrop(s, slot, mult = 1) {
   giveTokens(s, 1);
   s.garden.weathers[weatherToday()] = (s.garden.weathers[weatherToday()] || 0) + 1;
   if (!slot.rewarded) { s.hearts += BLOOM_REWARD.hearts; addReview(BLOOM_REWARD.points); }
-  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1, fertDust: false, tended: 0, rain: false });
+  Object.assign(slot, { seed: null, planted: 0, watered: false, rewarded: false, fertSpeed: false, fertBoost: false, fertPollen: false, fertRainbow: false, fertRuby: false, mut: null, rolled: false, gs: 1, fertDust: false, tended: 0, chore: null, choreHits: 0, chores: 0, rain: false });
   play('yay'); confetti(25);
   save(); changed('patio'); changed('hearts');
   return { n, id: c.id, crop: true, sun, bonus: null, mut: null, book: [] };

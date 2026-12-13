@@ -3216,3 +3216,59 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 @keyframes placedPop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 .ritem.flip.placed-pop > svg { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ritem.placed-pop > svg, .ritem.placed-pop > .sway-in { animation: none; } }
+
+/* ---------- Pet care: brush, play and a daily gift ---------- */
+.pet-care { flex-wrap: wrap; }
+.pet-care .pill { min-width: 0; flex: 1 1 40%; max-width: 160px; }
+.care-meter { margin: 8px auto 4px; max-width: 360px; background: #fff7fb; border: 1.5px solid #ffd3e3; border-radius: 16px; padding: 8px 10px; }
+.cm-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cm-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #a88a92; text-align: center; line-height: 1.15; }
+.cm-chip i { font-style: normal; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px dashed #e8c4d2; font-size: 16px; }
+.cm-chip.on { color: #4f9a76; }
+.cm-chip.on i { background: #dff5e8; border: 2px solid #7cc79c; color: #3c8a62; font-weight: 800; }
+.cm-note { text-align: center; font-size: 12.5px; font-weight: 700; color: #c0567f; margin: 6px 0 0; }
+.care-bar { height: 12px; border-radius: 8px; background: #f3e6ea; border: 1.5px solid var(--line); overflow: hidden; margin: 10px auto 2px; max-width: 300px; }
+.care-bar > div { height: 100%; background: linear-gradient(90deg, #ffb3cc, #ff8fb1); transition: width .25s; }
+.care-count { text-align: center; font-weight: 800; color: #c0567f; margin: 2px 0 4px; font-size: 13px; }
+.brush-pad { position: relative; margin: 6px auto 0; width: min(260px, 80%); aspect-ratio: 1.15; border-radius: 24px; background: radial-gradient(circle at 50% 60%, #fff 0, #fff2f7 70%); border: 2px solid #ffd3e3; touch-action: none; cursor: grab; overflow: hidden; user-select: none; }
+.brush-pad .brush-pet { position: absolute; left: 50%; top: 54%; width: 62%; transform: translate(-50%, -50%); pointer-events: none; }
+.brush-pad .brush-pet svg { width: 100%; height: auto; display: block; }
+.brush-pet.wiggle svg { animation: petJoy .18s ease-in-out 2 alternate; }
+.brush-pad.shiny { box-shadow: 0 0 0 4px #fff3b0 inset, 0 0 18px #ffe08a; }
+.brush-spark { position: absolute; transform: translate(-50%, -50%); font-size: 20px; pointer-events: none; animation: floatUp .9s ease-out forwards; }
+.play-mat { position: relative; margin: 6px auto 0; width: min(320px, 92%); aspect-ratio: 1.5; border-radius: 22px; background: repeating-linear-gradient(45deg, #e8f6ee 0 14px, #f4fbf6 14px 28px); border: 2px solid #b9e2c8; overflow: hidden; }
+.play-toy { position: absolute; transform: translate(-50%, -50%); font-size: 30px; min-width: 52px; min-height: 52px; background: none; border: 0; padding: 0; transition: left .45s ease-out, top .45s ease-out; animation: toyBob 1s ease-in-out infinite alternate; cursor: pointer; z-index: 2; }
+.play-pet { position: absolute; bottom: 4%; left: 50%; width: 34%; transform: translateX(-50%); transition: left .4s ease-out; pointer-events: none; }
+.play-pet svg { width: 100%; height: auto; display: block; }
+.play-pet.face-left svg { transform: scaleX(-1); }
+.play-pet.pounce svg { animation: petPounce .45s ease-out; }
+@keyframes toyBob { from { margin-top: 0; } to { margin-top: -8px; } }
+@keyframes petPounce { 0% { translate: 0 0; } 40% { translate: 0 -22%; } 100% { translate: 0 0; } }
+.pet-gift { position: absolute; width: calc(7% / var(--aw, 1)); min-width: 34px; transform: translate(-50%, -100%); background: none; border: 0; padding: 0; z-index: 400; cursor: pointer; animation: giftWiggle 1.6s ease-in-out infinite; }
+.pet-gift svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 6px #fff3b0); }
+@keyframes giftWiggle { 0%, 70%, 100% { rotate: 0deg; } 78% { rotate: -9deg; } 86% { rotate: 8deg; } 94% { rotate: -4deg; } }
+.gift-hero { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 120px; }
+.gift-hero .gift-open { width: 90px; animation: giftPop .6s ease-out; }
+.gift-hero .gift-prize { width: 70px; animation: prizeUp .7s .2s ease-out both; }
+.gift-hero .gift-prize svg, .gift-hero .gift-open svg { width: 100%; height: auto; display: block; }
+.gift-big { font-size: 46px; text-align: center; }
+.gift-big .ico { width: 56px; height: 56px; }
+@keyframes giftPop { 0% { scale: .6; } 60% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes prizeUp { from { opacity: 0; translate: 0 30px; } to { opacity: 1; translate: 0 0; } }
+
+/* ---------- Garden chores: bugs, weeds and petals on a growing pot ---------- */
+.pslot .chore { position: absolute; z-index: 5; display: grid; place-items: center; min-width: 34px; min-height: 34px; transform: translate(-50%, -50%); font-size: 22px; line-height: 1; cursor: pointer; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 0 3px rgba(255, 255, 255, .9)); }
+.pslot .chore::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: rgba(255, 255, 255, .55); border: 2px dashed #ff8fb1; z-index: -1; animation: chorePulse 1.4s ease-in-out infinite; }
+.pslot .chore-bug { left: 74%; top: 70%; animation: bugWiggle .5s ease-in-out infinite alternate; }
+.pslot .chore-bug.hop1 { left: 30%; top: 64%; }
+.pslot .chore-weed { left: 22%; top: 90%; transform-origin: 50% 100%; animation: weedSway 1.2s ease-in-out infinite alternate; }
+.pslot .chore-weed.tug1 { top: 86%; font-size: 25px; }
+.pslot .chore-weed.tug2 { top: 81%; font-size: 28px; }
+.pslot .chore-petal { font-size: 18px; min-width: 32px; min-height: 32px; animation: petalDrift 2.4s ease-in-out infinite alternate; }
+.pslot .tidy-star { position: absolute; left: 14%; top: 4%; font-size: 15px; pointer-events: none; animation: bob 1.3s ease-in-out infinite; }
+@keyframes chorePulse { 0%, 100% { scale: .9; opacity: .7; } 50% { scale: 1.08; opacity: 1; } }
+@keyframes bugWiggle { from { rotate: -10deg; } to { rotate: 10deg; } }
+@keyframes weedSway { from { rotate: -8deg; } to { rotate: 8deg; } }
+@keyframes petalDrift { from { translate: -4px -3px; rotate: -15deg; } to { translate: 4px 4px; rotate: 20deg; } }
+.chore-line { margin: 8px 0 0; padding: 7px 10px; border-radius: 12px; background: #f4fbf6; border: 1.5px dashed #9fd8a8; font-size: 12.5px; color: #4f6b55; }
+.chore-line.tidy { background: #fff8db; border: 1.5px solid #f2c94c; color: #7a5a12; }

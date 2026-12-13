@@ -1,19 +1,19 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612131812';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612131812';
-import { furnitureSVG } from './art.js?v=202612131812';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612131812';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131812';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612131812';
-import { play } from './audio.js?v=202612131812';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612131812';
-import { floralOpen } from './floral.js?v=202612131812';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612131812';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612131812';
-import { fromApartment, toApartment, park } from './park.js?v=202612131812';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612131812';
-import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612131812';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612131812';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612131851';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612131851';
+import { furnitureSVG } from './art.js?v=202612131851';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612131851';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131851';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612131851';
+import { play } from './audio.js?v=202612131851';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612131851';
+import { floralOpen } from './floral.js?v=202612131851';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612131851';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612131851';
+import { fromApartment, toApartment, park } from './park.js?v=202612131851';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612131851';
+import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612131851';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612131851';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -347,7 +347,7 @@ function petsHTML() {
   let html = `<button class="pill small back-btn" data-view="grid">‹ All collections</button>`;
   for (const { kind, p, st } of pets) {
     const left = feedsLeft(kind);
-    html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(p)}</div><div><h3>${esc(st.name)} the ${esc(p.name.toLowerCase())} <button class="pill small rename-btn" data-rename="${kind}">Rename</button></h3><div class="sub">${left ? `Can have ${left} more treat${left > 1 ? 's' : ''} today.` : 'Full tummy today. More treats tomorrow!'} Tap ${esc(st.name)} in the room to feed.</div></div></div>`;
+    html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(p)}</div><div><h3>${esc(st.name)} the ${esc(p.name.toLowerCase())} <button class="pill small rename-btn" data-rename="${kind}">Rename</button></h3><div class="sub">${left ? `Can have ${left} more treat${left > 1 ? 's' : ''} today.` : 'Full tummy today. More treats tomorrow!'} Tap ${esc(st.name)} in the room to feed, brush and play.</div></div></div>`;
   }
   if (pets.length < openKinds().length) {
     const need = pets.length ? openKinds().find((k) => !pets.some((x) => x.kind === k)) : null;
