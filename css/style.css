@@ -2882,3 +2882,48 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .rs-art.on { background: #ffe3ec; outline: 3px solid var(--pink); }
 .rs-art-cup { width: 52px; height: 52px; display: block; }
 .rs-art small { font-size: 11px; }
+
+/* Diner simulator: the awning and sign, cosiness and today's goal, wallpaper, the counter, booths and the decor screen. */
+.rs-front { position: relative; margin: 0 2px 8px; }
+.rs-awning { display: block; width: 100%; height: 30px; }
+.rs-front .rs-sign { margin: -8px 18px 0; position: relative; border-radius: 0 0 16px 16px; border-top-width: 0; padding-top: 10px; background: #fffaf3; }
+.rs-status { display: flex; gap: 6px; margin: 0 2px 8px; align-items: stretch; }
+.rs-cosy { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: #fff3f7; border: 2px solid var(--line); border-radius: 12px; padding: 3px 8px; font: inherit; color: inherit; }
+.rs-cosy small { font-size: 10.5px; font-weight: 800; color: #b0506f; white-space: nowrap; }
+.rs-cosy-h { letter-spacing: 1px; font-size: 13px; line-height: 1; white-space: nowrap; }
+.rs-cosy-h i { font-style: normal; color: #ead9de; }
+.rs-cosy-h i.on { color: var(--pink-d); }
+.rs-goal { flex: 1; min-width: 0; background: #fffbe8; border: 2px solid var(--line); border-radius: 12px; padding: 3px 8px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; }
+.rs-goal small { font-size: 11px; font-weight: 700; }
+.rs-goal b { grid-row: span 2; font-size: 11.5px; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.rs-goal-bar { display: block; height: 7px; background: #f3e6c8; border-radius: 4px; overflow: hidden; border: 1.5px solid var(--line); }
+.rs-goal-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd76a, #ff9fbd); }
+.rs-goal.done { background: #eafbef; }
+.rs-wall { background-size: auto; }
+.rs-wall .rs-board, .rs-wall .rs-special { box-shadow: 0 3px 0 rgba(107, 74, 63, .18); }
+.rs-side { flex: 0 0 38%; display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 14px; }
+.rs-side .rs-special { flex: none; width: 100%; margin-top: 0; }
+.rs-art-piece { width: 74px; height: 59px; display: block; filter: drop-shadow(0 3px 0 rgba(107, 74, 63, .18)); }
+.rs-counter-top { margin-bottom: 0; border-radius: 12px 12px 4px 4px; background: linear-gradient(#fffdf8, #fff4e6); border-bottom-width: 4px; position: relative; z-index: 1; }
+.rs-counter-top.counter-marble { background: linear-gradient(#fffdfb, #f6efe9); border-bottom-color: #d6a43e; }
+.rs-counter-top.counter-retro { background: linear-gradient(#fff, #eef1f5); }
+.rs-counter-top.counter-pastel { background: linear-gradient(#fff, #fff1f6); }
+.rs-counter { display: block; width: 100%; height: auto; margin: -3px 0 -18px; position: relative; z-index: 0; }
+.rs-floor { padding-top: 22px; }
+.rs-seat { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: 92px; height: 68px; z-index: 0; pointer-events: none; }
+.rs-table.empty .rs-seat { bottom: 50px; }
+.rs-table .rs-cow { z-index: 1; }
+.rs-free { background: rgba(255, 255, 255, .85); border-radius: 8px; padding: 0 6px; opacity: .9; position: relative; z-index: 2; }
+.rs-preview-box { border-radius: 16px; overflow: hidden; margin-bottom: 8px; }
+.rs-preview { display: block; width: 100%; height: auto; }
+.rs-cosy-card { display: flex; gap: 8px; align-items: center; background: #fff3f7; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; margin-bottom: 8px; }
+.rs-cosy-card .rs-cosy-h { font-size: 16px; }
+.rs-cosy-card span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.rs-cosy-card b { font-size: 13.5px; }
+.rs-cosy-card small { font-size: 11.5px; opacity: .85; }
+.rs-dtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.rs-dtab { font: 700 12px var(--body); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 11px; padding: 3px 9px; }
+.rs-dtab.on { background: #ffd9e6; border-width: 2px; font-weight: 800; }
+.rs-sw .rs-sw-seat { width: 52px; height: 36px; }
+.rs-more-tables { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 8px; font-size: 13px; }
+.rs-more-tables .pill { justify-content: center; }
