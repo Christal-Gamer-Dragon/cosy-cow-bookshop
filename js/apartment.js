@@ -1,19 +1,19 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612131512';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612131512';
-import { furnitureSVG } from './art.js?v=202612131512';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612131512';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131512';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612131512';
-import { play } from './audio.js?v=202612131512';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612131512';
-import { floralOpen } from './floral.js?v=202612131512';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612131512';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612131512';
-import { fromApartment, toApartment, park } from './park.js?v=202612131512';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612131512';
-import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612131512';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612131512';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612131524';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612131524';
+import { furnitureSVG } from './art.js?v=202612131524';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612131524';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131524';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612131524';
+import { play } from './audio.js?v=202612131524';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612131524';
+import { floralOpen } from './floral.js?v=202612131524';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612131524';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612131524';
+import { fromApartment, toApartment, park } from './park.js?v=202612131524';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612131524';
+import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612131524';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612131524';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -35,6 +35,24 @@ const snap = (v) => Math.round(v / 0.5) * 0.5;
 // Stacking order: further down the room is in front, and Forward / Back moves an item up or down the stack.
 const zFor = (f, p) => Math.max(1, (f.kind === 'rug' ? 5 : f.id.startsWith('window-') ? 6 : f.kind === 'wall' ? 8 : 20 + Math.round(p.y * 2)) + (p.z || 0) * 25);
 const def = (id) => FURNITURE.find((f) => f.id === id);
+// Small things sitting up on a bigger piece (a lamp on a table, a plant on a shelf) go in front of it,
+// so they never vanish behind the thing they sit on. Forward / Back still nudge on top of this.
+function stackZ(placed) {
+  const z = new Map();
+  const items = placed.map((p) => ({ p, f: def(p.id) })).filter((x) => x.f);
+  for (const { p, f } of items) z.set(p.uid, zFor(f, p));
+  for (const { p, f } of items) {
+    if (f.kind !== 'floor') continue;
+    for (const { p: q, f: g } of items) {
+      if (q === p || g.kind !== 'floor' || g.w <= f.w) continue;
+      const over = Math.abs(p.x - q.x) < g.w / 2 + 1;
+      const onTop = p.y < q.y - 2 && p.y > q.y - 48;
+      if (over && onTop && z.get(p.uid) <= z.get(q.uid)) z.set(p.uid, z.get(q.uid) + 1 + Math.max(0, p.z || 0) * 25);
+    }
+  }
+  return z;
+}
+let justPlaced = 0;
 
 // Pets only scratch floor furniture: not rugs, wall things, windows or their own beds.
 setScratchable((id) => { const f = def(id); return !!f && f.kind === 'floor' && !f.starter && !/bed|pedestal/.test(id); });
@@ -103,6 +121,7 @@ export function renderRoom() {
   $('#roomFloor').className = 'room-floor fl-' + a.floor;
   const box = $('#roomItems');
   box.innerHTML = '';
+  const zs = stackZ(a.placed);
   for (const p of a.placed) {
     const f = def(p.id);
     if (!f) continue;
@@ -112,8 +131,9 @@ export function renderRoom() {
     el.style.left = (p.x / aw) + '%';
     el.style.top = p.y + '%';
     el.style.width = (f.w / aw) + '%';
-    el.style.zIndex = String(zFor(f, p));
+    el.style.zIndex = String(zs.get(p.uid));
     el.dataset.uid = p.uid;
+    if (p.uid === justPlaced) el.classList.add('placed-pop');
     el.innerHTML = PLANTY.test(f.name || '') ? `<div class="sway-in">${furnitureSVG(p.id, COWS)}</div>` : furnitureSVG(p.id, COWS);
     if (p.scratch) {
       el.classList.add('scratched');
@@ -148,6 +168,8 @@ function startDrag(e, p, el) {
   drag = { p, el, rect, sc, sl: sc.scrollLeft, aw: aptWidth(), sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, ox: p.x, oy: p.y, moved: false };
   el.setPointerCapture?.(e.pointerId);
   el.classList.add('dragging');
+  // Whatever you are holding stays in front while it moves, so it never disappears behind a sofa.
+  el.style.zIndex = '250';
 }
 
 let moveRaf = 0;
@@ -179,16 +201,19 @@ function applyMove() {
   const tx = ((p.x - drag.ox) / (100 * aw)) * rect.width;
   const ty = ((p.y - drag.oy) / 100) * rect.height;
   el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
-  el.style.zIndex = String(zFor(f, p));
 }
 
 function onUp() {
   if (!drag) return;
   if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; applyMove(); }
   drag.el.style.translate = '';
-  drag.el.style.left = drag.p.x + '%';
+  // Positions are in studio widths, so a bigger home divides by its width (this used to drop pieces
+  // off the side of a big home, where they looked invisible until the room redrew).
+  drag.el.style.left = (drag.p.x / drag.aw) + '%';
   drag.el.style.top = drag.p.y + '%';
   drag.el.classList.remove('dragging');
+  const zs = stackZ(G.state.apartment.placed);
+  $$('#roomItems .ritem').forEach((x) => { const z = zs.get(+x.dataset.uid); if (z) x.style.zIndex = String(z); });
   if (drag.moved) save();
   else if (drag.p.id === 'spirit-pedestal') setTimeout(openSpiritPicker, 0);
   drag = null;
@@ -582,10 +607,12 @@ export function bindApartment() {
         const gap = Math.min(100, ...others.map((q) => Math.abs(q.x - cx)));
         if (gap > best + 4) { best = gap; x = cx; }
       }
+      x = Math.min(100 * aw - f.w / 2, Math.max(f.w / 2, x));
       const item = placeItem(f.id, x, y);
       if (item) {
-        selected = item.uid; renderRoom();
+        selected = item.uid; justPlaced = item.uid; renderRoom(); justPlaced = 0;
         fitRoomAndTray();
+        toast(`${esc(f.name)} is in your room. Drag it where you like!`, 1800);
       }
     } else if (b.dataset.surface) {
       const kind = decorKind;
@@ -598,6 +625,7 @@ export function bindApartment() {
     if (p) { p.flip = !p.flip; save(); renderRoom(); }
   });
   $('#spiritBtn').addEventListener('click', () => openSpiritPicker());
+  $('#itemDoneBtn').addEventListener('click', () => { selected = null; renderRoom(); });
   const layer = (d) => { const p = G.state.apartment.placed.find((x) => x.uid === selected); if (p) { p.z = Math.max(-8, Math.min(8, (p.z || 0) + d)); save(); renderRoom(); } };
   $('#fwdBtn').addEventListener('click', () => layer(1));
   $('#backBtn').addEventListener('click', () => layer(-1));

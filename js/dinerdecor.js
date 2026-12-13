@@ -2,8 +2,8 @@
 // Each kind is a list of items; the first item of each list is free and is what a new diner starts with.
 // Items also add cosiness, which brings cows in a little faster and makes them tip a little more (restaurant.js).
 // The same art is used in the room itself, on the decor swatches and in the little preview on the decor screen.
-import { cowSVG } from './art.js?v=202612131512';
-import { COWS } from './data.js?v=202612131512';
+import { cowSVG } from './art.js?v=202612131524';
+import { COWS } from './data.js?v=202612131524';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -270,7 +270,7 @@ export function sceneLayout(tables) {
 }
 const doorSVG = (x, y, w, h) => `<g transform="translate(${x} ${y})"><rect x="-3" y="-3" width="${w + 6}" height="${h + 3}" rx="6" fill="#fffaf0" ${st(2)}/><rect width="${w}" height="${h}" rx="4" fill="#f7c9d6" ${st(2)}/><rect x="${w / 2 - 1}" y="0" width="2" height="${h}" fill="${O}" opacity=".5"/><circle cx="${w / 4}" cy="30" r="8" fill="#dff1ff" ${st(1.8)}/><circle cx="${w * 3 / 4}" cy="30" r="8" fill="#dff1ff" ${st(1.8)}/><path d="M${w / 4 - 4} 27 q3 -4 7 -3 M${w * 3 / 4 - 4} 27 q3 -4 7 -3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="${w / 4 - 6}" y="${h - 22}" width="12" height="3" rx="1.5" fill="#e8b84a"/><rect x="${w * 3 / 4 - 6}" y="${h - 22}" width="12" height="3" rx="1.5" fill="#e8b84a"/><rect x="2" y="-15" width="${w - 4}" height="12" rx="4" fill="#fff3f7" ${st(1.4)}/><text x="${w / 2}" y="-6" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="7.4" fill="#d9467a">KITCHEN</text></g>`;
 const machineSVG = (x, y) => `<g transform="translate(${x} ${y})"><rect x="2" y="40" width="38" height="6" rx="2" fill="#cfd6e0" ${st(1.6)}/><rect x="4" y="4" width="34" height="36" rx="6" fill="#ffb3c9" ${st(2)}/><rect x="9" y="9" width="24" height="9" rx="3" fill="#fff" ${st(1.3)}/><circle cx="15" cy="13.5" r="2" fill="#9fdcae"/><circle cx="21" cy="13.5" r="2" fill="#ffd76a"/><circle cx="27" cy="13.5" r="2" fill="#8fc4f2"/><path d="M15 18 V24 H27 V18" fill="#cfd6e0" ${st(1.3)}/><path d="M16 30 H26 L25 39 H17Z" fill="#fff" ${st(1.4)}/><path d="M26 32 q4 0 3 3 q-1 2 -3 1.6" fill="none" ${st(1.2)}/><path d="M18 1 q-3 -6 1 -10 M24 1 q-3 -6 1 -10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" class="dn-steam"/></g>`;
-// The scene behind the cows: awning, wall, lamps, kitchen door, art, menu board, counter, plant, corner piece and floor.
+// The scene behind the cows: awning, wall, kitchen door, art, lamps (behind the menu board so they never cover it), menu board, counter, plant, corner piece and floor.
 export function sceneSVG(d, tables, pid = 'dn') {
   const W = decorItem('wall', d.wall); const F = decorItem('floor', d.floor);
   const { H } = sceneLayout(tables); const S = SCENE;
@@ -281,6 +281,7 @@ export function sceneSVG(d, tables, pid = 'dn') {
     <path d="M0 194 H360" ${st(2)}/>
     ${doorSVG(...S.door)}
     ${artInner(d.art) ? `<g transform="translate(${S.art[0]} ${S.art[1]})">${artInner(d.art)}</g>` : ''}
+    <g transform="translate(0 30)">${lampLayer(d.lamp)}</g>
     <g transform="translate(${bx} ${by})"><rect width="${bw}" height="${bh}" rx="6" fill="#5b6b5e" stroke="#a9744a" stroke-width="4"/><rect x="4" y="4" width="${bw - 8}" height="${bh - 8}" rx="3" fill="none" stroke="#7a8a7c" stroke-width="1"/></g>
     <g transform="translate(${sx} ${sy})"><rect width="${sw}" height="${sh}" rx="8" fill="#fffbe8" stroke="#e8b84a" stroke-width="2"/></g>
     <rect x="0" y="146" width="360" height="6" fill="#fffaf0" ${st(1.6)}/>
@@ -288,6 +289,5 @@ export function sceneSVG(d, tables, pid = 'dn') {
     <g transform="translate(0 158)">${counterInner(d)}</g>
     ${machineSVG(S.machine[0], S.machine[1])}
     ${awningSVG(d.awning).replace(/^<svg[^>]*>/, '<svg x="0" y="0" width="360" height="28" viewBox="0 0 360 34" preserveAspectRatio="none">')}
-    <g transform="translate(0 30)">${lampLayer(d.lamp)}</g>
   </svg>`;
 }
