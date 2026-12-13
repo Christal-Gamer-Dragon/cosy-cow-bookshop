@@ -2,14 +2,14 @@
 // Fruit and veggies grown on the patio go into your produce basket. Put them out in the stall's
 // crates and passing cows buy them all day (even while you are away), paying into the cash tin.
 // Cows also bring shopping lists: pack their baskets by hand for a tip, a heart and friendship.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131512';
-import { COWS } from './data.js?v=202612131512';
-import { cowSVG } from './art.js?v=202612131512';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131512';
-import { play } from './audio.js?v=202612131512';
-import { knitOpen } from './knitshop.js?v=202612131512';
-import { friendPat, isRegular } from './friends.js?v=202612131512';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612131512';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131524';
+import { COWS } from './data.js?v=202612131524';
+import { cowSVG } from './art.js?v=202612131524';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131524';
+import { play } from './audio.js?v=202612131524';
+import { knitOpen } from './knitshop.js?v=202612131524';
+import { friendPat, isRegular } from './friends.js?v=202612131524';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropWord, produceSVG } from './crops.js?v=202612131524';
 
 export const MARKET_OPEN_COST = 120000;
 export const BRAMBLE = { id: 'bramble', name: 'Bramble', base: '#fff6e8', spot: '#b4835a', snout: '#ffcfc0', acc: '' };
@@ -90,21 +90,27 @@ export function collectTin() {
 }
 
 // ---------- the crates ----------
-// Put every piece of one kind from the basket into a crate (or top up the crate that already has it).
-function stockCrate(i, id) {
-  const s = G.state; const m = ms(s); const n = m.inv[id] || 0;
-  if (!n) return false;
+// Put pieces of one kind from the basket into a crate (or top up the crate that already has it).
+// n: how many (all of them when left out).
+export function stockCrate(i, id, n) {
+  const s = G.state; const m = ms(s); const have = m.inv[id] || 0;
+  const k0 = n === undefined ? have : Math.max(0, Math.min(have, Math.floor(n)));
+  if (!k0) return false;
   tickMarket();
   const same = m.crates.findIndex((c) => c && c.id === id);
   const k = same >= 0 ? same : i;
   if (!m.crates[k]) m.crates[k] = { id, n: 0 };
-  m.crates[k].n += n; m.inv[id] = 0;
+  m.crates[k].n += k0; m.inv[id] = have - k0;
   play('pat'); save(); changed('market');
   return true;
 }
-function emptyCrate(i) {
+// Take pieces from a crate back to the basket (all of them when n is left out).
+export function emptyCrate(i, n) {
   const m = ms(G.state); const c = m.crates[i]; if (!c) return;
-  m.inv[c.id] = (m.inv[c.id] || 0) + c.n; m.crates[i] = null;
+  tickMarket();
+  const k = n === undefined ? c.n : Math.max(0, Math.min(c.n, Math.floor(n)));
+  m.inv[c.id] = (m.inv[c.id] || 0) + k; c.n -= k;
+  if (c.n <= 0) m.crates[i] = null;
   play('tap'); save(); changed('market');
 }
 // Stock every empty crate from the basket, biggest piles first.
@@ -284,7 +290,7 @@ export function openMarket() {
     <div class="mk-crates">${crates.map((c, i) => c
       ? `<button class="mk-crate" data-crate="${i}">${produceSVG(c.id)}<b>${esc(cropOf(c.id).name)}</b><small>x${c.n} · ${money(marketPrice(s, c.id))}${inSeason(cropOf(c.id)) ? ' 🌟' : ''}</small></button>`
       : `<button class="mk-crate empty" data-crate="${i}" ${inv.length ? '' : 'disabled'}><span>＋</span><small>${inv.length ? 'Fill crate' : 'Empty'}</small></button>`).join('')}</div>
-    <div class="mk-inv"><b>Basket:</b> ${inv.length ? inv.map((c) => `<span class="mk-chip">${produceSVG(c.id)}x${m.inv[c.id]}</span>`).join('') : '<small>Empty. Grow fruit and veggies on the patio!</small>'}${inv.length ? '<button class="pill go" id="mkStockAll">Fill crates</button>' : ''}</div>
+    <div class="mk-inv"><b>Basket:</b> ${inv.length ? inv.map((c) => `<span class="mk-chip">${produceSVG(c.id)}x${m.inv[c.id]}</span>`).join('') : '<small>Empty. Grow fruit and veggies on the patio!</small>'}${inv.length ? '<button class="pill go" id="mkStockAll">Fill all crates</button>' : ''}</div>
     <div class="swatch-head">📝 Shopping lists <small>${m.lists.length}/${maxLists(s)}</small></div>
     <div class="kn-goal"><span>Today</span><span class="kn-goal-row">${Array.from({ length: DAILY_GOAL }, (_, i) => `<i class="${i < d.n ? 'on' : ''}">${i < d.n ? '🧺' : ''}</i>`).join('')}</span><small>${d.n >= DAILY_GOAL ? 'Daily goal done!' : `${d.n}/${DAILY_GOAL} for a bonus`}</small></div>
     ${m.lists.length ? m.lists.map((o) => { const c = COWS.find((x) => x.id === o.cow) || COWS[0]; const ready = o.items.every((it) => have(s, it.id) >= it.n); return `<button class="kn-order ${ready ? 'mk-ready' : ''}" data-list="${o.id}"><div class="kn-cow">${cowSVG(c, 'normal')}</div><div class="grow"><b>${esc(c.name)}</b><span class="mk-want">${o.items.map((it) => `<i>${produceSVG(it.id)}${it.n}</i>`).join('')}</span><small>${ready ? '✓ You have everything!' : esc(listWords(o))}</small></div><div class="kn-pay"><small>${money(listPay(s, o))}</small></div></button>`; }).join('') : '<p class="hint" style="text-align:center">No lists right now. Cows bring new ones all day.</p>'}
@@ -308,15 +314,54 @@ export function openMarket() {
   }; });
 }
 
-// One crate: pick what goes in it, top it up, or take it back to the basket.
+// One crate: pick what goes in it, top it up, or take some back to the basket.
 function openCrate(i) {
   const s = G.state; const m = ms(s); const c = m.crates[i];
   const inv = CROPS.filter((x) => (m.inv[x.id] || 0) > 0 && (!c || x.id === c.id || !m.crates.some((k) => k && k.id === x.id)));
+  const more = c ? m.inv[c.id] || 0 : 0;
   const mod = openModal(`<h2>🍎 ${c ? esc(cropOf(c.id).name) : 'Fill this crate'}</h2>
-    ${c ? `<p style="text-align:center">${esc(cropWord(cropOf(c.id), c.n))} in this crate, ${money(marketPrice(s, c.id))} each.</p>` : '<p class="hint" style="text-align:center">Tap produce from your basket to put it all in this crate.</p>'}
-    ${inv.length ? `<div class="cat-grid">${inv.map((x) => `<button class="cat" data-put="${x.id}">${produceSVG(x.id)}${esc(x.name)}<br><b>x${m.inv[x.id]}</b><small>${money(marketPrice(s, x.id))} each</small></button>`).join('')}</div>` : c ? '' : '<p class="hint" style="text-align:center">Your basket is empty. Grow fruit and veggies on the patio.</p>'}
-    <div class="btns">${c ? '<button class="pill" id="mkTake">Take back to basket</button>' : ''}<button class="pill" id="mkBack">Back</button></div>`);
+    ${c ? `<div class="mk-amt-art">${produceSVG(c.id)}</div><p style="text-align:center"><b>${c.n}</b> in this crate, ${money(marketPrice(s, c.id))} each.${more ? ` <b>${more}</b> more in your basket.` : ''}</p>` : '<p class="hint" style="text-align:center">Pick what goes in this crate. You choose how many next.</p>'}
+    ${c ? '' : inv.length ? `<div class="cat-grid mk-pickgrid">${inv.map((x) => `<button class="cat" data-put="${x.id}">${produceSVG(x.id)}<span class="mk-pn">${esc(x.name)}</span><b>x${m.inv[x.id]}</b><small>${money(marketPrice(s, x.id))} each</small></button>`).join('')}</div>` : '<p class="hint" style="text-align:center">Your basket is empty. Grow fruit and veggies on the patio.</p>'}
+    <div class="btns">${c && more ? '<button class="pill go" id="mkMore">Add more</button>' : ''}${c ? '<button class="pill" id="mkTake">Take some back</button>' : ''}<button class="pill" id="mkBack">Back</button></div>`);
   mod.querySelector('#mkBack').onclick = () => openMarket();
-  const t = mod.querySelector('#mkTake'); if (t) t.onclick = () => { emptyCrate(i); openMarket(); };
-  mod.querySelectorAll('[data-put]').forEach((b) => { b.onclick = () => { stockCrate(i, b.dataset.put); toast(`🍎 Into the crate! Cows are already sniffing the ${esc(cropOf(b.dataset.put).many)}.`); openMarket(); }; });
+  const t = mod.querySelector('#mkTake'); if (t) t.onclick = () => openAmount(i, c.id, 'take');
+  const a = mod.querySelector('#mkMore'); if (a) a.onclick = () => openAmount(i, c.id, 'put');
+  mod.querySelectorAll('[data-put]').forEach((b) => { b.onclick = () => openAmount(i, b.dataset.put, 'put'); });
+}
+
+// How many: a slider with - and + buttons and quick picks, so you can keep some produce for the diner.
+export function openAmount(i, id, mode = 'put') {
+  const s = G.state; const m = ms(s); const crop = cropOf(id); const c = m.crates[i];
+  const max = mode === 'put' ? m.inv[id] || 0 : c && c.id === id ? c.n : 0;
+  if (!max) { openCrate(i); return; }
+  let n = mode === 'put' ? Math.ceil(max / 2) : max;
+  const each = marketPrice(s, id);
+  const quick = [[10, '10'], [25, '25'], [Math.ceil(max / 2), 'Half'], [max, 'All']].filter(([v], k, l) => v <= max && v > 0 && l.findIndex((x) => x[0] === v) === k);
+  const put = mode === 'put';
+  const mod = openModal(`<h2>${put ? '🍎 How many?' : '🧺 Take some back'}</h2>
+    <div class="mk-amt"><div class="mk-amt-art">${produceSVG(id)}</div>
+    <p class="mk-amt-have">${put ? `<b>${max}</b> ${esc(crop.name.toLowerCase())} in your basket` : `<b>${max}</b> in this crate`}</p>
+    <div class="mk-amt-row"><button class="mk-step" data-step="-10" aria-label="Ten fewer">−10</button><button class="mk-step" data-step="-1" aria-label="One fewer">−</button><output class="mk-n" id="mkN">${n}</output><button class="mk-step" data-step="1" aria-label="One more">+</button><button class="mk-step" data-step="10" aria-label="Ten more">+10</button></div>
+    <input type="range" class="mk-range" id="mkRange" min="1" max="${max}" step="1" value="${n}" aria-label="How many">
+    <div class="mk-quick">${quick.map(([v, l]) => `<button class="mk-q" data-q="${v}">${l}</button>`).join('')}</div>
+    <p class="mk-amt-sum" id="mkSum"></p></div>
+    <div class="btns"><button class="pill go" id="mkOk"></button><button class="pill" id="mkBack">Back</button></div>`);
+  const out = mod.querySelector('#mkN'); const rng = mod.querySelector('#mkRange'); const ok = mod.querySelector('#mkOk'); const sum = mod.querySelector('#mkSum');
+  const show = () => {
+    out.textContent = n; rng.value = n;
+    ok.textContent = put ? `Put ${n} in the crate` : `Take ${n} back`;
+    sum.innerHTML = put ? `Sells for about <b>${money(each * n)}</b>.${max - n ? ` <b>${max - n}</b> stay in your basket for cooking.` : ''}` : `${max - n ? `<b>${max - n}</b> stay in the crate.` : 'The crate will be empty.'}`;
+    mod.querySelectorAll('.mk-q').forEach((b) => b.classList.toggle('on', +b.dataset.q === n));
+  };
+  const set = (v) => { n = Math.max(1, Math.min(max, Math.round(v) || 1)); show(); };
+  mod.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { set(n + +b.dataset.step); play('tap'); }; });
+  mod.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => set(+b.dataset.q); });
+  rng.oninput = () => set(+rng.value);
+  mod.querySelector('#mkBack').onclick = () => openCrate(i);
+  ok.onclick = () => {
+    if (put) { stockCrate(i, id, n); toast(`🍎 ${n} into the crate! Cows are already sniffing the ${esc(crop.many)}.`); }
+    else { emptyCrate(i, n); toast(`🧺 ${n} back in your basket.`); }
+    openMarket();
+  };
+  show();
 }

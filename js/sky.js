@@ -3,10 +3,10 @@
 // Rainy days already water the garden for you (game.js rainWater). Here they also show: rain on the shop
 // windows and the town map, and the fish bite more (fish.js). After dark, lanterns glow in every shop and
 // along the town streets, and a few night cows come to the bookshop who never visit in the day.
-import { gardenWeather } from './garden.js?v=202612131512';
-import { G } from './game.js?v=202612131512';
-import { esc, openModal, closeModal } from './ui.js?v=202612131512';
-import { cowSVG } from './art.js?v=202612131512';
+import { gardenWeather } from './garden.js?v=202612131524';
+import { G } from './game.js?v=202612131524';
+import { esc, openModal, closeModal } from './ui.js?v=202612131524';
+import { cowSVG } from './art.js?v=202612131524';
 
 export const dayPart = (t = Date.now()) => { const h = new Date(t).getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 5 && h < 7 ? 'dawn' : 'night'; };
 export const isNight = (t = Date.now()) => dayPart(t) === 'night';

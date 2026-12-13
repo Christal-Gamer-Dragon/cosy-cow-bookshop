@@ -1,21 +1,21 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612131512';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612131512';
-import { newState } from './state.js?v=202612131512';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612131512';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612131512';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612131512';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612131512';
-import { sound, play } from './audio.js?v=202612131512';
-import { music, TRACKS } from './music.js?v=202612131512';
-import { CHURNS } from './churns.js?v=202612131512';
-import { COUNTERS } from './counters.js?v=202612131512';
-import { slotSVG } from './garden.js?v=202612131512';
-import { F2 } from './furniture2.js?v=202612131512';
-import { cakeSVG, CAKES } from './minigames.js?v=202612131512';
-import { petSVG, PETS } from './pets.js?v=202612131512';
-import { furnitureSVG } from './art.js?v=202612131512';
-import { buildingSVG } from './townmap.js?v=202612131512';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612131524';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612131524';
+import { newState } from './state.js?v=202612131524';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612131524';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS } from './art.js?v=202612131524';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612131524';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612131524';
+import { sound, play } from './audio.js?v=202612131524';
+import { music, TRACKS } from './music.js?v=202612131524';
+import { CHURNS } from './churns.js?v=202612131524';
+import { COUNTERS } from './counters.js?v=202612131524';
+import { slotSVG } from './garden.js?v=202612131524';
+import { F2 } from './furniture2.js?v=202612131524';
+import { cakeSVG, CAKES } from './minigames.js?v=202612131524';
+import { petSVG, PETS } from './pets.js?v=202612131524';
+import { furnitureSVG } from './art.js?v=202612131524';
+import { buildingSVG } from './townmap.js?v=202612131524';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -159,8 +159,8 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612131512').then((m) => m.openStickerBook()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612131512').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612131524').then((m) => m.openStickerBook()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612131524').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -261,7 +261,7 @@ export function startTour(after, only) {
     { bg: 'peach', art: `<div class="tour-duo">${pet('cat-orange')}${pet('dog-corgi')}</div>`, title: 'Open the Pet Shop',
       tips: [tip('🐾', 'Unlock it', 'Sell 5 flowers and a stray kitten finds the empty shop next to the Flower Shop. Opening it is free.'), tip('🏡', 'Rescue and rehome', 'Take in strays at the door. The longer they stay, the happier they get, and cows fall in love and adopt them.'), tip('⌂', 'Keep your favourites', 'Keep a pet as a Resident, or move it upstairs to your apartment. Fill the Pet Gallery!')] },
     { id: 'shops', bg: 'butter', art: `<div class="tour-duo">${buildingSVG('bakery')}${buildingSVG('store')}</div>`, title: 'Bakery and Home Store',
-      tips: [tip('🥐', 'Butter & Bun Bakery', 'Butterbun bakes 4 treats every morning. Each one powers up a business you run, like faster flowers or bonus hearts.'), tip('🛋️', 'Hay Loft Home Store', 'One collection of 5 apartment pieces is on display each day, 40 in all. They are paid in coins and found nowhere else.')] },
+      tips: [tip('🥐', 'Butter & Bun Bakery', 'Butterbun bakes 4 treats every morning. Each one powers up a business you run, like faster flowers or bonus hearts.'), tip('🛋️', 'Hay Loft Home Store', 'A new collection of home pieces goes on display every day, and each one comes back every 10 days. They are paid in coins and found nowhere else.')] },
     { id: 'projects', bg: 'mint', art: `<div class="tour-duo">${buildingSVG('tea')}${buildingSVG('library')}</div>`, title: 'Build up the town',
       tips: [tip('🏗️', 'Town projects', 'Once 5 shelves are open and you have sold a flower, put coins into the fountain, tea house, library, bandstand and clock tower. Each one gives a lasting perk. After those, five grand buildings on Grand Avenue cost millions each.'), tip('🍵', 'The tea house', 'Build it to run a second café. Serve your Coffee Rush drinks, collect the teapot, and mix themes, walls and floors.'), tip('🧶', 'The Woolly Nook', 'After the tea house, open a knitting shop on the new street. Collect the yarn basket and knit custom orders stripe by stripe.')] },
     { bg: 'butter', art: furnitureSVG('dz-easel'), title: 'Design rooms',

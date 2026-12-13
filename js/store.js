@@ -1,17 +1,18 @@
-// The Hay Loft Home Store: 40 store-only pieces in 8 collections. One whole collection is on display
-// each day, so every collection comes round once every 8 days. Pieces cost coins and go to Storage.
-import { G, save, changed, dayKey } from './game.js?v=202612131512';
-import { FURNITURE, SETS } from './data.js?v=202612131512';
-import { F2 } from './furniture2.js?v=202612131512';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131512';
-import { play } from './audio.js?v=202612131512';
-import { STORE_SETS } from './storeart.js?v=202612131512';
-import { DINER_SETS } from './dinersets.js?v=202612131512';
+// The Hay Loft Home Store: store-only pieces in 10 collections. One whole collection is on display
+// each day, so every collection comes round once every 10 days. Pieces cost coins and go to Storage.
+import { G, save, changed, dayKey } from './game.js?v=202612131524';
+import { FURNITURE, SETS } from './data.js?v=202612131524';
+import { F2 } from './furniture2.js?v=202612131524';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131524';
+import { play } from './audio.js?v=202612131524';
+import { STORE_SETS } from './storeart.js?v=202612131524';
+import { DINER_SETS } from './dinersets.js?v=202612131524';
 
 // Register every piece as furniture. Each collection is a set (secret until you buy from it),
 // so placing a whole collection upstairs gives the usual set bonus.
-// The Cosy diner and Parlour collections are always on display as New arrivals, outside the daily rotation.
+// The Cosy diner and Parlour collections take their turn in the daily rotation like the rest.
 const ALL_SETS = [...STORE_SETS, ...DINER_SETS];
+const isNew = (set) => DINER_SETS.includes(set);
 for (const set of ALL_SETS) {
   if (!SETS.find((x) => x.id === set.id)) SETS.push({ id: set.id, name: `${set.name} collection`, secret: true });
   for (const [id, name, kind, w, price, svg] of set.items) {
@@ -27,11 +28,12 @@ function dayIndex(t = Date.now()) {
   // Round, not floor: a daylight-saving day is 23 or 25 hours long.
   return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000);
 }
-export const showcase = (t = Date.now()) => STORE_SETS[((dayIndex(t) % STORE_SETS.length) + STORE_SETS.length) % STORE_SETS.length];
+export const showcase = (t = Date.now()) => ALL_SETS[((dayIndex(t) % ALL_SETS.length) + ALL_SETS.length) % ALL_SETS.length];
+const tomorrow = () => showcase(Date.now() + 86400000);
 const owned = (id) => (G.state.apartment.owned[id] || 0) > 0;
 export const storeOwned = () => ALL_SETS.reduce((a, set) => a + set.items.filter(([id]) => owned(id)).length, 0);
 export const showcaseNew = () => showcase().items.some(([id]) => !owned(id));
-const onDisplay = (id) => showcase().items.some(([x]) => x === id) || DINER_SETS.some((set) => set.items.some(([x]) => x === id));
+const onDisplay = (id) => showcase().items.some(([x]) => x === id);
 const itemCard = (s, [id, name, , , price, svg]) => `<div class="store-item ${owned(id) ? 'owned' : ''}"><div class="store-art">${svg()}</div><b>${esc(name)}</b>
       ${owned(id) ? '<span class="secret-tag">Owned ✓</span>' : `<button class="buy" data-sbuy="${id}" data-cost="${price}" ${s.money < price ? 'disabled' : ''}>${ico('coin')} ${money(price)}</button>`}</div>`;
 
@@ -44,22 +46,25 @@ function timeLeft() {
 }
 let storeTimer = 0;
 
-export function openStore() {
-  const s = G.state; const today = showcase();
+// keepScroll: stay where you were in the list (after buying something), instead of jumping to the top.
+export function openStore({ keepScroll = false } = {}) {
+  const s = G.state; const today = showcase(); const next = tomorrow();
+  const prev = keepScroll ? (document.getElementById('modal') || {}).scrollTop || 0 : 0;
   s.store = s.store || { bought: 0 }; s.store.seen = dayKey(); save();
   const m = openModal(`<h2>🛋️ Hay Loft Home Store</h2>
-    <p class="small" style="text-align:center">${STORE_COUNT} pieces you won't find anywhere else, in ${ALL_SETS.length} collections. The new arrivals stay out every day, and one more collection is on display each day.</p>
-    ${DINER_SETS.map((set) => `<div class="swatch-head">🆕 New arrivals: ${set.icon} ${esc(set.name)}</div><div class="store-grid">${set.items.map((it) => itemCard(s, it)).join('')}</div>`).join('')}
+    <p class="small store-intro" style="text-align:center">Cosy pieces you can only find here. A new collection goes on display every day at midnight, so pop back tomorrow for the next one.</p>
+    <div class="store-today-card"><span>On display today</span><b>${today.icon} ${esc(today.name)}${isNew(today) ? ' <i class="store-new">New</i>' : ''}</b><small>Tomorrow: ${next.icon} ${esc(next.name)}</small></div>
     <div class="swatch-head">✨ Today: ${today.icon} ${esc(today.name)}</div>
     <div class="store-grid">${today.items.map((it) => itemCard(s, it)).join('')}</div>
     <p class="small store-timer" style="text-align:center">🕛 Next collection in <b id="storeLeft">${timeLeft()}</b> (resets at midnight)</p>
     <div class="swatch-head">📖 Catalogue: ${storeOwned()} of ${STORE_COUNT} collected</div>
-    <div class="store-cols">${ALL_SETS.map((set) => { const n = set.items.filter(([id]) => owned(id)).length; const out = set === today || DINER_SETS.includes(set); return `<div class="store-col ${out ? 'today' : ''}"><b>${set.icon} ${esc(set.name)}</b>
-      <div class="store-slots">${set.items.map(([id, name, , , , svg]) => `<span class="store-slot ${owned(id) ? 'got' : out ? 'sil' : 'q'}" title="${esc(name)}">${owned(id) || out ? svg() : '?'}</span>`).join('')}</div><small>${n} of ${set.items.length}${set === today ? ' · on display today' : out ? ' · always out' : ''}</small></div>`; }).join('')}</div>
-    <p class="hint" style="text-align:center">Pieces go to your apartment Storage. Place a whole collection upstairs for a set bonus.</p>
+    <div class="store-cols">${ALL_SETS.map((set) => { const n = set.items.filter(([id]) => owned(id)).length; const out = set === today; return `<div class="store-col ${out ? 'today' : ''}"><b>${set.icon} ${esc(set.name)}</b>
+      <div class="store-slots">${set.items.map(([id, name, , , , svg]) => `<span class="store-slot ${owned(id) ? 'got' : out ? 'sil' : 'q'}" title="${esc(name)}">${owned(id) || out ? svg() : '?'}</span>`).join('')}</div><small>${n} of ${set.items.length}${set === today ? ' · on display today' : set === next ? ' · out tomorrow' : ''}</small></div>`; }).join('')}</div>
+    <p class="hint" style="text-align:center">Pieces go to your apartment Storage. Place a whole collection in your home for a set bonus.</p>
     <div class="btns"><button class="pill" id="storeClose">Close</button></div>`);
   m.querySelector('#storeClose').onclick = closeModal;
   m.querySelectorAll('[data-sbuy]').forEach((b) => { b.onclick = () => buy(b.dataset.sbuy); });
+  if (prev) m.scrollTop = prev;
   // Keep the countdown live, and swap in the new collection if midnight passes while the store is open.
   clearInterval(storeTimer);
   storeTimer = setInterval(() => {
@@ -79,6 +84,6 @@ function buy(id) {
   s.store = s.store || { bought: 0 }; s.store.bought += 1;
   play('yay'); confetti(25);
   save(); changed('money'); changed('apartment');
-  openStore();
+  openStore({ keepScroll: true });
   toast(`<b>${esc(f.name)}</b> is in your apartment Storage!`, 3000);
 }
