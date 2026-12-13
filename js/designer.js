@@ -1,12 +1,12 @@
 // Room Designer: a cow asks for a room ("I like pink and comfy seats"). Pick furniture to fill the room,
 // then she rates it 1 to 5 stars. Uses the same daily plays and payout scale as the other games.
-import { G, save, changed, earn, E } from './game.js?v=202612131524';
-import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612131524';
-import { cowSVG, furnitureSVG } from './art.js?v=202612131524';
-import { money, esc, confetti } from './ui.js?v=202612131524';
-import { play } from './audio.js?v=202612131524';
-import { DZ_STYLES } from './dzitems.js?v=202612131524';
-import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612131524';
+import { G, save, changed, earn, E } from './game.js?v=202612131812';
+import { COWS, FURNITURE, WALLPAPERS, FLOORS } from './data.js?v=202612131812';
+import { cowSVG, furnitureSVG } from './art.js?v=202612131812';
+import { money, esc, confetti } from './ui.js?v=202612131812';
+import { play } from './audio.js?v=202612131812';
+import { DZ_STYLES } from './dzitems.js?v=202612131812';
+import { shell, card, usePlay, reward, playsLine } from './minigames.js?v=202612131812';
 
 // ---------- furniture tags ----------
 // Items can set f.tags = { colors, style, type }. Anything missing is worked out from the name and set.
@@ -33,8 +33,8 @@ const COLOR_RULES = [
   ['brown', /wood|barn|hay|crate|book|ladder|cottage|cocoa|coffee|espresso|box|chalkboard|desk/i],
   ['white', /white|cow|milk|clinic|infirmary|paper|skeleton/i],
 ];
-const SET_COLORS = { banana: ['yellow'], orchard: ['red', 'green'], peach: ['pink'], strawberry: ['pink', 'red'], blueberry: ['blue'], katrina: ['purple'], cosycow: ['white', 'brown'], bookish: ['brown'], dreamy: ['purple', 'blue'], stargazer: ['blue', 'yellow'], rainbow: ['pink', 'yellow', 'blue', 'green', 'purple', 'red'], golden: ['yellow'], cafe: ['brown'], frost: ['blue', 'white'], cottage: ['green', 'brown'], clinic: ['white', 'pink'], floral: ['pink', 'yellow'], diamond: ['blue', 'white'], princess: ['pink'], walnut: ['brown', 'white'] };
-const SET_STYLE = { banana: 'fruity', orchard: 'fruity', peach: 'fruity', strawberry: 'fruity', blueberry: 'fruity', katrina: 'spooky', cosycow: 'cosy', bookish: 'cosy', cafe: 'cosy', cottage: 'cosy', dreamy: 'starry', stargazer: 'starry', rainbow: 'dreamy', golden: 'fancy', frost: 'dreamy', clinic: 'cute', floral: 'floral', plushies: 'cute', keepsakes: 'fancy', diamond: 'fancy', princess: 'fancy', walnut: 'cosy' };
+const SET_COLORS = { banana: ['yellow'], orchard: ['red', 'green'], peach: ['pink'], strawberry: ['pink', 'red'], blueberry: ['blue'], katrina: ['purple'], cosycow: ['white', 'brown'], bookish: ['brown'], dreamy: ['purple', 'blue'], stargazer: ['blue', 'yellow'], rainbow: ['pink', 'yellow', 'blue', 'green', 'purple', 'red'], golden: ['yellow'], cafe: ['brown'], frost: ['blue', 'white'], cottage: ['green', 'brown'], clinic: ['white', 'pink'], floral: ['pink', 'yellow'], diamond: ['blue', 'white'], princess: ['pink'], walnut: ['brown', 'white'], bath: ['pink', 'blue', 'white'], kitchen: ['green', 'red', 'yellow'] };
+const SET_STYLE = { banana: 'fruity', orchard: 'fruity', peach: 'fruity', strawberry: 'fruity', blueberry: 'fruity', katrina: 'spooky', cosycow: 'cosy', bookish: 'cosy', cafe: 'cosy', cottage: 'cosy', dreamy: 'starry', stargazer: 'starry', rainbow: 'dreamy', golden: 'fancy', frost: 'dreamy', clinic: 'cute', floral: 'floral', plushies: 'cute', keepsakes: 'fancy', diamond: 'fancy', princess: 'fancy', walnut: 'cosy', bath: 'cute', kitchen: 'cosy' };
 const STYLE_RULES = [
   ['floral', /flower|daisy|blossom|rose|tulip|petal|sunflower/i],
   ['starry', /star|moon|planet|galaxy|nebula|telescope|rocket|meteor|armillary/i],
