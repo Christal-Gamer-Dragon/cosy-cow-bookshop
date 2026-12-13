@@ -1,18 +1,19 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612130118';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612130118';
-import { furnitureSVG } from './art.js?v=202612130118';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612130118';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612130118';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612130118';
-import { play } from './audio.js?v=202612130118';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612130118';
-import { floralOpen } from './floral.js?v=202612130118';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612130118';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612130118';
-import { fromApartment, toApartment, park } from './park.js?v=202612130118';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612130118';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612130118';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612130153';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612130153';
+import { furnitureSVG } from './art.js?v=202612130153';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612130153';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612130153';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612130153';
+import { play } from './audio.js?v=202612130153';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612130153';
+import { floralOpen } from './floral.js?v=202612130153';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612130153';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612130153';
+import { fromApartment, toApartment, park } from './park.js?v=202612130153';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612130153';
+import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612130153';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612130153';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -127,6 +128,7 @@ export function renderRoom() {
   }
   box.insertAdjacentHTML('afterbegin', homeHotHTML());
   const night = $('#roomNight'); if (night) night.innerHTML = homeNightHTML();
+  renderVisitors(box, () => { renderRoom(); if (mode === 'home') renderAptPanel(); });
   renderPet(box, openFurnitureShop);
   $('#itemTools').classList.toggle('hidden', !selected || !a.placed.some((p) => p.uid === selected));
   spiritBtn();
@@ -462,7 +464,7 @@ export function renderAptPanel() {
   } else if (mode === 'pets') {
     html += petPanelHTML();
   } else if (mode === 'home') {
-    html += homesPanelHTML();
+    html += friendsCardHTML() + homesPanelHTML();
   } else {
     const isWall = decorKind === 'wall';
     html += `<div class="seg"><button class="${isWall ? 'on' : ''}" data-dk="wall">Wallpaper</button><button class="${isWall ? '' : 'on'}" data-dk="floor">Floor</button></div>`;
@@ -546,6 +548,7 @@ export function bindApartment() {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.adoptcta) { openAdopt(); return; }
+    if (b.dataset.cowfriends) { openCowFriends(() => { renderRoom(); renderAptPanel(); }); return; }
     if (b.dataset.home) { if (buyHome(b.dataset.home)) { renderRoom(); renderAptPanel(); } return; }
     if (b.dataset.move) { askMove(b.dataset.move); return; }
     if (b.dataset.pack) { askPack(b.dataset.pack); return; }

@@ -12,15 +12,16 @@
 // Diner simulator: decor of every kind (walls, floor, booths, counter, lamps, art, plants, awning; see dinerdecor.js)
 // adds cosiness, and each cosiness heart brings cows in a little faster and makes them tip a little more.
 // Two extra tables can be bought with coins, and a daily goal pays hearts for serving enough cows.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612130118';
-import { COWS } from './data.js?v=202612130118';
-import { cowSVG } from './art.js?v=202612130118';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130118';
-import { play } from './audio.js?v=202612130118';
-import { cropOf, produceSVG } from './crops.js?v=202612130118';
-import { marketOpen } from './market.js?v=202612130118';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612130118';
-import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612130118';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612130153';
+import { COWS } from './data.js?v=202612130153';
+import { cowSVG } from './art.js?v=202612130153';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
+import { play } from './audio.js?v=202612130153';
+import { cropOf, produceSVG } from './crops.js?v=202612130153';
+import { marketOpen } from './market.js?v=202612130153';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612130153';
+import { dinerFriend, pickDish } from './cowfriends.js?v=202612130153';
+import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612130153';
 
 export { CLOTHS, LAMPS };
 
@@ -142,7 +143,9 @@ function seatGuest(s, now, critic = false) {
   const bag = []; for (const x of menu) { const w = 1 + (onPass.has(x.id) ? 3 : 0) + (x.id === sp ? 2 : 0); for (let k = 0; k < w; k++) bag.push(x.id); }
   const seated = new Set(r.guests.map((g) => g.cow));
   const cows = COWS.filter((c) => !c.draw && !seated.has(c.id)).slice(0, 14);
-  r.guests.push({ t: pick(free), cow: critic ? 'critic' : pick(cows.length ? cows : COWS).id, dish: pick(bag), at: now, wait: ORDER_WAIT, critic, ordered: false, latte: !critic && Math.random() < LATTE_CHANCE });
+  const cow = critic ? 'critic' : pick(cows.length ? cows : COWS).id;
+  const dish = critic ? pick(bag) : pickDish(cow, menu.map((x) => x.id), pick(bag));
+  r.guests.push({ t: pick(free), cow, dish, at: now, wait: ORDER_WAIT, critic, ordered: false, latte: !critic && Math.random() < LATTE_CHANCE });
   return true;
 }
 // Runs every second while the restaurant is open on screen. Cows only come while you are there,
@@ -216,7 +219,7 @@ export function serve(pi, t, now = Date.now()) {
   const isLatte = p.id === 'latte';
   if (isLatte ? !wantsLatte(g) : (!wantsDish(g) || p.id !== g.dish)) return { err: 'wrong', want, critic: g.critic };
   const pat = patienceOf(g, now);
-  let pay; let tip; let special = false;
+  let pay; let tip; let special = false; let friend = null;
   if (isLatte) {
     pay = latteValue(s, p.stars);
     tip = Math.round(pay * (0.1 + 0.05 * pat) * (1 + COSY_TIP * cosyLevel(r.decor)));
@@ -226,6 +229,7 @@ export function serve(pi, t, now = Date.now()) {
     pay = plateValue(s, p.id, p.stars) * (g.critic && p.stars === 3 ? 2 : 1);
     tip = Math.round(plateValue(s, p.id, p.stars) * (0.1 + 0.1 * pat) * (special ? 2 : 1) * (g.quick ? QUICK_TIP : 1) * (1 + COSY_TIP * cosyLevel(r.decor)));
     g.gotDish = true; r.served += 1; r.today.n += 1;
+    friend = g.critic ? null : dinerFriend(g.cow, p.id);
   }
   r.pass.splice(pi, 1);
   const done = !wantsDish(g) && !wantsLatte(g);
@@ -241,7 +245,7 @@ export function serve(pi, t, now = Date.now()) {
   if (!isLatte && !r.today.done && r.today.n >= GOAL_COWS) { r.today.done = true; goal = true; hearts += GOAL_HEARTS; }
   s.hearts += hearts;
   save(); changed('money'); if (hearts) changed('hearts');
-  return { pay, tip, hearts, goal, special, critic: g.critic, gold, stars: p.stars, cow: g.cow, id: p.id, latte: isLatte, done, still: done ? null : (wantsDish(g) ? g.dish : 'latte'), quick: !!g.quick && !isLatte };
+  return { pay, tip, hearts, goal, special, critic: g.critic, gold, stars: p.stars, cow: g.cow, id: p.id, latte: isLatte, done, still: done ? null : (wantsDish(g) ? g.dish : 'latte'), quick: !!g.quick && !isLatte, friend };
 }
 export const jarFull = (r = rs()) => r.jar >= JAR_FULL;
 export function collectTips() {
@@ -694,7 +698,7 @@ function onClick(e) {
       if (combo.n >= 3) play('yay');
       setTimeout(() => { if (view === 'room') draw(); }, 1700);
       if (res.critic) { if (res.gold) { confetti(80); toast(`⭐ The food critic loved it! A gold star for ${esc(r.decor.name)}, ${money(res.pay)} and ${res.hearts} hearts.`, 5000); } else toast(`📝 The critic says: "${res.stars === 2 ? 'Lovely, but not quite perfect.' : 'Hmm. Edible.'}" ${money(res.pay)}${res.hearts ? ` and ${res.hearts} hearts` : ''}.`, 4500); }
-      else toast(`${res.latte ? `☕ ${starRow(res.stars)} ` : 'Served! '}${money(res.pay)} + ${money(res.tip)} tip${res.special ? ' (special: double tips!)' : ''}${res.quick ? ' (quick order bonus)' : ''}${res.hearts ? ` · ${ico('heart')} ${res.hearts}` : ''}${res.still === 'latte' ? '. It still wants its latte.' : res.still ? '. Its food is still to come.' : ''}`);
+      else toast(`${res.latte ? `☕ ${starRow(res.stars)} ` : 'Served! '}${money(res.pay)} + ${money(res.tip)} tip${res.special ? ' (special: double tips!)' : ''}${res.quick ? ' (quick order bonus)' : ''}${res.hearts ? ` · ${ico('heart')} ${res.hearts}` : ''}${res.still === 'latte' ? '. It still wants its latte.' : res.still ? '. Its food is still to come.' : ''}${res.friend && res.friend.fav ? ` · 💞 ${esc(res.friend.name)}'s favourite!` : ''}`);
       if (res.goal) { confetti(60); setTimeout(() => toast(`🎯 Today's goal done! +${GOAL_HEARTS} ${ico('heart')}`, 3500), 900); }
     }
     draw(); return;
