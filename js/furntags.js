@@ -1,6 +1,7 @@
 // Room Designer tags for every furniture piece: [type, colours, style, coziness 1-3].
 // Edit here to change how clients see an item. New items without a row are tagged from their name.
-import { HEART_SET_TAGS } from './heartsets.js?v=202612131524';
+import { HEART_SET_TAGS } from './heartsets.js?v=202612131812';
+import { ROOM_SET_TAGS } from './roomsets.js?v=202612131812';
 export const FURN_TAGS = {
   'toy-chest': ['storage', 'pink blue yellow', 'cute', 2],
   'toy-horse': ['cute thing', 'white pink blue', 'cute', 2],
@@ -189,7 +190,7 @@ export const FURN_TAGS = {
   'fl-nightstand': ['table', 'yellow pink', 'floral', 1],  'dz-easel': ['cute thing', 'brown white', 'cosy', 2],
   'dz-trophy': ['lamp', 'yellow', 'fancy', 3],
 };
-Object.assign(FURN_TAGS, HEART_SET_TAGS);
+Object.assign(FURN_TAGS, HEART_SET_TAGS, ROOM_SET_TAGS);
 export function applyTags(list) {
   for (const f of list) { const t = FURN_TAGS[f.id]; if (t && !f.tags) f.tags = { type: t[0], colors: t[1].split(' '), style: t[2], cozy: t[3] }; }
 }
