@@ -3095,3 +3095,85 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .cv-box { font-size: 30px; }
 .cv-furn { flex: 0 0 54px; width: 54px; }
 .cv-furn svg { width: 100%; height: auto; }
+
+/* ======================================================================
+   Polish: little animations, hand-drawn icons, softer depth, smoother screens, sparkles
+   ====================================================================== */
+/* ---------- hand-drawn icons in place of emoji ---------- */
+.ico.emo { width: 1.2em; height: 1.2em; vertical-align: -0.24em; display: inline-block; line-height: 1; }
+.ico.emo svg { display: block; overflow: visible; }
+
+/* ---------- cows come alive ---------- */
+.cw .cw-body { transform-box: view-box; transform-origin: 50px 106px; animation: cwBreathe 3.4s ease-in-out infinite; animation-delay: var(--cwd, 0s); }
+.cw .cw-eye { transform-box: fill-box; transform-origin: 50% 55%; animation: cwBlink 5.2s linear infinite; animation-delay: var(--cwd, 0s); }
+.cw .cw-tail { transform-box: fill-box; transform-origin: 95% 95%; animation: cwWag 2.6s ease-in-out infinite; animation-delay: var(--cwd, 0s); }
+@keyframes cwBreathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-1.2px) scale(1.012, .985); } }
+@keyframes cwBlink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+@keyframes cwWag { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(14deg); } 60% { transform: rotate(-8deg); } }
+/* Long lists of cows stay calm: just the blink. */
+.cow-grid .cw .cw-body, .tray .cw .cw-body, .cat-grid .cw .cw-body, .style-pick .cw .cw-body, .cfc-face .cw .cw-body { animation: none; }
+
+/* ---------- steam from fresh dishes, plants that sway ---------- */
+.pastry .pie-steam { opacity: 0; animation: pieSteam 3.2s ease-in-out infinite; }
+.pastry .pie-steam path:last-child { animation: pieSteam 3.2s ease-in-out infinite 1.1s; }
+@keyframes pieSteam { 0% { opacity: 0; transform: translateY(4px); } 35% { opacity: .8; } 100% { opacity: 0; transform: translateY(-5px); } }
+.thumb .pastry .pie-steam, .mk-chip .pastry .pie-steam, .rs-page .pastry .pie-steam { display: none; }
+.sway-in { transform-origin: 50% 100%; animation: sway 4.6s ease-in-out infinite; }
+.ritem:nth-child(3n) .sway-in { animation-duration: 5.4s; animation-delay: -1.7s; }
+.ritem:nth-child(3n + 1) .sway-in { animation-duration: 3.9s; animation-delay: -.8s; }
+.sway-in svg { width: 100%; height: auto; display: block; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.pslot:not(.locked):not(.ready) > svg { transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+.pslot:nth-child(even):not(.locked):not(.ready) > svg { animation-delay: -2.1s; }
+
+/* ---------- softer depth: pastel paper cards ---------- */
+:root {
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .25 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  --soft: 0 3px 0 rgba(107, 74, 63, .16), 0 8px 18px rgba(107, 74, 63, .08);
+}
+.panel { background-image: var(--paper); }
+.modal { background-image: var(--paper), linear-gradient(#fffdf9, #fff8f1); box-shadow: 0 6px 0 rgba(107, 74, 63, .22), 0 18px 40px rgba(90, 62, 54, .22); }
+.row, .cow-card, .cf-card, .home-card, .kn-order, .rq-card { box-shadow: 0 2px 0 rgba(107, 74, 63, .08), 0 6px 14px rgba(107, 74, 63, .05); }
+.row { background-image: linear-gradient(#fff, #fffaf6); }
+.pill, .buy { box-shadow: var(--soft); }
+.pill::after, .buy::after {
+  content: ''; position: absolute; left: 8%; right: 8%; top: 2px; height: 42%; border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); pointer-events: none; z-index: -1;
+}
+.pill, .buy { isolation: isolate; }
+.buy { position: relative; }
+.buy:disabled::after, .pill:disabled::after { opacity: .4; }
+.tab { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55); transition: background-color .2s, transform .15s; }
+.tab.active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .9); }
+.toast { box-shadow: 0 4px 0 rgba(107, 74, 63, .2), 0 10px 24px rgba(90, 62, 54, .16); background-image: var(--paper); }
+
+/* ---------- smoother screens ---------- */
+.modal-wrap:not(.hidden) { animation: wrapIn .22s ease-out; }
+.modal { animation: modalIn .34s cubic-bezier(.2, .9, .3, 1.25); }
+@keyframes wrapIn { from { background-color: rgba(90, 62, 54, 0); } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+.slide-in { animation: slideIn .28s ease-out; }
+@keyframes slideIn { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pill, .buy, .cat, .home-card, .cf-card, .row { transition: transform .15s ease, box-shadow .15s ease; }
+@media (hover: hover) { .pill:hover:not(:disabled), .buy:hover:not(:disabled) { transform: translateY(-1px); } }
+/* Long tips fold to two lines: tap to read the rest. */
+.hint.fold { position: relative; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 42px; cursor: pointer; }
+.hint.fold::after { content: 'more'; position: absolute; right: 0; bottom: 0; padding: 0 2px 0 14px; font-weight: 700; color: var(--pink-d); background: linear-gradient(90deg, rgba(255, 253, 249, 0), var(--card) 40%); }
+.hint.fold.open { display: block; -webkit-line-clamp: unset; padding-right: 0; }
+.hint.fold.open::after { content: none; }
+
+/* ---------- sparkle moments ---------- */
+.confetti i.shape { background: none; width: 16px; height: 16px; }
+.confetti i.shape svg { width: 100%; height: 100%; display: block; }
+.confetti .burst { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; animation: burstOut 1.1s cubic-bezier(.15, .7, .3, 1) forwards; }
+.confetti .burst svg { width: 100%; height: 100%; display: block; }
+@keyframes burstOut {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2) rotate(0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--s, 1)) rotate(25deg); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 14px)) scale(calc(var(--s, 1) * .7)) rotate(35deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw .cw-body, .cw .cw-eye, .cw .cw-tail, .pastry .pie-steam, .sway-in, .pslot > svg, .modal, .modal-wrap, .slide-in { animation: none !important; }
+}

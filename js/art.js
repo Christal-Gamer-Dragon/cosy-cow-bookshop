@@ -1,21 +1,21 @@
-import { F2 } from './furniture2.js?v=202612130153';
-import { F3 } from './furniture3.js?v=202612130153';
-import { SG } from './stargaze.js?v=202612130153';
-import { HEART_SET_ART } from './heartsets.js?v=202612130153';
-import { BED_ART } from './beds.js?v=202612130153';
-import { PET_BED_ART } from './pets.js?v=202612130153';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612130153';
-import { WIN3_ART } from './windows3.js?v=202612130153';
-import { RB_ART } from './rainbow.js?v=202612130153';
-import { GD_ART } from './golden.js?v=202612130153';
-import { TV_ART } from './axolotl.js?v=202612130153';
-import { CAFE_ART } from './cafeprizes.js?v=202612130153';
-import { KP_ART } from './rarecows.js?v=202612130153';
-import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612130153';
-import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612130153';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612130153';
-import { FL_ART } from './floral.js?v=202612130153';
-import { DZ_ART, giftArt } from './dzitems.js?v=202612130153';
+import { F2 } from './furniture2.js?v=202612131512';
+import { F3 } from './furniture3.js?v=202612131512';
+import { SG } from './stargaze.js?v=202612131512';
+import { HEART_SET_ART } from './heartsets.js?v=202612131512';
+import { BED_ART } from './beds.js?v=202612131512';
+import { PET_BED_ART } from './pets.js?v=202612131512';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612131512';
+import { WIN3_ART } from './windows3.js?v=202612131512';
+import { RB_ART } from './rainbow.js?v=202612131512';
+import { GD_ART } from './golden.js?v=202612131512';
+import { TV_ART } from './axolotl.js?v=202612131512';
+import { CAFE_ART } from './cafeprizes.js?v=202612131512';
+import { KP_ART } from './rarecows.js?v=202612131512';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612131512';
+import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612131512';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612131512';
+import { FL_ART } from './floral.js?v=202612131512';
+import { DZ_ART, giftArt } from './dzitems.js?v=202612131512';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -151,9 +151,23 @@ export function setCowStyle(style) { cowStyle = COW_STYLE_CHOICES.some(([k]) => 
 export const COW_STYLE_CHOICES = [['sweet', 'Sweetheart'], ['mochiplush', 'Mochi plush'], ['mochi', 'Mochi']];
 
 export function cowSVG(cow, mood = 'normal') {
-  if (cow.draw) return cow.draw(cow, mood);
-  if (cowStyle !== 'classic') return COW_STYLES[cowStyle].draw(cow, mood);
-  return classicCow(cow, mood);
+  if (cow.draw) return alive(cow.draw(cow, mood));
+  if (cowStyle !== 'classic') return alive(COW_STYLES[cowStyle].draw(cow, mood));
+  return alive(classicCow(cow, mood));
+}
+// Little life for every cow: the body gently breathes, eyes blink and tails swish (the CSS is in style.css).
+// Each cow starts at a different point, so a room full of cows doesn't move in step.
+let lifeN = 0;
+const SHADOW = 'fill="rgba(107,74,63,.18)"/>';
+function alive(svg) {
+  if (typeof svg !== 'string' || !svg.startsWith('<svg') || svg.includes('class="cw ')) return svg;
+  const d = ((lifeN++ * 1.37) % 6).toFixed(2);
+  let out = svg.replace(/^<svg([^>]*)>/, (m, a) => (/\sclass="/.test(a) ? `<svg${a.replace(/\sclass="/, ' class="cw ')} style="--cwd:-${d}s">` : `<svg class="cw "${a} style="--cwd:-${d}s">`));
+  const i = out.indexOf(SHADOW);
+  const at = i >= 0 ? i + SHADOW.length : out.indexOf('</defs>') >= 0 ? out.indexOf('</defs>') + 7 : out.indexOf('>') + 1;
+  const end = out.lastIndexOf('</svg>');
+  if (end < at) return out;
+  return out.slice(0, at) + '<g class="cw-body">' + out.slice(at, end) + '</g>' + out.slice(end);
 }
 
 function classicCow(cow, mood = 'normal') {
@@ -164,8 +178,8 @@ function classicCow(cow, mood = 'normal') {
     : mood === 'sleepy'
       ? `<path d="M33 46 Q38 50 43 46" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>
        <path d="M57 46 Q62 50 67 46" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>`
-      : `<circle cx="38" cy="46" r="4" fill="${OUT}"/><circle cx="39.5" cy="44.5" r="1.4" fill="#fff"/>
-       <circle cx="62" cy="46" r="4" fill="${OUT}"/><circle cx="63.5" cy="44.5" r="1.4" fill="#fff"/>`;
+      : `<g class="cw-eye"><circle cx="38" cy="46" r="4" fill="${OUT}"/><circle cx="39.5" cy="44.5" r="1.4" fill="#fff"/></g>
+       <g class="cw-eye"><circle cx="62" cy="46" r="4" fill="${OUT}"/><circle cx="63.5" cy="44.5" r="1.4" fill="#fff"/></g>`;
   return `<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <clipPath id="${id}b"><ellipse cx="50" cy="86" rx="25" ry="19"/></clipPath>

@@ -1,5 +1,5 @@
 // Small shared UI helpers: money formatting, modals, toasts, confetti, icons.
-import { ICONS } from './art.js?v=202612130153';
+import { ICONS } from './art.js?v=202612131512';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -72,9 +72,11 @@ export function modalOpen() { return !$('#modalWrap').classList.contains('hidden
 // Toasts take turns: a new one waits until the one on screen has had its moment.
 let toastTimer = null;
 let toastBusy = false;
+let toastRaw = '';
 const toastQueue = [];
 function showToast(text, ms) {
   const t = $('#toast');
+  toastRaw = text;
   t.innerHTML = text;
   fillIcons(t);
   t.classList.remove('hidden');
@@ -90,25 +92,60 @@ function showToast(text, ms) {
 }
 export function toast(text, ms = 2600) {
   if (!toastBusy) { showToast(text, ms); return; }
-  if ($('#toast').innerHTML === text || toastQueue.some(([q]) => q === text)) return;
+  if (toastRaw === text || toastQueue.some(([q]) => q === text)) return;
   toastQueue.push([text, ms]);
   if (toastQueue.length > 4) toastQueue.shift();
 }
 
-// ---------- confetti ----------
+// ---------- confetti and sparkles ----------
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SHAPES = {
+  heart: (c) => `<svg viewBox="0 0 20 20"><path d="M10 17 C2 11.5 2.5 5 6.5 4.5 C8.3 4.3 9.4 5.4 10 6.6 C10.6 5.4 11.7 4.3 13.5 4.5 C17.5 5 18 11.5 10 17Z" fill="${c}" stroke="#6b4a3f" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  star: (c) => `<svg viewBox="0 0 20 20"><path d="M10 1.8 L12.4 7 L18 7.6 L13.8 11.4 L15 17 L10 14.2 L5 17 L6.2 11.4 L2 7.6 L7.6 7Z" fill="${c}" stroke="#6b4a3f" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  sparkle: (c) => `<svg viewBox="0 0 20 20"><path d="M10 1 Q11 9 19 10 Q11 11 10 19 Q9 11 1 10 Q9 9 10 1Z" fill="${c}" stroke="#6b4a3f" stroke-width="1.1" stroke-linejoin="round"/></svg>`,
+};
+const KIND_COLORS = { heart: ['#ff8fb1', '#ffb3c7', '#f48fb1'], star: ['#ffd36e', '#ffe08a', '#fff4c2'], sparkle: ['#fff', '#ffe08a', '#cfe9f7', '#ffc4d6'] };
 export function confetti(n = 60) {
   const box = $('#confetti');
+  if (!box || still()) return;
   const colors = ['#f7a8c4', '#ffd36e', '#a8e6cf', '#b9a3ec', '#ff9e7a', '#a9c8f5'];
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i');
     p.style.left = Math.random() * 100 + 'vw';
-    p.style.background = colors[i % colors.length];
     p.style.animationDelay = Math.random() * 0.6 + 's';
     p.style.animationDuration = 1.8 + Math.random() * 1.4 + 's';
-    if (i % 3 === 0) p.style.borderRadius = '50%';
+    // Every fourth piece is a little heart or star instead of a paper square.
+    if (i % 4 === 3) { p.className = 'shape'; p.innerHTML = (i % 8 === 3 ? SHAPES.heart : SHAPES.star)(colors[i % colors.length]); }
+    else { p.style.background = colors[i % colors.length]; if (i % 3 === 0) p.style.borderRadius = '50%'; }
     box.appendChild(p);
     setTimeout(() => p.remove(), 4000);
   }
+}
+// A little burst of hearts, stars or sparkles from a point on the screen (x, y in pixels).
+export function burst(x, y, kind = 'sparkle', n = 10) {
+  const box = $('#confetti');
+  if (!box || still()) return;
+  const kinds = kind === 'mix' ? ['heart', 'star', 'sparkle'] : [kind];
+  for (let i = 0; i < n; i++) {
+    const k = kinds[i % kinds.length]; const cols = KIND_COLORS[k];
+    const el = document.createElement('span');
+    el.className = 'burst';
+    el.innerHTML = SHAPES[k](cols[i % cols.length]);
+    const a = (Math.PI * 2 * i) / n + Math.random() * 0.5; const d = 38 + Math.random() * 46;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.setProperty('--dx', `${Math.cos(a) * d}px`); el.style.setProperty('--dy', `${Math.sin(a) * d - 18}px`);
+    el.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
+    el.style.animationDelay = `${Math.random() * 0.12}s`;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+// Burst from the middle of an element on screen (or the middle of the screen if it is gone).
+export function burstAt(el, kind, n) {
+  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  const W = typeof innerWidth === 'number' ? innerWidth : 400; const H = typeof innerHeight === 'number' ? innerHeight : 700;
+  if (r && (r.width || r.height)) burst(r.left + r.width / 2, r.top + r.height / 2, kind, n);
+  else burst(W / 2, H * 0.42, kind, n);
 }
 
 export function starsHTML(stars) {

@@ -1,12 +1,12 @@
 // Cow friendships: regular cows grow fond of you as you pat them and sell them books
 // (their favourite shelf counts triple). Each new level brings a short letter, some hearts,
 // and best friends leave an extra heart every time they buy a book.
-import { G, save, changed } from './game.js?v=202612130153';
-import { COWS, FURNITURE, SETS } from './data.js?v=202612130153';
-import { F2 } from './furniture2.js?v=202612130153';
-import { cowSVG } from './art.js?v=202612130153';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
-import { play } from './audio.js?v=202612130153';
+import { G, save, changed } from './game.js?v=202612131512';
+import { COWS, FURNITURE, SETS } from './data.js?v=202612131512';
+import { F2 } from './furniture2.js?v=202612131512';
+import { cowSVG } from './art.js?v=202612131512';
+import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612131512';
+import { play } from './audio.js?v=202612131512';
 
 export const LEVELS = [
   { at: 0, name: 'New face' },
@@ -130,7 +130,7 @@ function add(id, n) {
     G.state.hearts += L.hearts || 0;
     f.unread = (f.unread || 0) + 1;
     const c = COWS.find((x) => x.id === id);
-    play('yay');
+    play('yay'); burstAt(null, 'heart', 14); confetti(lvl >= GIFT_LVL ? 50 : 24);
     const gift = lvl >= GIFT_LVL && giveGift(id);
     toast(`💌 <b>${esc(c.name)}</b> and you are now <b>${L.name}</b>! She left you a letter and +${L.hearts} ${ico('heart')}${gift ? `, and her <b>friendship portrait</b> for your apartment (in Storage)` : ''}. Read it in the Cowlection tab.`, 5200);
     save(); changed('hearts'); changed('upgrades'); if (gift) changed('apartment');

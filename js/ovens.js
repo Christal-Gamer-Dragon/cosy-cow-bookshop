@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612130153';
-import { COWS } from './data.js?v=202612130153';
-import { cowSVG } from './art.js?v=202612130153';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612130153';
-import { play } from './audio.js?v=202612130153';
-import { friendPat, isRegular } from './friends.js?v=202612130153';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612130153';
-import { marketOpen, inSeason } from './market.js?v=202612130153';
-import { BAKER, openBakery } from './bakery.js?v=202612130153';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131512';
+import { COWS } from './data.js?v=202612131512';
+import { cowSVG } from './art.js?v=202612131512';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131512';
+import { play } from './audio.js?v=202612131512';
+import { friendPat, isRegular } from './friends.js?v=202612131512';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612131512';
+import { marketOpen, inSeason } from './market.js?v=202612131512';
+import { BAKER, openBakery } from './bakery.js?v=202612131512';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -74,7 +74,9 @@ const ART = {
   moonrolls: `${[[18, 36], [30, 36], [42, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#2f3a6b" ${st(1.6)}/><circle cx="${x}" cy="${y}" r="4.6" fill="#fff"/><circle cx="${x}" cy="${y}" r="2.4" fill="#c9c6f5"/>`).join('')}<path d="M34 16 a6 6 0 1 0 5 9 a4.5 4.5 0 1 1 -5 -9Z" fill="#fff6b8" ${st(1.2)}/>`,
   applepie: `<path d="M8 36 Q8 48 30 48 Q52 48 52 36Z" fill="#e8b878" ${st()}/><ellipse cx="30" cy="34" rx="22" ry="9" fill="#f2cf8b" ${st()}/><path d="M14 34 H46 M30 26 V42 M19 28 L41 40 M41 28 L19 40" stroke="#c98a4a" stroke-width="2.4"/><path d="M28 22 q2 -6 6 -6" stroke="${O}" stroke-width="1.8" fill="none"/><circle cx="26" cy="22" r="4" fill="#ff5c6c" ${st(1.2)}/>`,
 };
-export const pieSVG = (id) => `<svg viewBox="0 0 60 60" class="pastry"><ellipse cx="30" cy="53" rx="19" ry="3.5" fill="rgba(107,74,63,.14)"/>${ART[id] || ART.rolls}</svg>`;
+// Fresh from the oven: two soft curls of steam drift up (animated in style.css).
+const STEAM = '<g class="pie-steam" fill="none" stroke="#c9b3a8" stroke-width="1.8" stroke-linecap="round"><path d="M25 14 q-3 -4 0 -7 q3 -3 0 -6"/><path d="M35 14 q-3 -4 0 -7 q3 -3 0 -6"/></g>';
+export const pieSVG = (id) => `<svg viewBox="0 0 60 60" class="pastry"><ellipse cx="30" cy="53" rx="19" ry="3.5" fill="rgba(107,74,63,.14)"/>${ART[id] || ART.rolls}${STEAM}</svg>`;
 const pieInner = (id) => ART[id] || ART.rolls;
 
 // ---------- state and money ----------
