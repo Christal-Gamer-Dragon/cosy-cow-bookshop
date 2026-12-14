@@ -1,12 +1,12 @@
 // The back patio: sixteen pot spots in two raised beds. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612131851';
-import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612131851';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612131851';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612131851';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612131851';
-import { marketPrice, marketOpen } from './market.js?v=202612131851';
-import { plantInfo } from './garden.js?v=202612131851';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612140159';
+import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612140159';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612140159';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612140159';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612140159';
+import { marketPrice, marketOpen } from './market.js?v=202612140159';
+import { plantInfo } from './garden.js?v=202612140159';
 
 // Four rows of four in two raised beds, with a stepping-stone path between them. Back rows sit a
 // little smaller and closer together, so the garden has some depth. Each entry is [x%, y%, size, slot].
@@ -195,10 +195,12 @@ function plantTarget(s) {
 }
 // One seed row: a small picture, the name and tag, what it sells for, then price and time on the right.
 // The whole row is one big button, so a tap anywhere plants it.
+// A seed you can plant but can't afford yet says how many more coins it needs, so a faded row is never a mystery.
 function seedCard({ id, tag, name, open, free, cost, secs, sell, note, lock, disabled, cls = '' }) {
-  return `<button class="seed-row ${cls} ${open ? '' : 'seed-locked'}" data-seed="${id}" ${open ? `data-cost="${free ? 0 : cost}"` : ''} ${disabled ? 'disabled' : ''}><span class="sr-art">${seedPreviewSVG(id)}</span><span class="sr-mid"><span class="sr-name">${esc(name)}</span><span class="sr-tags">${tag}${note || ''}</span>${open
-    ? (sell ? `<small class="sells-for">${sell}</small>` : '')
-    : `<small class="seed-lock">${lock}</small>`}</span>${open ? `<span class="sr-side"><b class="seed-chip ${free ? 'free' : ''}">${free ? `Free x${free}` : money(cost)}</b><span class="seed-chip time">⏱ ${growTime(secs)}</span></span>` : '<span class="sr-side sr-lock">🔒</span>'}</button>`;
+  const need = open && !free && G.state.money < cost ? cost - Math.max(0, Math.floor(G.state.money)) : 0;
+  return `<button class="seed-row ${cls} ${open ? '' : 'seed-locked'} ${need ? 'seed-short' : ''}" data-seed="${id}" ${open ? `data-cost="${free ? 0 : cost}"` : ''} ${disabled ? 'disabled' : ''}><span class="sr-art">${seedPreviewSVG(id)}</span><span class="sr-mid"><span class="sr-name">${esc(name)}</span><span class="sr-tags">${tag}${note || ''}</span>${open
+    ? (sell ? `<small class="sells-for">${sell}</small>` : '') + (need ? `<small class="seed-need">Need ${money(need)} more coins</small>` : '')
+    : `<small class="seed-lock">${lock}</small>`}</span>${open ? `<span class="sr-side"><b class="seed-chip ${free ? 'free' : need ? 'short' : ''}">${free ? `Free x${free}` : money(cost)}</b><span class="seed-chip time">⏱ ${growTime(secs)}</span></span>` : '<span class="sr-side sr-lock">🔒</span>'}</button>`;
 }
 const OFF_CHIP = '<small class="seed-off">⏳ Out of season</small>';
 function offNote(id) {
@@ -236,8 +238,9 @@ function seedEntries(s, t, gs) {
 function seedsTab(s) {
   const t = plantTarget(s);
   const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
-  const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap a seed to plant it in <b>spot ${spotName(t)}</b>.${isHouse(t) ? ` Under glass, every harvest is <b>${HOUSE_MULT} times</b> bigger.` : ''}</p>`;
   const all = seedEntries(s, t, gs);
+  const short = all.some((e) => e.ok && !e.card.free && s.money < e.card.cost);
+  const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap a seed to plant it in <b>spot ${spotName(t)}</b>.${isHouse(t) ? ` Under glass, every harvest is <b>${HOUSE_MULT} times</b> bigger.` : ''}${short ? ` You have <b>${money(s.money)}</b> right now, so faded seeds say how much more they need.` : ''}</p>`;
   const pick = (k) => (k === 'all' ? all : k === 'can' ? all.filter((e) => e.can) : all.filter((e) => e.groups.includes(k)));
   if (!SEED_CATS.some(([k]) => k === seedCat)) seedCat = 'can';
   // Until you pick a chip yourself, an empty Can plant list shows everything instead.
