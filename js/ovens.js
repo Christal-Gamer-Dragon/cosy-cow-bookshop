@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131851';
-import { COWS } from './data.js?v=202612131851';
-import { cowSVG } from './art.js?v=202612131851';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612131851';
-import { play } from './audio.js?v=202612131851';
-import { friendPat, isRegular } from './friends.js?v=202612131851';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612131851';
-import { marketOpen, inSeason } from './market.js?v=202612131851';
-import { BAKER, openBakery } from './bakery.js?v=202612131851';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612140224';
+import { COWS } from './data.js?v=202612140224';
+import { cowSVG } from './art.js?v=202612140224';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612140224';
+import { play } from './audio.js?v=202612140224';
+import { friendPat, isRegular } from './friends.js?v=202612140224';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612140224';
+import { marketOpen, inSeason } from './market.js?v=202612140224';
+import { BAKER, openBakery } from './bakery.js?v=202612140224';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
@@ -46,6 +46,11 @@ export const RECIPES = [
   { id: 'chowder', one: 'bowl of catfish chowder', name: 'Catfish chowder', many: 'bowls of catfish chowder', needs: { catfish: 1 }, makes: 2, mins: 45, fish: true },
   { id: 'carpbuns', one: 'golden carp bun', name: 'Golden carp buns', many: 'golden carp buns', needs: { carp: 1 }, makes: 3, mins: 50, fish: true },
   { id: 'moonrolls', one: 'moonfish roll', name: 'Moonfish rolls', many: 'moonfish rolls', needs: { moonfish: 1 }, makes: 3, mins: 50, fish: true },
+  // Honey dishes, from the jars your beehives make (bees.js). They are in the recipe book as soon as you
+  // have a beehive. Honey always comes first in needs.
+  { id: 'honeycake', one: 'slice of honey cake', name: 'Honey cake', many: 'slices of honey cake', needs: { honey: 2 }, makes: 4, mins: 40, honey: true },
+  { id: 'honeycarrots', one: 'plate of honey glazed carrots', name: 'Honey glazed carrots', many: 'plates of honey glazed carrots', needs: { honey: 1, carrot: 2 }, makes: 3, mins: 30, honey: true },
+  { id: 'honeypancakes', one: 'stack of blueberry honey pancakes', name: 'Blueberry honey pancakes', many: 'stacks of blueberry honey pancakes', needs: { honey: 1, blueberry: 2 }, makes: 4, mins: 35, honey: true },
 ];
 export const recipeOf = (id) => RECIPES.find((r) => r.id === id);
 const mainCrop = (r) => cropOf(Object.keys(r.needs)[0]);
@@ -72,6 +77,9 @@ const ART = {
   chowder: `<path d="M8 30 Q8 50 30 50 Q52 50 52 30Z" fill="#a9c8f5" ${st()}/><ellipse cx="30" cy="30" rx="22" ry="7" fill="#fff6e0" ${st(1.6)}/>${[[20, 29], [30, 31], [40, 28], [26, 27]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${i % 2 ? '#ffd84a' : '#ffb48a'}" ${st(1)}/>`).join('')}<path d="M24 20 q-2 -5 1 -9 M32 20 q-2 -5 1 -9" stroke="#d9d0c4" stroke-width="2" fill="none" stroke-linecap="round"/>`,
   carpbuns: `${[[20, 38], [40, 38], [30, 26]].map(([x, y]) => `<path d="M${x - 11} ${y + 6} Q${x - 12} ${y - 9} ${x} ${y - 9} Q${x + 12} ${y - 9} ${x + 11} ${y + 6}Z" fill="#fff6e8" ${st(1.8)}/><path d="M${x - 5} ${y - 1} q4 -4 8 0 q-4 4 -8 0Z M${x + 3} ${y - 1} l3 -2 v4Z" fill="#ffc43d" stroke="${O}" stroke-width="1"/>`).join('')}`,
   moonrolls: `${[[18, 36], [30, 36], [42, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#2f3a6b" ${st(1.6)}/><circle cx="${x}" cy="${y}" r="4.6" fill="#fff"/><circle cx="${x}" cy="${y}" r="2.4" fill="#c9c6f5"/>`).join('')}<path d="M34 16 a6 6 0 1 0 5 9 a4.5 4.5 0 1 1 -5 -9Z" fill="#fff6b8" ${st(1.2)}/>`,
+  honeycake: `<path d="M8 44 L30 16 L52 44Z" fill="#f2cf8b" ${st()}/><path d="M13 38 H47 M19 30 H41" stroke="#ffc43d" stroke-width="3.4"/><path d="M8 44 L30 16 L52 44Z" fill="none" ${st()}/><path d="M24 22 Q30 18 36 22 Q36 28 33 27 Q32 32 30 30 Q28 27 26 28 Q23 27 24 22Z" fill="#ffc43d" ${st(1.3)}/><g transform="translate(42 14)"><ellipse rx="5" ry="3.6" fill="#ffd84a" ${st(1.2)}/><path d="M-1.5 -3.4 V3.4 M1.5 -3.4 V3.4" stroke="${O}" stroke-width="1.3"/><ellipse cx="-1" cy="-4.6" rx="2.6" ry="1.8" fill="#fff" ${st(.9)}/><ellipse cx="2" cy="-4.6" rx="2.6" ry="1.8" fill="#fff" ${st(.9)}/></g>`,
+  honeycarrots: `<ellipse cx="30" cy="40" rx="24" ry="10" fill="#fff" ${st()}/><ellipse cx="30" cy="39" rx="18" ry="6.5" fill="#eaf6ff"/>${[[-14, 6, -16], [-2, 2, 8], [10, 6, -6]].map(([dx, dy, r]) => `<g transform="translate(${30 + dx} ${32 + dy}) rotate(${r})"><path d="M-3 -2 Q0 -4 3 -2 L1 13 Q0 14 -1 13Z" fill="#ff9a3c" ${st(1.3)}/><path d="M-2 -3 l-2 -4 M0 -3 V-8 M2 -3 l2 -4" stroke="#6cbf5c" stroke-width="1.6" stroke-linecap="round"/></g>`).join('')}<path d="M14 40 Q22 36 30 41 Q38 36 46 40" stroke="#ffc43d" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="40" cy="30" r="1.4" fill="#6cbf5c"/><circle cx="20" cy="30" r="1.4" fill="#6cbf5c"/>`,
+  honeypancakes: `<ellipse cx="30" cy="46" rx="22" ry="6" fill="#fff" ${st()}/>${[40, 34, 28].map((y) => `<ellipse cx="30" cy="${y}" rx="17" ry="5.5" fill="#f2cf8b" ${st(1.6)}/>`).join('')}<path d="M16 26 Q30 20 44 26 Q44 31 40 30 Q40 36 37 34 Q35 30 32 31 Q30 37 27 33 Q25 30 22 31 Q20 34 18 31 Q15 31 16 26Z" fill="#ffc43d" ${st(1.3)}/>${[[24, 22], [32, 21], [38, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="#6f8ff0" ${st(1)}/>`).join('')}<rect x="27" y="15" width="7" height="5" rx="1.4" fill="#fff6c8" ${st(1)}/>`,
   applepie: `<path d="M8 36 Q8 48 30 48 Q52 48 52 36Z" fill="#e8b878" ${st()}/><ellipse cx="30" cy="34" rx="22" ry="9" fill="#f2cf8b" ${st()}/><path d="M14 34 H46 M30 26 V42 M19 28 L41 40 M41 28 L19 40" stroke="#c98a4a" stroke-width="2.4"/><path d="M28 22 q2 -6 6 -6" stroke="${O}" stroke-width="1.8" fill="none"/><circle cx="26" cy="22" r="4" fill="#ff5c6c" ${st(1.2)}/>`,
 };
 // Fresh from the oven: two soft curls of steam drift up (animated in style.css).
@@ -118,9 +126,12 @@ const crates = (s) => (s.market && s.market.crates) || [];
 // Produce you can bake with: the market basket, then anything still in the stall's crates.
 // Fish from the park pond wait in their own cool box (s.fish.inv).
 const coolbox = (s) => (s.fish && s.fish.inv) || {};
-export const haveCrop = (s, id) => (basket(s)[id] || 0) + (coolbox(s)[id] || 0) + crates(s).reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0);
+// Honey from the beehives waits on its own shelf (s.bees.jars).
+const jars = (s) => Math.max(0, Math.floor((s.bees && s.bees.jars) || 0));
+export const haveCrop = (s, id) => (id === 'honey' ? jars(s) : (basket(s)[id] || 0) + (coolbox(s)[id] || 0) + crates(s).reduce((a, c) => a + (c && c.id === id ? c.n : 0), 0));
 export const canBake = (s, r) => recipeOpen(s, r) && Object.entries(r.needs).every(([id, n]) => haveCrop(s, id) >= n);
 export function takeCrop(s, id, n) {
+  if (id === 'honey') { if (jars(s) < n) return false; s.bees.jars -= n; s.bees.used = (s.bees.used || 0) + n; return true; }
   const m = s.market || (s.market = {}); m.inv = m.inv || {};
   const box = coolbox(s);
   for (let k = 0; k < n; k++) {

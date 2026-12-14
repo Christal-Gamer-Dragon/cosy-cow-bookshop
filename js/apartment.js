@@ -1,19 +1,20 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612131851';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612131851';
-import { furnitureSVG } from './art.js?v=202612131851';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612131851';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131851';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612131851';
-import { play } from './audio.js?v=202612131851';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612131851';
-import { floralOpen } from './floral.js?v=202612131851';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612131851';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612131851';
-import { fromApartment, toApartment, park } from './park.js?v=202612131851';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612131851';
-import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612131851';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612131851';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612140224';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612140224';
+import { furnitureSVG } from './art.js?v=202612140224';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612140224';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612140224';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612140224';
+import { play } from './audio.js?v=202612140224';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612140224';
+import { floralOpen } from './floral.js?v=202612140224';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612140224';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612140224';
+import { fromApartment, toApartment, park } from './park.js?v=202612140224';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612140224';
+import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612140224';
+import { openSewing, dressPet, sewButtonArt, sewingNote } from './sewing.js?v=202612140224';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612140224';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -347,7 +348,7 @@ function petsHTML() {
   let html = `<button class="pill small back-btn" data-view="grid">‹ All collections</button>`;
   for (const { kind, p, st } of pets) {
     const left = feedsLeft(kind);
-    html += `<div class="set-banner pet-banner"><div class="set-thumb">${petSVG(p)}</div><div><h3>${esc(st.name)} the ${esc(p.name.toLowerCase())} <button class="pill small rename-btn" data-rename="${kind}">Rename</button></h3><div class="sub">${left ? `Can have ${left} more treat${left > 1 ? 's' : ''} today.` : 'Full tummy today. More treats tomorrow!'} Tap ${esc(st.name)} in the room to feed, brush and play.</div></div></div>`;
+    html += `<div class="set-banner pet-banner"><div class="set-thumb">${dressPet(kind, petSVG(p))}</div><div><h3>${esc(st.name)} the ${esc(p.name.toLowerCase())} <button class="pill small rename-btn" data-rename="${kind}">Rename</button></h3><div class="sub">${left ? `Can have ${left} more treat${left > 1 ? 's' : ''} today.` : 'Full tummy today. More treats tomorrow!'} Tap ${esc(st.name)} in the room to feed, brush and play.</div></div></div>`;
   }
   if (pets.length < openKinds().length) {
     const need = pets.length ? openKinds().find((k) => !pets.some((x) => x.kind === k)) : null;
@@ -440,12 +441,12 @@ const atPark = (kind) => { const ps = park().pets.filter((x) => (PETS.find((p) =
 function petPanelHTML() {
   const s = G.state;
   const pets = myPets();
-  let html = '<div class="pet-panel">';
+  let html = `<div class="pet-panel"><button class="sew-open" data-sewing="1"><span class="sew-open-art">${sewButtonArt()}</span><span class="grow"><b>🧵 Sewing room</b><small>${sewingNote()}</small></span><span class="sew-open-go">Open ›</span></button>`;
   for (const k of openKinds()) {
     const x = pets.find((q) => q.kind === k);
     if (x) {
       const done = fedToday(k);
-      html += `<div class="pet-slot"><div class="pet-slot-art">${petSVG(x.p)}</div><div class="grow"><b>${esc(x.st.name)}</b><div class="sub">${esc(x.p.name)}</div>
+      html += `<div class="pet-slot"><div class="pet-slot-art">${dressPet(x.kind, petSVG(x.p))}</div><div class="grow"><b>${esc(x.st.name)}</b><div class="sub">${esc(x.p.name)}</div>
         <div class="pet-meals small">${Array.from({ length: FEEDS_PER_DAY }, (_, i) => `<span class="${i < done ? 'full' : ''}">${ico('heart')}</span>`).join('')}</div></div>
         <div class="pet-slot-btns"><button class="pill small go" data-petfeed="${k}" ${feedsLeft(k) ? '' : 'disabled'}>${feedsLeft(k) ? 'Feed' : 'Full'}</button><button class="pill small" data-petrename="${k}">Rename</button><button class="pill small" data-petpark="${k}">To park</button></div></div>`;
     } else if (atPark(k)) {
@@ -576,6 +577,7 @@ export function bindApartment() {
   $('#aptPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.sewing) { openSewing(() => { renderAptPanel(); renderRoom(); }); return; }
     if (b.dataset.adoptcta) { openAdopt(); return; }
     if (b.dataset.cowfriends) { openCowFriends(() => { renderRoom(); renderAptPanel(); }); return; }
     if (b.dataset.home) { if (buyHome(b.dataset.home)) { renderRoom(); renderAptPanel(); } return; }

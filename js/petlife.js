@@ -1,9 +1,10 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey, earn, E } from './game.js?v=202612131851';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612131851';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612131851';
-import { aptWidth } from './homes.js?v=202612131851';
-import { play } from './audio.js?v=202612131851';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612140224';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612140224';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612140224';
+import { aptWidth } from './homes.js?v=202612140224';
+import { play } from './audio.js?v=202612140224';
+import { dressPet } from './sewing.js?v=202612140224';
 
 export const FEEDS_PER_DAY = 3;
 // Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
@@ -211,7 +212,7 @@ export function openPetMenu(kind, openShop) {
   const draw = () => {
     const left = feedsLeft(kind);
     const owned = TREATS.filter((t) => s.pet.treats[t.id] > 0);
-    return `<div class="hero pet-hero">${petSVG(p, { mood: left ? 'happy' : 'sleepy' })}</div><h2>${esc(pt.name)} <button class="pill small rename-btn" id="petRename">Rename</button></h2>
+    return `<div class="hero pet-hero">${dressPet(kind, petSVG(p, { mood: left ? 'happy' : 'sleepy' }))}</div><h2>${esc(pt.name)} <button class="pill small rename-btn" id="petRename">Rename</button></h2>
       <div class="pet-care"><button class="pill ${pt.hugDay === dayKey() ? 'done' : 'go'}" id="petHug">🤗 Hug</button><button class="pill ${pt.patDay === dayKey() ? 'done' : 'go'}" id="petPat">✋ Pet</button><button class="pill ${pt.brushDay === dayKey() ? 'done' : 'go'}" id="petBrush">✨ Brush</button><button class="pill ${pt.playDay === dayKey() ? 'done' : 'go'}" id="petPlay">${TOY_ICON[toyOf(kind)]} Play</button></div>
       ${careMeterHTML(kind)}
       <p class="pet-love ${lovedToday(kind) ? 'ok' : ''}">${lovedToday(kind) ? `${esc(pt.name)} feels loved today ♥` : `${esc(pt.name)} misses you! A hug, a pet or a treat each day keeps the furniture safe from scratches.`}</p>
@@ -262,7 +263,7 @@ export function renderPet(box, openShop) {
     el.id = { dog: 'petWalker', cat: 'petWalkerCat', axolotl: 'petWalkerAxo', ambulance: 'petWalkerAmb', pig: 'petWalkerPig', flower: 'petWalkerFlower' }[kind] || `petWalker-${kind}`;
     if (kind === 'ambulance') el.classList.add('amb-walker');
     el.dataset.kind = kind;
-    el.innerHTML = `<span class="pet-name">${esc(st.name)}</span>${st.lovedDay === dayKey() ? '' : '<span class="pet-need">♥</span>'}<div class="pet-bob">${petSVG(p)}</div>`;
+    el.innerHTML = `<span class="pet-name">${esc(st.name)}</span>${st.lovedDay === dayKey() ? '' : '<span class="pet-need">♥</span>'}<div class="pet-bob">${dressPet(kind, petSVG(p))}</div>`;
     if (st._x == null) { st._x = [60, 34, 78, 46, 22][i] || 50; st._y = [92, 88, 90, 95, 94][i] || 90; }
     el.style.left = st._x + '%';
     el.style.top = st._y + '%';
@@ -308,7 +309,7 @@ function wander(w) {
   const st = G.state.pets[w.kind];
   const { el, p } = w;
   const bob = el.querySelector('.pet-bob');
-  if (w.nap > 0) { w.nap--; if (!w.nap) { bob.innerHTML = petSVG(p); el.classList.remove('napping'); w.bed = null; } return; }
+  if (w.nap > 0) { w.nap--; if (!w.nap) { bob.innerHTML = dressPet(w.kind, petSVG(p)); el.classList.remove('napping'); w.bed = null; } return; }
   // Each pet naps in its own bed: skip a bed the other pet is using.
   const taken = new Set(walkers.filter((o) => o !== w && o.bed).map((o) => o.bed));
   const beds = G.state.apartment.placed.filter((q) => BED_IDS.has(q.id) && !taken.has(q));
@@ -317,7 +318,7 @@ function wander(w) {
     const b = beds[Math.floor(Math.random() * beds.length)];
     x = b.x / aptWidth(); y = b.y - 2.5;
     w.nap = 4; w.bed = b;
-    setTimeout(() => { if (w.nap) { bob.innerHTML = petSVG(p, { mood: 'sleepy' }); el.classList.add('napping'); } }, 2300);
+    setTimeout(() => { if (w.nap) { bob.innerHTML = dressPet(w.kind, petSVG(p, { mood: 'sleepy' })); el.classList.add('napping'); } }, 2300);
   } else if (Math.random() < 0.3) {
     return; // sit and look cute for a moment
   } else {
@@ -441,7 +442,7 @@ export function openBrush(kind, back) {
   if (!p) return;
   let n = pt.brushDay === dayKey() ? BRUSH_STROKES : 0; let dist = 0; let last = null;
   const m = openModal(`<h2>Brush ${esc(pt.name)}</h2><p class="hint" style="text-align:center">${n ? `${esc(pt.name)} is already brushed today, but a little more never hurts!` : `Stroke ${esc(pt.name)} with your finger, or tap, to brush.`}</p>
-    <div class="brush-pad" id="brushPad"><div class="brush-pet">${petSVG(p)}</div></div>
+    <div class="brush-pad" id="brushPad"><div class="brush-pet">${dressPet(kind, petSVG(p))}</div></div>
     <div class="care-bar"><div style="width:${n ? 100 : 0}%"></div></div><p class="care-count" id="brushCount">${n ? 'So fluffy! ✨' : `0 of ${BRUSH_STROKES} strokes`}</p>
     <div class="btns"><button class="pill" id="brushBack">${n ? 'Done' : 'Back'}</button></div>`);
   const pad = m.querySelector('#brushPad');
@@ -485,7 +486,7 @@ export function openPlay(kind, back) {
   const done0 = pt.playDay === dayKey();
   let n = done0 ? PLAY_CATCHES : 0;
   const m = openModal(`<h2>Play with ${esc(pt.name)}</h2><p class="hint" style="text-align:center">Tap the ${TOY_WORD[toy]} and ${esc(pt.name)} will pounce on it!</p>
-    <div class="play-mat" id="playMat"><button class="play-toy" id="playToy" aria-label="Tap the ${TOY_WORD[toy]}">${TOY_ICON[toy]}</button><div class="play-pet" id="playPet">${petSVG(p)}</div></div>
+    <div class="play-mat" id="playMat"><button class="play-toy" id="playToy" aria-label="Tap the ${TOY_WORD[toy]}">${TOY_ICON[toy]}</button><div class="play-pet" id="playPet">${dressPet(kind, petSVG(p))}</div></div>
     <div class="care-bar"><div style="width:${done0 ? 100 : 0}%"></div></div><p class="care-count" id="playCount">${done0 ? 'What a fun game! 🎉' : `0 of ${PLAY_CATCHES} catches`}</p>
     <div class="btns"><button class="pill" id="playBack">${done0 ? 'Done' : 'Back'}</button></div>`);
   const mat = m.querySelector('#playMat'); const tb = m.querySelector('#playToy'); const pet = m.querySelector('#playPet');

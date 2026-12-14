@@ -4,7 +4,7 @@
 // before market upgrades, and a whole harvest always sells for at least 2.5x the seed price
 // (about 3x to 3.8x), with profit per hour of growing a little ahead of flowers, since the market comes later.
 // unlock.sold: pieces of produce sold at the market before the seed opens up.
-import { fishOf, FISH_ART } from './fishdata.js?v=202612131851';
+import { fishOf, FISH_ART } from './fishdata.js?v=202612140224';
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -26,8 +26,11 @@ export const CROPS = [
   { id: 'cranberry', name: 'Cranberries', one: 'scoop of cranberries', many: 'scoops of cranberries', kind: 'fruit', price: 80, hours: 4, yield: 6, value: 46, peak: 'winter', season: 'winter' },
 ];
 for (const c of CROPS) c.crop = true;
+// Honey from the beehives by the garden (bees.js) is an ingredient too: jars wait in the honey shelf
+// (s.bees.jars) and go into the honey dishes at the diner. It is never planted or sold at the market.
+export const HONEY = { id: 'honey', kind: 'honey', name: 'Honey', one: 'jar of honey', many: 'jars of honey', value: 60 };
 // Fish from the park pond count as ingredients too, so restaurant recipes can use them.
-export const cropOf = (id) => CROPS.find((c) => c.id === id) || fishOf(id);
+export const cropOf = (id) => CROPS.find((c) => c.id === id) || (id === 'honey' ? HONEY : fishOf(id));
 export const cropWord = (c, n) => `${n} ${n === 1 ? c.one : c.many}`;
 const SEASON_NOW = (t = Date.now()) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][new Date(t).getMonth()];
 const SEASON_NAMES = { spring: ['spring', 'March'], summer: ['summer', 'June'], fall: ['fall', 'September'], winter: ['winter', 'December'] };
@@ -36,7 +39,7 @@ export const cropSeasonOK = (s, c) => !c.season || c.season === SEASON_NOW() || 
 export const cropSeasonText = (c) => (c.season ? `Grows in ${SEASON_NAMES[c.season][0]} (from ${SEASON_NAMES[c.season][1]})` : '');
 
 // Market open, and enough produce sold for the bigger crops.
-export const cropUnlocked = (s, c) => (c.kind === 'fish' ? !!(s.fish && s.fish.seen && s.fish.seen[c.id]) : !!(s.market && s.market.open) && (!c.unlock || ((s.market.sold || 0) >= c.unlock.sold)));
+export const cropUnlocked = (s, c) => (c.kind === 'honey' ? ((s.bees && s.bees.hives) || 0) >= 1 : c.kind === 'fish' ? !!(s.fish && s.fish.seen && s.fish.seen[c.id]) : !!(s.market && s.market.open) && (!c.unlock || ((s.market.sold || 0) >= c.unlock.sold)));
 export function cropLockText(s, c) {
   if (!(s.market && s.market.open)) return 'Opens with the Farmers Market';
   if (c.unlock) return `Sell ${c.unlock.sold} produce (${Math.min(s.market.sold || 0, c.unlock.sold)}/${c.unlock.sold})`;
@@ -57,6 +60,7 @@ const PIECE = {
   peach: `<circle cx="20" cy="23" r="13.5" fill="#ffb48a" ${st()}/><path d="M20 10 Q15 22 19 36" stroke="#f28a6a" stroke-width="1.6" fill="none"/><ellipse cx="27" cy="22" rx="5" ry="7" fill="#ffd0b0" opacity=".8"/><path d="M20 10 q0 -4 2 -6" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M21 8 q7 -5 11 1 q-6 3 -11 -1Z" fill="#8fd16f" ${st(1)}/>`,
   pear: `<path d="M20 9 Q26 9 26 17 Q26 20 29 24 Q34 32 27 37 Q20 40 13 37 Q6 32 11 24 Q14 20 14 17 Q14 9 20 9Z" fill="#c9e26a" ${st()}/><path d="M20 9 q-1 -4 1 -6" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M21 6 q6 -4 9 1 q-5 2 -9 -1Z" fill="#8fd16f" ${st(1)}/><ellipse cx="15" cy="28" rx="2.4" ry="4" fill="#fff" opacity=".45"/><ellipse cx="26" cy="31" rx="3" ry="2" fill="#f2a46a" opacity=".5"/>`,
   cranberry: `<path d="M6 30 h28 l-3 7 h-22Z" fill="#fff4dc" ${st(1.3)}/>${[[12, 25], [20, 23], [28, 26], [16, 18], [24, 17], [20, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#d8324f" ${st(1.1)}/><circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.1" fill="#fff" opacity=".55"/>`).join('')}`,
+  honey: `<path d="M11 14 H29 V33 Q29 37 25 37 H15 Q11 37 11 33Z" fill="#ffc43d" ${st()}/><path d="M13 22 Q20 19 27 22 V31 Q20 34 13 31Z" fill="#fff6e0" ${st(1.1)}/><path d="M17 25 l3 -2 3 2 v3 l-3 2 -3 -2Z" fill="#ffd86b" stroke="${O}" stroke-width="1"/><rect x="10" y="9" width="20" height="6" rx="2" fill="#ff9fbf" ${st(1.4)}/><path d="M10 11 Q8 15 12 16 M30 11 Q32 15 28 16" stroke="${O}" stroke-width="1.2" fill="#ff9fbf"/><path d="M14 15 q0 4 2 4 q2 0 2 -4" fill="#ffc43d" ${st(1.1)}/><ellipse cx="14.5" cy="30" rx="1.4" ry="2.6" fill="#fff" opacity=".55"/>`,
   apple: `<path d="M20 12 Q12 6 7 14 Q2 24 10 33 Q15 38 20 35 Q25 38 30 33 Q38 24 33 14 Q28 6 20 12Z" fill="#ff5c6c" ${st()}/><path d="M20 12 q0 -5 3 -8" stroke="${O}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 8 q6 -4 10 0 q-5 4 -10 0Z" fill="#8fd16f" ${st(1)}/><ellipse cx="13" cy="20" rx="2.4" ry="4" fill="#fff" opacity=".45"/>`,
 };
 export const produceSVG = (id) => `<svg viewBox="0 0 40 40" class="produce">${PIECE[id] || FISH_ART[id] || ''}</svg>`;
