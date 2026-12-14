@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612131851';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612131851';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612131851';
-import { cowSVG } from './art.js?v=202612131851';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612131851';
-import { play } from './audio.js?v=202612131851';
+import { giveTokens } from './festcal.js?v=202612140224';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612140224';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612140224';
+import { cowSVG } from './art.js?v=202612140224';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612140224';
+import { play } from './audio.js?v=202612140224';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -122,11 +122,15 @@ export const BQ_BONUS = { 2: 0.10, 3: 0.15 };
 const BQ_MAX = 12;
 export const isBq = (sl) => !!sl && sl.id === 'bouquet';
 const partsOf = (sl) => (isBq(sl) ? sl.parts : [sl.id]);
-export function bouquetSVG(parts) {
-  const pos = parts.length === 2 ? [[22, 4, -10], [38, 4, 10]] : [[16, 4, -14], [30, 0, 0], [44, 4, 14]];
+// wrap: an id from WRAPS for occasion bouquets; plain bouquets keep the soft pink paper.
+export function bouquetSVG(parts, wrap = null) {
+  const w = WRAPS.find((x) => x.id === wrap) || { paper: '#fff3f6', stripe: '#ffc9d9', bow: '#ff8fb1' };
+  const pos = parts.length === 1 ? [[30, 2, 0]] : parts.length === 2 ? [[22, 4, -10], [38, 4, 10]] : [[16, 4, -14], [30, 0, 0], [44, 4, 14]];
+  const dots = w.dots ? w.dots.map((c, k) => `<circle cx="${[20, 33, 39, 26, 30][k]}" cy="${[40, 41, 47, 50, 58][k]}" r="1.6" fill="${c}"/>`).join('') : `<path d="M20 44 L40 44" stroke="${w.stripe}" stroke-width="2"/>`;
+  const lace = w.lace ? `<path d="M14 36 q2 3 4 0 q2 3 4 0 q2 3 4 0 q2 3 4 0 q2 3 4 0 q2 3 4 0 q2 3 4 0 q2 3 4 0" fill="none" stroke="${w.stripe}" stroke-width="1.6"/>` : '';
   return `<svg viewBox="0 0 60 70">${parts.map((id, k) => `<svg x="${pos[k][0] - 16}" y="${pos[k][1]}" width="32" height="34" viewBox="0 6 60 62"><g transform="rotate(${pos[k][2]} 30 60)">${flowerSVG(id).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`).join('')}
-    <path d="M14 36 L46 36 L34 66 L26 66Z" fill="#fff3f6" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M20 44 L40 44" stroke="#ffc9d9" stroke-width="2"/>
-    <path d="M30 52 q-8 -6 -10 2 q4 2 10 -2 q8 -6 10 2 q-4 2 -10 -2Z" fill="#ff8fb1" stroke="${O}" stroke-width="1.3"/></svg>`;
+    <path d="M14 36 L46 36 L34 66 L26 66Z" fill="${w.paper}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>${dots}${lace}
+    <path d="M30 52 q-8 -6 -10 2 q4 2 10 -2 q8 -6 10 2 q-4 2 -10 -2Z" fill="${w.bow}" stroke="${O}" stroke-width="1.3"/></svg>`;
 }
 export const slotArt = (sl) => (isBq(sl) ? bouquetSVG(sl.parts) : flowerSVG(sl.id));
 const slotName = (sl) => (isBq(sl) ? 'Bouquet' : seed(sl.id).name);
@@ -537,9 +541,10 @@ function openPicker(i) {
 export function renderFlowerPanel() {
   const s = G.state; const f = s.fshop;
   // Five tabs; Flowers and Shop each have two pages, picked with the pills at the top.
-  const group = { bouquets: 'display', decor: 'upgrades' }[tab] || tab;
+  const group = { bouquets: 'display', decor: 'upgrades', occasions: 'orders' }[tab] || tab;
   document.querySelectorAll('#fsTabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.fstab === group));
-  const SUBS = { display: [['display', '🌷 On display'], ['bouquets', '💐 Tie bouquets']], upgrades: [['upgrades', '⭐ Upgrades'], ['decor', '🎨 Decor']] }[group];
+  const ow = occWaiting(s);
+  const SUBS = { display: [['display', '🌷 On display'], ['bouquets', '💐 Tie bouquets']], orders: [['orders', '💐 Bouquet orders'], ['occasions', `💌 Occasions${ow ? ` <i class="gh-ready">${ow}</i>` : ''}`]], upgrades: [['upgrades', '⭐ Upgrades'], ['decor', '🎨 Decor']] }[group];
   let html = SUBS ? `<div class="fs-subtabs">${SUBS.map(([id, label]) => `<button class="fs-sub ${tab === id ? 'on' : ''}" data-fssub="${id}">${label}</button>`).join('')}</div>` : '';
   if (tab === 'display') {
     const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
@@ -567,6 +572,8 @@ export function renderFlowerPanel() {
     html += seedShopHTML(s);
   } else if (tab === 'orders') {
     html += ordersHTML(s);
+  } else if (tab === 'occasions') {
+    html += occasionsHTML(s);
   } else if (tab === 'regulars') {
     html += swapHTML(s);
     html += `<div class="swatch-head">Your regulars</div><p class="hint">Cows who keep coming back become friends. Each friendship level adds 4% to their tips, and they bring a small gift when they level up.</p>`;
@@ -624,6 +631,7 @@ export function bindFlowerShop() {
     else if (d.theme) setTheme(d.theme);
     else if (d.fillorder) { const r = fillOrder(+d.fillorder); if (r) orderDone(r); }
     else if (d.skiporder) { skipOrder(+d.skiporder); }
+    else if (d.occ) { openOccasion(+d.occ); return; }
     else if (d.fillweek) { const r = fillWeekly(); if (r) orderDone(r); }
     else if (d.buyseed) { if (buySeeds(d.buyseed)) toast(`Bought a packet of <b>${esc(seed(d.buyseed).name)}</b> seeds! Plant it for free in the garden.`, 2600); }
     else if (d.fsfert) { if (buyFert(d.fsfert)) { toast('Added to your garden supplies!', 2000); renderFlowerPanel(); } }
@@ -892,6 +900,123 @@ export function skipOrder(k) {
   if (!f.orders[k]) return;
   f.orders.splice(k, 1);
   save(); changed('fshop');
+}
+
+// ---------- special occasions ----------
+// Two cows a day ask for a bouquet for a special day: a birthday, a date, a get-well wish and so on.
+// You arrange it yourself: pick 3 flowers from your Flower Inventory and a wrapping paper. Each occasion
+// has colours it loves and a paper that suits it best. Flowers in those colours and the right paper earn
+// stars, and more stars pay more coins and hearts. Each occasion you fill also fills a sticker in the
+// Sticker album (album.js reads f.occGot).
+export const WRAPS = [
+  { id: 'blush', name: 'Blush pink', paper: '#ffd6e5', stripe: '#ff9fbf', bow: '#ff5c8a' },
+  { id: 'sunny', name: 'Sunny yellow', paper: '#fff1b8', stripe: '#ffd36e', bow: '#ffb02e' },
+  { id: 'lilac', name: 'Lilac', paper: '#efe4ff', stripe: '#c6a8f0', bow: '#9a7cc4' },
+  { id: 'lace', name: 'White lace', paper: '#ffffff', stripe: '#e8d8cc', bow: '#e86a8a', lace: true },
+  { id: 'confetti', name: 'Party confetti', paper: '#ffffff', stripe: '#ffd36e', bow: '#6f8ff0', dots: ['#ff5c8a', '#6f8ff0', '#ffb02e', '#8fd16f', '#c6a8f0'] },
+  { id: 'sky', name: 'Sky blue', paper: '#dff0ff', stripe: '#a9c8f5', bow: '#6f9fe0' },
+  { id: 'kraft', name: 'Brown kraft', paper: '#ecd2ad', stripe: '#d2a878', bow: '#c25b4a' },
+];
+export const OCCASIONS = [
+  { id: 'birthday', icon: '🎂', name: 'Birthday', colors: ['pink', 'yellow', 'red'], wrap: 'confetti', ask: (who) => `It's ${who}'s birthday! Something bright and happy, please.` },
+  { id: 'date', icon: '💕', name: 'Date night', colors: ['red', 'pink'], wrap: 'blush', ask: (who) => `I'm taking ${who} to the tea house tonight. Something romantic?` },
+  { id: 'getwell', icon: '🌼', name: 'Get well soon', colors: ['yellow', 'white'], wrap: 'sunny', ask: (who) => `${who[0].toUpperCase()}${who.slice(1)} has a cold. Something sunny to cheer them up?` },
+  { id: 'thanks', icon: '💌', name: 'Thank you', colors: ['purple', 'pink', 'white'], wrap: 'lilac', ask: (who) => `I want to say thank you to ${who}. Something sweet and soft?` },
+  { id: 'anniversary', icon: '💍', name: 'Anniversary', colors: ['white', 'red'], wrap: 'lace', ask: (who) => `It's ten years with ${who} today! Something classic and elegant.` },
+  { id: 'newcalf', icon: '🍼', name: 'New calf', colors: ['blue', 'white', 'yellow'], wrap: 'sky', ask: (who) => `${who[0].toUpperCase()}${who.slice(1)} just had a baby calf! Something gentle, please.` },
+  { id: 'housewarming', icon: '🏡', name: 'Housewarming', colors: ['yellow', 'red', 'purple'], wrap: 'kraft', ask: (who) => `${who[0].toUpperCase()}${who.slice(1)} moved into a new barn. Something cosy for the windowsill?` },
+];
+const OCC_WHO = { birthday: ['my sister', 'Grandma Moo', 'my best friend', 'my little cousin'], date: ['my sweetheart', 'someone very special', 'my crush'], getwell: ['my neighbour', 'Grandpa Hoof', 'my teacher'], thanks: ['my teacher', 'the town baker', 'my piano teacher', 'the mail cow'], anniversary: ['my husband', 'my wife', 'my partner'], newcalf: ['my sister', 'my best friend', 'my neighbour'], housewarming: ['my brother', 'my best friend', 'the new cow on my lane'] };
+export const OCC_PER_DAY = 2;
+const OCC_PAY = 1.8;      // the base pay on top of what the flowers are worth, before stars
+const OCC_STAR_PAY = 0.4; // each star adds this much more
+export const occOf = (id) => OCCASIONS.find((o) => o.id === id);
+export function occState(s = G.state) {
+  const f = s.fshop; const d = dayKey();
+  f.occGot = f.occGot || {}; f.occDone = f.occDone || 0;
+  if (!f.occ || f.occ.day !== d) {
+    const cows = [...FLOWER_COWS].sort(() => Math.random() - 0.5);
+    const occs = [...OCCASIONS].sort(() => Math.random() - 0.5);
+    f.occ = { day: d, list: Array.from({ length: OCC_PER_DAY }, (_, k) => ({ cow: cows[k].id, occ: occs[k].id, who: rnd(OCC_WHO[occs[k].id]), done: false, stars: 0 })) };
+  }
+  return f.occ;
+}
+export const occWaiting = (s = G.state) => (s.fshop ? occState(s).list.filter((x) => !x.done).length : 0);
+// Stars for an arrangement: one point for each flower in a colour the occasion loves, and one for the
+// right paper. 4 points is 3 stars, 3 points is 2 stars, anything else is 1 star.
+export function occScore(occId, ids, wrap) {
+  const o = occOf(occId);
+  const pts = ids.filter((id) => (FLOWER_COLORS[id] || []).some((c) => o.colors.includes(c))).length + (wrap === o.wrap ? 1 : 0);
+  return { pts, stars: pts >= 4 ? 3 : pts === 3 ? 2 : 1 };
+}
+export const occPay = (s, ids, stars) => payFor(s, ids, OCC_PAY + OCC_STAR_PAY * stars);
+export function fillOccasion(k, ids, wrap) {
+  const s = G.state; const f = s.fshop; const x = occState(s).list[k];
+  if (!x || x.done || ids.length !== 3) return null;
+  const need = {}; ids.forEach((id) => { need[id] = (need[id] || 0) + 1; });
+  if (Object.entries(need).some(([id, n]) => !(s.garden.inv[id] >= n))) return null;
+  const kind = FLOWER_COWS.find((c) => c.id === x.cow) || FLOWER_COWS[0];
+  const { stars } = occScore(x.occ, ids, wrap);
+  useFlowers(s, ids);
+  const pay = occPay(s, ids, stars) * (1 + 0.04 * friendLvl(s, kind.id));
+  const hearts = 2 + 2 * stars;
+  earn(pay); s.hearts += hearts;
+  Object.assign(x, { done: true, stars, ids: [...ids], wrap });
+  f.occGot[x.occ] = Math.max(f.occGot[x.occ] || 0, stars); f.occDone += 1;
+  f.sold += ids.length; f.earned += pay; f.served += 1;
+  f.met[kind.id] = (f.met[kind.id] || 0) + 1;
+  friendGift(s, kind);
+  addReview(stars);
+  play('yay'); save(); changed('fshop'); changed('money'); changed('hearts');
+  return { who: kind.name, pay, hearts, stars };
+}
+const COLOR_DOT = (c) => `<i class="occ-dot" style="background:${COLOR_HEX[c] || '#fff'}"></i>${c}`;
+const starsHTML = (n) => `<span class="occ-stars">${[1, 2, 3].map((k) => `<b class="${k <= n ? 'on' : ''}">★</b>`).join('')}</span>`;
+function occasionsHTML(s) {
+  const oc = occState(s);
+  let html = `<p class="hint">Two cows a day ask for a bouquet for a special day. Pick 3 flowers and a wrapping paper yourself. Flowers in the colours they love and the right paper earn stars, and every star pays more.</p>`;
+  html += oc.list.map((x, k) => { const kind = FLOWER_COWS.find((c) => c.id === x.cow) || FLOWER_COWS[0]; const o = occOf(x.occ);
+    return `<div class="occ-card ${x.done ? 'done' : ''}"><div class="occ-top"><span class="occ-badge">${o.icon} ${esc(o.name)}</span>${x.done ? starsHTML(x.stars) : ''}</div>
+      <div class="occ-body"><span class="thumb">${cowSVG(kind)}</span><div class="grow"><b>${esc(kind.name)}</b><small>"${esc(o.ask(x.who))}"</small><span class="occ-colors">Loves ${o.colors.map(COLOR_DOT).join(' ')}</span></div>
+      ${x.done ? `<div class="occ-made">${bouquetSVG(x.ids, x.wrap)}</div>` : `<button class="buy pink" data-occ="${k}">Arrange</button>`}</div></div>`; }).join('');
+  html += `<p class="hint" style="text-align:center">New occasions every day. Occasions filled: <b>${s.fshop.occDone || 0}</b></p>`;
+  return html;
+}
+let occPick = []; let occWrap = 'blush';
+export function openOccasion(k) {
+  const s = G.state; const x = occState(s).list[k];
+  if (!x || x.done) return;
+  const kind = FLOWER_COWS.find((c) => c.id === x.cow) || FLOWER_COWS[0]; const o = occOf(x.occ);
+  const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
+  const left = (id) => s.garden.inv[id] - occPick.filter((y) => y === id).length;
+  const sc = occScore(x.occ, occPick, occWrap);
+  const fits = (id) => (FLOWER_COLORS[id] || []).some((c) => o.colors.includes(c));
+  const m = openModal(`<h2>${o.icon} ${esc(o.name)} bouquet</h2>
+    <div class="occ-ask"><span class="thumb">${cowSVG(kind, 'happy')}</span><p><b>${esc(kind.name)}:</b> "${esc(o.ask(x.who))}"<br><span class="occ-colors">Loves ${o.colors.map(COLOR_DOT).join(' ')}</span></p></div>
+    <div class="occ-stage"><div class="occ-prev">${occPick.length ? bouquetSVG(occPick, occWrap) : '<span>Pick 3 flowers</span>'}</div>
+      <div class="grow"><b>${occPick.length}/3 flowers</b><small>${occPick.map((id) => esc(seed(id).name)).join(', ') || '&nbsp;'}</small>${occPick.length === 3 ? `<span>${starsHTML(sc.stars)} ${money(occPay(s, occPick, sc.stars) * (1 + 0.04 * friendLvl(s, kind.id)))} and ${2 + 2 * sc.stars} ${ico('heart')}</span>` : ''}</div></div>
+    <div class="swatch-head">Wrapping paper</div>
+    <div class="occ-wraps">${WRAPS.map((w) => `<button class="occ-wrap ${occWrap === w.id ? 'on' : ''}" data-wrap="${w.id}" aria-label="${esc(w.name)}"><span style="background:${w.paper};border-color:${w.bow}"></span><small>${esc(w.name)}</small></button>`).join('')}</div>
+    <div class="swatch-head">Your flowers <small>tap to add, tap a picked one to take it out</small></div>
+    ${inv.length ? `<div class="cat-grid occ-flowers">${inv.map((sd) => `<button class="cat fs-inv ${fits(sd.id) ? 'fits' : ''}" data-occadd="${sd.id}" ${left(sd.id) > 0 && occPick.length < 3 ? '' : 'disabled'}>${flowerSVG(sd.id)}${fits(sd.id) ? '<i class="occ-fit">♥</i>' : ''}${esc(sd.name)}<br><b>x${left(sd.id)}</b></button>`).join('')}</div>` : '<p class="hint" style="text-align:center">Your Flower Inventory is empty. Grow and harvest flowers in the garden first.</p>'}
+    ${occPick.length ? `<div class="occ-picked">${occPick.map((id, i) => `<button class="pill" data-occdel="${i}">${esc(seed(id).name)} ✕</button>`).join('')}</div>` : ''}
+    <div class="btns"><button class="pill go" id="occGive" ${occPick.length === 3 ? '' : 'disabled'}>💐 Hand it to ${esc(kind.name)}</button><button class="pill" id="occBack">Back</button></div>`);
+  const re = () => openOccasion(k);
+  m.querySelector('#occBack').onclick = () => { occPick = []; closeModal(); renderFlowerPanel(); };
+  m.querySelectorAll('[data-wrap]').forEach((b) => { b.onclick = () => { occWrap = b.dataset.wrap; re(); }; });
+  m.querySelectorAll('[data-occadd]').forEach((b) => { b.onclick = () => { if (occPick.length < 3) occPick.push(b.dataset.occadd); re(); }; });
+  m.querySelectorAll('[data-occdel]').forEach((b) => { b.onclick = () => { occPick.splice(+b.dataset.occdel, 1); re(); }; });
+  m.querySelector('#occGive').onclick = () => {
+    const ids = [...occPick]; const wrap = occWrap;
+    const r = fillOccasion(k, ids, wrap);
+    if (!r) return;
+    occPick = [];
+    if (r.stars === 3) confetti(70); else confetti(30);
+    const lines = ['It\'s a little uneven, but it\'s the thought that counts!', 'How lovely! They will be so happy.', 'It\'s perfect! Exactly what I imagined!'];
+    const mm = openModal(`<div class="occ-thanks"><span class="thumb">${cowSVG(kind, 'happy')}</span><div class="occ-made big">${bouquetSVG(ids, wrap)}</div></div><h2>${starsHTML(r.stars)}</h2>
+      <p style="text-align:center"><b>${esc(kind.name)}:</b> "${lines[r.stars - 1]}"<br>+${money(r.pay)} and +${r.hearts} ${ico('heart')}</p><div class="btns"><button class="pill go" id="occOk">Back to the shop</button></div>`);
+    mm.querySelector('#occOk').onclick = () => { closeModal(); renderFlowerPanel(); };
+  };
 }
 
 // ---------- bouquet of the week ----------

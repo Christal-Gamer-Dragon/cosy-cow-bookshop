@@ -12,16 +12,16 @@
 // Diner simulator: decor of every kind (walls, floor, booths, counter, lamps, art, plants, awning; see dinerdecor.js)
 // adds cosiness, and each cosiness heart brings cows in a little faster and makes them tip a little more.
 // Two extra tables can be bought with coins, and a daily goal pays hearts for serving enough cows.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612131851';
-import { COWS } from './data.js?v=202612131851';
-import { cowSVG } from './art.js?v=202612131851';
-import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612131851';
-import { play } from './audio.js?v=202612131851';
-import { cropOf, produceSVG } from './crops.js?v=202612131851';
-import { marketOpen } from './market.js?v=202612131851';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612131851';
-import { dinerFriend, pickDish } from './cowfriends.js?v=202612131851';
-import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612131851';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612140224';
+import { COWS } from './data.js?v=202612140224';
+import { cowSVG } from './art.js?v=202612140224';
+import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612140224';
+import { play } from './audio.js?v=202612140224';
+import { cropOf, produceSVG } from './crops.js?v=202612140224';
+import { marketOpen } from './market.js?v=202612140224';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612140224';
+import { dinerFriend, pickDish } from './cowfriends.js?v=202612140224';
+import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612140224';
 
 export { CLOTHS, LAMPS };
 
@@ -99,10 +99,12 @@ export const tipCoins = (s = G.state) => (restoOpen(s) ? rs(s).tips || 0 : 0);
 
 // The recipe book: the first few dishes, then one more every few dishes you cook (in the book's order).
 // Fish dishes are not in that order: each one is learned the first time you catch its fish at the park pond.
-const BOOK = RECIPES.filter((r) => !r.fish);
+// Honey dishes work the same way: each one is in the book once you have a beehive by the garden.
+const BOOK = RECIPES.filter((r) => !r.fish && !r.honey);
 export const FISH_DISHES = RECIPES.filter((r) => r.fish);
+export const HONEY_DISHES = RECIPES.filter((r) => r.honey);
 export const dishesKnown = (s = G.state) => Math.min(BOOK.length, START_DISHES + Math.floor(rs(s).cooks / COOKS_PER_DISH));
-export const dishKnown = (s, id) => { const rec = recipeOf(id); if (rec && rec.fish) return recipeOpen(s, rec); return BOOK.findIndex((r) => r.id === id) < dishesKnown(s); };
+export const dishKnown = (s, id) => { const rec = recipeOf(id); if (rec && (rec.fish || rec.honey)) return recipeOpen(s, rec); return BOOK.findIndex((r) => r.id === id) < dishesKnown(s); };
 export const cooksToNext = (s = G.state) => (dishesKnown(s) >= BOOK.length ? 0 : COOKS_PER_DISH - (rs(s).cooks % COOKS_PER_DISH));
 const cookable = (s, r) => dishKnown(s, r.id) && recipeOpen(s, r);
 const haveAll = (s, r) => Object.entries(r.needs).every(([id, n]) => haveCrop(s, id) >= n);
@@ -519,7 +521,7 @@ function kitchenHTML(s) {
   const rows = known.map((rec) => {
     const open = recipeOpen(s, rec); const have = open && haveAll(s, rec); const room = r.pass.length + rec.makes <= PASS_CAP;
     const main = cropOf(Object.keys(rec.needs)[0]);
-    const why = !open ? `Grow ${esc(main.many || main.name)} first` : !have ? (rec.fish ? `Catch more ${esc(main.many)} at the park pond` : 'Not enough in your basket') : !room ? 'Serve some dishes first' : '';
+    const why = !open ? (rec.honey ? 'Grow the other ingredients first' : `Grow ${esc(main.many || main.name)} first`) : !have ? (rec.fish ? `Catch more ${esc(main.many)} at the park pond` : rec.honey && haveCrop(s, 'honey') < rec.needs.honey ? 'Collect more honey from your beehives' : 'Not enough in your basket') : !room ? 'Serve some dishes first' : '';
     return `<div class="rs-recipe ${have && room ? '' : 'off'}">${pieSVG(rec.id)}<div class="rs-rtxt"><b>${esc(rec.name)}${rec.id === sp ? ' <em class="rs-sp-tag">Special</em>' : ''}</b><small>Makes ${rec.makes} · ${money(plateValue(s, rec.id, 1))} each</small><span class="rs-needs">${needsHTML(s, rec)}</span>${why ? `<small class="rs-why">${why}</small>` : ''}</div>
       <button class="pill ${have && room ? 'go' : ''}" data-cook="${rec.id}" ${have && room ? '' : 'disabled'}>Cook</button></div>`;
   }).join('');
@@ -563,13 +565,18 @@ function bookHTML(s) {
     if (!recipeOpen(s, rec)) return `<div class="rs-page locked"><b class="rs-q">🎣</b><b>Pond recipe</b><small>Catch a ${esc(f.one)} at the park pond</small></div>`;
     return `<div class="rs-page">${pieSVG(rec.id)}<b>${esc(rec.name)}</b><small>${b ? `Cooked ${b.n} time${b.n === 1 ? '' : 's'}` : 'Not cooked yet'}</small>${b ? `<small>Best ${starRow(b.best)}</small>` : ''}<small class="rs-needs">${needsHTML(s, rec)}</small></div>`;
   }).join('');
+  const honeyCells = HONEY_DISHES.map((rec) => {
+    const b = r.book[rec.id];
+    if (!recipeOpen(s, rec)) return `<div class="rs-page locked"><b class="rs-q">🍯</b><b>Honey recipe</b><small>${(s.bees && s.bees.hives) ? 'Grow its other ingredients in the garden' : 'Build a beehive by your garden'}</small></div>`;
+    return `<div class="rs-page">${pieSVG(rec.id)}<b>${esc(rec.name)}</b><small>${b ? `Cooked ${b.n} time${b.n === 1 ? '' : 's'}` : 'Not cooked yet'}</small>${b ? `<small>Best ${starRow(b.best)}</small>` : ''}<small class="rs-needs">${needsHTML(s, rec)}</small></div>`;
+  }).join('');
   const cells = BOOK.map((rec, i) => {
     const b = r.book[rec.id];
     if (i >= known) return `<div class="rs-page locked"><b class="rs-q">?</b><b>Secret recipe</b><small>Learn it by cooking ${COOKS_PER_DISH * (i - known) + cooksToNext(s)} more dish${COOKS_PER_DISH * (i - known) + cooksToNext(s) === 1 ? '' : 'es'}</small></div>`;
     return `<div class="rs-page">${pieSVG(rec.id)}<b>${esc(rec.name)}</b><small>${b ? `Cooked ${b.n} time${b.n === 1 ? '' : 's'}` : 'Not cooked yet'}</small>${b ? `<small>Best ${starRow(b.best)}</small>` : ''}<small class="rs-needs">${needsHTML(s, rec)}</small></div>`;
   }).join('');
   return `<h2>📖 Recipe book</h2><p class="small rs-center">${known} of ${BOOK.length} recipes learned. ${cooksToNext(s) ? `Cook ${cooksToNext(s)} more dish${cooksToNext(s) === 1 ? '' : 'es'} for the next one.` : 'You know every recipe!'}${r.gold ? ` Gold stars from the critic: ${r.gold}.` : ''}</p>
-    <div class="rs-book">${cells}</div><div class="swatch-head">🎣 From the park pond</div><div class="rs-book">${fishCells}</div><div class="btns"><button class="pill" data-rs="room">Back</button></div>`;
+    <div class="rs-book">${cells}</div><div class="swatch-head">🎣 From the park pond</div><div class="rs-book">${fishCells}</div><div class="swatch-head">🍯 From your beehives</div><div class="rs-book">${honeyCells}</div><div class="btns"><button class="pill" data-rs="room">Back</button></div>`;
 }
 
 let decorTab = 'wall';

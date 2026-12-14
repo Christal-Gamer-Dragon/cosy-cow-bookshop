@@ -1,22 +1,22 @@
-import { F2 } from './furniture2.js?v=202612131851';
-import { F3 } from './furniture3.js?v=202612131851';
-import { SG } from './stargaze.js?v=202612131851';
-import { HEART_SET_ART } from './heartsets.js?v=202612131851';
-import { ROOM_SET_ART } from './roomsets.js?v=202612131851';
-import { BED_ART } from './beds.js?v=202612131851';
-import { PET_BED_ART } from './pets.js?v=202612131851';
-import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612131851';
-import { WIN3_ART } from './windows3.js?v=202612131851';
-import { RB_ART } from './rainbow.js?v=202612131851';
-import { GD_ART } from './golden.js?v=202612131851';
-import { TV_ART } from './axolotl.js?v=202612131851';
-import { CAFE_ART } from './cafeprizes.js?v=202612131851';
-import { KP_ART } from './rarecows.js?v=202612131851';
-import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612131851';
-import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612131851';
-import { COW_STYLES, heart } from './cowstyles.js?v=202612131851';
-import { FL_ART } from './floral.js?v=202612131851';
-import { DZ_ART, giftArt } from './dzitems.js?v=202612131851';
+import { F2 } from './furniture2.js?v=202612140224';
+import { F3 } from './furniture3.js?v=202612140224';
+import { SG } from './stargaze.js?v=202612140224';
+import { HEART_SET_ART } from './heartsets.js?v=202612140224';
+import { ROOM_SET_ART } from './roomsets.js?v=202612140224';
+import { BED_ART } from './beds.js?v=202612140224';
+import { PET_BED_ART } from './pets.js?v=202612140224';
+import { PEDESTAL_ART, PLUSH_ART } from './spirits.js?v=202612140224';
+import { WIN3_ART } from './windows3.js?v=202612140224';
+import { RB_ART } from './rainbow.js?v=202612140224';
+import { GD_ART } from './golden.js?v=202612140224';
+import { TV_ART } from './axolotl.js?v=202612140224';
+import { CAFE_ART } from './cafeprizes.js?v=202612140224';
+import { KP_ART } from './rarecows.js?v=202612140224';
+import { CLINIC_ART, SIREN_HAT } from './rescue.js?v=202612140224';
+import { FROST_ART, COTTAGE_ART } from './ultra.js?v=202612140224';
+import { COW_STYLES, heart } from './cowstyles.js?v=202612140224';
+import { FL_ART } from './floral.js?v=202612140224';
+import { DZ_ART, giftArt } from './dzitems.js?v=202612140224';
 // All artwork is drawn here as SVG, so it is original, crisp on any screen, and tiny to download.
 const OUT = '#6b4a3f';
 let uid = 0;
@@ -151,10 +151,17 @@ let cowStyle = 'sweet';
 export function setCowStyle(style) { cowStyle = COW_STYLE_CHOICES.some(([k]) => k === style) ? style : 'sweet'; return cowStyle; }
 export const COW_STYLE_CHOICES = [['sweet', 'Sweetheart'], ['mochiplush', 'Mochi plush'], ['mochi', 'Mochi']];
 
+// The Sewing room sets this, so cow friends wear the outfits you made them everywhere in town.
+let cowWear = null;
+export function setCowWear(fn) { cowWear = fn; }
+const dressed = (cow, svg) => {
+  const extra = cowWear && typeof svg === 'string' ? cowWear(cow, cowStyle) : '';
+  return extra ? svg.replace(/<\/svg>\s*$/, `${extra}</svg>`) : svg;
+};
 export function cowSVG(cow, mood = 'normal') {
   if (cow.draw) return alive(cow.draw(cow, mood));
-  if (cowStyle !== 'classic') return alive(COW_STYLES[cowStyle].draw(cow, mood));
-  return alive(classicCow(cow, mood));
+  if (cowStyle !== 'classic') return alive(dressed(cow, COW_STYLES[cowStyle].draw(cow, mood)));
+  return alive(dressed(cow, classicCow(cow, mood)));
 }
 // Little life for every cow: the body gently breathes, eyes blink and tails swish (the CSS is in style.css).
 // Each cow starts at a different point, so a room full of cows doesn't move in step.
