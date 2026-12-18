@@ -3414,3 +3414,71 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .sew-pc { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border: 2.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; }
 .sew-pc small { font-size: 10px; text-align: center; line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) { .sew-dot.next, .sew-done svg { animation: none; } }
+
+/* ---------- Buttercup Bay: the new branch's town ---------- */
+.bay-wrap { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: linear-gradient(#dff4ff, #fff6e8); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.bay-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 4px; }
+.bay-title { font: 800 22px var(--head); color: #4f8fc0; text-align: center; flex: 1; white-space: nowrap; }
+.bay-bar { display: flex; align-items: center; gap: 8px; padding: 4px 12px 8px; }
+.bay-till { display: inline-flex; align-items: center; gap: 6px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--card); padding: 6px 12px; font: 800 15px var(--head); box-shadow: var(--shadow); color: var(--ink); }
+.bay-till .ico { width: 20px; height: 20px; }
+.bay-till small { font: 800 11px var(--body); background: var(--mint); border: 1.5px solid var(--line); border-radius: 999px; padding: 1px 7px; }
+.bay-till.full { animation: glow 1.4s ease-in-out infinite; background: #f3fff5; }
+.bay-till:disabled small { opacity: .5; }
+.bay-rate { flex: 1; font: 800 13px var(--body); text-align: center; color: #3f7a5a; }
+.bay-n { font-style: normal; margin-left: 4px; background: #f48fb1; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; }
+.bay-scroll { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; margin: 0 8px; border: 3px solid var(--line); border-radius: 22px; background: #d4f0c4; overscroll-behavior: contain; }
+.bay-svg { display: block; }
+.bay-hint { margin: 6px 14px 8px; font-size: 12px; text-align: center; opacity: .85; line-height: 1.3; }
+.bay-spot { cursor: pointer; }
+.bay-spot:active > g:first-child { filter: brightness(1.06); }
+.bay-twinkle { animation: bayTwinkle 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bayTwinkle { 0%, 100% { transform: scale(.75) rotate(0deg); opacity: .75; } 50% { transform: scale(1.15) rotate(20deg); opacity: 1; } }
+.bay-walk { animation: bayWalk 16s ease-in-out infinite alternate; }
+@keyframes bayWalk { from { transform: translateX(0); } to { transform: translateX(var(--dist, 120px)); } }
+.bay-train { animation: bayTrain 9s ease-in-out infinite alternate; }
+@keyframes bayTrain { 0%, 30% { transform: translate(-2px, 330px); } 100% { transform: translate(-2px, 250px); } }
+.bay-steam { animation: bayFloat 2.4s ease-in-out infinite; }
+.bay-float { animation: bayFloat 4s ease-in-out infinite; }
+@keyframes bayFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.bay-boat { animation: bayBoat 5s ease-in-out infinite alternate; }
+@keyframes bayBoat { from { transform: translate(0, 0) rotate(-1deg); } to { transform: translate(40px, 3px) rotate(1.5deg); } }
+.bay-gull { animation: bayGull 8s linear infinite; }
+@keyframes bayGull { from { transform: translate(-80px, 0); } 50% { transform: translate(40px, -12px); } to { transform: translate(160px, 0); } }
+.bay-blink { animation: bayBlink 1.2s steps(2) infinite; }
+@keyframes bayBlink { 50% { opacity: .25; } }
+.bay-glint { animation: bayTwinkle 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.bay-hero { display: flex; justify-content: center; margin: 2px 0 6px; }
+.bay-hero svg { width: 180px; max-height: 170px; }
+.bay-hero.dim svg { filter: grayscale(.6) opacity(.75); }
+.bay-stars { text-align: center; font: 800 20px var(--head); color: #f2b63c; margin: 0 !important; }
+.bay-stars small { display: block; font: 800 12px var(--body); color: var(--ink); }
+.bay-find-art { display: flex; justify-content: center; }
+.bay-find-art svg { width: 90px; height: 90px; animation: pop .35s ease-out; }
+.bay-journal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.bay-jcell { background: #fff; border: 2px solid #f0dcd2; border-radius: 14px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bay-jcell svg { width: 44px; height: 44px; }
+.bay-jcell b { font: 800 11px var(--body); line-height: 1.15; }
+.bay-jcell small { font-size: 11px; opacity: .8; }
+.bay-jcell.unknown span { width: 44px; height: 44px; display: grid; place-items: center; font: 800 24px var(--head); color: #c9b8b0; border: 2px dashed #e6d6cc; border-radius: 50%; }
+.bay-jcell.unknown b { opacity: .55; }
+.modal .row .van-ico { font-size: 24px; width: 34px; text-align: center; flex: none; }
+.mall-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.mall-front { background: #fff; border: 2.5px solid var(--line); border-radius: 18px; padding: 6px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: var(--shadow); color: var(--ink); font: inherit; text-align: center; }
+.mall-front svg { width: 100%; max-width: 130px; }
+.mall-front b { font: 800 14px var(--head); }
+.mall-front small { font-size: 11px; line-height: 1.2; opacity: .85; }
+.mall-front:active { transform: translateY(2px); }
+.mall-front.soon { opacity: .7; box-shadow: none; border-style: dashed; }
+.mall-sign { display: flex; justify-content: center; margin-top: -4px; }
+.mall-sign svg { width: 120px; }
+.mall-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.mall-item { background: #fff; border: 2px solid #f0dcd2; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.mall-item.dim { opacity: .6; }
+.mall-item b { font: 800 12.5px var(--body); line-height: 1.15; }
+.mall-item small { font-size: 11px; opacity: .8; }
+.mall-thumb { width: 100%; height: 74px; display: flex; align-items: center; justify-content: center; }
+.mall-thumb svg { max-width: 100%; max-height: 74px; }
+.mall-cow { width: 40px; height: 44px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .bay-twinkle, .bay-walk, .bay-train, .bay-steam, .bay-float, .bay-boat, .bay-gull, .bay-blink, .bay-glint { animation: none; } }
+.modal .btns.bay-btns { flex-direction: column; }

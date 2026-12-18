@@ -58,6 +58,8 @@ export function newState(now = Date.now()) {
     // The Collection book: pages already claimed (collections.js).
     collections: { claimed: {} },
     stickers: {},
+    // Buttercup Bay: the second branch in a seaside town (bay.js). bld = building levels, areas = districts cleared.
+    bay: { open: false, openedAt: 0, t: 0, till: 0, earned: 0, bld: {}, areas: {}, decor: {}, journal: {}, finds: { day: '', got: [] }, mall: { day: '', bought: {} }, boost: { until: 0, mult: 1 } },
     patio: { slots: Array(20).fill(null), unlocked: 4 },
     garden: { inv: {}, up: {}, harvested: 0, seeds: {}, supply: {}, packets: {}, grown: {}, weathers: {}, book: {}, tends: 0, critters: 0, opened: 0, critterUntil: 0, colours: 0, rainWaters: 0 },
     fshop: { slots: [], up: {}, sold: 0, earned: 0, served: 0, favs: 0, met: {}, acc: 0, wall: 'petal', floor: 'oak', walls: ['petal'], floors: ['oak'], theme: 'classic', themes: ['classic'], till: 0, collects: 0, bqInv: [], bqMade: 0, reqs: 0, friendGot: {}, orders: [], orderAt: 0, ordersDone: 0, bqw: { week: '', done: false }, weeklies: 0, swap: { day: '', offers: [] }, swaps: 0, clue: { right: 0, wrong: 0, streak: 0, best: 0, points: 0, got: [] } },

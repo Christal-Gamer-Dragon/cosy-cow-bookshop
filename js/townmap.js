@@ -1,35 +1,36 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save } from './game.js?v=202612140224';
-import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612140224';
-import { play } from './audio.js?v=202612140224';
-import { readyBlooms } from './patio.js?v=202612140224';
-import { tillCap } from './flowershop.js?v=202612140224';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612140224';
-import { basketHearts } from './park.js?v=202612140224';
-import { myPets, feedsLeft } from './petlife.js?v=202612140224';
-import { totalPlaysLeft } from './minigames.js?v=202612140224';
-import { dayKey } from './game.js?v=202612140224';
-import { showcase, showcaseNew } from './store.js?v=202612140224';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612140224';
-import { canClaim } from './calendar.js?v=202612140224';
-import { bakesLeft } from './bakery.js?v=202612140224';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612140224';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612140224';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612140224';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612140224';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612140224';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612140224';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612140224';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612140224';
-import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612140224';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612140224';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612140224';
-import { startPhoto, townPhoto } from './photo.js?v=202612140224';
-import { openCollections, collectReady } from './collections.js?v=202612140224';
-import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612140224';
-import { pondReady, castsLeft } from './fish.js?v=202612140224';
-import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612140224';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612140224';
+import { G, E, save } from './game.js?v=202612181733';
+import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612181733';
+import { play } from './audio.js?v=202612181733';
+import { readyBlooms } from './patio.js?v=202612181733';
+import { tillCap } from './flowershop.js?v=202612181733';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612181733';
+import { basketHearts } from './park.js?v=202612181733';
+import { myPets, feedsLeft } from './petlife.js?v=202612181733';
+import { totalPlaysLeft } from './minigames.js?v=202612181733';
+import { dayKey } from './game.js?v=202612181733';
+import { showcase, showcaseNew } from './store.js?v=202612181733';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612181733';
+import { canClaim } from './calendar.js?v=202612181733';
+import { bakesLeft } from './bakery.js?v=202612181733';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612181733';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612181733';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612181733';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612181733';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612181733';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612181733';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612181733';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612181733';
+import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612181733';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612181733';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612181733';
+import { startPhoto, townPhoto } from './photo.js?v=202612181733';
+import { openCollections, collectReady } from './collections.js?v=202612181733';
+import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612181733';
+import { pondReady, castsLeft } from './fish.js?v=202612181733';
+import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612181733';
+import { bayPlace, bayShows } from './bay.js?v=202612181733';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612181733';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -81,6 +82,7 @@ export function places() {
       text: !knitOpen(s) ? (s.money >= KNIT_OPEN_COST ? 'Ready for its grand opening!' : `Grand opening: ${money(KNIT_OPEN_COST)}`) : basketFull(s) ? 'The yarn basket is full' : ordersWaiting(s) ? `${plural(ordersWaiting(s), 'custom order')} on the board` : `${money(s.yarn.basket || 0)} in the yarn basket` }] : []),
     ...(marketUnlocked(s) || marketOpen(s) ? [{ id: 'market', icon: '🧺', name: 'Farmers Market', ready: (!marketOpen(s) && s.money >= MARKET_OPEN_COST) || marketWants(s),
       text: !marketOpen(s) ? (s.money >= MARKET_OPEN_COST ? 'Ready for its grand opening!' : `Grand opening: ${money(MARKET_OPEN_COST)}`) : listsWaiting(s) ? `${plural(listsWaiting(s), 'shopping list')} waiting` : `${money(tinCoins(s))} in the cash tin` }] : []),
+    ...(bayPlace(s) ? [bayPlace(s)] : []),
     { id: 'park', icon: '🌳', name: 'Park', ready: basket > 0, text: basket ? `${basket} hearts in the toy basket` : s.park.pets.length ? `${plural(s.park.pets.length, 'pet')} playing` : 'Bring a pet to play' },
   ];
 }
@@ -366,6 +368,8 @@ function mapSVG(list) {
   g += spot(P.glasshouse, 254, 748, 92, 84, 300, 842);
   g += spot(P.wheel, 50, 874, 100, 90, 100, 976);
   g += spot(P.hall, 206, 874, 110, 90, 261, 976);
+  // The railway signpost to Buttercup Bay, where the new branch opens.
+  if (R.bay) g += tap('bay', `<g transform="translate(160 892)"><path d="M18 60 V8" stroke="#b4835a" stroke-width="3.4" stroke-linecap="round"/><path d="M0 4 H34 L42 13 L34 22 H0Z" fill="#9fd8f0" ${st(1.6)}/><text x="19" y="17" font-size="11" text-anchor="middle">🚂</text><path d="M4 30 H38 L42 36 L38 42 H4Z" fill="#fff6e8" ${st(1.4)}/><text x="22" y="39.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="7" fill="${O}" text-anchor="middle">BAY</text></g>` + (R.bay.ready ? `<circle cx="202" cy="894" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
   g += '<text x="200" y="312" font-size="18">🐮</text><text x="70" y="302" font-size="15">🐄</text>';
   g += seasonFX();
   g += mapSkyFX();
@@ -383,7 +387,7 @@ export function todayList() {
   add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
   add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
   if (pondReady(s)) { const fl = castsLeft(s); add('fishing', '🎣', 'Fishing at the pond', fl > 0, fl ? `${plural(fl, 'cast')} left today${isRainy() ? ', the fish bite in the rain' : ''}` : 'All cast today', true); }
-  for (const id of ['mail', 'shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'van', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'park']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  for (const id of ['mail', 'shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'van', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'park', 'bay']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first
@@ -404,11 +408,12 @@ export function openMap(go, view = 'map') {
   const m = openModal(`<h2>${view === 'today' ? 'Today' : 'Around town'}</h2>
     <div class="seg"><button class="seg-btn ${view === 'map' ? 'on' : ''}" data-view="map">🗺️ Map</button><button class="seg-btn ${view === 'today' ? 'on' : ''}" data-view="today">📋 Today${n ? ` <i class="seg-n">${n}</i>` : ''}</button></div>
     ${body}
-    <div class="map-tools"><button class="map-tool" id="mapProjects"><i>🏗️</i>Projects</button><button class="map-tool" id="mapLooks"><i>🎨</i>Looks</button><button class="map-tool ${collectReady() ? 'ready' : ''}" id="mapCollect"><i>📖</i>Book</button>${view === 'map' ? '<button class="map-tool" id="mapPhoto"><i>📷</i>Photo</button>' : ''}</div>
+    <div class="map-tools">${bayShows(G.state) ? `<button class="map-tool ${list.some((x) => x.id === 'bay' && x.ready) ? 'ready' : ''}" id="mapBay"><i>🚂</i>Bay</button>` : ''}<button class="map-tool" id="mapProjects"><i>🏗️</i>Projects</button><button class="map-tool" id="mapLooks"><i>🎨</i>Looks</button><button class="map-tool ${collectReady() ? 'ready' : ''}" id="mapCollect"><i>📖</i>Book</button>${view === 'map' ? '<button class="map-tool" id="mapPhoto"><i>📷</i>Photo</button>' : ''}</div>
     <div class="btns"><button class="pill" id="mapClose">Close</button></div>`, { onClose: () => $('#modal').classList.remove('town-modal') });
   m.classList.add('town-modal');
   m.querySelector('#mapClose').onclick = closeModal;
   m.querySelector('#mapProjects').onclick = () => { closeModal(); openProjects(); };
+  const by = m.querySelector('#mapBay'); if (by) by.onclick = () => { closeModal(); go('bay'); };
   m.querySelector('#mapLooks').onclick = () => openLooksList(() => openMap(go, view));
   m.querySelector('#mapCollect').onclick = () => openCollections(() => openMap(go, view));
   const ph = m.querySelector('#mapPhoto'); if (ph) ph.onclick = () => townPhoto(m.querySelector('.town-svg').outerHTML);
