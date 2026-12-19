@@ -1,36 +1,37 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save } from './game.js?v=202612190622';
-import { $, money, ico, openModal, closeModal, toast } from './ui.js?v=202612190622';
-import { play } from './audio.js?v=202612190622';
-import { readyBlooms } from './patio.js?v=202612190622';
-import { tillCap } from './flowershop.js?v=202612190622';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612190622';
-import { basketHearts } from './park.js?v=202612190622';
-import { myPets, feedsLeft } from './petlife.js?v=202612190622';
-import { totalPlaysLeft } from './minigames.js?v=202612190622';
-import { dayKey } from './game.js?v=202612190622';
-import { showcase, showcaseNew } from './store.js?v=202612190622';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612190622';
-import { canClaim } from './calendar.js?v=202612190622';
-import { bakesLeft } from './bakery.js?v=202612190622';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612190622';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612190622';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612190622';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612190622';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612190622';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612190622';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612190622';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612190622';
-import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612190622';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612190622';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612190622';
-import { startPhoto, townPhoto } from './photo.js?v=202612190622';
-import { openCollections, collectReady } from './collections.js?v=202612190622';
-import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612190622';
-import { pondReady, castsLeft } from './fish.js?v=202612190622';
-import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612190622';
-import { bayPlace, bayShows } from './bay.js?v=202612190622';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612190622';
+import { G, E, save } from './game.js?v=202612190717';
+import { $, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190717';
+import { play } from './audio.js?v=202612190717';
+import { readyBlooms } from './patio.js?v=202612190717';
+import { tillCap } from './flowershop.js?v=202612190717';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612190717';
+import { basketHearts } from './park.js?v=202612190717';
+import { myPets, feedsLeft } from './petlife.js?v=202612190717';
+import { totalPlaysLeft } from './minigames.js?v=202612190717';
+import { dayKey } from './game.js?v=202612190717';
+import { showcase, showcaseNew } from './store.js?v=202612190717';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612190717';
+import { canClaim } from './calendar.js?v=202612190717';
+import { bakesLeft } from './bakery.js?v=202612190717';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612190717';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612190717';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612190717';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612190717';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612190717';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612190717';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612190717';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612190717';
+import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612190717';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612190717';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612190717';
+import { startPhoto, townPhoto } from './photo.js?v=202612190717';
+import { openCollections, collectReady } from './collections.js?v=202612190717';
+import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612190717';
+import { pondReady, castsLeft } from './fish.js?v=202612190717';
+import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612190717';
+import { bayPlace, bayShows } from './bay.js?v=202612190717';
+import { checklistInfo, claimChecklist, HALF_HEARTS } from './daily.js?v=202612190717';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612190717';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -376,23 +377,40 @@ function mapSVG(list) {
   return `<svg class="town-svg sea-${SEA}" viewBox="0 0 360 990" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 
-// Everything worth doing today, in one list. Daily things tick off once done; the rest show
-// whether anything is waiting to collect.
+// Places with something waiting to collect, for the Today tab under the daily checklist.
+// (Daily goals such as the gift and fishing live in the checklist itself, in daily.js.)
 export function todayList() {
   const s = G.state; const list = places(); const P = Object.fromEntries(list.map((x) => [x.id, x]));
   const rows = [];
-  const add = (id, icon, name, ready, text, daily = false) => rows.push({ id, icon, name, ready: !!ready, text, daily });
-  add('calendar', '🎁', 'Daily gift', canClaim(), canClaim() ? 'Open today\'s gift' : 'Opened today', true);
-  const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today', true);
-  add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`, true);
-  add('games', '🎮', 'Games corner', P.games.ready, P.games.text, true);
-  if (pondReady(s)) { const fl = castsLeft(s); add('fishing', '🎣', 'Fishing at the pond', fl > 0, fl ? `${plural(fl, 'cast')} left today${isRainy() ? ', the fish bite in the rain' : ''}` : 'All cast today', true); }
-  for (const id of ['mail', 'shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'van', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'park', 'bay']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
+  const add = (id, icon, name, ready, text) => rows.push({ id, icon, name, ready: !!ready, text });
+  const bl = bakesLeft(s); add('bakery', '🥐', 'Bakery', P.bakery.ready, P.bakery.ready ? `${plural(bl, 'fresh bake')} today` : bl ? `${plural(bl, 'bake')} left today` : 'All bought today');
+  add('store', '🛋️', 'Home Store', P.store.ready, P.store.ready ? `New: ${showcase().name}` : `Seen today: ${showcase().name}`);
+  add('games', '🎮', 'Games corner', P.games.ready, P.games.text);
+  for (const id of ['mail', 'shop', 'toys', 'patio', 'flowers', 'pets', 'apt', 'club', 'van', 'cowbook', 'tea', 'cart', 'yarn', 'market', 'resto', 'park', 'bay']) { const x = P[id]; if (x && !x.locked) add(id, x.icon, x.name, x.ready, x.text); }
   const act = activeProject(s);
   if (projectsOpen(s) && act) add('projects', '🏗️', act.name, false, `${Math.floor(progress(act) * 100)}% built`);
   return rows.sort((a, b) => b.ready - a.ready); // things waiting for you first
 }
-export const todayCount = () => todayList().filter((r) => r.ready).length;
+// The number on the Today tab: goals still to do, plus a bonus waiting to be claimed.
+export const todayCount = () => { const c = checklistInfo(); return c.of - c.done + (c.canHalf || c.canAll ? 1 : 0); };
+
+// The Today tab: the daily checklist with its bonuses, then everything waiting around town.
+function todayHTML() {
+  const c = checklistInfo(); const pct = c.of ? Math.round((c.done / c.of) * 100) : 0;
+  const claim = c.canAll ? `<button class="pill go" id="ckAll">Claim the full list: +${c.allHearts + (c.half ? 0 : HALF_HEARTS)} ${ico('heart')}</button>`
+    : c.canHalf ? `<button class="pill go" id="ckHalf">Halfway there! Claim +${HALF_HEARTS} ${ico('heart')}</button>`
+    : c.all ? `<small class="ck-note">All done today! See you tomorrow.</small>`
+    : `<small class="ck-note">${c.half ? `Finish the list for +${c.allHearts} ${ico('heart')}` : `Do ${c.halfAt} for +${HALF_HEARTS} ${ico('heart')}, all ${c.of} for +${c.allHearts} more`}</small>`;
+  const goal = (g) => `<button class="today-row ck-row ${g.done ? 'done' : 'ready'}" data-go="${g.go}"><span class="today-ico">${g.icon}</span><span class="today-txt"><b>${g.name}</b><small>${g.text}</small>${g.of > 1 && !g.done ? `<span class="ck-mini"><i style="width:${Math.round((g.n / g.of) * 100)}%"></i></span>` : ''}</span><span class="today-go">${g.done ? '✓' : 'Go'}</span></button>`;
+  const todo = c.goals.filter((g) => !g.done); const done = c.goals.filter((g) => g.done);
+  const waiting = todayList().filter((r) => r.ready);
+  const calm = todayList().filter((r) => !r.ready);
+  return `<div class="ck-card"><div class="ck-head"><b>📋 Today's checklist</b><span>${c.done}/${c.of}${c.streak ? ` · 🔥 ${c.streak} day${c.streak === 1 ? '' : 's'} in a row` : ''}</span></div>
+      <div class="ck-bar"><i style="width:${pct}%"></i><em style="left:${Math.round((c.halfAt / Math.max(1, c.of)) * 100)}%"></em></div>${claim}</div>
+    <div class="today-list">${todo.map(goal).join('')}${done.map(goal).join('')}</div>
+    ${waiting.length ? `<div class="swatch-head">Ready to collect</div><div class="today-list">${waiting.map((r) => `<button class="today-row ready" data-go="${r.id}"><span class="today-ico">${r.icon}</span><span class="today-txt"><b>${r.name}</b><small>${r.text}</small></span><span class="today-go">Go</span></button>`).join('')}</div>` : ''}
+    <details class="ck-more"><summary>Everywhere else in town</summary><div class="today-list">${calm.map((r) => `<button class="today-row calm" data-go="${r.id}"><span class="today-ico">${r.icon}</span><span class="today-txt"><b>${r.name}</b><small>${r.text}</small></span></button>`).join('')}</div></details>`;
+}
 
 export function openMap(go, view = 'map') {
   setPlace(null);
@@ -401,9 +419,8 @@ export function openMap(go, view = 'map') {
   play('pat');
   const list = places();
   const n = todayCount();
-  const rows = todayList();
   const body = view === 'today'
-    ? `<div class="today-list">${rows.map((r) => `<button class="today-row ${r.ready ? 'ready' : r.daily ? 'done' : 'calm'}" data-go="${r.id}"><span class="today-ico">${r.icon}</span><span class="today-txt"><b>${r.name}</b><small>${r.text}</small></span>${r.ready ? '<span class="today-go">Go</span>' : r.daily ? '<span class="today-go">✓</span>' : ''}</button>`).join('')}</div>`
+    ? todayHTML()
     : `<p class="small" style="text-align:center;margin-top:-4px">Tap a place to go there. A pink dot means something is waiting for you. <button class="sea-pill" id="mapSeason">${SEASON_INFO[seasonOf()].icon} ${SEASON_INFO[seasonOf()].name} in town</button> <button class="sea-pill" id="mapSky">${skyNow().icon} ${skyNow().name}</button></p><div class="town-wrap">${mapSVG(list)}</div>`;
   const m = openModal(`<h2>${view === 'today' ? 'Today' : 'Around town'}</h2>
     <div class="seg"><button class="seg-btn ${view === 'map' ? 'on' : ''}" data-view="map">🗺️ Map</button><button class="seg-btn ${view === 'today' ? 'on' : ''}" data-view="today">📋 Today${n ? ` <i class="seg-n">${n}</i>` : ''}</button></div>
@@ -419,6 +436,9 @@ export function openMap(go, view = 'map') {
   const ph = m.querySelector('#mapPhoto'); if (ph) ph.onclick = () => townPhoto(m.querySelector('.town-svg').outerHTML);
   const sp = m.querySelector('#mapSeason'); if (sp) sp.onclick = () => openSeasonCard(() => openMap(go, view));
   const sk = m.querySelector('#mapSky'); if (sk) sk.onclick = () => openSkyCard(() => openMap(go, view));
+  const claimed = (which) => { const h = claimChecklist(which); if (!h) return; play('yay'); confetti(which === 'all' ? 120 : 50); toast(which === 'all' ? `📋 The whole list is done! +${h} ${ico('heart')}` : `📋 Halfway through today's list! +${h} ${ico('heart')}`, 3600); openMap(go, 'today'); };
+  const ca = m.querySelector('#ckAll'); if (ca) ca.onclick = () => claimed('all');
+  const ch = m.querySelector('#ckHalf'); if (ch) ch.onclick = () => claimed('half');
   m.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (b.dataset.view !== view) openMap(go, b.dataset.view); }; });
   m.querySelectorAll('[data-go]').forEach((b) => { b.addEventListener('click', () => { const id = b.dataset.go; closeModal(); go(id); }); });
 }

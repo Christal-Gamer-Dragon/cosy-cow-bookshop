@@ -8,16 +8,17 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612190622';
-import { COWS, FURNITURE } from './data.js?v=202612190622';
-import { cowSVG, furnitureSVG } from './art.js?v=202612190622';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190622';
-import { play } from './audio.js?v=202612190622';
-import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612190622';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612190622';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612190622';
-import { openHotel, hotelNeeds } from './hotel.js?v=202612190622';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612190622';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612190717';
+import { COWS, FURNITURE } from './data.js?v=202612190717';
+import { cowSVG, furnitureSVG } from './art.js?v=202612190717';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190717';
+import { play } from './audio.js?v=202612190717';
+import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612190717';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612190717';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612190717';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612190717';
+import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612190717';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612190717';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map
@@ -87,6 +88,7 @@ export function bs(s = G.state) {
   b.bld = b.bld || {}; b.areas = b.areas || {}; b.decor = b.decor || {}; b.journal = b.journal || {};
   b.finds = b.finds || { day: '', got: [] }; b.mall = b.mall || { day: '', bought: {} };
   b.boost = b.boost || { until: 0, mult: 1 };
+  b.beach = b.beach || { day: '', got: [] };
   b.till = b.till || 0; b.earned = b.earned || 0;
   return b;
 }
@@ -98,7 +100,7 @@ export const rateAt = (b, l) => (l ? b.base * (1 + 0.5 * (l - 1)) : 0);
 export const upCost = (b, l) => Math.round((Math.max(b.cost, 600000) * 0.6 * Math.pow(1.8, l - 1)) / 1000) * 1000;
 export const decorBonus = (s) => DECOR.reduce((t, d) => t + (bs(s).decor[d.id] ? d.bonus : 0), 0);
 export const journalDone = (s) => FINDS.every((f) => (bs(s).journal[f.id] || 0) > 0);
-export const bayMult = (s) => 1 + decorBonus(s) + (journalDone(s) ? EXPLORER_BONUS : 0);
+export const bayMult = (s) => 1 + decorBonus(s) + (journalDone(s) ? EXPLORER_BONUS : 0) + curioBayBonus(s);
 export const baseRate = (s) => BUILDINGS.reduce((t, b) => t + rateAt(b, lvlOf(s, b.id)), 0);
 export const bayRate = (s = G.state) => (bayOpen(s) ? baseRate(s) * bayMult(s) : 0);
 export const tillCap = (s = G.state) => bayRate(s) * TILL_MINS;
@@ -183,6 +185,92 @@ export function takeFind(key) {
   return { f, first, hearts, coins, done };
 }
 
+// ---------- beach clean-up ----------
+// Little bits of litter wash up on the beach every day: four on the Harbour sand, and two more in
+// Shell Cove once it is open. Tidying each one gives hearts, and a clean beach gives a bonus.
+export const LITTER = [
+  { id: 'weed', name: 'a tangle of seaweed' }, { id: 'flipflop', name: 'a lost flip-flop' }, { id: 'bucket', name: 'a sandy bucket' },
+  { id: 'cup', name: 'a paper cup' }, { id: 'kite', name: 'a knot of kite string' }, { id: 'can', name: 'a lemonade can' },
+];
+const BEACH_SPOTS = {
+  harbour: [[40, 632], [140, 652], [205, 624], [282, 650], [405, 642], [455, 622], [505, 656]],
+  cove: [[565, 642], [655, 626], [745, 652], [835, 630], [925, 656], [985, 624]],
+};
+export const LITTER_HEARTS = 2;
+export const BEACH_BONUS = 6;
+export function todaysLitter(s = G.state) {
+  if (!bayOpen(s)) return [];
+  const day = dayKey(); const out = [];
+  for (const [area, n] of [['harbour', 4], ['cove', 2]]) {
+    if (!areaOpen(s, area)) continue;
+    const r = seeded(`beach:${day}:${area}`); const left = BEACH_SPOTS[area].map((p, i) => i);
+    for (let k = 0; k < n; k++) { const i = left.splice(Math.floor(r() * left.length), 1)[0]; const [x, y] = BEACH_SPOTS[area][i]; out.push({ key: `${area}:${i}`, x, y, kind: LITTER[Math.floor(r() * LITTER.length)].id }); }
+  }
+  return out;
+}
+function tidiedToday(s) { const b = bs(s).beach; if (b.day !== dayKey()) { b.day = dayKey(); b.got = []; } return b.got; }
+export const litterLeft = (s = G.state) => todaysLitter(s).filter((p) => !tidiedToday(s).includes(p.key)).length;
+export const litterDone = (s = G.state) => todaysLitter(s).length - litterLeft(s);
+export function tidyLitter(key) {
+  const s = G.state; const got = tidiedToday(s); const spot = todaysLitter(s).find((p) => p.key === key);
+  if (!spot || got.includes(key)) return null;
+  got.push(key);
+  const clean = litterLeft(s) === 0;
+  const hearts = LITTER_HEARTS + (clean ? BEACH_BONUS : 0);
+  s.hearts += hearts; bs(s).tidied = (bs(s).tidied || 0) + 1;
+  play(clean ? 'yay' : 'coin'); if (clean) confetti(60);
+  save(); changed('hearts');
+  return { hearts, clean, what: LITTER.find((l) => l.id === spot.kind).name };
+}
+const LITTER_ART = {
+  weed: `<path d="M-10 6 q4 -14 10 -4 q4 -14 10 -2" fill="none" stroke="#5aa86a" stroke-width="4" stroke-linecap="round"/><path d="M-10 6 q4 -14 10 -4 q4 -14 10 -2" fill="none" ${st(1)}/>`,
+  flipflop: `<ellipse cx="0" cy="0" rx="6" ry="11" fill="#ff8fb1" ${st(1.4)} transform="rotate(30)"/><path d="M-2 -4 l3 4 l3 -4" fill="none" stroke="#fff" stroke-width="1.6"/>`,
+  bucket: `<path d="M-8 -6 h16 l-2 14 h-12Z" fill="#ffd36e" ${st(1.4)}/><path d="M-8 -6 q8 -10 16 0" fill="none" ${st(1.2)}/>`,
+  cup: `<path d="M-6 -8 h12 l-2 16 h-8Z" fill="#fff" ${st(1.4)}/><path d="M-5 -2 h10" stroke="#ff8fb1" stroke-width="2"/>`,
+  kite: `<path d="M-10 4 c6 -10 8 6 14 -4 s8 6 8 0" fill="none" stroke="#c6a8f0" stroke-width="2.4"/><path d="M8 -6 l4 -6 l4 6 l-4 6Z" fill="#9fd8f0" ${st(1.2)}/>`,
+  can: `<rect x="-9" y="-5" width="18" height="10" rx="3" fill="#bfe8d6" ${st(1.4)}/><path d="M-3 -5 v10" stroke="#fff" stroke-width="2"/>`,
+};
+const litterSVG = (p) => `<g class="bay-spot bay-litter" data-litter="${p.key}" role="button" tabindex="0" aria-label="Tidy the beach"><circle cx="${p.x}" cy="${p.y}" r="20" fill="transparent"/><g transform="translate(${p.x} ${p.y}) scale(1.35)"><ellipse cx="0" cy="8" rx="12" ry="3" fill="rgba(107,74,63,.16)"/><g class="bay-bob">${LITTER_ART[p.kind]}</g></g></g>`;
+
+// ---------- the Curio corner: treasures and town treats ----------
+const curioState = (s) => { if (!s.curio || typeof s.curio !== 'object') s.curio = { got: {} }; s.curio.got = s.curio.got || {}; return s.curio; };
+export function buyTreasure(id) {
+  const s = G.state; const t = TREASURES.find((x) => x.id === id); const c = curioState(s);
+  if (!t || c.got[id] || !nextTreasure(s) || nextTreasure(s).id !== id || !spend(s, t.cost)) return null;
+  tickBay(s);
+  c.got[id] = Date.now(); s.hearts += t.hearts;
+  let full = false;
+  if (cabinetFull(s) && !c.full) { c.full = Date.now(); s.hearts += CABINET_BONUS.hearts; full = true; }
+  save(); changed('money'); changed('hearts');
+  return { t, full };
+}
+// Treasures go on sale one at a time, in order, so each is a goal to save up for.
+export const nextTreasure = (s = G.state) => TREASURES.find((t) => !curioState(s).got[t.id]) || null;
+// A treat for the whole town, once a day: the cost grows with your savings.
+export const PARTIES = [
+  { id: 'picnic', name: 'Beach picnic', icon: '🧺', what: 'Checked blankets on the sand, strawberry sandwiches and a kite for every calf.' },
+  { id: 'fireworks', name: 'Fireworks over the pier', icon: '🎆', what: 'Pink and gold fireworks over the water, and hot cocoa on the promenade.' },
+  { id: 'lanterns', name: 'Lantern parade', icon: '🏮', what: 'Paper lanterns all the way from the station up the hill, with a brass band.' },
+  { id: 'icecream', name: 'Ice cream social', icon: '🍨', what: 'Free sundaes in Mall Square, with as many sprinkles as anyone likes.' },
+  { id: 'concert', name: 'Concert on the beach', icon: '🎻', what: 'A string quartet on the sand at sunset. Bring a blanket!' },
+];
+export const PARTY_HEARTS = 20;
+export const PARTY_FRIEND = 25;
+export const partyCost = (s = G.state) => Math.min(25000000, Math.max(1000000, Math.round((s.money * 0.05) / 10000) * 10000));
+export const todaysParty = () => todayPick('party', PARTIES);
+export const partyDone = (s = G.state) => curioState(s).party === dayKey();
+export function throwParty() {
+  const s = G.state; const c = curioState(s); const cost = partyCost(s);
+  if (c.party === dayKey() || !spend(s, cost)) return null;
+  c.party = dayKey(); c.parties = (c.parties || 0) + 1;
+  s.hearts += PARTY_HEARTS;
+  const cows = giftCows(s); for (const x of cows) friendClub(x.id, PARTY_FRIEND);
+  let boost = false;
+  if (!boostOn(s)) { tickBay(s); bs(s).boost = { until: Date.now() + 60 * 60000, mult: 2 }; boost = true; }
+  save(); changed('money'); changed('hearts');
+  return { cost, cows: cows.length, boost };
+}
+
 // ---------- the mall ----------
 function mallDay(s) { const m = bs(s).mall; if (m.day !== dayKey()) { m.day = dayKey(); m.bought = {}; } return m; }
 const boughtToday = (s, k) => !!mallDay(s).bought[k];
@@ -200,6 +288,7 @@ export const KEEPERS = {
   scoops: { id: 'k-scoops', name: 'Sprinkles', base: '#fffdf3', spot: '#ffb3c7', snout: '#ffd0dc', acc: 'strawberry', says: ['One scoop or three? Three. Definitely three.', 'Try the flavour of the day!', 'Brain freeze is just extra fun.'] },
   souvenir: { id: 'k-souv', name: 'Captain Kelp', base: '#f1fff8', spot: '#7fc6ea', snout: '#ffd6e2', acc: 'glasses', says: ['Ahoy! Something for the town?', 'Every bench tells a story, you know.', 'The gulls love the new bunting.'] },
   gifts: { id: 'k-gifts', name: 'Posy', base: '#fff6fb', spot: '#a9c8f5', snout: '#ffd0dc', acc: 'bow', says: ['Who are we spoiling today?', 'I tie every bow by hoof!', 'A gift box says it all.'] },
+  curio: { id: 'k-curio', name: 'Old Clementine', base: '#f8f1e4', spot: '#a8876a', snout: '#f3c9b8', acc: 'glasses', says: ['Mind the dust, dear. Every piece has a story.', 'I found that one in a shipwreck. Truly!', 'Saved up for something special, have we?'] },
   pets: { id: 'k-pets', name: 'Biscuit', base: '#fffaf0', spot: '#d9a873', snout: '#ffcfc0', acc: 'cookie', says: ['Paws and purrs welcome!', 'The pupcakes just came out of the oven.', 'Our shop cat Muffin says hello.'] },
 };
 const keeperHTML = (id) => { const k = KEEPERS[id]; const line = k.says[Math.floor(Math.random() * k.says.length)]; return `<div class="mall-keeper"><svg viewBox="0 0 100 112">${inner(cowSVG(k, 'happy'))}</svg><span class="bg-intro-say"><b>${esc(k.name)}:</b> "${esc(line)}"</span></div>`; };
@@ -306,6 +395,8 @@ function mapSVG(s) {
   });
   const got = foundToday(s);
   for (const p of todaysSpots(s)) if (!got.includes(p.key)) g += `<g class="bay-spot bay-find" data-find="${p.key}" role="button" tabindex="0" aria-label="Something sparkly"><circle cx="${p.x}" cy="${p.y}" r="22" fill="transparent"/><g transform="translate(${p.x} ${p.y})"><g class="bay-twinkle"><path d="M0 -14 Q2 -2 14 0 Q2 2 0 14 Q-2 2 -14 0 Q-2 -2 0 -14Z" fill="#fff6a8" ${st(1.4)}/></g></g></g>`;
+  const tidied = tidiedToday(s);
+  for (const p of todaysLitter(s)) if (!tidied.includes(p.key)) g += litterSVG(p);
   for (const a of AREAS) if (!areaOpen(s, a.id)) g += areaCover(a);
   if (boostOn(s)) g += `<g pointer-events="none" transform="translate(${W - 150} 16)"><rect width="134" height="26" rx="13" fill="#fff3b0" ${st(1.8)}/><text x="67" y="17.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="11" fill="${O}" text-anchor="middle">🍦 ${bs(s).boost.mult}x until ${new Date(bs(s).boost.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</text></g>`;
   return `<svg class="bay-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
@@ -344,7 +435,7 @@ export function openBay(leave) {
   wrap.innerHTML = `<div class="bay-top"><button class="pill small" id="bayHome" aria-label="Take the train home">🚂 Home</button><div class="bay-title">Buttercup Bay</div><button class="pill small" id="bayList" aria-label="All places in the bay">📋 Places</button></div>
     <div class="bay-bar"><button class="bay-till" id="bayTill"></button><span class="bay-rate" id="bayRate"></span><button class="pill small" id="bayJournal" aria-label="Explorer's journal"></button></div>
     <div class="bay-scroll" id="bayScroll"></div>
-    <p class="bay-hint">Scroll around to explore. Tap a building to buy or expand it, and look for sparkles: they hide little finds every day.</p>`;
+    <p class="bay-hint">Scroll around to explore. Tap a building to buy or expand it, look for sparkles (little finds every day), and tidy the beach for hearts.</p>`;
   document.body.appendChild(wrap);
   drawMap();
   // Start at the Harbour, where the train pulls in.
@@ -354,7 +445,13 @@ export function openBay(leave) {
   wrap.querySelector('#bayJournal').onclick = openJournal;
   wrap.querySelector('#bayTill').onclick = () => { const n = collectTill(); if (n) { toast(`💰 Collected <b>${money(n)}</b> from the bay!`); refreshBar(); } };
   sc.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-b], [data-area], [data-find], [data-station]'); if (!el) return;
+    const el = e.target.closest('[data-b], [data-area], [data-find], [data-station], [data-litter]'); if (!el) return;
+    if (el.dataset.litter) {
+      const r = tidyLitter(el.dataset.litter); if (!r) return;
+      el.remove(); refreshBar();
+      toast(r.clean ? `🏖️ You tidied ${esc(r.what)}. The beach is spotless! +${r.hearts} ${ico('heart')}` : `🧹 You tidied ${esc(r.what)} off the beach. +${r.hearts} ${ico('heart')} <small>(${litterLeft(G.state)} left today)</small>`, 3000);
+      return;
+    }
     if (el.dataset.b) openBuilding(el.dataset.b);
     else if (el.dataset.area) openArea(el.dataset.area);
     else if (el.dataset.station) openStation();
@@ -440,7 +537,7 @@ function openPlaces() {
   }).join('');
   const m = openModal(`<h2>📋 Around the bay</h2>
     <div class="van-haul"><span>Earning <b>${money(bayRate(s))}/min</b></span><span>Till holds <b>12 hours</b></span></div>
-    ${decorBonus(s) || journalDone(s) ? `<p class="hint" style="text-align:center">Bonuses: ${decorBonus(s) ? `souvenirs +${Math.round(decorBonus(s) * 100)}%` : ''}${decorBonus(s) && journalDone(s) ? ', ' : ''}${journalDone(s) ? `explorer +${EXPLORER_BONUS * 100}%` : ''}</p>` : ''}
+    ${bayMult(s) > 1 ? `<p class="hint" style="text-align:center">Bonuses: ${[decorBonus(s) ? `souvenirs +${Math.round(decorBonus(s) * 100)}%` : '', journalDone(s) ? `explorer +${EXPLORER_BONUS * 100}%` : '', curioBayBonus(s) ? `treasures +${Math.round(curioBayBonus(s) * 100)}%` : ''].filter(Boolean).join(', ')}</p>` : ''}
     ${rows}
     <p class="hint" style="text-align:center">${money(bs(s).earned)} collected from the bay so far.</p>
     <div class="btns"><button class="pill" id="plClose">Close</button></div>`);
@@ -467,10 +564,11 @@ const STORES = [
   { id: 'souvenir', name: 'Bay Souvenirs', what: 'Decor for the bay, each a lasting bonus' },
   { id: 'gifts', name: 'Petal & Post', what: 'Gift boxes for your cow friends' },
   { id: 'pets', name: 'Paws & Purrs', what: 'Pet beds and treat hampers for your pets' },
+  { id: 'curio', name: 'Curio corner', what: 'Rare treasures and treats for the whole town' },
 ];
 export function openMall() {
   const m = openModal(`<h2>🛍️ The mini mall</h2>
-    <p style="text-align:center">Six little shops under a glass roof, each with a special every day.</p>
+    <p style="text-align:center">Seven little shops under a glass roof, each with something special.</p>
     <div class="mall-grid">${STORES.map((x) => `<button class="mall-front" data-store="${x.id}">${MALL_FRONTS[x.id]()}<b>${esc(x.name)}</b><small>${esc(x.what)}</small></button>`).join('')}
 </div>
     ${cardHTML(G.state)}
@@ -559,6 +657,8 @@ function openStore(id) {
       play('pat'); save(); changed('money');
       toast(`💌 <b>${esc(c.name)}</b> loved her gift box! +${n} friendship.`); openStore(id);
     }; });
+  } else if (id === 'curio') {
+    openCurio(); return;
   } else if (id === 'pets') {
     const beds = petBedStock(s); const hamper = boughtToday(s, 'pets:hamper');
     const m = storeShell(id, `<p style="text-align:center">Everything for the pets back home. Three cosy pet beds a day, paid for in coins, and a treat hamper.</p>
@@ -588,6 +688,35 @@ function petBedStock(s) {
   const r = seeded(`beds:${dayKey()}`); const left = src.slice(); const out = [];
   while (out.length < 3 && left.length) out.push(left.splice(Math.floor(r() * left.length), 1)[0]);
   return out;
+}
+
+// The Curio corner: a glass cabinet of treasures (one on sale at a time) and a treat for the town.
+function openCurio() {
+  const s = G.state; const c = curioState(s); const nx = nextTreasure(s); const n = treasureCount(s);
+  const party = todaysParty(); const pc = partyCost(s); const done = partyDone(s);
+  const cells = TREASURES.map((t) => (c.got[t.id] ? `<div class="curio-cell got" title="${esc(t.name)}"><span>${t.icon}</span><small>${esc(t.name)}</small></div>` : `<div class="curio-cell ${nx && nx.id === t.id ? 'next' : ''}"><span>${nx && nx.id === t.id ? t.icon : '?'}</span><small>${nx && nx.id === t.id ? 'On sale' : 'Coming later'}</small></div>`)).join('');
+  const perk = (t) => (t.perk === 'shop' ? `books sell ${Math.round(t.bonus * 100)}% more` : `the bay earns ${Math.round(t.bonus * 100)}% more`);
+  const m = storeShell('curio', `<p style="text-align:center">Rare treasures for your spare millions, and a treat for the whole town once a day.</p>
+    <div class="swatch-head">🗝️ The treasure cabinet <small>${n}/${TREASURES.length}</small></div>
+    <div class="curio-cab">${cells}</div>
+    ${nx ? `<div class="row curio-offer"><span class="van-ico">${nx.icon}</span><div class="grow"><div class="name">${esc(nx.name)}</div><div class="sub">"${esc(nx.note)}"<br>+${nx.hearts} hearts, and ${perk(nx)}, for good.</div></div><button class="buy" id="cuBuy" ${s.money < nx.cost ? 'disabled' : ''}>${ico('coin')} ${money(nx.cost)}</button></div>`
+      : `<div class="cb-news">✨ Your cabinet is full! Books sell ${Math.round(CABINET_BONUS.shop * 100)}% more on top of every treasure's own bonus.</div>`}
+    ${nx ? `<p class="hint" style="text-align:center">Fill the whole cabinet for ${CABINET_BONUS.hearts} hearts and books selling ${Math.round(CABINET_BONUS.shop * 100)}% more.</p>` : ''}
+    <div class="swatch-head">🎉 Treat the town</div>
+    <div class="row curio-offer"><span class="van-ico">${party.icon}</span><div class="grow"><div class="name">Today: ${esc(party.name)}</div><div class="sub">${esc(party.what)}<br>+${PARTY_HEARTS} hearts, +${PARTY_FRIEND} friendship with every cow friend you have met, and the bay earns 2x for an hour.</div></div>${done ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" id="cuParty" ${s.money < pc ? 'disabled' : ''}>${ico('coin')} ${money(pc)}</button>`}</div>
+    <p class="hint" style="text-align:center">A town treat costs about 5% of your coins (from ${money(1000000)} up to ${money(25000000)}).${c.parties ? ` You have treated the town ${c.parties} time${c.parties === 1 ? '' : 's'}.` : ''}</p>`);
+  const b = m.querySelector('#cuBuy'); if (b) b.onclick = () => {
+    const r = buyTreasure(nx.id); if (!r) return;
+    play('yay'); confetti(r.full ? 160 : 70); drawMap();
+    toast(r.full ? `🗝️ <b>${esc(r.t.name)}</b> completes your cabinet! +${r.t.hearts + CABINET_BONUS.hearts} ${ico('heart')} and books sell ${Math.round(CABINET_BONUS.shop * 100)}% more.` : `🗝️ <b>${esc(r.t.name)}</b> is in your cabinet! +${r.t.hearts} ${ico('heart')}`, 4200);
+    openCurio();
+  };
+  const pb = m.querySelector('#cuParty'); if (pb) pb.onclick = () => {
+    const r = throwParty(); if (!r) return;
+    play('yay'); confetti(140); drawMap();
+    toast(`${party.icon} <b>${esc(party.name)}</b>! The whole town came. +${PARTY_HEARTS} ${ico('heart')}${r.cows ? `, ${r.cows} cow friend${r.cows === 1 ? '' : 's'} had a lovely time` : ''}${r.boost ? ', and the bay earns 2x for an hour' : ''}.`, 4800);
+    openCurio();
+  };
 }
 
 // One line for the town map and the Today list.
