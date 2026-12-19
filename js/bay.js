@@ -8,14 +8,15 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612190311';
-import { COWS, FURNITURE } from './data.js?v=202612190311';
-import { cowSVG, furnitureSVG } from './art.js?v=202612190311';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190311';
-import { play } from './audio.js?v=202612190311';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612190311';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612190311';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612190311';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612190319';
+import { COWS, FURNITURE } from './data.js?v=202612190319';
+import { cowSVG, furnitureSVG } from './art.js?v=202612190319';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190319';
+import { play } from './audio.js?v=202612190319';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612190319';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612190319';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612190319';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612190319';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map
@@ -239,7 +240,7 @@ function buildingOnMap(s, bd) {
   if (l >= 4) bling += `<path d="M-10 ${a.h * 0.25} L${a.w + 10} ${a.h * 0.25}" fill="none" stroke="${O}" stroke-width="1"/>` + Array.from({ length: 9 }, (_, i) => `<circle class="bay-blink" style="animation-delay:${i * 0.15}s" cx="${-10 + (i + 0.5) * ((a.w + 20) / 9)}" cy="${a.h * 0.25 + 2}" r="2.2" fill="${['#fff3b0', '#ffc9dc', '#bfe8d6'][i % 3]}" stroke="${O}" stroke-width=".7"/>`).join('');
   if (l >= 5) bling += `<g class="bay-glint"><path d="${starPath(-10, a.h * 0.2 - 10, 9)}" fill="#ffd36e" ${st(1.4)}/></g>`;
   const cx = bd.x + a.w / 2;
-  return `<g class="bay-spot" data-b="${bd.id}" role="button" tabindex="0" aria-label="${esc(bd.name)}"><g transform="translate(${bd.x + a.w * (1 - sc) / 2} ${bd.y + a.h * (1 - sc)}) scale(${sc})">${art}${bling}</g>${label(cx, bd.y + a.h + 16, bd.name.replace('Bay branch bookshop', 'Bay branch'), !!(l && BAY_GAMES[bd.id] && playsLeft(bd.id, s)), l ? stars(l) : money(bd.cost))}${l && BAY_GAMES[bd.id] ? `<g transform="translate(${bd.x + a.w - 4} ${bd.y + a.h * 0.42})" pointer-events="none"><circle r="12" fill="#fffdf9" ${st(1.8)}/><text y="4.5" font-size="13" text-anchor="middle">${BAY_GAMES[bd.id].icon}</text></g>` : ''}</g>`;
+  return `<g class="bay-spot" data-b="${bd.id}" role="button" tabindex="0" aria-label="${esc(bd.name)}"><g transform="translate(${bd.x + a.w * (1 - sc) / 2} ${bd.y + a.h * (1 - sc)}) scale(${sc})">${art}${bling}</g>${label(cx, bd.y + a.h + 16, bd.name.replace('Bay branch bookshop', 'Bay branch'), !!(l && (bd.id === 'hotel' ? hotelNeeds(s) : BAY_GAMES[bd.id] && playsLeft(bd.id, s))), l ? stars(l) : money(bd.cost))}${l && BAY_GAMES[bd.id] ? `<g transform="translate(${bd.x + a.w - 4} ${bd.y + a.h * 0.42})" pointer-events="none"><circle r="12" fill="#fffdf9" ${st(1.8)}/><text y="4.5" font-size="13" text-anchor="middle">${BAY_GAMES[bd.id].icon}</text></g>` : ''}</g>`;
 }
 function areaCover(a) {
   // Clouds over a district you have not reached yet, with a signpost to clear the path.
@@ -400,10 +401,11 @@ export function openBuilding(id) {
     <div class="bay-hero ${l ? '' : 'dim'}">${buildingSVG(id)}</div>
     <p style="text-align:center">${esc(bd.what)}</p>
     ${l ? `<p class="bay-stars">${stars(l)} <small>${LVL_NAMES[l]}</small></p><div class="van-haul"><span>Earns <b>${money(now)}/min</b></span>${l < MAX_LVL ? `<span>Next level: <b>${money(next)}/min</b></span>` : '<span>Fully expanded!</span>'}</div>` : `<div class="van-haul"><span>Will earn <b>${money(next)}/min</b></span></div>`}
-    <div class="btns bay-btns">${l && BAY_GAMES[id] ? `<button class="pill pink" id="bdGame">${BAY_GAMES[id].icon} Play ${esc(BAY_GAMES[id].name)} <small>(${playsLeft(id) ? `${playsLeft(id)} left today` : 'for fun'})</small></button>` : ''}${id === 'mall' && l ? '<button class="pill pink" id="bdMall">🛍️ Go inside</button>' : ''}${l < MAX_LVL ? `<button class="pill go" id="bdBuy" ${s.money < c ? 'disabled' : ''}>${l ? `Expand to ${LVL_NAMES[l + 1].toLowerCase()}` : 'Buy it'} for ${ico('coin')} ${money(c)}</button>` : ''}<button class="pill" id="bdClose">Close</button></div>`);
+    <div class="btns bay-btns">${id === 'hotel' && l ? `<button class="pill pink" id="bdHotel">🏨 Go inside and run the hotel${hotelNeeds(s) ? ` <small>(${hotelNeeds(s)} waiting)</small>` : ''}</button>` : ''}${l && BAY_GAMES[id] && id !== 'hotel' ? `<button class="pill pink" id="bdGame">${BAY_GAMES[id].icon} Play ${esc(BAY_GAMES[id].name)} <small>(${playsLeft(id) ? `${playsLeft(id)} left today` : 'for fun'})</small></button>` : ''}${id === 'mall' && l ? '<button class="pill pink" id="bdMall">🛍️ Go inside</button>' : ''}${l < MAX_LVL ? `<button class="pill go" id="bdBuy" ${s.money < c ? 'disabled' : ''}>${l ? `Expand to ${LVL_NAMES[l + 1].toLowerCase()}` : 'Buy it'} for ${ico('coin')} ${money(c)}</button>` : ''}<button class="pill" id="bdClose">Close</button></div>`);
   m.querySelector('#bdClose').onclick = closeModal;
   const mb = m.querySelector('#bdMall'); if (mb) mb.onclick = () => openMall();
   const gb = m.querySelector('#bdGame'); if (gb) gb.onclick = () => openBayGame(id);
+  const hb = m.querySelector('#bdHotel'); if (hb) hb.onclick = () => { closeModal(); openHotel(); };
   const b = m.querySelector('#bdBuy');
   if (b) b.onclick = () => {
     if (!buyBuilding(id)) return;
@@ -529,6 +531,6 @@ export function bayPlace(s = G.state) {
   if (!bayShows(s)) return null;
   if (!bayOpen(s)) return { id: 'bay', icon: '🚂', name: 'Buttercup Bay', ready: s.money >= BAY_COST, text: s.money >= BAY_COST ? 'Ready to open a new branch!' : `Open a new branch for ${money(BAY_COST)}` };
   tickBay(s);
-  const left = findsLeft(s); const games = anyPlaysLeft(s);
-  return { id: 'bay', icon: '🚂', name: 'Buttercup Bay', ready: tillFull(s), text: tillFull(s) ? 'The bay\'s till is full' : `${money(bs(s).till)} in the till${left ? ` · ${left} sparkle${left === 1 ? '' : 's'} to find` : ''}${games ? ` · ${games} game${games === 1 ? '' : 's'} to play` : ''}` };
+  const left = findsLeft(s); const games = anyPlaysLeft(s); const guests = hotelNeeds(s);
+  return { id: 'bay', icon: '🚂', name: 'Buttercup Bay', ready: tillFull(s), text: tillFull(s) ? 'The bay\'s till is full' : `${money(bs(s).till)} in the till${left ? ` · ${left} sparkle${left === 1 ? '' : 's'} to find` : ''}${guests ? ` · the hotel needs you` : ''}${games ? ` · ${games} game${games === 1 ? '' : 's'} to play` : ''}` };
 }

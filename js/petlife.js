@@ -1,10 +1,10 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey, earn, E } from './game.js?v=202612190311';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612190311';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612190311';
-import { aptWidth } from './homes.js?v=202612190311';
-import { play } from './audio.js?v=202612190311';
-import { dressPet } from './sewing.js?v=202612190311';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612190319';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612190319';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612190319';
+import { aptWidth } from './homes.js?v=202612190319';
+import { play } from './audio.js?v=202612190319';
+import { dressPet } from './sewing.js?v=202612190319';
 
 export const FEEDS_PER_DAY = 3;
 // Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
