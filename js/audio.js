@@ -29,6 +29,18 @@ function tone(freq, start, dur, type = 'sine', vol = 0.08, glideTo = null) {
   o.stop(t + dur + 0.05);
 }
 
+// A soft papery swish, for page turns and the camera.
+function swish(start, dur, freq) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + start;
+  const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
+  const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / d.length);
+  const s = c.createBufferSource(); s.buffer = buf;
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); f.frequency.linearRampToValueAtTime(freq * 0.6, t + dur); f.Q.value = 0.7;
+  const g = c.createGain(); g.gain.value = 0.09;
+  s.connect(f).connect(g).connect(c.destination); s.start(t);
+}
+
 export function play(name) {
   if (!sound.on) return;
   try {
@@ -39,5 +51,9 @@ export function play(name) {
     else if (name === 'yay') { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, 'triangle', 0.05)); }
     else if (name === 'tune') { [659, 784, 880, 784, 659, 587, 659, 784].forEach((f, i) => tone(f, i * 0.16, 0.2, 'triangle', 0.04)); }
     else if (name === 'tap') { tone(660, 0, 0.06, 'sine', 0.04); }
+    else if (name === 'page') { swish(0, 0.16, 3000); swish(0.1, 0.12, 2200); }
+    else if (name === 'chime') { tone(1760, 0, 0.5, 'sine', 0.03); tone(2217, 0.09, 0.5, 'sine', 0.025); tone(2637, 0.18, 0.6, 'sine', 0.02); }
+    else if (name === 'shutter') { swish(0, 0.05, 5000); tone(1200, 0.02, 0.05, 'square', 0.02); swish(0.08, 0.06, 3500); }
+    else if (name === 'pop') { tone(520, 0, 0.09, 'sine', 0.06, 900); }
   } catch { /* sound is optional */ }
 }

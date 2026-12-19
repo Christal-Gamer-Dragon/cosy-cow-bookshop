@@ -1,9 +1,9 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612192300';
+import { heart } from './cowstyles.js?v=202612192339';
 
-import { bluify } from './midnight.js?v=202612192300';
-import { cropOf, cropPlantSVG } from './crops.js?v=202612192300';
+import { bluify } from './midnight.js?v=202612192339';
+import { cropOf, cropPlantSVG } from './crops.js?v=202612192339';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -196,7 +196,10 @@ export function gardenWeather(t = Date.now()) {
 }
 export const SUN_LOVERS = ['daisy', 'tulip', 'lavender', 'sunflower', 'strawberry'];
 const localDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+// For checking the look of each weather: ?debug&wx=rainy (or sunny, breezy) on today's date only.
+const WX_TRY = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') ? q.get('wx') : null; } catch { return null; } })();
 export function weatherToday(t = Date.now()) {
+  if (WX_TRY && ['sunny', 'rainy', 'breezy'].includes(WX_TRY) && localDay(t) === localDay()) return WX_TRY;
   let h = 11; for (const ch of 'wx' + localDay(t)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
   // Mix the bits so days don't just cycle sunny, rainy, breezy in order.
   h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h = (h ^ (h >>> 16)) >>> 0;

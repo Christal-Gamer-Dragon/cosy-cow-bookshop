@@ -3,12 +3,15 @@
 // Rainy days already water the garden for you (game.js rainWater). Here they also show: rain on the shop
 // windows and the town map, and the fish bite more (fish.js). After dark, lanterns glow in every shop and
 // along the town streets, and a few night cows come to the bookshop who never visit in the day.
-import { gardenWeather } from './garden.js?v=202612192300';
-import { G } from './game.js?v=202612192300';
-import { esc, openModal, closeModal } from './ui.js?v=202612192300';
-import { cowSVG } from './art.js?v=202612192300';
+import { gardenWeather } from './garden.js?v=202612192339';
+import { G } from './game.js?v=202612192339';
+import { esc, openModal, closeModal } from './ui.js?v=202612192339';
+import { cowSVG } from './art.js?v=202612192339';
+import { weatherLines, forecastHTML } from './weather.js?v=202612192339';
 
-export const dayPart = (t = Date.now()) => { const h = new Date(t).getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 5 && h < 7 ? 'dawn' : 'night'; };
+// For checking the night look: ?debug&hour=21.
+const HOUR_TRY = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.get('hour') ? +q.get('hour') : null; } catch { return null; } })();
+export const dayPart = (t = Date.now()) => { const h = HOUR_TRY != null && Math.abs(t - Date.now()) < 3600000 ? HOUR_TRY : new Date(t).getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 5 && h < 7 ? 'dawn' : 'night'; };
 export const isNight = (t = Date.now()) => dayPart(t) === 'night';
 // Rain, or snow in winter.
 export const isRainy = (t = Date.now()) => gardenWeather(t).id === 'rainy';
@@ -91,11 +94,13 @@ export function skyLines(t = Date.now()) {
   if (k.dp === 'night') out.push('<b>🌙 Night time:</b> lanterns are lit all over town, night cows visit the bookshop, and moonfish bite at the park pond.');
   else if (k.dp === 'dusk') out.push('<b>🌆 Evening:</b> the lanterns are coming on. After 8 pm, night cows start to visit the bookshop and moonfish bite at the pond.');
   else out.push('<b>☀️ Daytime.</b> After 8 pm the lanterns light up, night cows visit the bookshop and moonfish bite at the park pond.');
+  out.push(...weatherLines());
   return out;
 }
 export function openSkyCard(back) {
   const k = skyNow();
   const m = openModal(`<h2>${k.icon} ${esc(k.name)}</h2><div class="sky-card">${skyLines().map((l) => `<p>${l}</p>`).join('')}</div>
+    <div class="swatch-head">The next few days</div>${forecastHTML()}
     <div class="swatch-head">Night visitors</div><div class="sky-cows">${NIGHT_COWS.map((c) => { const met = (G.state.cowsMet || {})[c.id]; return `<div class="sky-cow ${met ? '' : 'unmet'}">${met ? cowSVG(c, 'happy') : '<b>?</b>'}<small>${met ? esc(c.name) : 'Not met yet'}</small></div>`; }).join('')}</div>
     <div class="btns"><button class="pill" id="skyBack">${back ? 'Back' : 'Close'}</button></div>`);
   m.querySelector('#skyBack').onclick = () => { if (back) back(); else closeModal(); };

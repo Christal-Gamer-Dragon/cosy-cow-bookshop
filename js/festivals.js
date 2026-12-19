@@ -1,12 +1,13 @@
 // Town-wide festivals: a banner under the top bar, festival tokens from every corner of town,
 // a festival stall with a limited furniture set, and a little weather of petals, snow or bats in the shop.
-import { G, save, changed, dayKey, earn, E } from './game.js?v=202612192300';
-import { FURNITURE, SETS } from './data.js?v=202612192300';
-import { F2 } from './furniture2.js?v=202612192300';
-import { heart } from './cowstyles.js?v=202612192300';
-import { $, esc, openModal, closeModal, toast, confetti, money } from './ui.js?v=202612192300';
-import { play } from './audio.js?v=202612192300';
-import { ALL_FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612192300';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612192339';
+import { FURNITURE, SETS } from './data.js?v=202612192339';
+import { F2 } from './furniture2.js?v=202612192339';
+import { heart } from './cowstyles.js?v=202612192339';
+import { $, esc, openModal, closeModal, toast, confetti, money } from './ui.js?v=202612192339';
+import { play } from './audio.js?v=202612192339';
+import { ALL_FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612192339';
+import { questBlock, festNote } from './festquests.js?v=202612192339';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -49,6 +50,18 @@ const ITEMS = {
     ['fs-umbrella', 'Striped beach umbrella', 'floor', 20, () => `<svg viewBox="0 0 80 100">${shadow(40, 96, 22)}<path d="M40 30 V94" ${st(2.6)}/><path d="M6 34 Q40 -4 74 34Z" fill="#fff" ${st(2.2)}/><path d="M6 34 Q16 6 30 8 Q24 20 22 34Z M40 4 Q48 14 50 34 H58 Q56 12 40 4Z" fill="#ff8fb1" ${st(1.4)}/><path d="M6 34 Q14 30 22 34 Q30 30 40 34 Q50 30 58 34 Q66 30 74 34" fill="none" ${st(1.6)}/><path d="M18 94 H62" ${st(2)}/></svg>`],
     ['fs-icecart', 'Ice cream cart', 'floor', 22, () => `<svg viewBox="0 0 90 80">${shadow(45, 76, 34)}<rect x="12" y="36" width="62" height="30" rx="6" fill="#d6f3ec" ${st(2.2)}/><path d="M12 46 H74" stroke="#ff8fb1" stroke-width="4"/><circle cx="24" cy="70" r="6" fill="#fff" ${st(2)}/><circle cx="62" cy="70" r="6" fill="#fff" ${st(2)}/><path d="M74 44 H84 V40" ${st(2.4)} fill="none"/><path d="M16 36 V16 M70 36 V16" ${st(2)}/><path d="M10 18 Q43 0 76 18Z" fill="#ffd86b" ${st(2)}/>${[[30, '#ffc9d9'], [43, '#c6a8f0'], [56, '#9fd8c4']].map(([x, c]) => `<path d="M${x - 4} 30 L${x} 38 L${x + 4} 30Z" fill="#e3ad74" ${st(1.2)}/><circle cx="${x}" cy="28" r="5" fill="${c}" ${st(1.4)}/>`).join('')}</svg>`],
     ['fs-duckfloat', 'Duck pool float', 'floor', 16, () => `<svg viewBox="0 0 80 60">${shadow(40, 56, 30)}<ellipse cx="40" cy="42" rx="32" ry="12" fill="#ffd86b" ${st(2.2)}/><ellipse cx="40" cy="40" rx="18" ry="5" fill="#cfe9f7" ${st(1.6)}/><path d="M60 38 Q58 14 66 12 Q76 12 74 24 Q72 30 66 34" fill="#ffd86b" ${st(2)}/><circle cx="68" cy="19" r="1.8" fill="${OUT}"/><path d="M73 22 l7 1 l-6 3Z" fill="#ff9f43" ${st(1.2)}/></svg>`],
+  ],
+  summerfair: [
+    ['fsf-pennants', 'Fair pennant string', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 20 118 4" stroke="${OUT}" stroke-width="1.6" fill="none"/>${[14, 34, 54, 74, 94, 110].map((x, i) => { const y = 4 + 13 * Math.sin((x / 120) * Math.PI); return `<path d="M${x - 7} ${y} L${x + 7} ${y} L${x} ${y + 13}Z" fill="${['#e0475a', '#ffd86b', '#fff'][i % 3]}" ${st(1.4)}/>`; }).join('')}</svg>`],
+    ['fsf-wheel', 'Mini big wheel', 'floor', 20, () => `<svg viewBox="0 0 80 90">${shadow(40, 86, 26)}<path d="M40 40 L22 84 M40 40 L58 84" ${st(3)}/><circle cx="40" cy="40" r="30" fill="none" ${st(2.4)}/><circle cx="40" cy="40" r="5" fill="#ffd86b" ${st(1.6)}/>${Array.from({ length: 8 }, (_, i) => { const a = (Math.PI / 4) * i; const x = 40 + 30 * Math.cos(a); const y = 40 + 30 * Math.sin(a); return `<path d="M40 40 L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${OUT}" stroke-width="1.4"/><rect x="${(x - 5).toFixed(1)}" y="${(y - 2).toFixed(1)}" width="10" height="8" rx="2" fill="${['#ff8fb1', '#a9c8f5', '#ffd86b', '#9fd8c4'][i % 4]}" ${st(1.2)}/>`; }).join('')}</svg>`],
+    ['fsf-toffee', 'Toffee apple stand', 'floor', 16, () => `<svg viewBox="0 0 70 80">${shadow(35, 76, 26)}<rect x="8" y="40" width="54" height="32" rx="4" fill="#ffd6e5" ${st(2)}/><path d="M8 50 H62" stroke="#e0475a" stroke-width="3"/>${[18, 35, 52].map((x) => `<path d="M${x} 38 V24" stroke="#c9a27a" stroke-width="2"/><circle cx="${x}" cy="32" r="7" fill="#c0392b" ${st(1.6)}/><path d="M${x - 4} 29 q2 -3 5 -2" stroke="#fff" stroke-width="1.4" fill="none"/>`).join('')}</svg>`],
+    ['fsf-booktent', 'Book tent', 'floor', 22, () => `<svg viewBox="0 0 90 80">${shadow(45, 76, 36)}<path d="M8 72 L45 10 L82 72Z" fill="#fff6e8" ${st(2.2)}/><path d="M45 10 L30 72 M45 10 L60 72" stroke="#e0475a" stroke-width="5"/><path d="M8 72 L45 10 L82 72Z" fill="none" ${st(2.2)}/><path d="M36 72 Q45 46 54 72Z" fill="#6b4a3f" opacity=".7"/><path d="M45 10 V2 l8 3 -8 3" fill="#ffd86b" ${st(1.2)}/></svg>`],
+  ],
+  harvest: [
+    ['fh-garland', 'Autumn leaf garland', 'wall', 30, () => `<svg viewBox="0 0 120 30"><path d="M2 4 Q60 20 118 4" stroke="#8a5a3a" stroke-width="1.6" fill="none"/>${[12, 30, 48, 66, 84, 102].map((x, i) => { const y = 4 + 13 * Math.sin((x / 120) * Math.PI); return `<path transform="translate(${x} ${y + 2}) rotate(${i * 50})" d="M0 0 C6 2 8 8 0 12 C-8 8 -6 2 0 0Z" fill="${['#e8a83a', '#d9643a', '#c9a227'][i % 3]}" ${st(1)}/>`; }).join('')}</svg>`],
+    ['fh-lantern', 'Pumpkin lantern', 'floor', 12, () => `<svg viewBox="0 0 50 60">${shadow(25, 56, 16)}<ellipse cx="25" cy="38" rx="18" ry="15" fill="#ff9f43" ${st(2)}/><path d="M25 23 V53 M14 26 Q10 38 14 50 M36 26 Q40 38 36 50" ${st(1.3)} fill="none"/><path d="M25 23 q0 -6 5 -8" stroke="#6cbf5c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="25" cy="38" r="20" fill="#fff3b0" opacity=".25"/></svg>`],
+    ['fh-pie', 'Harvest pie table', 'floor', 20, () => `<svg viewBox="0 0 80 70">${shadow(40, 66, 30)}<rect x="8" y="34" width="64" height="8" rx="2" fill="#c99a6b" ${st(2)}/><path d="M14 42 V64 M66 42 V64" ${st(3)}/><ellipse cx="40" cy="30" rx="20" ry="6" fill="#e3ad74" ${st(1.8)}/><path d="M24 28 L56 28 M28 24 L52 34 M52 24 L28 34" stroke="#c98a4a" stroke-width="1.6"/></svg>`],
+    ['fh-moon', 'Harvest moon window', 'wall', 14, () => `<svg viewBox="0 0 60 60"><rect x="4" y="4" width="52" height="52" rx="26" fill="#3b3f72" ${st(2.4)}/><circle cx="30" cy="28" r="13" fill="#ffd36e" ${st(1.4)}/><path d="M4 44 Q30 36 56 44 L56 52 Q30 62 4 52Z" fill="#5a8f5a"/><path d="M30 4 V56 M4 30 H56" stroke="${OUT}" stroke-width="1.6"/></svg>`],
   ],
   // ---------- weekend fairs ----------
   flowershow: [
@@ -137,9 +150,12 @@ export function openStall() {
   const owned = (f) => (s.apartment.owned[f.id] || 0) > 0;
   const all = items.every(owned);
   const rate = swapRate(s);
+  const qb = questBlock();
   const m = openModal(`<h2>${fest.token} ${esc(fest.name)}</h2>
     <p style="text-align:center">${esc(fest.blurb)}</p>
     <div class="away-total"><div class="lbl">Your ${esc(fest.tokenName)}</div><div class="amt">${fest.token} ${stt.tokens}</div><div class="sub">${festivalDaysLeft(fest)} days left</div></div>
+    ${qb.html}
+    <p class="hint" style="text-align:center">${festNote()}</p>
     <div class="swatch-head">The festival stall</div>
     <div class="fest-grid">${items.map((f) => `<div class="fest-item ${owned(f) ? 'owned' : ''}"><div class="fest-art">${F2[f.id]()}</div><b>${esc(f.name)}</b>
       ${owned(f) ? '<span class="secret-tag">Owned ✓</span>' : `<button class="buy pink" data-fbuy="${f.id}" ${stt.tokens < f.tokens ? 'disabled' : ''}>${fest.token} ${f.tokens}</button>`}</div>`).join('')}</div>
@@ -151,6 +167,7 @@ export function openStall() {
     <ul class="fest-how"><li>📚 Some bookshop sales, and every Milk Churn collect</li><li>🌱 Every flower you pick on the patio</li><li>🌷 Some Flower Shop sales</li><li>🐾 Every Pet Shop adoption</li><li>🎁 A gift of 5 each day of the festival</li></ul>
     <div class="btns"><button class="pill" id="festClose">Close</button></div>`);
   m.querySelector('#festClose').onclick = closeModal;
+  qb.bind(m, () => { renderFest(); openStall(); });
   m.querySelectorAll('[data-fbuy]').forEach((b) => { b.onclick = () => buyFest(b.dataset.fbuy); });
   m.querySelectorAll('[data-fswap]').forEach((b) => { b.onclick = () => swapTokens(+b.dataset.fswap); });
 }
