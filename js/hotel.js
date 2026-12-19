@@ -14,15 +14,21 @@
 //    next star, and every star makes each stay pay more.
 //  - A daily hotel diary (3 small goals for hearts) and a lost & found to fill from tidying rooms.
 //  - Check-in rush (a 60-second front desk game) is still there for busy days.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612190717';
-import { COWS, RARE_COWS } from './data.js?v=202612190717';
-import { cowSVG } from './art.js?v=202612190717';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190717';
-import { play } from './audio.js?v=202612190717';
-import { lvlOf, bs } from './bay.js?v=202612190717';
-import { openBayGame, playsLeft } from './baygames.js?v=202612190717';
-import { dayPart } from './sky.js?v=202612190717';
-import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE } from './hotelart.js?v=202612190717';
+//  - Seasons (js/hotelseason.js): the hotel dresses for the real season, with seasonal guests, a seasonal
+//    decor and treat, 5 small jobs a day and a season postcard with a rooftop trophy to keep.
+//  - It is drawn in 3D: every room is a little dollhouse box seen from the street (rooms up high show
+//    their ceilings, low rooms their floors), the tower has a side and the roof is a deck. Tap a room
+//    and drag over the picture to peek inside from any angle.
+import { G, save, changed, earn, dayKey } from './game.js?v=202612192003';
+import { COWS, RARE_COWS } from './data.js?v=202612192003';
+import { cowSVG } from './art.js?v=202612192003';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192003';
+import { play } from './audio.js?v=202612192003';
+import { lvlOf, bs } from './bay.js?v=202612192003';
+import { openBayGame, playsLeft } from './baygames.js?v=202612192003';
+import { dayPart } from './sky.js?v=202612192003';
+import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE, trophyArt } from './hotelart.js?v=202612192003';
+import { HS, SEASONS, SEASON_THEMES, SEASON_TREATS, hotelSeason, hotelSeasonKey, SEASON_GUEST_CHANCE, SEASON_GUEST_MULT, TREAT_TIP, JOBS_PER_DAY, JOB_BONUS, POSTCARD, GARDEN_SPOTS, BEACH_SPOTS } from './hotelseason.js?v=202612192003';
 
 const MIN = 60000;
 const PER_FLOOR = 3;
@@ -95,6 +101,7 @@ const DIARY = [
   { id: 'collect', text: 'Collect the front desk till twice', n: 2 },
   { id: 'special', text: 'Host a special guest (VIP, family, honeymooners or a celebrity)', n: 1 },
 ];
+DIARY.push({ id: 'seasonal', text: 'Host a seasonal guest', n: 1 }, { id: 'job', text: 'Do 3 seasonal jobs', n: 3 });
 const DIARY_HEARTS = 8; const DIARY_BONUS = 20;
 export const THANKS_PER_DAY = 10;
 
@@ -104,13 +111,24 @@ export function hs(s = G.state) {
   h.rooms = h.rooms || []; h.lobby = h.lobby || []; h.reviews = h.reviews || []; h.extras = h.extras || {}; h.vips = h.vips || {};
   h.till = h.till || 0; h.earned = h.earned || 0; h.stays = h.stays || 0; h.nextAt = h.nextAt || 0; h.t = h.t || 0;
   h.grade = h.grade || 1; h.up = h.up || 0; h.lost = h.lost || {}; h.arrived = h.arrived || 0;
+  h.trophies = h.trophies || [];
   if (!h.started) { h.started = Date.now(); h.rooms.push({ slot: 0, type: 'single', theme: 'plain', guest: null, dirty: false }); h.nextAt = Date.now() + 15000; }
   return h;
 }
 export const floorsOpen = (s = G.state) => { const l = Math.max(1, lvlOf(s, 'hotel')); return l + (l >= BASE_FLOORS ? Math.min(MAX_FLOORS - BASE_FLOORS, hs(s).up) : 0); };
 const roomAt = (h, slot) => h.rooms.find((r) => r.slot === slot);
+const ALL_THEMES = [...THEMES, ...SEASON_THEMES];
+const ALL_SERVICE = [...SERVICE, ...SEASON_TREATS];
+const svcOf = (id) => ALL_SERVICE.find((x) => x.id === id) || SERVICE[0];
+const SI = () => HS[hotelSeason()];
+// This season at the hotel: postcard points, milestones reached, and the stay boost from the postcard.
+export function hseason(s = G.state) {
+  const h = hs(s); const key = hotelSeasonKey();
+  if (!h.season || h.season.key !== key) h.season = { key, pts: 0, got: 0, boost: 0, seen: false };
+  return h.season;
+}
 const typeOf = (id) => ROOM_TYPES.find((t) => t.id === id) || ROOM_TYPES[0];
-const themeOf = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+const themeOf = (id) => ALL_THEMES.find((t) => t.id === id) || THEMES[0];
 const isSea = (slot) => slot % PER_FLOOR === PER_FLOOR - 1; // the right-hand room on each floor looks over the sea
 const floorOf = (slot) => Math.floor(slot / PER_FLOOR);
 const has = (h, id) => !!h.extras[id];
@@ -192,8 +210,10 @@ const cowSvgOf = (id, mood = 'happy') => cowSVG(cowOf(id), mood);
 const cowArt = (id, mood = 'happy') => `<svg viewBox="0 0 100 112">${inner(cowSvgOf(id, mood))}</svg>`;
 const builtTypes = (h) => [...new Set(h.rooms.map((r) => r.type))];
 const bestType = (h) => builtTypes(h).sort((a, b) => typeOf(b).pay - typeOf(a).pay)[0] || 'single';
-const KIND_MULT = { vip: 3, celeb: 4, honey: 1.3, family: 1, inspector: 1 };
+const KIND_MULT = { vip: 3, celeb: 4, honey: 1.3, family: 1, inspector: 1, season: SEASON_GUEST_MULT };
 const KIND_NAME = { vip: 'VIP guest', celeb: 'Celebrity', honey: 'Honeymooners', family: 'Family', inspector: 'Hotel inspector' };
+function syncSeason() { const I = SI(); KIND_NAME.season = I.guest; KIND_BADGE.season = I.gIcon; }
+syncSeason();
 function newGuest(s, now) {
   const h = hs(s); const built = builtTypes(h);
   const roll = Math.random();
@@ -202,6 +222,7 @@ function newGuest(s, now) {
   else if (h.grade >= 3 && roll < vipChance(s) + 0.06) kind = 'celeb';
   else if (built.includes('family') && Math.random() < (has(h, 'kids') ? 0.3 : 0.15)) kind = 'family';
   else if ((built.includes('honey') || built.includes('suite')) && Math.random() < 0.15) kind = 'honey';
+  else if (Math.random() < SEASON_GUEST_CHANCE) kind = 'season';
   if (kind === 'family') type = 'family';
   else if (kind === 'honey') type = built.includes('honey') ? 'honey' : 'suite';
   else if (kind === 'celeb') type = pick(built.filter((t) => ['suite', 'honey', 'pent'].includes(t)).concat(bestType(h)));
@@ -211,7 +232,9 @@ function newGuest(s, now) {
     type = pick(pool.length ? pool : ROOM_TYPES.slice(0, 1)).id;
   }
   const cow = kind === 'vip' || kind === 'celeb' ? pick(RARE_COWS).id : pick(COWS).id;
-  const g = { cow, kind, vip: kind === 'vip' || kind === 'celeb', type, fav: pick(THEMES.slice(1)).id, at: now };
+  // Seasonal guests love the season's decor; everyone else might like it too while it is in season.
+  const fav = kind === 'season' ? SI().theme.id : pick([...THEMES.slice(1), SI().theme]).id;
+  const g = { cow, kind, vip: kind === 'vip' || kind === 'celeb', type, fav, at: now };
   if (kind === 'family' || kind === 'honey') g.cow2 = pick(COWS.filter((c) => c.id !== cow)).id;
   return g;
 }
@@ -228,11 +251,13 @@ export function checkIn(gi, slot, s = G.state, now = Date.now()) {
   const t = typeOf(r.type);
   const mins = g.kind === 'inspector' ? 8 + Math.random() * 4 : t.mins[0] + Math.random() * (t.mins[1] - t.mins[0]);
   const until = now + mins * MIN;
-  r.guest = { ...g, in: now, until, svc: { item: pick(SERVICE).id, at: now + (0.2 + Math.random() * 0.5) * mins * MIN, done: false }, tips: 0, waited: now - g.at };
+  const item = g.kind === 'season' || Math.random() < 0.15 ? SI().treat.id : pick(SERVICE).id;
+  r.guest = { ...g, in: now, until, svc: { item, at: now + (0.2 + Math.random() * 0.5) * mins * MIN, done: false }, tips: 0, waited: now - g.at };
   h.lobby.splice(gi, 1);
   bump(s, 'checkin', 1, true);
   if (r.type === g.type) bump(s, 'match', 1, true);
-  if (g.kind && g.kind !== 'inspector') bump(s, 'special', 1, true);
+  if (g.kind && g.kind !== 'inspector' && g.kind !== 'season') bump(s, 'special', 1, true);
+  if (g.kind === 'season') bump(s, 'seasonal', 1, true);
   return true;
 }
 // The best free room for a guest: her wish first, then the room that pays most.
@@ -250,7 +275,7 @@ export function stayPay(s, r, stars) {
   const h = hs(s); const g = r.guest; const t = typeOf(r.type);
   const kind = (KIND_MULT[g.kind] || (g.vip ? 3 : 1)) * (g.kind === 'family' && has(h, 'kids') ? 1.5 : 1);
   return Math.round(t.pay * (0.6 + 0.1 * stars) * kind * (r.theme === g.fav ? 1.2 : 1) * (has(h, 'spa') ? 1.15 : 1) * (has(h, 'gift') ? 1.1 : 1)
-    * (1 + 0.12 * (r.comfort || 0)) * gradeMult(h) * (lostDone(h) ? 1.05 : 1) / 100) * 100;
+    * (1 + 0.12 * (r.comfort || 0)) * gradeMult(h) * (lostDone(h) ? 1.05 : 1) * (1 + (hseason(s).boost || 0)) / 100) * 100;
 }
 const REVIEW_LINES = {
   5: ['Perfect in every way. I am telling the whole herd!', 'Best night\'s sleep of my life. Five hooves up!', 'The room was exactly what I wished for. Dreamy!'],
@@ -259,7 +284,40 @@ const REVIEW_LINES = {
   2: ['Not quite the room I asked for.', 'I waited a long time in the lobby.', 'It was all right, I suppose.'],
   1: ['Not the room I wanted at all. Hmph.', 'I rang and rang and nobody came.', 'I expected more from a seaside hotel.'],
 };
-let news = []; // things to celebrate on screen: a new hotel star
+let news = []; // things to celebrate on screen: a new hotel star, a postcard milestone
+// Season postcard points: each milestone gives hearts, then a boost, then the rooftop trophy.
+function addPts(s, n) {
+  const h = hs(s); const S = hseason(s); S.pts += n;
+  while (S.got < POSTCARD.length && S.pts >= POSTCARD[S.got].pts) {
+    const m = POSTCARD[S.got]; S.got += 1; s.hearts += m.hearts; changed('hearts');
+    if (m.boost) S.boost = m.boost;
+    if (m.trophy && !h.trophies.includes(hotelSeason())) h.trophies.push(hotelSeason());
+    news.push({ postcard: S.got });
+  }
+}
+// ---------- seasonal jobs ----------
+// Five a day: on rooms (window boxes, snowy balconies) or out in the garden and on the beach.
+export function seasonJobs(s = G.state) {
+  const h = hs(s); const day = dayKey(); const sea = hotelSeason();
+  if (!h.jobs || h.jobs.day !== day || h.jobs.sea !== sea) {
+    const r = seeded(`hjobs-${day}-${sea}`); const J = HS[sea].job; const spots = [];
+    if (J.where === 'rooms') {
+      const slots = h.rooms.map((x) => x.slot);
+      while (spots.length < JOBS_PER_DAY && slots.length) spots.push({ slot: slots.splice(Math.floor(r() * slots.length), 1)[0] });
+    }
+    const pool = (J.where === 'beach' ? BEACH_SPOTS : GARDEN_SPOTS).map((_, i) => i);
+    while (spots.length < JOBS_PER_DAY) spots.push({ [J.where === 'beach' ? 'beach' : 'garden']: pool.splice(Math.floor(r() * pool.length), 1)[0] });
+    h.jobs = { day, sea, spots, done: [] };
+  }
+  return h.jobs;
+}
+function doJob(i) {
+  const s = G.state; const j = seasonJobs(s); if (j.done.includes(i) || !j.spots[i]) return;
+  const J = SI().job; j.done.push(i); s.hearts += 1; bump(s, 'job');
+  let msg = `${J.done} ${esc(J.say)} +1 ${ico('heart')}`;
+  if (j.done.length === j.spots.length) { s.hearts += JOB_BONUS; msg += ` That's every job today: +${JOB_BONUS} more!`; confetti(40); }
+  addPts(s, 1); changed('hearts'); play('pat'); save(); toast(msg, 2600); draw();
+}
 function checkOut(s, r, now) {
   const h = hs(s); const stars = stayStars(s, r); const pay = stayPay(s, r, stars);
   const g = r.guest;
@@ -274,6 +332,7 @@ function checkOut(s, r, now) {
     } else { h.inspAt = now + 30 * MIN; text = 'Official report: not quite ready. I shall return.'; }
   }
   if (stars >= 5) bump(s, 'five', 1, true);
+  if (g.kind === 'season') addPts(s, r.theme === SI().theme.id ? 2 : 1);
   // A really happy guest leaves a thank-you heart at the front desk (up to 10 a day).
   if (stars >= 4.5) { const day = dayKey(); if (!h.thanks || h.thanks.day !== day) h.thanks = { day, n: 0 }; if (h.thanks.n < THANKS_PER_DAY) { h.thanks.n += 1; s.hearts += 1; changed('hearts'); } }
   h.reviews.unshift({ cow: g.cow, vip: g.vip, kind: g.kind || null, stars, text, room: r.type, at: now, pay: pay + g.tips });
@@ -331,7 +390,7 @@ export function tickHotel(s = G.state, now = Date.now()) {
   }
   return out;
 }
-const serviceTip = (h, r) => Math.round(typeOf(r.type).pay * 0.12 * (has(h, 'brunch') ? 2 : 1) * (r.guest.vip ? 2 : 1) / 100) * 100;
+const serviceTip = (h, r) => Math.round(typeOf(r.type).pay * 0.12 * (has(h, 'brunch') ? 2 : 1) * (r.guest.vip ? 2 : 1) * (SEASON_TREATS.some((x) => x.id === r.guest.svc.item) ? TREAT_TIP : 1) / 100) * 100;
 const svcRinging = (r, now = Date.now()) => r.guest && !r.guest.svc.done && !r.guest.svc.missed && now >= r.guest.svc.at;
 export function hotelNeeds(s = G.state) {
   if (!lvlOf(s, 'hotel')) return 0;
@@ -346,20 +405,24 @@ const starStr = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '') + '☆'
 const night = () => dayPart() === 'night';
 const STAFF_COWS = { desk: 'peach', bellhop: 'banana', concierge: 'blueberry' };
 
-function roomTile(s, h, slot, now, nt) {
+// Where you stand looking at the tower: rooms to your left show their left wall, rooms up high their ceiling.
+const viewOf = (slot, F) => ({ vx: [1, 0, -1][slot % PER_FLOOR], vy: F > 1 ? (floorOf(slot) / (F - 1)) * 2 - 1 : 0 });
+function roomTile(s, h, slot, now, nt, F, jobAt) {
   const r = roomAt(h, slot); const sea = isSea(slot);
   if (!r) return `<button class="sv-room empty" data-slot="${slot}"><span class="sv-scaffold"></span><b>＋</b><small>Build a room${sea ? '<br>🌊 sea view' : ''}</small></button>`;
   const T = themeOf(r.theme); const t = typeOf(r.type); const g = r.guest; const ring = svcRinging(r, now);
   const lg = sel != null ? h.lobby[sel] : null;
   const match = lg && !g && !r.dirty; const good = match && r.type === lg.type;
   const sleeping = !!g && nt && !ring;
-  const art = roomArt({ type: r.type, sea, night: nt, comfort: r.comfort || 0, dirty: !!r.dirty,
+  const job = jobAt ? (jobAt.done ? 2 : 1) : 0;
+  const art = roomArt({ type: r.type, sea, night: nt, comfort: r.comfort || 0, dirty: !!r.dirty, season: hotelSeason(), ...viewOf(slot, F), job,
     guest: g ? cowSvgOf(g.cow, sleeping ? 'sleepy' : 'happy') : '', sleeping,
     guest2: g && g.cow2 ? cowSvgOf(g.cow2, sleeping ? 'sleepy' : 'happy') : '', small: g && g.kind === 'family' }, T);
   let over = `<span class="sv-tag">${esc(t.short)}${'✦'.repeat(r.comfort || 0)}</span>`;
-  if (g) over += `<span class="sv-left" data-until="${g.until}">${fmtLeft(g.until - now)}</span>${g.kind ? `<span class="sv-badge">${KIND_BADGE[g.kind] || '🌟'}</span>` : ''}${ring ? `<span class="sv-bell">${SERVICE.find((x) => x.id === g.svc.item).icon}</span>` : ''}${sleeping ? '<span class="sv-zzz">z<i>z</i><b>z</b></span>' : ''}`;
+  if (g) over += `<span class="sv-left" data-until="${g.until}">${fmtLeft(g.until - now)}</span>${g.kind ? `<span class="sv-badge">${KIND_BADGE[g.kind] || '🌟'}</span>` : ''}${ring ? `<span class="sv-bell">${svcOf(g.svc.item).icon}</span>` : ''}${sleeping ? '<span class="sv-zzz">z<i>z</i><b>z</b></span>' : ''}`;
   else if (!r.dirty) over += '<span class="sv-free">Free</span>';
   if (r.dirty) over += '<span class="sv-dust">✨🧹</span>';
+  if (job === 1) over += `<span class="sv-job" data-job="${jobAt.i}">${SI().job.icon}</span>`;
   return `<button class="sv-room ${g ? 'busy' : ''} ${r.dirty ? 'dirty' : ''} ${ring ? 'ring' : ''} ${match ? (good ? 'good' : 'ok') : ''}" data-slot="${slot}">${art}${over}</button>`;
 }
 function amenTile(h, a, i, guests, nt) {
@@ -368,41 +431,52 @@ function amenTile(h, a, i, guests, nt) {
   return `<button class="sv-amen" data-amen="${a.id}">${amenArt(a.id, c ? cowSvgOf(c) : '')}<span class="sv-tag">${a.icon} ${esc(a.name)}</span></button>`;
 }
 function sceneHTML(s) {
-  const h = hs(s); const now = Date.now(); const nt = night(); const F = floorsOpen(s);
+  const h = hs(s); const now = Date.now(); const nt = night(); const F = floorsOpen(s); const sea = hotelSeason(); const S = hseason(s);
+  const J = seasonJobs(s); const jobAt = {};
+  J.spots.forEach((sp, i) => { if (sp.slot != null) jobAt[sp.slot] = { i, done: J.done.includes(i) }; });
+  const outside = J.spots.map((sp, i) => {
+    if (sp.slot != null) return '';
+    const [x, y] = sp.beach != null ? BEACH_SPOTS[sp.beach] : GARDEN_SPOTS[sp.garden];
+    const done = J.done.includes(i);
+    return `<span class="sv-gjob ${done ? 'done' : ''}" ${done ? '' : `data-job="${i}"`} style="left:${x}%;top:${y}%">${done ? SI().job.done : SI().job.icon}</span>`;
+  }).join('');
+  const next = POSTCARD[S.got];
   const guests = h.rooms.filter((r) => r.guest).map((r) => r.guest.cow);
   const swimmers = !nt ? guests.slice(0, 2).map((c) => cowSvgOf(c)) : [];
-  let html = `<div class="sv-roof ${nt ? 'night' : ''}" data-amen="pool">${roofArt({ grade: h.grade, pool: has(h, 'pool'), swimmers, night: nt })}</div>`;
-  html += `<div class="sv-tower ${nt ? 'night' : ''}"><div class="sv-car" id="svCar"><span></span></div>`;
+  let html = `<div class="sv-roof ${nt ? 'night' : ''}" data-amen="pool">${roofArt({ grade: h.grade, pool: has(h, 'pool'), swimmers, night: nt, season: sea, trophies: h.trophies })}<button class="sv-seapill" data-season="1">${SI().icon} ${esc(SI().name)} <small>${next ? `${S.pts}/${next.pts}` : '✓'}</small></button></div>`;
+  html += `<div class="sv-tower ${nt ? 'night' : ''}"><div class="sv-side"></div><div class="sv-car" id="svCar"><span></span></div>`;
   if (F < MAX_FLOORS) {
     const canUp = lvlOf(s, 'hotel') >= BASE_FLOORS;
     html += `<button class="sv-floor sv-up" data-up="1"><span class="sv-fnum">${F + 1}</span><span class="sv-upbox">${canUp ? `🏗️ Build floor ${F + 1} for ${ico('coin')} ${money(BUILD_UP[F - BASE_FLOORS])}` : `🔒 Floor ${F + 1}: expand the hotel on the bay map to build up`}</span></button>`;
   }
   for (let f = F - 1; f >= 0; f--) {
-    html += `<div class="sv-floor" data-f="${f}"><span class="sv-fnum">${f + 1}</span>${[0, 1, 2].map((c) => roomTile(s, h, f * PER_FLOOR + c, now, nt)).join('')}</div>`;
+    html += `<div class="sv-floor" data-f="${f}"><span class="sv-fnum">${f + 1}</span>${[0, 1, 2].map((c) => roomTile(s, h, f * PER_FLOOR + c, now, nt, F, jobAt[f * PER_FLOOR + c])).join('')}</div>`;
   }
   html += `<div class="sv-floor sv-amens" data-f="-1"><span class="sv-fnum">✦</span><div class="sv-amengrid">${AMEN.filter((a) => !a.roof).map((a, i) => amenTile(h, a, i, guests, nt)).join('')}</div></div>`;
   const lobby = h.lobby.map((g, i) => {
     const t = typeOf(g.type); const T = themeOf(g.fav); const wait = Math.max(0, 1 - (now - g.at) / patience(s));
     return `<button class="sv-lguest ${sel === i ? 'sel' : ''} ${g.kind || ''}" data-g="${i}"><span class="sv-wish"><b>${esc(t.short)}</b> ${T.icon}</span>${g.kind ? `<span class="sv-badge">${KIND_BADGE[g.kind]}</span>` : ''}<span class="sv-lcow">${cowArt(g.cow, wait < 0.3 ? 'normal' : 'happy')}${g.cow2 ? `<span class="sv-lcow2 ${g.kind === 'family' ? 'calf' : ''}">${cowArt(g.cow2)}</span>` : ''}</span><i class="sv-pat"><span data-at="${g.at}" style="width:${wait * 100}%"></span></i></button>`;
   }).join('') || '<p class="sv-quiet">The lobby is quiet. The next guest is on the shuttle!</p>';
-  html += `<div class="sv-lobby">${lobbyArt({ night: nt, keys: h.rooms.length, receptionist: cowSvgOf(STAFF_COWS.desk), bellhop: has(h, 'bellhop') ? cowSvgOf(STAFF_COWS.bellhop) : '', concierge: has(h, 'concierge') ? cowSvgOf(STAFF_COWS.concierge) : '' })}<div class="sv-lsign">🛎️ Lobby <small>${h.lobby.length}/${lobbyCap(h)}</small></div><div class="sv-lguests">${lobby}</div>${has(h, 'maid') ? '<span class="sv-maid" title="Housekeeper Bubbles">🧹</span>' : ''}</div>`;
+  html += `<div class="sv-lobby">${lobbyArt({ night: nt, season: sea, keys: h.rooms.length, receptionist: cowSvgOf(STAFF_COWS.desk), bellhop: has(h, 'bellhop') ? cowSvgOf(STAFF_COWS.bellhop) : '', concierge: has(h, 'concierge') ? cowSvgOf(STAFF_COWS.concierge) : '' })}<div class="sv-lsign">🛎️ Lobby <small>${h.lobby.length}/${lobbyCap(h)}</small></div><div class="sv-lguests">${lobby}</div>${has(h, 'maid') ? '<span class="sv-maid" title="Housekeeper Bubbles">🧹</span>' : ''}</div>`;
   html += '</div>';
-  html += `<div class="sv-garden">${gardenArt({ night: nt, sunbather: !nt ? cowSvgOf(COWS[new Date().getDate() % COWS.length].id) : '' })}<div class="sv-bus" id="svBus">${busArt()}</div></div>`;
+  html += `<div class="sv-garden">${gardenArt({ night: nt, season: sea, sunbather: !nt ? cowSvgOf(COWS[new Date().getDate() % COWS.length].id) : '' })}<div class="sv-bus" id="svBus">${busArt()}</div>${outside}</div>`;
   return html;
 }
 function signature(s) {
   const h = hs(s); const now = Date.now();
-  return JSON.stringify([floorsOpen(s), lvlOf(s, 'hotel'), h.grade, night(), sel, Object.keys(h.extras).sort(),
+  const J = seasonJobs(s); const S = hseason(s);
+  return JSON.stringify([floorsOpen(s), lvlOf(s, 'hotel'), h.grade, night(), sel, Object.keys(h.extras).sort(), hotelSeason(), J.done, J.spots.length, S.pts, h.trophies,
     h.rooms.map((r) => [r.slot, r.type, r.theme, r.comfort || 0, !!r.dirty, r.guest ? [r.guest.cow, svcRinging(r, now)] : 0]),
     h.lobby.map((g) => [g.cow, g.type, g.fav, g.kind, Math.max(0, 1 - (now - g.at) / patience(s)) < 0.3])]);
 }
 function hint(s) {
   const h = hs(s);
-  if (sel != null && h.lobby[sel]) { const g = h.lobby[sel]; return `Now tap a free room for <b>${esc(cowOf(g.cow).name)}</b>${g.kind === 'inspector' ? ' (the hotel inspector!)' : ''}. She wished for ${esc(typeOf(g.type).wish)} and loves ${themeOf(g.fav).icon} ${esc(themeOf(g.fav).name)}. Glowing rooms are a match.`; }
+  if (sel != null && h.lobby[sel]) { const g = h.lobby[sel]; return `Now tap a free room for <b>${esc(cowOf(g.cow).name)}</b>${g.kind === 'inspector' ? ' (the hotel inspector!)' : g.kind === 'season' ? `, ${esc(SI().why)}` : ''}. She wished for ${esc(typeOf(g.type).wish)} and loves ${themeOf(g.fav).icon} ${esc(themeOf(g.fav).name)}. Glowing rooms are a match.`; }
   if (h.lobby.some((g) => g.kind === 'inspector')) return '📋 The <b>hotel inspector</b> is in the lobby! Give her the room she wishes for, in the decor she loves, and bring her room service.';
   if (h.lobby.length) return 'Tap a guest in the lobby, then a free room, to check her in.';
   if (h.rooms.some((r) => svcRinging(r))) return 'A room is ringing! Tap it to bring room service.';
   if (h.rooms.some((r) => r.dirty)) return 'Tap a room with sparkles to tidy it for the next guest.';
+  const J = seasonJobs(s); if (J.done.length < J.spots.length) return `${SI().icon} Seasonal job: <b>${esc(SI().job.name.toLowerCase())}</b>. Tap the ${SI().job.icon} around the hotel (${J.done.length}/${J.spots.length} today).`;
   return 'Tap a room to decorate it and add comfy extras, or an empty spot to build a new room.';
 }
 function scrollToLobby() {
@@ -453,7 +527,10 @@ function draw(force = false) {
   const d = diary(s);
   wrap.querySelector('#hoStars').innerHTML = `⭐ Stars<small>${d.done.length}/3 diary</small>`;
   wrap.querySelector('#hoStars').classList.toggle('sv-dot', readyForInspector(s) && !inspectorAround(h));
-  if (news.length) { const n = news.shift(); celebrate(n); }
+  if (news.length) { const n = news.shift(); if (n.postcard) postcardToast(n.postcard); else celebrate(n); }
+  syncSeason();
+  const sea = hotelSeason();
+  if (!wrap.classList.contains(`sv-${sea}`)) { SEASONS.forEach((k) => wrap.classList.remove(`sv-${k}`)); wrap.classList.add(`sv-${sea}`); wrap.querySelector('#hoFx').innerHTML = fxHTML(sea); }
 }
 export function closeHotel() { if (!wrap) return; clearInterval(timer); timer = null; wrap.remove(); wrap = null; sel = null; lastSig = ''; lastArrived = null; lift = null; save(); changed('money'); }
 export function openHotel() {
@@ -461,7 +538,7 @@ export function openHotel() {
   if (wrap) { draw(true); return; }
   wrap = document.createElement('div'); wrap.className = 'ho-wrap sv-wrap';
   wrap.innerHTML = `<div class="bay-top"><button class="pill small" id="hoBack">‹ Bay</button><div class="bay-title ho-title">Seaview hotel</div><button class="bay-till" id="hoTill"></button></div>
-    <p class="sv-hint" id="hoHint"></p><div class="sv-scroll" id="hoScroll"></div>
+    <p class="sv-hint" id="hoHint"></p><div class="sv-stage"><div class="sv-scroll" id="hoScroll"></div><div class="sv-fx" id="hoFx" aria-hidden="true"></div></div>
     <div class="sv-bar"><button class="pill small" id="hoRush"></button><button class="pill small" id="hoBook">📖 Guests<small>book & finds</small></button><button class="pill small" id="hoStars"></button><button class="pill small" id="hoStaff">👔 Staff<small>& extras</small></button></div>`;
   document.body.appendChild(wrap);
   wrap.querySelector('#hoBack').onclick = closeHotel;
@@ -474,7 +551,40 @@ export function openHotel() {
   draw(true);
   scrollToLobby();
   timer = setInterval(() => draw(), 1000);
-  if (!hs(s).welcomed2) { hs(s).welcomed2 = 1; save(); welcome(); }
+  if (!hs(s).welcomed2) { hs(s).welcomed2 = 1; save(); welcome(); } else if (!hseason(s).seen) { hseason(s).seen = true; save(); openSeason(true); }
+}
+// Falling petals, summer sparkles, leaves or snow drifting over the hotel.
+function fxHTML(sea) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const left = (i * 61) % 100; const dur = 7 + ((i * 37) % 60) / 10; const delay = -((i * 53) % 90) / 10; const size = 6 + ((i * 7) % 6);
+    return `<i class="sv-p sv-p-${sea}" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--hue:${i % 3}"></i>`;
+  }).join('');
+}
+function postcardToast(n) {
+  const m = POSTCARD[n - 1]; play('yay'); confetti(70);
+  toast(`💌 Season postcard: <b>${m.pts} points!</b> You get ${esc(m.text)}.${m.trophy ? ` The ${esc(SI().trophy.name.toLowerCase())} is on the roof now.` : ''}`, 4200);
+}
+// The season card: what this season brings to the hotel, today's jobs and the postcard.
+export function openSeason(fresh = false) {
+  const s = G.state; const h = hs(s); const S = hseason(s); const I = SI(); const sea = hotelSeason(); const J = seasonJobs(s);
+  const card = POSTCARD.map((m, i) => `<li class="${S.got > i ? 'ok' : ''}"><span>${S.got > i ? '✅' : '💌'}</span>${esc(m.text[0].toUpperCase() + m.text.slice(1))} <small>${Math.min(S.pts, m.pts)}/${m.pts}</small></li>`).join('');
+  const shelf = SEASONS.map((k) => `<div class="sv-trophy ${h.trophies.includes(k) ? '' : 'unknown'}">${h.trophies.includes(k) ? trophyArt(k) : '<span>❔</span>'}<small>${h.trophies.includes(k) ? esc(HS[k].trophy.name) : `${HS[k].icon} ${HS[k].name}`}</small></div>`).join('');
+  const m = openModal(`<div class="sea-hero sea-${sea}">${I.icon}</div><h2>${fresh ? `${esc(I.name)} at the Seaview!` : `${esc(I.name)} at the Seaview`}</h2>
+    <p class="hint" style="text-align:center">${esc(I.look)}</p>
+    <ul class="kn-pitch sea-list">
+      <li>${I.gIcon} <b>${esc(I.guest)}s</b> come to stay, ${esc(I.why)}. They love <b>${I.theme.icon} ${esc(I.theme.name)}</b> rooms and pay ${Math.round((SEASON_GUEST_MULT - 1) * 100)}% more.</li>
+      <li>${I.theme.icon} <b>${esc(I.theme.name)}</b> decor is in the decor list for ${esc(I.name.toLowerCase())} only. Rooms keep it after the season ends.</li>
+      <li>${I.treat.icon} <b>${esc(I.treat.name)}</b> is on the room-service trolley, and tips ${Math.round((TREAT_TIP - 1) * 100)}% more.</li>
+      <li>${I.job.icon} Today's jobs: <b>${esc(I.job.name.toLowerCase())}</b> (${J.done.length}/${J.spots.length}). Each one gives a heart, and all ${J.spots.length} give ${JOB_BONUS} more.</li>
+    </ul>
+    <div class="swatch-head">💌 ${esc(I.name)} postcard: <b>${S.pts}</b> points</div>
+    <p class="hint" style="text-align:center">Points come from seasonal guests (2 if they stay in ${esc(I.theme.name)} decor) and seasonal jobs (1 each).</p>
+    <ul class="sv-reqs">${card}</ul>
+    <div class="swatch-head">🏆 Rooftop trophies</div>
+    <div class="sv-trophies">${shelf}</div>
+    <p class="hint" style="text-align:center">The hotel follows the real seasons: spring from March, summer from June, fall from September and winter from December.</p>
+    <div class="btns"><button class="pill go" id="seOk">${fresh ? 'Lovely!' : 'Close'}</button></div>`);
+  m.querySelector('#seOk').onclick = closeModal;
 }
 function welcome() {
   const back = !!hs().welcomed;
@@ -495,6 +605,9 @@ function celebrate(n) {
 }
 function onTap(e) {
   const s = G.state; const h = hs(s); const now = Date.now();
+  if (e.target.closest('[data-season]')) { play('tap'); openSeason(); return; }
+  const jEl = e.target.closest('[data-job]');
+  if (jEl && sel == null) { doJob(+jEl.dataset.job); return; }
   const gEl = e.target.closest('[data-g]');
   if (gEl) { const i = +gEl.dataset.g; sel = sel === i ? null : i; play('tap'); draw(); return; }
   if (e.target.closest('[data-up]')) { openBuildUp(); return; }
@@ -524,11 +637,13 @@ function onTap(e) {
 }
 function openService(slot) {
   const s = G.state; const h = hs(s); const r = roomAt(h, slot); const g = r.guest;
-  const want = SERVICE.find((x) => x.id === g.svc.item);
-  const say = want.id === 'flowers' ? 'some flowers' : want.id === 'book' ? 'a good book' : `a ${want.name.toLowerCase()}`;
+  const want = svcOf(g.svc.item);
+  const say = want.id === 'flowers' ? 'some flowers' : want.id === 'book' ? 'a good book' : want.id === 'socks' ? 'some woolly socks' : `a ${want.name.toLowerCase()}`;
+  const trolley = [...SERVICE, SI().treat];
+  if (!trolley.includes(want)) trolley.push(want);
   const m = openModal(`<h2>🔔 Room service</h2><div class="ho-svc-cow">${cowArt(g.cow)}<span class="bg-intro-say">${esc(cowOf(g.cow).name)}: "Could I have ${say}, please?"</span></div>
     <p style="text-align:center">Pick it off the trolley:</p>
-    <div class="ho-trolley sv-trolley">${SERVICE.map((x) => `<button class="ho-titem" data-it="${x.id}"><span>${x.icon}</span><small>${esc(x.name)}</small></button>`).join('')}</div>
+    <div class="ho-trolley sv-trolley">${trolley.map((x) => `<button class="ho-titem" data-it="${x.id}"><span>${x.icon}</span><small>${esc(x.name)}</small></button>`).join('')}</div>
     <div class="btns"><button class="pill" id="svClose">Later</button></div>`);
   m.querySelector('#svClose').onclick = closeModal;
   m.querySelectorAll('[data-it]').forEach((b) => { b.onclick = () => {
@@ -545,17 +660,18 @@ function openRoom(slot) {
   const info = g ? `<div class="ho-svc-cow">${cowArt(g.cow)}<span class="bg-intro-say"><b>${esc(cowOf(g.cow).name)}</b>${g.kind ? ` ${KIND_BADGE[g.kind]} ${KIND_NAME[g.kind]}` : ''} is staying here for ${fmtLeft(g.until - now)} more.<br>Wished for: ${esc(typeOf(g.type).name)} ${r.type === g.type ? '✓' : '✗'} · Loves: ${themeOf(g.fav).icon} ${r.theme === g.fav ? '✓' : ''}<br>Room service: ${g.svc.done ? 'done ✓' : g.svc.missed ? 'missed' : 'not yet'} · Spa: ${g.pampered ? 'pampered ✓' : 'not yet'}</span></div>` : '<p style="text-align:center">This room is ready for a guest.</p>';
   const next = COMFORT[lv]; const ncost = next ? Math.round(t.cost * next.part / 1000) * 1000 : 0;
   const m = openModal(`<h2>${esc(t.name)}${isSea(slot) ? ' 🌊' : ''}</h2>
-    <div class="sv-room-big">${roomArt({ type: r.type, sea: isSea(slot), night: night(), comfort: lv, guest: g ? cowSvgOf(g.cow) : '', guest2: g && g.cow2 ? cowSvgOf(g.cow2) : '', small: g && g.kind === 'family' }, themeOf(r.theme))}</div>
+    <div class="sv-room-big" id="rmPeek"></div><p class="sv-peekhint">👆 Drag over the room to peek inside</p>
     ${info}
     <p class="hint" style="text-align:center">A stay pays about ${money(Math.round(t.pay * (1 + 0.12 * lv) * gradeMult(h)))} (more with good reviews, the guest's favourite decor and special guests) and lasts ${t.mins[0]} to ${t.mins[1]} minutes.</p>
     <div class="swatch-head">Comfy extras ${'✦'.repeat(lv)}</div>
     <div class="sv-comfort">${COMFORT.map((c, i) => `<span class="${i < lv ? 'on' : ''}">${c.icon}<small>${esc(c.name)}</small></span>`).join('')}</div>
     ${next ? `<div class="row"><div class="grow"><div class="name">Add a ${esc(next.name.toLowerCase())}</div><div class="sub">Stays here pay 12% more${lv === 2 ? ', and reviews get half a star more' : ''}.</div></div><button class="buy" id="rmComfy" ${s.money < ncost ? 'disabled' : ''}>${ico('coin')} ${money(ncost)}</button></div>` : '<p class="hint" style="text-align:center">This room has every comfy extra. ✦✦✦</p>'}
     <div class="swatch-head">Decor</div>
-    <div class="ho-themes">${THEMES.map((T) => { const own = r.owned.includes(T.id); const on = r.theme === T.id; return `<button class="ho-theme ${on ? 'on' : ''}" data-th="${T.id}" style="--wall:${T.wall};--wall2:${T.wall2}" ${g && !on ? 'disabled' : ''}><span>${T.icon}</span><b>${esc(T.name)}</b><small>${on ? 'In use' : own ? 'Use' : T.cost ? money(T.cost) : 'Free'}</small></button>`; }).join('')}</div>
+    <div class="ho-themes">${ALL_THEMES.map((T) => { const own = r.owned.includes(T.id); const on = r.theme === T.id; const away = T.season && T.season !== hotelSeason() && !own; return `<button class="ho-theme ${on ? 'on' : ''} ${T.season ? 'seasonal' : ''}" data-th="${T.id}" style="--wall:${T.wall};--wall2:${T.wall2}" ${(g && !on) || away ? 'disabled' : ''}><span>${T.icon}</span><b>${esc(T.name)}</b><small>${on ? 'In use' : own ? 'Use' : away ? `${HS[T.season].icon} In ${HS[T.season].name.toLowerCase()}` : T.cost ? money(T.cost) : 'Free'}</small></button>`; }).join('')}</div>
     ${g ? '<p class="hint" style="text-align:center">You can change the decor once the guest has checked out.</p>' : ''}
     <div class="btns"><button class="pill" id="rmClose">Close</button></div>`);
   m.querySelector('#rmClose').onclick = closeModal;
+  peek(m.querySelector('#rmPeek'), (v) => roomArt({ type: r.type, sea: isSea(slot), night: night(), comfort: lv, season: hotelSeason(), ...v, guest: g ? cowSvgOf(g.cow) : '', guest2: g && g.cow2 ? cowSvgOf(g.cow2) : '', small: g && g.kind === 'family' }, themeOf(r.theme)));
   const cb = m.querySelector('#rmComfy');
   if (cb) cb.onclick = () => {
     const s2 = G.state; const r2 = roomAt(hs(s2), slot); if ((r2.comfort || 0) !== lv || s2.money < ncost) return;
@@ -565,15 +681,33 @@ function openRoom(slot) {
   m.querySelectorAll('[data-th]').forEach((b) => { b.onclick = () => {
     const s2 = G.state; const r2 = roomAt(hs(s2), slot); if (r2.guest) return;
     const T = themeOf(b.dataset.th); r2.owned = r2.owned || [r2.theme];
+    if (!r2.owned.includes(T.id) && T.season && T.season !== hotelSeason()) return;
     if (!r2.owned.includes(T.id)) { if (s2.money < T.cost) { toast('Not quite enough coins yet.'); return; } s2.money -= T.cost; r2.owned.push(T.id); changed('money'); play('yay'); }
     r2.theme = T.id; save(); draw(); openRoom(slot);
   }; });
+}
+// Peek inside a room in 3D: drag (or move the mouse) over it and the room turns to follow, as if you
+// were leaning in from the side, above or below. Let go and it settles back.
+function peek(el, art) {
+  if (!el) return;
+  let v = { vx: 0, vy: 0 }; let raf = 0; let target = { vx: 0, vy: 0 };
+  const paint = () => { el.innerHTML = art(v); el.style.setProperty('--rx', `${(v.vy * 5).toFixed(2)}deg`); el.style.setProperty('--ry', `${(-v.vx * 7).toFixed(2)}deg`); };
+  const step = () => { raf = 0; v = { vx: v.vx + (target.vx - v.vx) * 0.35, vy: v.vy + (target.vy - v.vy) * 0.35 }; paint(); if (Math.abs(target.vx - v.vx) + Math.abs(target.vy - v.vy) > 0.02) raf = requestAnimationFrame(step); };
+  const aim = (e) => { const b = el.getBoundingClientRect(); const cl = (n) => Math.max(-1, Math.min(1, n));
+    // Lean to the left of the room and you see more of its right-hand wall, and the other way round.
+    target = { vx: cl(((e.clientX - b.left) / b.width * 2 - 1) * 1.3), vy: cl(((e.clientY - b.top) / b.height * 2 - 1) * 1.3) };
+    if (!raf) raf = requestAnimationFrame(step); };
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture?.(e.pointerId); aim(e); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) aim(e); });
+  const rest = () => { target = { vx: 0, vy: 0 }; if (!raf) raf = requestAnimationFrame(step); };
+  el.addEventListener('pointerup', rest); el.addEventListener('pointerleave', rest); el.addEventListener('pointercancel', rest);
+  paint();
 }
 function openBuild(slot) {
   const s = G.state; const top = floorOf(slot) === floorsOpen(s) - 1 && floorsOpen(s) >= 3; const sea = isSea(slot);
   const ok = (t) => (!t.sea || sea) && (!t.top || top);
   const m = openModal(`<h2>🏗️ Build a room</h2><p style="text-align:center">Floor ${floorOf(slot) + 1}${sea ? ', with a 🌊 sea view' : ''}. Pick a kind of room:</p>
-    ${ROOM_TYPES.map((t) => `<div class="row ${ok(t) ? '' : 'dim'}"><div class="sv-mini">${roomArt({ type: t.id, sea, comfort: 0 }, THEMES[0])}</div><div class="grow"><div class="name">${esc(t.name)}</div><div class="sub">${ok(t) ? `Stays pay about ${money(t.pay)}, ${t.mins[0]} to ${t.mins[1]} min` : t.sea ? 'Needs a sea-view spot (the right-hand rooms)' : 'Only on the top floor of a hotel with 3+ floors'}</div></div>${ok(t) ? `<button class="buy" data-bt="${t.id}" ${s.money < t.cost ? 'disabled' : ''}>${ico('coin')} ${money(t.cost)}</button>` : ''}</div>`).join('')}
+    ${ROOM_TYPES.map((t) => `<div class="row ${ok(t) ? '' : 'dim'}"><div class="sv-mini">${roomArt({ type: t.id, sea, comfort: 0, season: hotelSeason() }, THEMES[0])}</div><div class="grow"><div class="name">${esc(t.name)}</div><div class="sub">${ok(t) ? `Stays pay about ${money(t.pay)}, ${t.mins[0]} to ${t.mins[1]} min` : t.sea ? 'Needs a sea-view spot (the right-hand rooms)' : 'Only on the top floor of a hotel with 3+ floors'}</div></div>${ok(t) ? `<button class="buy" data-bt="${t.id}" ${s.money < t.cost ? 'disabled' : ''}>${ico('coin')} ${money(t.cost)}</button>` : ''}</div>`).join('')}
     <div class="btns"><button class="pill" id="buClose">Close</button></div>`);
   m.querySelector('#buClose').onclick = closeModal;
   m.querySelectorAll('[data-bt]').forEach((b) => { b.onclick = () => {
@@ -607,7 +741,7 @@ function openAmen(id) {
   const s = G.state; const h = hs(s); const a = AMEN.find((x) => x.id === id); if (!a) return;
   const built = has(h, id);
   const m = openModal(`<h2>${a.icon} ${esc(a.name)}</h2>${a.roof ? '' : `<div class="sv-amen-big">${amenArt(id, '')}</div>`}
-    <p style="text-align:center">${esc(a.what)}</p>
+    <p style="text-align:center">${esc(a.what)}${id === 'pool' ? ' In winter it freezes into an ice rink, and guests skate instead.' : ''}</p>
     <div class="btns sv-stack">${built ? '<span class="secret-tag">Open ✓</span>' : `<button class="pill go" id="amGo" ${s.money < a.cost ? 'disabled' : ''}>Build it: ${ico('coin')} ${money(a.cost)}</button>`}<button class="pill" id="amClose">Close</button></div>`);
   m.querySelector('#amClose').onclick = closeModal;
   const go = m.querySelector('#amGo');

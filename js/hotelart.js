@@ -1,7 +1,7 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612190717';
+import { starPath } from './bayart.js?v=202612192003';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -20,19 +20,30 @@ const MOTIF = {
   mermaid: `<path d="M0 8 q3 -4 6 0 q3 -4 6 0" fill="none" stroke="#7fcfc1" stroke-width="1"/><circle cx="9" cy="3" r=".8" fill="#fff"/>`,
   jungle: `<path d="M3 10 q0 -7 6 -8 q0 7 -6 8Z" fill="#9fcf7a" stroke="#6fa856" stroke-width=".6"/>`,
   ginger: `<path d="M6 9 c-3 -2 -4 -4 -2 -5 c1 0 2 1 2 1 c0 0 1 -1 2 -1 c2 1 1 3 -2 5Z" fill="#ff8fa3"/><circle cx="1.5" cy="2" r=".9" fill="#fff"/>`,
+  blossom: `<g fill="#ffb3cf">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${6 + 2 * Math.cos(a * Math.PI / 180)}" cy="${6 + 2 * Math.sin(a * Math.PI / 180)}" r="1.5"/>`).join('')}</g><circle cx="6" cy="6" r=".9" fill="#ff6f91"/><circle cx="11" cy="1" r=".7" fill="#ffc9dc"/>`,
+  sunny: `<circle cx="6" cy="6" r="2" fill="#ffd36e"/><path d="M6 1.5 v1.5 M6 9 v1.5 M1.5 6 h1.5 M9 6 h1.5" stroke="#ffc04d" stroke-width=".8"/><path d="M0 11.5 q3 -1.4 6 0 q3 1.4 6 0" stroke="#7fd0e8" stroke-width=".8" fill="none"/>`,
+  maple: `<path d="M6 2 l1 2.4 l2.4 -.8 l-.9 2.4 l2 1 l-2.6 .8 l.4 2 l-2.3 -1 l-2.3 1 l.4 -2 l-2.6 -.8 l2 -1 l-.9 -2.4 l2.4 .8Z" fill="#e8875a"/><path d="M6 8 v3" stroke="#b4835a" stroke-width=".6"/>`,
+  chalet: `<path d="M6 2.5 v7 M3 4.2 l6 3.6 M9 4.2 l-6 3.6" stroke="#a9c3e0" stroke-width=".8" stroke-linecap="round"/><circle cx="1" cy="11" r=".6" fill="#e05a6a"/>`,
   galaxy: `<circle cx="4" cy="5" r="1.8" fill="#ffb3d1"/><path d="M1.4 5.6 q2.6 -1.6 5.2 -1.2" stroke="#ffe08a" stroke-width=".7" fill="none"/><circle cx="10" cy="10" r=".6" fill="#fff"/><circle cx="9" cy="2" r=".5" fill="#fff"/>`,
 };
 const pattern = (T) => `<defs><pattern id="svp-${T.id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${T.wall}"/>${MOTIF[T.id] || ''}</pattern></defs>`;
 
 // ---------- room parts ----------
-function windowArt(x, y, w, h, sea, night, T) {
-  const sky = night ? '#3c4a8a' : '#dff3ff';
+// What the window looks out on, by season: blossom, summer green, golden leaves or snow.
+const GROUND = { spring: '#b5e39c', summer: '#a9dc8a', fall: '#e9b86a', winter: '#f4f8fc' };
+const CROWN = { spring: '#ffb3cf', summer: '#7fc96a', fall: '#f2994a', winter: '#ffffff' };
+const SEA_C = { spring: '#8fd0f0', summer: '#6fc6ee', fall: '#7fb8d8', winter: '#9cc3dd' };
+function windowArt(x, y, w, h, sea, night, T, season = 'summer') {
+  const sky = night ? '#3c4a8a' : season === 'winter' ? '#e6eef8' : season === 'fall' ? '#fff0d6' : '#dff3ff';
   const view = sea
-    ? `<rect x="${x}" y="${y + h * 0.55}" width="${w}" height="${h * 0.45}" fill="${night ? '#2f5a8a' : '#8fd0f0'}"/><path d="M${x + 3} ${y + h * 0.7} q3 -2 6 0 M${x + w - 12} ${y + h * 0.82} q3 -2 6 0" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>${night ? '' : `<path d="M${x + w * 0.62} ${y + h * 0.55} l3 -5 l3 5Z" fill="#fff" stroke="${O}" stroke-width=".7"/>`}`
-    : `<path d="M${x} ${y + h * 0.65} q${w * 0.3} -${h * 0.25} ${w * 0.55} -${h * 0.05} q${w * 0.25} -${h * 0.2} ${w * 0.45} 0 V${y + h} H${x}Z" fill="${night ? '#3f6b4a' : '#a9dc8a'}"/>`;
-  const orb = night ? `<circle cx="${x + w * 0.25}" cy="${y + h * 0.28}" r="2.6" fill="#fff3b0"/><circle cx="${x + w * 0.7}" cy="${y + h * 0.2}" r=".7" fill="#fff"/><circle cx="${x + w * 0.85}" cy="${y + h * 0.4}" r=".6" fill="#fff"/>` : `<circle cx="${x + w * 0.78}" cy="${y + h * 0.26}" r="3" fill="#ffe08a"/>`;
+    ? `<rect x="${x}" y="${y + h * 0.55}" width="${w}" height="${h * 0.45}" fill="${night ? '#2f5a8a' : SEA_C[season]}"/><path d="M${x + 3} ${y + h * 0.7} q3 -2 6 0 M${x + w - 12} ${y + h * 0.82} q3 -2 6 0" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>${night ? '' : `<path d="M${x + w * 0.62} ${y + h * 0.55} l3 -5 l3 5Z" fill="#fff" stroke="${O}" stroke-width=".7"/>`}`
+    : `<path d="M${x} ${y + h * 0.65} q${w * 0.3} -${h * 0.25} ${w * 0.55} -${h * 0.05} q${w * 0.25} -${h * 0.2} ${w * 0.45} 0 V${y + h} H${x}Z" fill="${night ? '#3f6b4a' : GROUND[season]}"/><path d="M${x + w * 0.22} ${y + h} v-${h * 0.3}" stroke="#8a5a3a" stroke-width="1.4"/><circle cx="${x + w * 0.22}" cy="${y + h * 0.58}" r="${h * 0.2}" fill="${night ? '#55705a' : CROWN[season]}" stroke="${O}" stroke-width=".6"/>`;
+  const orb = night ? `<circle cx="${x + w * 0.25}" cy="${y + h * 0.28}" r="2.6" fill="#fff3b0"/><circle cx="${x + w * 0.7}" cy="${y + h * 0.2}" r=".7" fill="#fff"/><circle cx="${x + w * 0.85}" cy="${y + h * 0.4}" r=".6" fill="#fff"/>` : season === 'winter' ? '' : `<circle cx="${x + w * 0.78}" cy="${y + h * 0.26}" r="3" fill="#ffe08a"/>`;
+  const flakes = season === 'winter' ? [[0.2, 0.2], [0.5, 0.35], [0.75, 0.15], [0.62, 0.5], [0.35, 0.5]].map(([a, b]) => `<circle cx="${x + w * a}" cy="${y + h * b}" r=".8" fill="#fff" stroke="#b9cbe0" stroke-width=".3"/>`).join('')
+    : season === 'spring' ? [[0.4, 0.25], [0.7, 0.4]].map(([a, b]) => `<ellipse cx="${x + w * a}" cy="${y + h * b}" rx="1" ry=".6" fill="#ff9fbf"/>`).join('')
+    : season === 'fall' ? [[0.45, 0.3], [0.68, 0.45]].map(([a, b]) => `<ellipse cx="${x + w * a}" cy="${y + h * b}" rx="1.1" ry=".7" fill="#e8733a"/>`).join('') : '';
   const curtain = T.bed;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${sky}"/>${orb}${view}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" ${st(1.6)}/><path d="M${x + w / 2} ${y} V${y + h}" stroke="#fff" stroke-width="1.4"/>`
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${sky}"/>${orb}${view}${flakes}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" ${st(1.6)}/><path d="M${x + w / 2} ${y} V${y + h}" stroke="#fff" stroke-width="1.4"/>`
     + `<path d="M${x - 3} ${y - 2} q4 ${h * 0.5} 0 ${h + 3} h5 q-2 -${h * 0.6} 2 -${h + 3}Z" fill="${curtain}" ${st(1.1)}/><path d="M${x + w + 3} ${y - 2} q-4 ${h * 0.5} 0 ${h + 3} h-5 q2 -${h * 0.6} -2 -${h + 3}Z" fill="${curtain}" ${st(1.1)}/><rect x="${x - 5}" y="${y - 4}" width="${w + 10}" height="3" rx="1.5" fill="#b4835a" ${st(1)}/>`;
 }
 function bed(x, w, T, y = 46) {
@@ -51,9 +62,9 @@ function beds(type, T) {
   }
 }
 // Comfy extras: 1 a fluffy rug, 2 a reading lamp and books, 3 a minibar and fresh flowers.
+// The rug lies on the floor in front of the back wall, so it is drawn on its own (rugArt).
 function comfort(lv, type, T, night, lit) {
   let g = '';
-  if (lv >= 1) g += `<ellipse cx="50" cy="70" rx="30" ry="4.5" fill="${T.bed}" opacity=".75" ${st(1.1)}/><ellipse cx="50" cy="70" rx="22" ry="2.6" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
   const side = type === 'twin' || type === 'family' || type === 'suite' ? 97 : 8;
   if (lv >= 2) {
     const lx = side === 97 ? 92 : 3;
@@ -67,26 +78,72 @@ function comfort(lv, type, T, night, lit) {
   }
   return g;
 }
+const rugArt = (T, B) => `<ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="27" ry="5.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="19" ry="3.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
+// A little seasonal touch in every room: tulips, a beach ball, a pumpkin, or fairy lights.
+function seasonTouch(season, L, R, Tp, B) {
+  const fy = B + 9;
+  switch (season) {
+    case 'spring': return `<path d="M${R - 4} ${fy + 6} l-3 -7 h8Z" fill="#ff9f80" ${st(.9)}/>${[-2, 1, 4].map((d, i) => `<path d="M${R - 4 + d * 0.8} ${fy - 1} v-4" stroke="#6fa856" stroke-width=".9"/><ellipse cx="${R - 4 + d}" cy="${fy - 6}" rx="1.7" ry="2.2" fill="${['#ff6f91', '#ffd36e', '#c6a8f0'][i]}" stroke="${O}" stroke-width=".5"/>`).join('')}`;
+    case 'summer': return `<circle cx="${R - 3}" cy="${fy + 1}" r="5" fill="#fff" ${st(.9)}/><path d="M${R - 8} ${fy + 1} q5 -3 10 0" fill="#ff8fb1"/><path d="M${R - 3} ${fy - 4} q-3 5 0 10" fill="none" stroke="#7fd0e8" stroke-width="1.6"/><circle cx="${R - 3}" cy="${fy + 1}" r="5" fill="none" ${st(.9)}/>`;
+    case 'fall': return `<ellipse cx="${R - 4}" cy="${fy + 2}" rx="5.5" ry="4.2" fill="#f2994a" ${st(.9)}/><path d="M${R - 4} ${fy - 2} v4 M${R - 7} ${fy - 1} q-1 3 0 6 M${R - 1} ${fy - 1} q1 3 0 6" stroke="${O}" stroke-width=".6" fill="none"/><path d="M${R - 4} ${fy - 2} q1 -3 3 -3" stroke="#6fa856" stroke-width="1.1" fill="none"/><path d="M${L + 6} ${fy + 4} l2 -2 l2 2 l-2 1Z" fill="#e8733a"/>`;
+    case 'winter': return `<path d="M${L + 2} ${Tp + 3} Q50 ${Tp + 9} ${R - 2} ${Tp + 3}" fill="none" stroke="${O}" stroke-width=".6"/>${Array.from({ length: 9 }, (_, i) => { const t = (i + 0.5) / 9; const x = L + 2 + t * (R - L - 4); const y = Tp + 3 + Math.sin(t * Math.PI) * 4.6; return `<circle class="sv-twinkle" style="animation-delay:${(i % 3) * 0.4}s" cx="${x.toFixed(1)}" cy="${(y + 1.4).toFixed(1)}" r="1.3" fill="${['#ff6f91', '#ffd36e', '#7fd0e8', '#8fd16f'][i % 4]}"/>`; }).join('')}`;
+    default: return '';
+  }
+}
+// A seasonal job on a balcony room: a dry window box (spring) or a heap of snow (winter), in the front.
+function jobArt(season, done) {
+  if (season === 'spring') return `<rect x="30" y="69" width="40" height="7" rx="2" fill="#c98b5a" ${st(1)}/>${done ? [34, 40, 46, 52, 58, 64].map((x, i) => `<path d="M${x} 69 v-4" stroke="#6fa856" stroke-width="1"/><ellipse cx="${x}" cy="${64}" rx="2" ry="2.6" fill="${['#ff6f91', '#ffd36e', '#c6a8f0'][i % 3]}" stroke="${O}" stroke-width=".5"/>`).join('') : [36, 48, 60].map((x) => `<path d="M${x} 69 q-1 -3 -4 -4 M${x} 69 q1 -3 4 -3" stroke="#b49a6a" stroke-width="1" fill="none"/>`).join('')}`;
+  if (season === 'winter' && !done) return `<path d="M8 78 q6 -10 16 -6 q8 -8 18 -2 q10 -6 18 2 q10 -6 18 0 q8 -2 14 6Z" fill="#fff" stroke="#b9cbe0" stroke-width="1"/>`;
+  return '';
+}
 
-// A room seen through its cut-away wall. o: { type, theme, sea, night, comfort, guest (cow svg or ''), sleeping, dirty, empty }
+// A room seen in 3D, like a dollhouse with its front wall taken off: a back wall, two side walls, a
+// ceiling and a floor. vx and vy (-1 to 1) are where you stand: rooms up high show more ceiling, rooms
+// to your left show more of their left wall.
+// o: { type, sea, night, comfort, guest (cow svg or ''), sleeping, dirty, season, vx, vy, job: 0|1|2 }
 export function roomArt(o, THEME) {
   const T = THEME;
   const lit = !!o.guest;
-  let g = pattern(T);
-  g += `<rect width="100" height="62" fill="url(#svp-${T.id})"/><rect y="56" width="100" height="6" fill="${T.wall2}"/><rect y="62" width="100" height="16" fill="#e8c9a3"/>${[0, 20, 40, 60, 80].map((x) => `<path d="M${x} 62 V78" stroke="#d4b08a" stroke-width="1"/>`).join('')}<path d="M0 62 H100" ${st(1.4)}/>`;
-  g += windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, T);
-  if (o.sea) g += `<path d="M20 22 q-6 0 -6 -6 q3 -3 6 -3 q3 0 6 3 q0 6 -6 6Z" fill="#ffc9dc" ${st(1)}/><path d="M20 22 V14 M17 15 l1.5 6 M23 15 l-1.5 6" stroke="${O}" stroke-width=".7"/>`;
-  g += comfort(o.comfort || 0, o.type, T, o.night, lit);
-  g += beds(o.type, T);
+  const sx = (o.vx || 0) * 5; const sy = (o.vy || 0) * 4;
+  const L = 11 + sx; const R = 89 + sx; const Tp = 7 + sy; const K = (R - L) / 100; const B = Tp + 62 * K;
+  const season = o.season || '';
+  // the back wall and everything against it, drawn at 100 x 62 and shrunk into place
+  let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/><rect y="56" width="100" height="6" fill="${T.wall2}"/>`;
+  back += windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, T, season || 'summer');
+  if (o.sea) back += `<path d="M20 22 q-6 0 -6 -6 q3 -3 6 -3 q3 0 6 3 q0 6 -6 6Z" fill="#ffc9dc" ${st(1)}/><path d="M20 22 V14 M17 15 l1.5 6 M23 15 l-1.5 6" stroke="${O}" stroke-width=".7"/>`;
+  back += comfort(o.comfort || 0, o.type, T, o.night, lit);
+  back += beds(o.type, T);
   if (o.guest) {
     const [x, y, w] = SEAT[o.type] || SEAT.single;
-    g += cowAt(o.guest, x, y, w);
-    if (o.sleeping) g += `<rect x="${x}" y="${y + w * 0.78}" width="${w}" height="10" rx="3" fill="${T.bed}" ${st(1.2)}/>`;
-    if (o.guest2) g += cowAt(o.guest2, x + w * 0.62, y + 3, w * (o.small ? 0.7 : 0.95));
+    back += cowAt(o.guest, x, y, w);
+    if (o.sleeping) back += `<rect x="${x}" y="${y + w * 0.78}" width="${w}" height="10" rx="3" fill="${T.bed}" ${st(1.2)}/>`;
+    if (o.guest2) back += cowAt(o.guest2, x + w * 0.62, y + 3, w * (o.small ? 0.7 : 0.95));
   }
+  let g = pattern(T);
+  // ceiling, side walls and floor
+  g += `<path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="${T.wall2}"/><path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="#fff" opacity=".35"/>`;
+  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="url(#svp-${T.id})"/><path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="#5a3a30" opacity=".16"/>`;
+  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="url(#svp-${T.id})"/><path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="#5a3a30" opacity=".09"/>`;
+  g += `<path d="M${L} ${B} H${R} L100 78 H0Z" fill="#e8c9a3"/>`;
+  // floorboards running towards you
+  const vpY = Tp - 40; const k = (78 - vpY) / (B - vpY);
+  for (let i = 1; i < 6; i++) { const bx = L + (R - L) * i / 6; const fx = 50 + sx + (bx - 50 - sx) * k; g += `<path d="M${bx.toFixed(1)} ${B.toFixed(1)} L${fx.toFixed(1)} 78" stroke="#d4b08a" stroke-width=".9"/>`; }
+  // skirting along the bottom of the side walls
+  g += `<path d="M0 74 L${L} ${B - 2.5} V${B} L0 78Z M100 74 L${R} ${B - 2.5} V${B} L100 78Z" fill="${T.wall2}"/>`;
+  g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${back}</g>`;
+  // the corners of the room
+  g += `<path d="M0 0 L${L} ${Tp} H${R} L100 0 M${L} ${Tp} V${B} H${R} V${Tp} M0 78 L${L} ${B} M100 78 L${R} ${B}" fill="none" stroke="${O}" stroke-width="1" opacity=".55"/>`;
+  // a ceiling lamp
+  const cx = 50 + sx * 0.5;
+  g += `<path d="M${cx} 0 V${Tp + 2}" stroke="${O}" stroke-width=".8"/>${(o.night && lit) ? `<circle cx="${cx}" cy="${Tp + 5}" r="12" fill="#fff3b0" opacity=".4"/>` : ''}<path d="M${cx - 5} ${Tp + 6} L${cx - 3} ${Tp + 2} H${cx + 3} L${cx + 5} ${Tp + 6}Z" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.9)}/>`;
+  if (o.comfort >= 1) g += rugArt(T, B);
+  if (season) g += seasonTouch(season, L, R, Tp, B);
+  if (o.job === 1 || o.job === 2) g += jobArt(season, o.job === 2);
+  // sea-view rooms have a balcony rail across the front
+  if (o.sea) g += `<path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}`;
   if (o.night && !lit) g += `<rect width="100" height="78" fill="#1e2350" opacity=".35"/>`;
   else if (o.night) g += `<rect width="100" height="78" fill="#3a2a60" opacity=".12"/>`;
-  if (o.dirty) g += `<path d="M14 66 q4 -3 8 0 M70 70 q5 -3 9 0" stroke="#b49a7a" stroke-width="1.4" fill="none"/><path d="M80 60 v6 q0 3 3 3 h4 v-3 h-3 v-6Z" fill="#ff9fbf" ${st(1)}/><rect x="14" y="64" width="12" height="8" rx="1" fill="#fff" transform="rotate(-12 20 68)" ${st(1)}/>`;
+  if (o.dirty) g += `<path d="M16 72 q4 -3 8 0 M70 74 q5 -3 9 0" stroke="#b49a7a" stroke-width="1.4" fill="none"/><path d="M80 64 v6 q0 3 3 3 h4 v-3 h-3 v-6Z" fill="#ff9fbf" ${st(1)}/><rect x="14" y="66" width="12" height="8" rx="1" fill="#fff" transform="rotate(-12 20 70)" ${st(1)}/>`;
   return `<svg viewBox="0 0 100 78" class="sv-rart" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
 }
 
@@ -102,39 +159,89 @@ export const AMEN_ART = {
 export const amenArt = (id, cowSvg) => `<svg viewBox="0 0 100 60" class="sv-aart" preserveAspectRatio="xMidYMid slice">${AMEN_ART[id]()}${cowSvg ? cowAt(cowSvg, id === 'spa' ? 20 : id === 'reading' ? 62 : id === 'lounge' ? 28 : id === 'kids' ? 52 : 42, id === 'spa' ? 18 : 16, 26) : ''}</svg>`;
 
 // ---------- the rooftop ----------
-// o: { grade, rating, pool, swimmers: [cow svg], night }
+// Little trophies from the season postcard, kept on the roof for good.
+const TROPHY = {
+  spring: (x, y) => `<path d="M${x} ${y} v-14" stroke="#8a5a3a" stroke-width="3" stroke-linecap="round"/><g fill="#ffb3cf" ${st(1)}><circle cx="${x - 7}" cy="${y - 16}" r="7"/><circle cx="${x + 6}" cy="${y - 17}" r="7"/><circle cx="${x}" cy="${y - 23}" r="7.5"/></g>${[[-8, -18], [4, -22], [6, -14], [-2, -25]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.3" fill="#fff"/>`).join('')}<rect x="${x - 6}" y="${y - 1}" width="12" height="6" rx="1.5" fill="#c98b5a" ${st(1)}/>`,
+  summer: (x, y) => `<path d="M${x - 9} ${y + 4} V${y - 10} L${x} ${y - 18} L${x + 9} ${y - 10} V${y + 4}Z" fill="#fff" ${st(1.1)}/>${[-6, 0, 6].map((d, i) => `<rect x="${x + d - 2}" y="${y - 12 + (i === 1 ? -3 : 0)}" width="4" height="${16 + (i === 1 ? 3 : 0)}" fill="${['#ff8fb1', '#7fd0e8', '#ff8fb1'][i]}" opacity=".85"/>`).join('')}<path d="M${x - 9} ${y + 4} V${y - 10} L${x} ${y - 18} L${x + 9} ${y - 10} V${y + 4}Z" fill="none" ${st(1.1)}/><rect x="${x - 3}" y="${y - 4}" width="6" height="8" rx="1" fill="#ffd36e" ${st(.9)}/>`,
+  fall: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="6" fill="#f2994a" ${st(1.1)}/><ellipse cx="${x}" cy="${y - 9}" rx="7.5" ry="5" fill="#ffb86b" ${st(1.1)}/><ellipse cx="${x}" cy="${y - 16}" rx="5" ry="3.6" fill="#f2994a" ${st(1)}/><path d="M${x} ${y - 19} q1 -4 4 -4" stroke="#6fa856" stroke-width="1.6" fill="none"/><path d="M${x - 3} ${y - 10} l1.5 -1.5 l1.5 1.5Z M${x + 1} ${y - 10} l1.5 -1.5 l1.5 1.5Z M${x - 3} ${y - 7} q3 2 6 0" fill="${O}" stroke="${O}" stroke-width=".6"/>`,
+  winter: (x, y) => `<circle cx="${x}" cy="${y - 3}" r="8" fill="#fff" ${st(1.1)}/><circle cx="${x}" cy="${y - 15}" r="6" fill="#fff" ${st(1.1)}/><path d="M${x - 5} ${y - 21} h10 v-2 h-2 v-5 h-6 v5 h-2Z" fill="#4a4a8a" ${st(.8)}/><path d="M${x - 6} ${y - 11} q6 3 12 0 l-1 3 q-5 2 -10 0Z" fill="#e05a6a" ${st(.7)}/><ellipse cx="${x}" cy="${y - 15}" rx="3" ry="2" fill="#f6c8d6"/><circle cx="${x - 2.4}" cy="${y - 18}" r=".9" fill="${O}"/><circle cx="${x + 2.4}" cy="${y - 18}" r=".9" fill="${O}"/><path d="M${x - 9} ${y - 22} q-1 -3 1 -5 M${x + 9} ${y - 22} q1 -3 -1 -5" stroke="#d8cbb8" stroke-width="1.6" fill="none"/>`,
+};
+export const trophyArt = (season) => `<svg viewBox="-14 -32 28 40">${TROPHY[season](0, 0)}</svg>`;
+
+// o: { grade, pool, swimmers: [cow svg], night, season, trophies: [season] }
+// The roof is a deck seen from the front and a little above, so you see its top, with the big sign behind.
 export function roofArt(o) {
-  const W = 360;
+  const W = 360; const sea = o.season || 'summer';
   let g = '';
   // sun or moon, clouds, the sea on the horizon behind the hotel
-  g += o.night
-    ? `<circle cx="300" cy="30" r="14" fill="#fff3b0" ${st(1.4)}/><circle cx="306" cy="26" r="12" fill="#3a4a8a"/>${[[40, 20], [80, 44], [150, 14], [230, 36], [330, 70], [20, 64]].map(([x, y], i) => `<path class="sv-twinkle" style="animation-delay:${i * .3}s" d="${starPath(x, y, 3)}" fill="#fff3b0"/>`).join('')}`
-    : `<circle cx="300" cy="32" r="15" fill="#ffe08a" ${st(1.4)}/><g class="sv-cloud"><path d="M30 40 q0 -12 14 -10 q6 -10 18 -2 q12 -2 12 10 Z" fill="#fff" ${st(1.2)}/></g><g class="sv-cloud slow"><path d="M200 22 q0 -10 12 -8 q5 -8 15 -1 q10 -1 10 9Z" fill="#fff" ${st(1.2)}/></g>`;
-  g += `<path d="M0 112 H${W}" stroke="${O}" stroke-width="1.2"/><rect y="96" width="${W}" height="16" fill="${o.night ? '#2f5a8a' : '#8fd0f0'}"/><path d="M8 104 q5 -3 10 0 M330 102 q5 -3 10 0" stroke="#fff" stroke-width="1.2" fill="none"/>`;
-  // seagull
-  if (!o.night) g += `<path class="sv-gull" d="M120 40 q5 -5 10 0 q5 -5 10 0" fill="none" ${st(1.4)}/>`;
-  // flag
-  g += `<path d="M28 104 V54" ${st(1.6)}/><path class="sv-flag" d="M28 54 q10 -4 20 2 q-10 4 -20 10Z" fill="#a9c8f5" ${st(1.1)}/>`;
-  // the big sign on its posts
-  g += `<path d="M120 104 V84 M240 104 V84" ${st(2)}/><rect x="82" y="44" width="196" height="44" rx="12" fill="#f2805a" ${st(2.2)}/><rect x="88" y="49" width="184" height="34" rx="8" fill="none" stroke="#ffd0b8" stroke-width="1.4" stroke-dasharray="3 3"/>`;
-  g += `<text x="180" y="68" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="17" fill="#fff" text-anchor="middle" letter-spacing="1">SEAVIEW HOTEL</text>`;
-  g += Array.from({ length: 5 }, (_, i) => `<path d="${starPath(144 + i * 18, 79, 5.5)}" fill="${i < o.grade ? '#ffd36e' : 'rgba(255,255,255,.35)'}" ${st(1)}/>`).join('');
-  if (o.night) g += `${Array.from({ length: 12 }, (_, i) => `<circle class="sv-twinkle" style="animation-delay:${(i % 4) * .25}s" cx="${92 + i * 16}" cy="46" r="1.8" fill="#fff3b0"/>`).join('')}`;
-  // the roof itself, on top of the tower
-  g += `<rect x="6" y="104" width="${W - 12}" height="8" rx="2" fill="#f2805a" ${st(1.6)}/>${Array.from({ length: 29 }, (_, i) => `<path d="M${14 + i * 11.5} 104 v8" stroke="#ffd0b8" stroke-width="1.2"/>`).join('')}`;
-  // pool deck, or a spot waiting for one
-  if (o.pool) {
-    g += `<rect x="266" y="88" width="80" height="16" rx="4" fill="#8fd0f0" ${st(1.6)}/><path d="M272 95 q5 -3 10 0 q5 3 10 0 M300 99 q5 -3 10 0 q5 3 10 0" stroke="#fff" stroke-width="1.3" fill="none"/>`;
-    (o.swimmers || []).slice(0, 2).forEach((c, i) => { g += `<g class="sv-bob" style="animation-delay:${i * .7}s"><svg x="${280 + i * 32}" y="80" width="22" height="18" viewBox="10 10 80 64" overflow="hidden">${inner(c)}</svg></g>`; });
-    g += `<path d="M258 104 V78" ${st(1.4)}/><path d="M242 80 q16 -14 32 0Z" fill="#ff8fb1" ${st(1.3)}/><path d="M250 80 l8 -11 l8 11" fill="none" stroke="#fff" stroke-width="1.2"/>`;
-  } else {
-    g += `<rect x="272" y="86" width="76" height="18" rx="4" fill="rgba(255,255,255,.6)" stroke="${O}" stroke-width="1.4" stroke-dasharray="4 3"/><text x="310" y="99" font-size="8.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="${O}">pool spot</text>`;
+  if (o.night) g += `<circle cx="300" cy="26" r="14" fill="#fff3b0" ${st(1.4)}/><circle cx="306" cy="22" r="12" fill="#3a4a8a"/>${[[40, 20], [80, 40], [150, 12], [230, 30], [330, 60], [20, 60]].map(([x, y], i) => `<path class="sv-twinkle" style="animation-delay:${i * .3}s" d="${starPath(x, y, 3)}" fill="#fff3b0"/>`).join('')}`;
+  else {
+    const cloud = sea === 'winter' ? '#f1f4fa' : '#fff';
+    if (sea !== 'winter') g += `<circle cx="300" cy="28" r="15" fill="${sea === 'fall' ? '#ffc86b' : '#ffe08a'}" ${st(1.4)}/>`;
+    g += `<g class="sv-cloud"><path d="M30 36 q0 -12 14 -10 q6 -10 18 -2 q12 -2 12 10 Z" fill="${cloud}" ${st(1.2)}/></g><g class="sv-cloud slow"><path d="M200 20 q0 -10 12 -8 q5 -8 15 -1 q10 -1 10 9Z" fill="${cloud}" ${st(1.2)}/></g>`;
+    if (sea === 'winter') g += `<g class="sv-cloud slow"><path d="M262 34 q0 -12 14 -10 q6 -10 18 -2 q12 -2 12 10 Z" fill="${cloud}" ${st(1.2)}/></g>`;
+    if (sea === 'summer' || sea === 'spring') g += `<path class="sv-gull" d="M120 34 q5 -5 10 0 q5 -5 10 0" fill="none" ${st(1.4)}/>`;
   }
-  g += `<rect x="54" y="88" width="14" height="16" rx="2" fill="#cfe9f7" ${st(1.2)}/><path d="M50 88 h22" ${st(1.4)}/>`;
-  return `<svg viewBox="0 0 ${W} 112" class="sv-roofart">${g}</svg>`;
+  const seaC = o.night ? '#2f5a8a' : { spring: '#8fd0f0', summer: '#6fc6ee', fall: '#7fb8d8', winter: '#9cc3dd' }[sea];
+  g += `<rect y="86" width="${W}" height="18" fill="${seaC}"/><path d="M0 86 H${W}" stroke="${O}" stroke-width="1"/><path d="M8 94 q5 -3 10 0 M330 92 q5 -3 10 0" stroke="#fff" stroke-width="1.2" fill="none"/>`;
+  // the big sign on its posts, standing at the back of the deck
+  g += `<path d="M124 100 V82 M236 100 V82" ${st(2)}/><rect x="86" y="40" width="188" height="44" rx="12" fill="#f2805a" ${st(2.2)}/><rect x="92" y="45" width="176" height="34" rx="8" fill="none" stroke="#ffd0b8" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+  g += `<path d="M274 46 l6 -4 V82 l-6 2Z" fill="#c9603e" ${st(1.4)}/>`; // the sign's thickness
+  g += `<text x="180" y="64" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="17" fill="#fff" text-anchor="middle" letter-spacing="1">SEAVIEW HOTEL</text>`;
+  g += Array.from({ length: 5 }, (_, i) => `<path d="${starPath(144 + i * 18, 75, 5.5)}" fill="${i < o.grade ? '#ffd36e' : 'rgba(255,255,255,.35)'}" ${st(1)}/>`).join('');
+  if (sea === 'winter') g += `<path d="M88 44 q0 -8 10 -7 q8 -4 16 0 q10 -3 18 1 q12 -4 22 0 q12 -3 22 1 q10 -4 20 0 q12 -3 22 1 q10 -3 18 0 q10 -3 20 1 q10 -1 10 6 q-90 -4 -178 0Z" fill="#fff" stroke="#b9cbe0" stroke-width="1"/><circle cx="96" cy="58" r="7" fill="none" stroke="#6fa856" stroke-width="3.5"/><circle cx="96" cy="64" r="2" fill="#e05a6a"/>`;
+  if (sea === 'spring') g += `${[94, 130, 170, 210, 250, 268].map((x, i) => `<circle cx="${x}" cy="${40 + (i % 2) * 2}" r="4" fill="${i % 2 ? '#ffc9dc' : '#ffb3cf'}" ${st(.9)}/>`).join('')}`;
+  if (sea === 'fall') g += `${[96, 118, 248, 266].map((x, i) => `<path d="M${x} ${40 + (i % 2) * 3} l2.4 -4 l2.4 4 l-2.4 2Z" fill="${['#e8733a', '#ffc04d', '#d9534f', '#f2994a'][i]}" ${st(.7)}/>`).join('')}`;
+  if (o.night) g += `${Array.from({ length: 12 }, (_, i) => `<circle class="sv-twinkle" style="animation-delay:${(i % 4) * .25}s" cx="${96 + i * 15}" cy="42" r="1.8" fill="#fff3b0"/>`).join('')}`;
+  // the deck: its top recedes up and to the right, like the side of the tower below
+  const deck = sea === 'winter' ? '#f4f8fc' : '#f6e3cf';
+  g += `<path d="M6 116 L22 100 H360 V116Z" fill="${deck}" ${st(1.4)}/>`;
+  if (sea !== 'winter') g += Array.from({ length: 14 }, (_, i) => `<path d="M${22 + i * 26} 100 L${6 + i * 26} 116" stroke="#e6cdb2" stroke-width="1"/>`).join('');
+  else g += `<path d="M22 100 q20 4 40 0 q20 3 40 0 q30 4 60 0 q30 3 60 0 q30 4 60 0 q40 3 78 0" fill="none" stroke="#d6e4f2" stroke-width="1.4"/>`;
+  // a little railing along the front edge
+  g += `<path d="M6 116 H360" stroke="#fff" stroke-width="2"/>${Array.from({ length: 23 }, (_, i) => `<path d="M${12 + i * 15.5} 116 v-6" stroke="#fff" stroke-width="1.4"/>`).join('')}<path d="M8 110 H360" stroke="#fff" stroke-width="1.6"/>`;
+  // seasonal bunting over the deck
+  if (sea === 'summer' || sea === 'fall') {
+    const cols = sea === 'summer' ? ['#ff8fb1', '#7fd0e8', '#ffd36e', '#8fd16f'] : ['#e8733a', '#ffc04d', '#b4835a', '#d9534f'];
+    g += `<path d="M28 82 Q60 92 86 84" fill="none" stroke="${O}" stroke-width=".8"/>${[36, 48, 60, 72].map((x, i) => `<path d="M${x} ${85 + Math.sin(i / 3 * Math.PI) * 3} l4 0 l-2 6Z" fill="${cols[i]}" stroke="${O}" stroke-width=".6"/>`).join('')}`;
+  }
+  // the flag and the stairs hut
+  g += `<path d="M30 104 V52" ${st(1.6)}/><path class="sv-flag" d="M30 52 q10 -4 20 2 q-10 4 -20 10Z" fill="${sea === 'fall' ? '#ffc04d' : sea === 'winter' ? '#e05a6a' : sea === 'spring' ? '#ffb3cf' : '#a9c8f5'}" ${st(1.1)}/>`;
+  g += `<rect x="54" y="90" width="16" height="16" rx="2" fill="#cfe9f7" ${st(1.2)}/><path d="M70 90 l4 -3 V103 l-4 3Z" fill="#a9c3dc" ${st(1)}/><path d="M50 90 h22 l4 -3" fill="none" ${st(1.4)}/>${sea === 'winter' ? `<path d="M50 90 q2 -4 6 -3 q6 -3 12 0 q4 -2 8 0 Z" fill="#fff" stroke="#b9cbe0" stroke-width=".8"/>` : ''}`;
+  // trophies from past seasons, in a row on the left of the deck
+  (o.trophies || []).forEach((t, i) => { if (TROPHY[t]) g += TROPHY[t](96 + i * 26, 110); });
+  // the pool (an ice rink in winter), sunk into the deck
+  if (o.pool) {
+    const ice = sea === 'winter';
+    g += `<path d="M250 112 L260 102 H350 L340 112Z" fill="${ice ? '#e8f4fb' : '#8fd0f0'}" ${st(1.6)}/><path d="M260 102 H350 L349 104 H261Z" fill="${ice ? '#cfe2ee' : '#6fb8dc'}"/>`;
+    g += ice ? `<path d="M266 108 q10 -4 20 0 q10 4 22 -1 M300 105 q8 3 18 0" stroke="#b9d7ea" stroke-width="1.1" fill="none"/>` : `<path d="M264 108 q5 -3 10 0 q5 3 10 0 M298 106 q5 -3 10 0 q5 3 10 0" stroke="#fff" stroke-width="1.3" fill="none"/>`;
+    (o.swimmers || []).slice(0, 2).forEach((c, i) => {
+      g += ice ? `<g class="sv-bob" style="animation-delay:${i * .7}s">${cowAt(c, 270 + i * 34, 84, 22)}</g>` : `<g class="sv-bob" style="animation-delay:${i * .7}s"><svg x="${272 + i * 32}" y="92" width="22" height="16" viewBox="10 10 80 58" overflow="hidden">${inner(c)}</svg></g>`;
+    });
+    if (sea === 'summer' || sea === 'spring') g += `<path d="M240 108 V80" ${st(1.4)}/><path d="M224 82 q16 -14 32 0Z" fill="${sea === 'summer' ? '#ff8fb1' : '#c6a8f0'}" ${st(1.3)}/><path d="M232 82 l8 -11 l8 11" fill="none" stroke="#fff" stroke-width="1.2"/>`;
+    if (sea === 'summer') g += `<path d="M208 112 l8 -10 h10 l-6 10Z" fill="#7fd0e8" ${st(1.1)}/><path d="M212 108 h10" stroke="#fff" stroke-width="1.4"/>`;
+  } else {
+    g += `<path d="M254 112 L264 102 H350 L340 112Z" fill="rgba(255,255,255,.6)" stroke="${O}" stroke-width="1.4" stroke-dasharray="4 3"/><text x="302" y="110" font-size="8.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="${O}">pool spot</text>`;
+  }
+  // seasonal things on the deck
+  if (sea === 'spring') g += `${[180, 204].map((x) => `<path d="M${x} 112 l-5 -8 h10Z" fill="#ff9f80" ${st(1)}/>${[-3, 0, 3].map((d, i) => `<path d="M${x + d} 104 v-4" stroke="#6fa856" stroke-width="1"/><ellipse cx="${x + d}" cy="${99}" rx="2" ry="2.6" fill="${['#ff6f91', '#ffd36e', '#c6a8f0'][i]}" stroke="${O}" stroke-width=".5"/>`).join('')}`).join('')}`;
+  if (sea === 'fall') g += `<ellipse cx="190" cy="110" rx="7" ry="5" fill="#f2994a" ${st(1)}/><ellipse cx="204" cy="111" rx="5" ry="3.6" fill="#ffb86b" ${st(1)}/><path d="M190 105 q1 -3 3 -3" stroke="#6fa856" stroke-width="1.2" fill="none"/>${[[170, 113], [220, 112], [236, 114]].map(([x, y], i) => `<path d="M${x} ${y} l2 -2 l2 2 l-2 1Z" fill="${['#e8733a', '#ffc04d', '#d9534f'][i]}"/>`).join('')}`;
+  if (sea === 'winter') g += `<path d="M176 112 l7 -14 l7 14Z M178 106 l5 -10 l5 10Z" fill="#5fae7a" ${st(1)}/><path d="${starPath(183, 95, 3)}" fill="#ffd36e" ${st(.6)}/>${[[180, 108], [186, 104], [183, 110]].map(([x, y], i) => `<circle class="sv-twinkle" style="animation-delay:${i * .4}s" cx="${x}" cy="${y}" r="1.2" fill="${['#ff6f91', '#ffd36e', '#7fd0e8'][i]}"/>`).join('')}`;
+  return `<svg viewBox="0 0 ${W} 116" class="sv-roofart">${g}</svg>`;
 }
 
 // ---------- the lobby ----------
+// The lobby dresses for the season: a garland over the windows and something big by the desk.
+function lobbySeason(sea, night) {
+  const garland = (cols, leaf) => `<path d="M48 40 Q100 56 150 40 Q200 56 248 40" fill="none" stroke="${leaf}" stroke-width="4" stroke-linecap="round"/>${Array.from({ length: 11 }, (_, i) => { const t = i / 10; const x = 48 + t * 200; const y = 40 + Math.abs(Math.sin(t * Math.PI * 2)) * 8; return `<circle cx="${x.toFixed(1)}" cy="${(y + 1).toFixed(1)}" r="2.4" fill="${cols[i % cols.length]}" ${st(.7)}/>`; }).join('')}`;
+  switch (sea) {
+    case 'spring': return garland(['#ffb3cf', '#fff', '#ffd36e'], '#9fcf7a') + `<path d="M238 128 l-7 -14 h14Z" fill="#ffc9dc" ${st(1.2)}/><path d="M238 114 V90" stroke="#8a5a3a" stroke-width="2.4"/><g ${st(.9)}>${[[-8, 88], [7, 86], [0, 80], [-4, 94], [8, 95]].map(([d, y]) => `<circle cx="${238 + d}" cy="${y}" r="6" fill="#ffb3cf"/>`).join('')}</g>`;
+    case 'summer': return garland(['#ff8fb1', '#7fd0e8', '#ffd36e', '#8fd16f'], '#e6c79a') + `<path d="M238 128 l-6 -14 h12Z" fill="#ff9f80" ${st(1.2)}/><path d="M238 114 q-12 -10 -6 -24 q6 8 6 24 q0 -18 8 -26 q4 14 -8 26" fill="#8fd16f" ${st(1.1)}/><path d="M218 128 q-4 -26 4 -40 q6 18 2 40Z" fill="#7fd0e8" ${st(1.2)}/><path d="M219 120 q0 -20 4 -28" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="252" cy="122" r="6" fill="#fff" ${st(1)}/><path d="M246 122 q6 -4 12 0" fill="#ff8fb1"/><circle cx="252" cy="122" r="6" fill="none" ${st(1)}/>`;
+    case 'fall': return garland(['#e8733a', '#ffc04d', '#d9534f', '#f2994a'], '#b4835a') + `<ellipse cx="234" cy="122" rx="10" ry="7" fill="#f2994a" ${st(1.1)}/><ellipse cx="248" cy="124" rx="7" ry="5" fill="#ffb86b" ${st(1.1)}/><path d="M234 115 q1 -4 4 -4 M248 119 q1 -3 3 -3" stroke="#6fa856" stroke-width="1.6" fill="none"/><path d="M226 128 V98 l-6 -6 M226 104 l8 -8" stroke="#c98b5a" stroke-width="2"/>${[[218, 90], [236, 94], [226, 96]].map(([x, y], i) => `<path d="M${x} ${y} l3 -4 l3 4 l-3 2Z" fill="${['#e8733a', '#ffc04d', '#d9534f'][i]}" ${st(.6)}/>`).join('')}`;
+    case 'winter': return garland(['#ff6f91', '#ffd36e', '#7fd0e8', '#8fd16f'], '#5fae7a') + `<rect x="233" y="120" width="10" height="8" fill="#b4835a" ${st(1)}/><path d="M238 70 L252 96 h-6 L256 112 h-8 L260 122 H216 L228 112 h-8 L230 96 h-6Z" fill="#5fae7a" ${st(1.2)}/><path d="${starPath(238, 70, 5)}" fill="#ffd36e" ${st(.9)}/>${[[232, 92], [244, 100], [228, 108], [248, 114], [238, 116], [236, 84]].map(([x, y], i) => `<circle class="${night ? 'sv-twinkle' : ''}" style="animation-delay:${i * .3}s" cx="${x}" cy="${y}" r="2" fill="${['#ff6f91', '#ffd36e', '#7fd0e8'][i % 3]}" ${st(.6)}/>`).join('')}<rect x="222" y="122" width="9" height="7" rx="1" fill="#ff8fb1" ${st(.8)}/><rect x="246" y="123" width="8" height="6" rx="1" fill="#a9c8f5" ${st(.8)}/>`;
+    default: return `<path d="M238 128 l-6 -14 h12Z" fill="#ff9f80" ${st(1.2)}/><path d="M238 114 q-12 -10 -6 -24 q6 8 6 24 q0 -18 8 -26 q4 14 -8 26" fill="#8fd16f" ${st(1.1)}/>`;
+  }
+}
 // o: { night, keys, receptionist (cow svg), bellhop (cow svg or ''), concierge (cow svg or ''), grade }
 export function lobbyArt(o) {
   const W = 360; const H = 150;
@@ -145,11 +252,12 @@ export function lobbyArt(o) {
   // the lift doors at the foot of the shaft
   g += `<rect x="3" y="58" width="26" height="70" rx="2" fill="#e9eef5" ${st(1.6)}/><path d="M16 58 V128" ${st(1.2)}/><rect x="6" y="48" width="20" height="8" rx="3" fill="#fffdf9" ${st(1)}/><text x="16" y="55" font-size="6.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="${O}">▲▼</text>`;
   // big arched windows looking out to sea
-  for (const x of [50, 150]) g += `<path d="M${x} 96 V48 q20 -24 40 0 V96Z" fill="${o.night ? '#3c4a8a' : '#dff3ff'}" ${st(1.6)}/><rect x="${x}" y="78" width="40" height="18" fill="${o.night ? '#2f5a8a' : '#8fd0f0'}" opacity=".9"/><path d="M${x + 20} 30 V96 M${x} 64 H${x + 40}" stroke="#fff" stroke-width="1.4"/><path d="M${x} 96 V48 q20 -24 40 0 V96Z" fill="none" ${st(1.6)}/>`;
+  for (const x of [50, 150]) g += `<path d="M${x} 96 V48 q20 -24 40 0 V96Z" fill="${o.night ? '#3c4a8a' : o.season === 'winter' ? '#e6eef8' : '#dff3ff'}" ${st(1.6)}/><rect x="${x}" y="78" width="40" height="18" fill="${o.night ? '#2f5a8a' : o.season === 'winter' ? '#9cc3dd' : '#8fd0f0'}" opacity=".9"/>${o.season === 'winter' && !o.night ? [8, 20, 32, 14, 28].map((d, i) => `<circle cx="${x + d}" cy="${50 + i * 6}" r="1.2" fill="#fff"/>`).join('') : ''}<path d="M${x + 20} 30 V96 M${x} 64 H${x + 40}" stroke="#fff" stroke-width="1.4"/><path d="M${x} 96 V48 q20 -24 40 0 V96Z" fill="none" ${st(1.6)}/>`;
   // chandelier
   g += `<path d="M120 0 V14" ${st(1.2)}/><path d="M100 22 q20 12 40 0" fill="none" stroke="#e8b94f" stroke-width="2.4"/><path d="M106 18 q14 8 28 0" fill="none" stroke="#e8b94f" stroke-width="2"/>${[100, 110, 120, 130, 140].map((x, i) => `<circle cx="${x}" cy="${22 + (i === 2 ? 6 : i % 2 ? 4 : 0)}" r="2.6" fill="#fff3b0" ${st(.8)}/>`).join('')}${o.night ? `<circle cx="120" cy="24" r="26" fill="#fff3b0" opacity=".25"/>` : ''}`;
   // plants
-  for (const x of [40, 238]) g += `<path d="M${x} 128 l-6 -14 h12Z" fill="#ff9f80" ${st(1.2)}/><path d="M${x} 114 q-12 -10 -6 -24 q6 8 6 24 q0 -18 8 -26 q4 14 -8 26" fill="#8fd16f" ${st(1.1)}/>`;
+  g += `<path d="M40 128 l-6 -14 h12Z" fill="#ff9f80" ${st(1.2)}/><path d="M40 114 q-12 -10 -6 -24 q6 8 6 24 q0 -18 8 -26 q4 14 -8 26" fill="#8fd16f" ${st(1.1)}/>`;
+  g += lobbySeason(o.season || '', !!o.night);
   // key rack: one key for every room
   g += `<rect x="262" y="18" width="88" height="34" rx="4" fill="#d9a77a" ${st(1.4)}/>${Array.from({ length: Math.min(30, o.keys) }, (_, i) => `<g transform="translate(${268 + (i % 10) * 8} ${24 + Math.floor(i / 10) * 9})"><circle r="1.6" fill="#fff3b0" stroke="${O}" stroke-width=".6"/><path d="M0 1.6 v3.4" stroke="#e8b94f" stroke-width="1.2"/></g>`).join('')}`;
   // the receptionist behind the front desk
@@ -164,34 +272,60 @@ export function lobbyArt(o) {
 }
 
 // ---------- the front garden and the beach ----------
+// Trees for each season: blossom in spring, palms in summer, maples in fall and snowy pines in winter.
+function gardenTree(sea, x, y) {
+  if (sea === 'spring' || sea === 'fall') {
+    const c = sea === 'spring' ? ['#ffb3cf', '#ffc9dc'] : ['#f2994a', '#ffc04d'];
+    return `<path d="M${x} ${y} V${y - 26}" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><g class="sv-sway" style="transform-origin:${x}px ${y - 26}px" ${st(1.1)}><circle cx="${x - 10}" cy="${y - 30}" r="11" fill="${c[0]}"/><circle cx="${x + 9}" cy="${y - 32}" r="11" fill="${c[1]}"/><circle cx="${x}" cy="${y - 42}" r="12" fill="${c[0]}"/></g>`;
+  }
+  if (sea === 'winter') return `<rect x="${x - 2.5}" y="${y - 8}" width="5" height="8" fill="#8a5a3a"/><path d="M${x} ${y - 52} L${x + 13} ${y - 30} h-5 L${x + 17} ${y - 8} H${x - 17} L${x - 8} ${y - 30} h-5Z" fill="#5fae7a" ${st(1.1)}/><path d="M${x} ${y - 52} l6 10 q-6 3 -12 0Z M${x - 9} ${y - 27} q9 4 18 0 l2 4 q-11 4 -22 0Z M${x - 13} ${y - 10} q13 4 26 0 l1 2 q-14 4 -28 0Z" fill="#fff"/>`;
+  return `<path d="M${x} ${y} q-4 -22 2 -42" fill="none" stroke="#b4835a" stroke-width="5" stroke-linecap="round"/><path d="M${x} ${y} q-4 -22 2 -42" fill="none" ${st(1.1)}/><g class="sv-sway" style="transform-origin:${x + 2}px ${y - 42}px">${[-150, -110, -60, -20, 20].map((a) => `<path d="M${x + 2} ${y - 42} q${Math.cos(a * Math.PI / 180) * 12} ${Math.sin(a * Math.PI / 180) * 12 - 6} ${Math.cos(a * Math.PI / 180) * 22} ${Math.sin(a * Math.PI / 180) * 22 + 4}" fill="none" stroke="#6fbf6a" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>`;
+}
+// o: { night, sunbather (cow svg or ''), season }
 export function gardenArt(o) {
-  const W = 360;
+  const W = 360; const sea = o.season || 'summer';
+  const grass = { spring: '#c9eab4', summer: '#b8e39a', fall: '#e4d394', winter: '#f4f8fc' }[sea];
   let g = '';
-  g += `<rect width="${W}" height="64" fill="#c9eab4"/><rect x="150" y="0" width="60" height="64" fill="#f3e3c8"/><path d="M150 0 V64 M210 0 V64" ${st(1.2)}/>`;
-  g += `<rect x="140" y="0" width="80" height="8" fill="#e6d2b0" ${st(1.2)}/>`;
-  // hedges, palms and lamps
-  for (const x of [20, 96, 226, 300]) g += `<rect x="${x}" y="8" width="44" height="14" rx="7" fill="#8fd16f" ${st(1.3)}/>${[0, 1, 2].map((i) => `<circle cx="${x + 10 + i * 12}" cy="${12 + (i % 2) * 4}" r="2" fill="${['#ff8fb1', '#ffd36e', '#fff'][i]}" stroke="${O}" stroke-width=".6"/>`).join('')}`;
-  const palm = (x, y) => `<path d="M${x} ${y} q-4 -22 2 -42" fill="none" stroke="#b4835a" stroke-width="5" stroke-linecap="round"/><path d="M${x} ${y} q-4 -22 2 -42" fill="none" ${st(1.1)}/><g class="sv-sway" style="transform-origin:${x + 2}px ${y - 42}px">${[-150, -110, -60, -20, 20].map((a) => `<path d="M${x + 2} ${y - 42} q${Math.cos(a * Math.PI / 180) * 12} ${Math.sin(a * Math.PI / 180) * 12 - 6} ${Math.cos(a * Math.PI / 180) * 22} ${Math.sin(a * Math.PI / 180) * 22 + 4}" fill="none" stroke="#6fbf6a" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>`;
-  g += palm(12, 60) + palm(346, 60);
-  for (const x of [140, 220]) g += `<path d="M${x} 58 V30" ${st(1.6)}/><circle cx="${x}" cy="28" r="4" fill="${o.night ? '#fff3b0' : '#fffdf9'}" ${st(1.2)}/>${o.night ? `<circle cx="${x}" cy="28" r="12" fill="#fff3b0" opacity=".35"/>` : ''}`;
-  // fountain
-  g += `<ellipse cx="72" cy="46" rx="24" ry="7" fill="#8fd0f0" ${st(1.4)}/><path d="M66 46 V34 h12 V46" fill="#fffdf9" ${st(1.2)}/><path class="sv-spout" d="M72 34 q-8 -12 -14 4 M72 34 q8 -12 14 4" fill="none" stroke="#8fd0f0" stroke-width="2"/>`;
+  g += `<rect width="${W}" height="64" fill="${grass}"/><rect x="150" y="0" width="60" height="64" fill="${sea === 'winter' ? '#e3e8ee' : '#f3e3c8'}"/><path d="M150 0 V64 M210 0 V64" ${st(1.2)}/>`;
+  g += `<rect x="140" y="0" width="80" height="8" fill="${sea === 'winter' ? '#dfe7f0' : '#e6d2b0'}" ${st(1.2)}/>`;
+  // hedges with flowers (or snow), then the trees and lamps
+  const fl = { spring: ['#ff8fb1', '#ffd36e', '#fff'], summer: ['#ff6f91', '#ffd36e', '#7fd0e8'], fall: ['#e8733a', '#ffc04d', '#d9534f'], winter: ['#e05a6a', '#e05a6a', '#e05a6a'] }[sea];
+  for (const x of [20, 96, 226, 300]) {
+    g += `<rect x="${x}" y="8" width="44" height="14" rx="7" fill="${sea === 'fall' ? '#a9c46a' : '#8fd16f'}" ${st(1.3)}/>`;
+    if (sea === 'winter') g += `<path d="M${x + 2} 13 q4 -7 10 -5 q6 -4 12 0 q6 -4 10 0 q8 -2 10 5 q-21 -3 -42 0Z" fill="#fff" stroke="#b9cbe0" stroke-width=".8"/>${[0, 1, 2].map((i) => `<circle cx="${x + 10 + i * 12}" cy="${17 + (i % 2) * 2}" r="1.6" fill="#e05a6a"/>`).join('')}`;
+    else g += [0, 1, 2].map((i) => `<circle cx="${x + 10 + i * 12}" cy="${12 + (i % 2) * 4}" r="2" fill="${fl[i]}" stroke="${O}" stroke-width=".6"/>`).join('');
+  }
+  g += gardenTree(sea, 12, 60) + gardenTree(sea, 346, 60);
+  for (const x of [140, 220]) g += `<path d="M${x} 58 V30" ${st(1.6)}/><circle cx="${x}" cy="28" r="4" fill="${o.night ? '#fff3b0' : '#fffdf9'}" ${st(1.2)}/>${o.night ? `<circle cx="${x}" cy="28" r="12" fill="#fff3b0" opacity=".35"/>` : ''}${sea === 'winter' ? `<path d="M${x - 5} 25 q5 -5 10 0Z" fill="#fff"/><path d="M${x} 40 l-6 4 M${x} 40 l6 4" stroke="#e05a6a" stroke-width="2"/>` : ''}`;
+  // fountain (frozen in winter)
+  const water = sea === 'winter' ? '#e8f4fb' : '#8fd0f0';
+  g += `<ellipse cx="72" cy="46" rx="24" ry="7" fill="${water}" ${st(1.4)}/><path d="M66 46 V34 h12 V46" fill="#fffdf9" ${st(1.2)}/>${sea === 'winter' ? `<path d="M64 34 q2 -6 8 -6 q6 0 8 6Z" fill="#fff" stroke="#b9cbe0" stroke-width=".8"/><path d="M58 48 q6 -2 10 1 M78 44 q5 2 9 0" stroke="#b9d7ea" stroke-width="1" fill="none"/>` : `<path class="sv-spout" d="M72 34 q-8 -12 -14 4 M72 34 q8 -12 14 4" fill="none" stroke="#8fd0f0" stroke-width="2"/>`}`;
   // a bench
-  g += `<rect x="262" y="40" width="40" height="5" rx="2" fill="#b4835a" ${st(1.2)}/><rect x="262" y="32" width="40" height="5" rx="2" fill="#b4835a" ${st(1.2)}/><path d="M266 45 V54 M298 45 V54" ${st(1.4)}/>`;
+  g += `<rect x="262" y="40" width="40" height="5" rx="2" fill="#b4835a" ${st(1.2)}/><rect x="262" y="32" width="40" height="5" rx="2" fill="#b4835a" ${st(1.2)}/><path d="M266 45 V54 M298 45 V54" ${st(1.4)}/>${sea === 'winter' ? `<path d="M262 32 q20 -4 40 0Z M262 40 q20 -3 40 0Z" fill="#fff" stroke="#b9cbe0" stroke-width=".6"/>` : ''}`;
   // the road where the shuttle stops
   g += `<rect y="64" width="${W}" height="30" fill="#bdb6c9"/><path d="M0 64 H${W} M0 94 H${W}" ${st(1.4)}/><path d="M0 79 H${W}" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>`;
+  if (sea === 'winter') g += `<path d="M0 64 q30 4 60 0 q40 5 80 0 q50 4 100 0 q60 5 120 0V67 H0Z" fill="#fff" opacity=".9"/>`;
   g += `<rect x="232" y="56" width="3" height="10" fill="${O}"/><rect x="224" y="46" width="20" height="10" rx="2" fill="#ffd36e" ${st(1)}/><text x="234" y="53.5" font-size="5.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="${O}">BUS</text>`;
   // promenade, the beach and the sea
-  g += `<rect y="94" width="${W}" height="12" fill="#f6e7c8"/>${Array.from({ length: 30 }, (_, i) => `<path d="M${i * 12 + 6} 94 v12" stroke="#e6d2b0" stroke-width="1"/>`).join('')}<path d="M0 106 H${W}" ${st(1.2)}/>`;
-  g += `<rect y="106" width="${W}" height="40" fill="#fbe7b8"/>`;
-  g += `<path d="M60 136 V110" ${st(1.4)}/><path d="M38 112 q22 -18 44 0Z" fill="#ff8fa8" ${st(1.3)}/><path d="M49 112 q11 -16 22 0" fill="#fff" ${st(1)}/><rect x="70" y="128" width="34" height="10" rx="2" fill="#a9c8f5" ${st(1.1)}/><path d="M74 128 v10 M82 128 v10 M90 128 v10 M98 128 v10" stroke="#fff" stroke-width="1.6"/>`;
-  if (o.sunbather) g += cowAt(o.sunbather, 74, 104, 26);
-  g += `<path d="M200 132 q4 -6 8 0Z" fill="#ffc9dc" ${st(1)}/><path d="M290 124 l-6 10 h12Z" fill="#ff9f80" ${st(1)}/><rect x="284" y="120" width="12" height="5" rx="1" fill="#ffd36e" ${st(.9)}/><path d="M150 122 q3 -4 6 0 q-3 4 -6 0Z" fill="#ffe08a" ${st(.8)}/>`;
-  g += `<rect y="146" width="${W}" height="44" fill="${o.night ? '#2f5a8a' : '#8fd0f0'}"/><g class="sv-waves"><path d="M-40 148 ${Array.from({ length: 22 }, () => 'q10 -6 20 0').join(' ')}" fill="none" stroke="#fff" stroke-width="2.2"/></g><path d="M0 146 H${W}" ${st(1.2)}/>`;
-  g += `<g class="sv-boat"><path d="M250 172 h34 l-6 8 h-22Z" fill="#fffdf9" ${st(1.2)}/><path d="M266 172 V152 l12 18Z" fill="#ff8fb1" ${st(1.1)}/></g>`;
+  const sand = sea === 'winter' ? '#eef2f6' : '#fbe7b8';
+  g += `<rect y="94" width="${W}" height="12" fill="${sea === 'winter' ? '#e8edf3' : '#f6e7c8'}"/>${Array.from({ length: 30 }, (_, i) => `<path d="M${i * 12 + 6} 94 v12" stroke="${sea === 'winter' ? '#d6dfe9' : '#e6d2b0'}" stroke-width="1"/>`).join('')}<path d="M0 106 H${W}" ${st(1.2)}/>`;
+  g += `<rect y="106" width="${W}" height="40" fill="${sand}"/>`;
+  if (sea === 'summer' || sea === 'spring') {
+    g += `<path d="M60 136 V110" ${st(1.4)}/><path d="M38 112 q22 -18 44 0Z" fill="#ff8fa8" ${st(1.3)}/><path d="M49 112 q11 -16 22 0" fill="#fff" ${st(1)}/><rect x="70" y="128" width="34" height="10" rx="2" fill="#a9c8f5" ${st(1.1)}/><path d="M74 128 v10 M82 128 v10 M90 128 v10 M98 128 v10" stroke="#fff" stroke-width="1.6"/>`;
+    if (o.sunbather) g += cowAt(o.sunbather, 74, 104, 26);
+  }
+  if (sea === 'summer') g += `<path d="M318 140 V112" ${st(1.4)}/><path d="M296 114 q22 -18 44 0Z" fill="#7fd0e8" ${st(1.3)}/><path d="M307 114 q11 -16 22 0" fill="#fff" ${st(1)}/><rect x="250" y="130" width="30" height="9" rx="2" fill="#ffd36e" ${st(1.1)}/><circle cx="226" cy="128" r="5" fill="#fff" ${st(1)}/><path d="M221 128 q5 -3 10 0" fill="#ff8fb1"/><circle cx="226" cy="128" r="5" fill="none" ${st(1)}/>`;
+  if (sea === 'fall') g += `<path d="M60 136 V114" ${st(1.4)}/><path d="M44 116 q16 -12 32 0Z" fill="#e8875a" ${st(1.2)}/>${[[120, 120], [180, 132], [240, 118], [300, 134], [40, 138]].map(([x, y], i) => `<path d="M${x} ${y} l2.4 -2.4 l2.4 2.4 l-2.4 1.4Z" fill="${['#e8733a', '#ffc04d', '#d9534f'][i % 3]}"/>`).join('')}`;
+  if (sea === 'winter') g += `<g transform="translate(70 138)">${TROPHY_SNOW()}</g><path d="M0 108 q40 4 80 0 q60 5 120 0 q80 4 160 0" fill="none" stroke="#fff" stroke-width="3"/>`;
+  g += `<path d="M200 132 q4 -6 8 0Z" fill="#ffc9dc" ${st(1)}/>${sea !== 'winter' ? `<path d="M290 124 l-6 10 h12Z" fill="#ff9f80" ${st(1)}/><rect x="284" y="120" width="12" height="5" rx="1" fill="#ffd36e" ${st(.9)}/>` : ''}<path d="M150 122 q3 -4 6 0 q-3 4 -6 0Z" fill="#ffe08a" ${st(.8)}/>`;
+  const seaC = o.night ? '#2f5a8a' : { spring: '#8fd0f0', summer: '#6fc6ee', fall: '#7fb8d8', winter: '#9cc3dd' }[sea];
+  g += `<rect y="146" width="${W}" height="44" fill="${seaC}"/><g class="sv-waves"><path d="M-40 148 ${Array.from({ length: 22 }, () => 'q10 -6 20 0').join(' ')}" fill="none" stroke="#fff" stroke-width="2.2"/></g><path d="M0 146 H${W}" ${st(1.2)}/>`;
+  g += `<g class="sv-boat"><path d="M250 172 h34 l-6 8 h-22Z" fill="#fffdf9" ${st(1.2)}/><path d="M266 172 V152 l12 18Z" fill="${sea === 'fall' ? '#ffc04d' : sea === 'winter' ? '#e05a6a' : '#ff8fb1'}" ${st(1.1)}/></g>`;
+  if (sea === 'summer') g += `<g class="sv-boat" style="animation-delay:-2s"><path d="M80 176 h22 l-4 6 h-14Z" fill="#ffd36e" ${st(1)}/><path d="M91 176 V162 l8 12Z" fill="#7fd0e8" ${st(1)}/></g>`;
   if (o.night) g += `<rect width="${W}" height="190" fill="#1e2350" opacity=".25"/>`;
   return `<svg viewBox="0 0 ${W} 190" class="sv-gardenart">${g}</svg>`;
 }
+const TROPHY_SNOW = () => TROPHY.winter(0, 0);
 
 // The shuttle bus that brings new guests.
 export const busArt = () => `<svg viewBox="0 0 90 44"><rect x="4" y="6" width="80" height="30" rx="8" fill="#ffd36e" ${st(1.8)}/><rect x="4" y="22" width="80" height="6" fill="#f2805a"/>${[12, 28, 44, 60].map((x) => `<rect x="${x}" y="10" width="12" height="10" rx="2" fill="#dff3ff" ${st(1.2)}/>`).join('')}<rect x="74" y="10" width="8" height="16" rx="2" fill="#dff3ff" ${st(1.2)}/><circle cx="22" cy="37" r="6" fill="#6b4a3f"/><circle cx="22" cy="37" r="2.4" fill="#ddd"/><circle cx="68" cy="37" r="6" fill="#6b4a3f"/><circle cx="68" cy="37" r="2.4" fill="#ddd"/><text x="44" y="33" font-size="5.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="#fff">SEAVIEW</text></svg>`;
