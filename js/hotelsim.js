@@ -10,14 +10,15 @@
 //  - Regular guests: six cows who keep coming back, each with a wish for her room and a little story.
 //  - Turn-down service: when a special guest leaves, make the room up perfectly in the right order.
 //  - A daily ledger, and hotel awards to claim.
-import { G, save, changed, dayKey } from './game.js?v=202612192139';
-import { COWS } from './data.js?v=202612192139';
-import { cowSVG } from './art.js?v=202612192139';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192139';
-import { play } from './audio.js?v=202612192139';
-import { inner } from './hotelart.js?v=202612192139';
-import { HS, hotelSeason } from './hotelseason.js?v=202612192139';
-import { hs, AMEN, LOST, ROOM_TYPES, buyExtra, redrawHotel } from './hotel.js?v=202612192139';
+import { G, save, changed, dayKey } from './game.js?v=202612192154';
+import { COWS } from './data.js?v=202612192154';
+import { cowSVG } from './art.js?v=202612192154';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192154';
+import { play } from './audio.js?v=202612192154';
+import { inner } from './hotelart.js?v=202612192154';
+import { HS, hotelSeason } from './hotelseason.js?v=202612192154';
+import { buildPlace, openPetSpa, RESTAURANT, TOUR_DESK, PET_SPA } from './hotelplus.js?v=202612192154';
+import { hs, AMEN, LOST, ROOM_TYPES, buyExtra, redrawHotel } from './hotel.js?v=202612192154';
 
 const MIN = 60000;
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -365,6 +366,7 @@ export function openOffice(tab = 'hotel') {
     const row = (x, owned, lockLvl) => `<div class="row ${lockLvl ? 'dim' : ''}"><div class="sv-xicon">${x.icon}</div><div class="grow"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.what)}</div></div>${owned ? '<span class="secret-tag">Open ✓</span>' : lockLvl ? `<span class="secret-tag">Level ${lockLvl}</span>` : `<button class="buy" data-${x.sroom ? 'sroom' : 'ex'}="${x.id}" ${s.money < x.cost ? 'disabled' : ''}>${ico('coin')} ${money(x.cost)}</button>`}</div>`;
     body = `<div class="swatch-head">Amenities</div>${AMEN.map((x) => row(x, !!h.extras[x.id], 0)).join('')}
       ${row({ id: 'ballroom', name: 'Ballroom', icon: '💃', cost: BALLROOM_COST, what: 'Host parties, galas, weddings, conferences and balls.' }, ballroomOpen(h), hotelLevel(h) < 4 ? 4 : 0).replace('data-ex="ballroom"', 'data-ballroom="1"')}
+      ${[['restaurant', '🍽️', 'Restaurant', RESTAURANT, 'Guests order dinner to their rooms; cook it for big tips.'], ['tourdesk', '🗺️', 'Excursions desk', TOUR_DESK, 'Send guests on trips for souvenirs and better reviews.'], ['petspa', '🐾', 'Pet spa', PET_SPA, 'Guests with pets pay 20% more and review higher.']].map(([id, icon, name, P, what]) => row({ id, icon, name, cost: P.cost, what }, !!h.extras[id], hotelLevel(h) < P.lvl ? P.lvl : 0).replace(`data-ex="${id}"`, `data-place="${id}"`)).join('')}
       <div class="swatch-head">Staff room</div>${SROOM.map((x) => row({ ...x, sroom: true }, !!h.sroom[x.id], hotelLevel(h) < x.lvl ? x.lvl : 0)).join('')}
       <p class="hint" style="text-align:center">The front desk till has ${money(h.till)} waiting · ${money(h.earned)} collected so far.</p>`;
   }
@@ -395,6 +397,7 @@ export function openOffice(tab = 'hotel') {
   }; });
   m.querySelectorAll('[data-ex]').forEach((b) => { b.onclick = () => { buyExtra(b.dataset.ex, true); openOffice('build'); }; });
   m.querySelectorAll('[data-ballroom]').forEach((b) => { b.onclick = openBallroom; });
+  m.querySelectorAll('[data-place]').forEach((b) => { b.onclick = () => (b.dataset.place === 'petspa' ? openPetSpa() : buildPlace(b.dataset.place)); });
   m.querySelectorAll('[data-sroom]').forEach((b) => { b.onclick = () => {
     const s2 = G.state; const h2 = hs(s2); const x = SROOM.find((y) => y.id === b.dataset.sroom); if (!x || h2.sroom[x.id] || s2.money < x.cost || hotelLevel(h2) < x.lvl) return;
     s2.money -= x.cost; h2.sroom[x.id] = Date.now(); play('yay'); confetti(40); save(); changed('money'); redrawHotel(true); openOffice('build');

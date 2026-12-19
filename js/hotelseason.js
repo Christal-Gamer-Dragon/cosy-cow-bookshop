@@ -5,7 +5,7 @@
 //  - a seasonal room-service treat on the trolley (tips half as much again),
 //  - 5 small seasonal jobs a day around the hotel (watering window boxes, sandcastles, leaf piles, snow),
 //  - a season postcard: seasonal stays and jobs fill it for hearts, a boost, and a rooftop trophy to keep.
-import { seasonOf, seasonKey } from './seasonal.js?v=202612192139';
+import { seasonOf, seasonKey } from './seasonal.js?v=202612192154';
 
 // For screenshots on a test server only: ?season=winter shows the hotel in that season.
 export function hotelSeason() {
