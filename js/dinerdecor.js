@@ -2,8 +2,8 @@
 // Each kind is a list of items; the first item of each list is free and is what a new diner starts with.
 // Items also add cosiness, which brings cows in a little faster and makes them tip a little more (restaurant.js).
 // The same art is used in the room itself, on the decor swatches and in the little preview on the decor screen.
-import { cowSVG } from './art.js?v=202612181733';
-import { COWS } from './data.js?v=202612181733';
+import { cowSVG } from './art.js?v=202612190311';
+import { COWS } from './data.js?v=202612190311';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

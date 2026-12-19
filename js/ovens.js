@@ -5,15 +5,15 @@
 // orders: hand them their pastries for a tip, a heart and friendship.
 // A pastry sells for about 1.4x the produce it is made from, but the cart sells about as many pieces
 // an hour as the market stall, so it is a better use of produce rather than a much bigger shop.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612181733';
-import { COWS } from './data.js?v=202612181733';
-import { cowSVG } from './art.js?v=202612181733';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612181733';
-import { play } from './audio.js?v=202612181733';
-import { friendPat, isRegular } from './friends.js?v=202612181733';
-import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612181733';
-import { marketOpen, inSeason } from './market.js?v=202612181733';
-import { BAKER, openBakery } from './bakery.js?v=202612181733';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612190311';
+import { COWS } from './data.js?v=202612190311';
+import { cowSVG } from './art.js?v=202612190311';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190311';
+import { play } from './audio.js?v=202612190311';
+import { friendPat, isRegular } from './friends.js?v=202612190311';
+import { CROPS, cropOf, cropUnlocked, produceSVG } from './crops.js?v=202612190311';
+import { marketOpen, inSeason } from './market.js?v=202612190311';
+import { BAKER, openBakery } from './bakery.js?v=202612190311';
 
 export const OVENS_OPEN_COST = 150000;
 export const PASTRY_MULT = 1.4;
