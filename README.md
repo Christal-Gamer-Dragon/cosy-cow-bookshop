@@ -6,7 +6,7 @@ Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 
 - Stock 11 shelves of cow books, ring the bell, pat your customers, and help Curious Cows find the perfect book (30 books, fresh clues every visit, and a Tricky mode that pays 2.5x).
 - The shop keeps selling while you're away, at about 12% of your active pace (up to about 30% with the Creamier Churn), for up to 12 hours (24 with the Creamier Churn). Coming back brings a welcome-back letter from the shop cows covering the whole town, with one Collect all button.
-- Tap the map button for a little town map: every place in one spot, with a pink dot where something is waiting.
+- Tap the map button for a little town map: every place in one spot, with a pink dot where something is waiting. The town is grouped into six neighbourhoods, each with its own colour and sign: Meadow Park, Blossom Corner (garden, flowers, pets), Bookshop Lane (the bookshop, library annex and Home Store), Town Square (fountain, clock tower, tea house, mailbox), Market Row (bakery, Woolly Nook, Farmers Market) and Grand Avenue.
 - Your pets take turns napping in the bookshop (+5% sales and pats for hearts), and flowers or a bouquet in the counter vase brighten every sale.
 - Town festivals follow the real calendar (Sweetheart Book Swap, Blossom Reading Week, Seaside Story Picnic, Spooky Story Week and the Winter Reading Festival). Earn festival tokens all over town and spend them at the festival stall on a limited furniture set, or trade any spare tokens for coins.
 - Make friends with the regular cows: pats and sales (favourite shelf counts triple) grow your friendship, each new level brings a letter and hearts, and best friends leave an extra heart with every book.

@@ -1,37 +1,37 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save } from './game.js?v=202612190717';
-import { $, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190717';
-import { play } from './audio.js?v=202612190717';
-import { readyBlooms } from './patio.js?v=202612190717';
-import { tillCap } from './flowershop.js?v=202612190717';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612190717';
-import { basketHearts } from './park.js?v=202612190717';
-import { myPets, feedsLeft } from './petlife.js?v=202612190717';
-import { totalPlaysLeft } from './minigames.js?v=202612190717';
-import { dayKey } from './game.js?v=202612190717';
-import { showcase, showcaseNew } from './store.js?v=202612190717';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612190717';
-import { canClaim } from './calendar.js?v=202612190717';
-import { bakesLeft } from './bakery.js?v=202612190717';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612190717';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612190717';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612190717';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612190717';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612190717';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612190717';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612190717';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612190717';
-import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612190717';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612190717';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612190717';
-import { startPhoto, townPhoto } from './photo.js?v=202612190717';
-import { openCollections, collectReady } from './collections.js?v=202612190717';
-import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612190717';
-import { pondReady, castsLeft } from './fish.js?v=202612190717';
-import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612190717';
-import { bayPlace, bayShows } from './bay.js?v=202612190717';
-import { checklistInfo, claimChecklist, HALF_HEARTS } from './daily.js?v=202612190717';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612190717';
+import { G, E, save } from './game.js?v=202612191922';
+import { $, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612191922';
+import { play } from './audio.js?v=202612191922';
+import { readyBlooms } from './patio.js?v=202612191922';
+import { tillCap } from './flowershop.js?v=202612191922';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612191922';
+import { basketHearts } from './park.js?v=202612191922';
+import { myPets, feedsLeft } from './petlife.js?v=202612191922';
+import { totalPlaysLeft } from './minigames.js?v=202612191922';
+import { dayKey } from './game.js?v=202612191922';
+import { showcase, showcaseNew } from './store.js?v=202612191922';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612191922';
+import { canClaim } from './calendar.js?v=202612191922';
+import { bakesLeft } from './bakery.js?v=202612191922';
+import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612191922';
+import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612191922';
+import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612191922';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612191922';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612191922';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612191922';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612191922';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612191922';
+import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612191922';
+import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612191922';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612191922';
+import { startPhoto, townPhoto } from './photo.js?v=202612191922';
+import { openCollections, collectReady } from './collections.js?v=202612191922';
+import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612191922';
+import { pondReady, castsLeft } from './fish.js?v=202612191922';
+import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612191922';
+import { bayPlace, bayShows } from './bay.js?v=202612191922';
+import { checklistInfo, claimChecklist, HALF_HEARTS } from './daily.js?v=202612191922';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612191922';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -106,7 +106,7 @@ const treeCol = (c) => (c === '#8fd16f' ? LOOK[SEA].tree : c === '#ffc9dc' ? LOO
 const tree = (x, y, sc = 1, c = '#8fd16f') => `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-3" y="0" width="6" height="14" fill="#b4835a" ${st(1.6)}/><circle cx="0" cy="-6" r="13" fill="${treeCol(c)}" ${st(2)}/>${SEA === 'winter' ? '<path d="M-11 -12 Q-6 -20 0 -19 Q7 -20 11 -12 Q5 -15 0 -13 Q-5 -15 -11 -12Z" fill="#fff"/>' : SEA === 'spring' && c === '#8fd16f' ? '<circle cx="-5" cy="-10" r="2.2" fill="#ffc9dc"/><circle cx="5" cy="-4" r="2.2" fill="#fff0f6"/><circle cx="-2" cy="0" r="2" fill="#ffc9dc"/>' : SEA === 'fall' && c === '#8fd16f' ? '<circle cx="5" cy="-9" r="3" fill="#f2805a"/><circle cx="-4" cy="-2" r="2.6" fill="#ffd36e"/>' : ''}<circle cx="-5" cy="-9" r="2.5" fill="#fff" opacity=".5"/></g>`;
 // Little seasonal touches drawn over the whole map (fixed spots, so it doesn't jump about).
 function seasonFX() {
-  const spots = Array.from({ length: 34 }, (_, i) => [((i * 97 + 31) % 344) + 8, ((i * 211 + 57) % 950) + 10, i]);
+  const spots = Array.from({ length: 44 }, (_, i) => [((i * 97 + 31) % 344) + 8, ((i * 211 + 57) % (MAP_H - 40)) + 10, i]);
   if (SEA === 'winter') return `<g opacity=".9" pointer-events="none">${spots.map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="${1.4 + (i % 3) * 0.7}" fill="#fff" stroke="#c9dcef" stroke-width=".5"/>`).join('')}</g>`;
   if (SEA === 'fall') return `<g pointer-events="none">${spots.slice(0, 22).map(([x, y, i]) => `<path d="M${x} ${y} q3 -4 6 0 q-3 4 -6 0Z" fill="${['#ffb04a', '#f2805a', '#ffd36e'][i % 3]}" stroke="${O}" stroke-width=".6" transform="rotate(${(i * 47) % 360} ${x + 3} ${y})"/>`).join('')}</g>`;
   if (SEA === 'spring') return `<g pointer-events="none">${spots.slice(0, 24).map(([x, y, i]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.3" fill="${i % 2 ? '#ffc9dc' : '#fff0f6'}" stroke="#f7a8c4" stroke-width=".5" transform="rotate(${(i * 53) % 360} ${x} ${y})"/>`).join('')}</g>`;
@@ -316,6 +316,10 @@ const ART = {
 const label = (x, y, t, ready) => `<g transform="translate(${x} ${y})"><rect x="${-t.length * 3.5 - 8}" y="-10" width="${t.length * 7 + 16}" height="20" rx="10" fill="#fffdf9" ${st(2)}/><text x="0" y="5" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="12" fill="#e0709a" text-anchor="middle">${t}</text>${ready ? `<circle cx="${t.length * 3.5 + 6}" cy="-9" r="6" fill="#f48fb1" ${st(1.8)}/>` : ''}</g>`;
 
 const shortName = (p) => { const n = p.name.replace('Park ', '').replace(' square', '').replace('Botanical ', ''); return n[0].toUpperCase() + n.slice(1); };
+// The town is laid out in neighbourhoods, one under another, with a street between each.
+const MAP_H = 1320;
+// Street lamps along the streets, lit after dark (sky.js).
+const LAMPS = [[24, 194], [336, 192], [24, 380], [336, 378], [24, 606], [180, 606], [24, 818], [336, 816], [24, 1028], [336, 1026]];
 function mapSVG(list) {
   const s = G.state; const R = Object.fromEntries(list.map((x) => [x.id, x]));
   const act = activeProject(s); const open = projectsOpen(s);
@@ -330,51 +334,70 @@ function mapSVG(list) {
   };
   const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
   SEA = seasonOf(); const L = LOOK[SEA];
-  let g = `<defs><pattern id="tmGrass" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${L.grass}"/><path d="M4 8 l2 -4 l2 4 M16 20 l2 -4 l2 4" stroke="${L.blade}" stroke-width="1.4" fill="none"/></pattern></defs>
-    <rect width="360" height="990" fill="url(#tmGrass)"/>
-    <path d="M-10 300 C80 285 280 315 370 298" stroke="#f3e2c6" stroke-width="34" fill="none"/><path d="M-10 300 C80 285 280 315 370 298" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="8 8"/>
-    <path d="M-10 452 C100 440 260 462 370 448" stroke="#f3e2c6" stroke-width="26" fill="none"/><path d="M180 290 C182 230 170 180 175 140" stroke="#f3e2c6" stroke-width="20" fill="none"/><path d="M180 310 V448" stroke="#f3e2c6" stroke-width="18"/><path d="M-10 598 C100 590 260 606 370 596" stroke="#f3e2c6" stroke-width="22" fill="none"/><path d="M180 452 V600" stroke="#f3e2c6" stroke-width="14"/>`;
-  g += tap('park', `<rect x="12" y="14" width="336" height="128" rx="26" fill="${L.park}" ${st(2.4)}/><g transform="translate(108 82)"><ellipse rx="42" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(40, 60, 1.1)}${tree(300, 52, 1.2)}${tree(284, 108, 1, '#ffc9dc')}${tree(330, 112, 0.9)}${tree(46, 118, 0.9, '#ffc9dc')}${s.park.pets.length ? '<text x="160" y="60" font-size="16">🐶</text><text x="140" y="122" font-size="14">🐱</text>' : ''}${label(70, 30, 'Park', R.park.ready)}`);
-  g += spot(P.bandstand, 196, 34, 62, 48, 228, 100);
-  g += tap('bakery', at(12, 196, K('bakery', B.bakery())) + label(49, 186, 'Bakery', R.bakery.ready));
-  g += tap('shop', at(98, 150, K('shop', B.shop())) + label(146, 140, 'Bookshop', R.shop.ready || (R.toys && R.toys.ready)));
-  g += tap('apt', `<g transform="translate(146 199)"><rect x="-32" y="-8" width="64" height="16" rx="8" fill="#fff" ${st(1.4)}/><text x="0" y="4" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="9.5" fill="${O}" text-anchor="middle">⌂ Apartment</text>${R.apt.ready ? `<circle cx="32" cy="-7" r="5" fill="#f48fb1" ${st(1.6)}/>` : ''}</g>`);
-  g += tap('flowers', at(206, 198, K('flowers', B.flowers())) + label(241, 188, 'Flowers', R.flowers.ready));
-  g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(286, 196, K('pets', B.pets(R.pets.locked)))}</g>${label(319, 186, 'Pet Shop', R.pets.ready)}`);
-  g += tap('store', at(16, 336, K('store', B.store())) + label(62, 434, 'Home Store', R.store.ready));
-  // The book club's chalkboard sign by the bookshop (it meets in the Library annex once that is built).
-  if (R.club) g += tap('club', `<g transform="translate(194 316)">${CLUB_SIGN()}</g>` + (R.club.ready ? `<circle cx="218" cy="318" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
-  // Dot's little library van, parked on the main street (an empty spot and a sign while she is out).
-  if (R.van) g += tap('van', (vanOpen(s) && vanAway(s) ? `<g transform="translate(244 290)"><rect x="0" y="0" width="52" height="28" rx="5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 26 V6" stroke="#b4835a" stroke-width="2.4"/><rect x="9" y="2" width="34" height="11" rx="3" fill="#fffdf9" ${st(1.2)}/><text x="26" y="10.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.5" fill="${O}" text-anchor="middle">Back soon</text></g>` : `<g transform="translate(240 276) scale(.5)" ${vanOpen(s) ? '' : 'opacity=".55"'}>${K('van', VAN_ART())}</g>`) + (R.van.ready ? `<circle cx="296" cy="280" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
-  g += tap('patio', `<g transform="translate(132 352)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(177, 418, 'Garden', R.patio.ready)}`);
-  g += spot(P.fountain, 250, 340, 92, 66, 296, 418);
-  g += spot(P.tea, 14, 482, 92, 80, 60, 576);
-  g += spot(P.library, 134, 478, 92, 84, 180, 576);
-  // The mailbox beside the tea house, where cow letters arrive.
-  g += tap('mail', `<g transform="translate(108 520)">${MAILBOX(R.mail && lettersWaiting(s) > 0)}</g>` + (R.mail && R.mail.ready ? `<circle cx="132" cy="522" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
-  // Butterbun's pastry cart, parked beside the tea house once the ovens are open.
-  if (R.cart) g += tap('cart', `<g transform="translate(99 536) scale(.85)">${K('cart', CART())}</g>` + (R.cart.ready ? `<circle cx="130" cy="540" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
-  g += spot(P.clock, 262, 462, 68, 100, 296, 576);
-  // The new street: the Woolly Nook, once the tea house is built, and the Farmers Market after it (greyed out until then).
+  const H = MAP_H;
+  // A neighbourhood: a soft tinted plot of land with a little wooden sign on its corner.
+  const hood = (y, h, fill, op = 0.6) => `<rect x="8" y="${y}" width="344" height="${h}" rx="22" fill="${fill}" fill-opacity="${op}" stroke="${O}" stroke-width="1.6" stroke-opacity=".4"/>`;
+  const sign = (y, icon, name, col, ready = false) => { const w = name.length * 7.2 + 36; return `<g transform="translate(20 ${y - 12})" pointer-events="none"><rect x="0" y="0" width="${w}" height="24" rx="9" fill="${col}" ${st(2)}/><path d="M7 4.5 H${w - 7}" stroke="#fff" stroke-width="1.6" opacity=".6" stroke-linecap="round"/><text x="16" y="17" font-size="12" text-anchor="middle">${icon}</text><text x="28" y="16.5" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="12.5" fill="${O}">${name}</text>${ready ? `<circle cx="${w}" cy="1" r="6" fill="#f48fb1" ${st(1.6)}/>` : ''}</g>`; };
+  const road = (y, w = 22) => `<path d="M-10 ${y} C100 ${y - 8} 260 ${y + 8} 370 ${y - 2}" stroke="#f3e2c6" stroke-width="${w}" fill="none"/>`;
+  let g = `<defs><pattern id="tmGrass" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${L.grass}"/><path d="M4 8 l2 -4 l2 4 M16 20 l2 -4 l2 4" stroke="${L.blade}" stroke-width="1.4" fill="none"/></pattern>
+    <pattern id="tmCobble" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="#efe4d6"/><rect x="1" y="1" width="8" height="5" rx="2" fill="#e6d6c2"/><rect x="11" y="1" width="8" height="5" rx="2" fill="#e9dccb"/><rect x="-4" y="8" width="8" height="5" rx="2" fill="#e9dccb"/><rect x="6" y="8" width="8" height="5" rx="2" fill="#e6d6c2"/><rect x="16" y="8" width="8" height="5" rx="2" fill="#e6d6c2"/></pattern></defs>
+    <rect width="360" height="${H}" fill="url(#tmGrass)"/>`;
+  // The streets between the neighbourhoods. Main Street (the dashed one) runs past the park.
+  g += road(186, 26) + `<path d="M-10 186 C100 178 260 194 370 184" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="8 8"/>` + road(372) + road(598) + road(810) + road(1020, 24);
+
+  // 🌳 Meadow Park: the park and its bandstand.
+  g += tap('park', `<rect x="8" y="26" width="344" height="140" rx="26" fill="${L.park}" ${st(2.4)}/><g transform="translate(112 106)"><ellipse rx="44" ry="17" fill="#a9d8f0" ${st()}/><g transform="translate(16 -6)"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g></g>${tree(36, 92, 1.1)}${tree(318, 70, 1.15)}${tree(300, 130, 0.95, '#ffc9dc')}${tree(334, 138, 0.8)}${tree(42, 146, 0.85, '#ffc9dc')}${s.park.pets.length ? '<text x="164" y="88" font-size="16">🐶</text><text x="150" y="146" font-size="14">🐱</text>' : ''}${sign(26, '🌳', 'Meadow Park', '#b5e3a0', R.park.ready)}`);
+  g += spot(P.bandstand, 206, 66, 62, 48, 238, 132);
+
+  // 🌷 Blossom Corner: everything that grows or purrs.
+  g += hood(204, 148, '#ffd6e5');
+  g += tap('patio', `<g transform="translate(20 268)"><rect width="90" height="46" rx="8" fill="#e8d1b0" ${st()}/>${[0, 1, 2, 3].map((i) => { const px = 12 + i * 22; return `<path d="M${px - 7} 30 h14 l-2 12 h-10Z" fill="#e3ad74" ${st(1.4)}/><path d="M${px} 30 V18" stroke="#6cbf5c" stroke-width="2"/><circle cx="${px}" cy="15" r="5" fill="${['#ff8fb1', '#ffd86b', '#c6a8f0', '#ff8fb1'][i]}" ${st(1.2)}/>`; }).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 9.5}" y="-8" width="5" height="12" rx="2" fill="#fff" ${st(1.2)}/>`).join('')}</g>${label(65, 336, 'Garden', R.patio.ready)}`);
+  g += tap('flowers', at(144, 238, K('flowers', B.flowers())) + label(179, 336, 'Flowers', R.flowers.ready));
+  g += tap('pets', `<g ${R.pets.locked ? 'opacity=".55"' : ''}>${at(264, 236, K('pets', B.pets(R.pets.locked)))}</g>${label(297, 336, 'Pet Shop', R.pets.ready)}`);
+  g += sign(204, '🌷', 'Blossom Corner', '#ffb3cb');
+
+  // 📚 Bookshop Lane: your bookshop and home, the library annex and the Home Store.
+  g += hood(390, 188, '#e4d8fa');
+  g += spot(P.library, 18, 462, 92, 84, 64, 562);
+  if (R.club) g += tap('club', `<g transform="translate(109 522) scale(.9)">${CLUB_SIGN()}</g>` + (R.club.ready ? `<circle cx="130" cy="523" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+  g += tap('shop', at(132, 418, K('shop', B.shop())) + label(180, 562, 'Bookshop', R.shop.ready || (R.toys && R.toys.ready)));
+  g += tap('apt', `<g transform="translate(180 467)"><rect x="-32" y="-8" width="64" height="16" rx="8" fill="#fff" ${st(1.4)}/><text x="0" y="4" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="9.5" fill="${O}" text-anchor="middle">⌂ Apartment</text>${R.apt.ready ? `<circle cx="32" cy="-7" r="5" fill="#f48fb1" ${st(1.6)}/>` : ''}</g>`);
+  g += tap('store', at(250, 462, K('store', B.store())) + label(296, 562, 'Home Store', R.store.ready));
+  g += sign(390, '📚', 'Bookshop Lane', '#cdb8f2');
+  // Dot's little library van, parked on the street below the bookshop (an empty spot and a sign while she is out).
+  if (R.van) g += tap('van', (vanOpen(s) && vanAway(s) ? `<g transform="translate(284 584)"><rect x="0" y="0" width="52" height="28" rx="5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 26 V6" stroke="#b4835a" stroke-width="2.4"/><rect x="9" y="2" width="34" height="11" rx="3" fill="#fffdf9" ${st(1.2)}/><text x="26" y="10.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.5" fill="${O}" text-anchor="middle">Back soon</text></g>` : `<g transform="translate(280 572) scale(.5)" ${vanOpen(s) ? '' : 'opacity=".55"'}>${K('van', VAN_ART())}</g>`) + (R.van.ready ? `<circle cx="336" cy="576" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+
+  // ⛲ Town Square: the fountain, the clock tower, the tea house and the mailbox, on cobbles.
+  g += hood(616, 174, 'url(#tmCobble)', 1);
+  g += spot(P.tea, 16, 680, 92, 80, 62, 776);
+  g += tap('mail', `<g transform="translate(111 714)">${MAILBOX(R.mail && lettersWaiting(s) > 0)}</g>` + (R.mail && R.mail.ready ? `<circle cx="135" cy="716" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+  g += spot(P.fountain, 136, 690, 92, 66, 182, 776);
+  g += spot(P.clock, 264, 660, 68, 100, 298, 776);
+  g += sign(616, '⛲', 'Town Square', '#e8cfae');
+
+  // 🧺 Market Row: the bakery, the Woolly Nook and the Farmers Market (greyed out until they open).
   const knitLocked = !R.yarn; const marketLocked = !R.market;
-  g += tree(146, 646, 1, '#ffc9dc') + tree(176, 672, 0.85) + tree(346, 644, 0.9) + tree(14, 640, 0.8);
-  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(34, 612, K('yarn', B.yarn(knitLocked)))}</g>${label(78, 706, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
-  g += tap('market', `<g ${marketLocked ? 'opacity=".55"' : ''}>${at(206, 614, K('market', B.market(marketLocked)))}</g>${label(268, 706, 'Market', R.market && R.market.ready)}`);
-  // Grand Avenue: the grand buildings, worth millions each, at the bottom of the town.
-  g += `<path d="M-10 730 C100 722 260 738 370 728" stroke="#f3e2c6" stroke-width="18" fill="none"/><path d="M-10 852 C100 846 260 858 370 850" stroke="#f3e2c6" stroke-width="12" fill="none"/>`;
-  g += tree(10, 812, 0.75) + tree(352, 812, 0.75, '#ffc9dc') + tree(18, 938, 0.8, '#ffc9dc') + tree(342, 940, 0.8);
-  g += label(180, 730, 'Grand Avenue', false);
-  g += spot(P.theatre, 14, 748, 92, 84, 60, 842);
-  g += spot(P.bookwing, 134, 748, 92, 84, 180, 842);
-  g += spot(P.glasshouse, 254, 748, 92, 84, 300, 842);
-  g += spot(P.wheel, 50, 874, 100, 90, 100, 976);
-  g += spot(P.hall, 206, 874, 110, 90, 261, 976);
+  g += hood(828, 172, '#ffeab0');
+  g += tap('bakery', at(16, 888, K('bakery', B.bakery())) + label(53, 986, 'Bakery', R.bakery.ready));
+  g += tap('yarn', `<g ${knitLocked ? 'opacity=".55"' : ''}>${at(104, 888, K('yarn', B.yarn(knitLocked)))}</g>${label(148, 986, 'Woolly Nook', R.yarn && R.yarn.ready)}`);
+  g += tap('market', `<g ${marketLocked ? 'opacity=".55"' : ''}>${at(222, 884, K('market', B.market(marketLocked)))}</g>${label(282, 986, 'Market', R.market && R.market.ready)}`);
+  g += sign(828, '🧺', 'Market Row', '#ffd98a');
+
+  // 🎡 Grand Avenue: the grand buildings, worth millions each, at the bottom of the town.
+  g += hood(1038, 270, '#d3e9fa');
+  g += spot(P.theatre, 14, 1072, 92, 84, 60, 1166);
+  g += spot(P.bookwing, 134, 1072, 92, 84, 180, 1166);
+  g += spot(P.glasshouse, 254, 1072, 92, 84, 300, 1166);
+  g += spot(P.wheel, 40, 1192, 100, 90, 90, 1294);
+  g += spot(P.hall, 212, 1192, 110, 90, 267, 1294);
   // The railway signpost to Buttercup Bay, where the new branch opens.
-  if (R.bay) g += tap('bay', `<g transform="translate(160 892)"><path d="M18 60 V8" stroke="#b4835a" stroke-width="3.4" stroke-linecap="round"/><path d="M0 4 H34 L42 13 L34 22 H0Z" fill="#9fd8f0" ${st(1.6)}/><text x="19" y="17" font-size="11" text-anchor="middle">🚂</text><path d="M4 30 H38 L42 36 L38 42 H4Z" fill="#fff6e8" ${st(1.4)}/><text x="22" y="39.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="7" fill="${O}" text-anchor="middle">BAY</text></g>` + (R.bay.ready ? `<circle cx="202" cy="894" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
-  g += '<text x="200" y="312" font-size="18">🐮</text><text x="70" y="302" font-size="15">🐄</text>';
+  if (R.bay) g += tap('bay', `<g transform="translate(158 1212)"><path d="M18 60 V8" stroke="#b4835a" stroke-width="3.4" stroke-linecap="round"/><path d="M0 4 H34 L42 13 L34 22 H0Z" fill="#9fd8f0" ${st(1.6)}/><text x="19" y="17" font-size="11" text-anchor="middle">🚂</text><path d="M4 30 H38 L42 36 L38 42 H4Z" fill="#fff6e8" ${st(1.4)}/><text x="22" y="39.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="7" fill="${O}" text-anchor="middle">BAY</text></g>` + (R.bay.ready ? `<circle cx="200" cy="1214" r="5" fill="#ff5c8a" ${st(1.4)}/>` : ''));
+  g += sign(1038, '🎡', 'Grand Avenue', '#a9d3f5');
+
+  g += '<text x="200" y="196" font-size="18">🐮</text><text x="70" y="190" font-size="15">🐄</text><text x="236" y="818" font-size="14">🐄</text>';
   g += seasonFX();
-  g += mapSkyFX();
-  return `<svg class="town-svg sea-${SEA}" viewBox="0 0 360 990" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  g += mapSkyFX(Date.now(), H, LAMPS);
+  return `<svg class="town-svg sea-${SEA}" viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 
 // Places with something waiting to collect, for the Today tab under the daily checklist.
