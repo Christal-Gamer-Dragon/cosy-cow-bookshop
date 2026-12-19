@@ -120,19 +120,19 @@ export const LIGHTING = [
 // Ready-made sets: a wallpaper, floor, bed, curtains, lighting and pieces, all in one style.
 export const SETS = [
   { id: 'beachhut', name: 'Beach hut', style: 'beach', theme: 'beach', floor: 'white', frame: 'driftwood', bedding: '#a9d4f5', curtain: ['blinds', '#fffdf9'], light: 'ocean',
-    items: [['palm', 8, 62, 0], ['surfboard', 92, 62, 1], ['painting', 22, 30, 0], ['lifering', 82, 26, 0], ['shelllamp', 72, 64, 0]] },
+    items: [['palm', 8, 62, 0], ['surfboard', 94, 62, 1], ['painting', 22, 30, 0], ['lifering', 84, 26, 0], ['shelllamp', 84, 82, 0]] },
   { id: 'princess', name: 'Princess suite', style: 'royal', theme: 'rose', floor: 'marble', frame: 'canopy', bedding: '#ffb3cf', curtain: ['tied', '#ffb3cf'], light: 'warm',
-    items: [['chandelier', 50, 42, 0], ['throne', 10, 64, 1], ['vanity', 88, 62, 0], ['portrait', 22, 28, 0]] },
+    items: [['chandelier', 50, 42, 0], ['throne', 12, 82, 1], ['vanity', 88, 62, 0], ['portrait', 22, 28, 0]] },
   { id: 'stargazer', name: 'Stargazer', style: 'starry', theme: 'starry', floor: 'starcarpet', frame: 'cloud', bedding: '#5b6aa8', curtain: ['drapes', '#5b6aa8'], light: 'fairy',
-    items: [['telescope', 10, 64, 0], ['starmap', 80, 28, 0], ['stringlights', 22, 30, 0], ['lavalamp', 90, 64, 1], ['globe', 76, 66, 0]] },
+    items: [['telescope', 12, 82, 0], ['starmap', 82, 28, 0], ['stringlights', 22, 30, 0], ['lavalamp', 92, 64, 1], ['globe', 88, 84, 0]] },
   { id: 'cottage', name: 'Garden cottage', style: 'garden', theme: 'cottage', floor: 'mosscarpet', frame: 'leafy', bedding: '#9fdcc4', curtain: ['tied', '#9fdcc4'], light: 'warm',
-    items: [['plant', 8, 62, 0], ['hanging', 22, 26, 0], ['easel', 90, 62, 0], ['vase', 76, 66, 2], ['doghouse', 66, 68, 0]] },
+    items: [['plant', 8, 62, 0], ['hanging', 22, 26, 0], ['easel', 92, 62, 0], ['vase', 12, 84, 2], ['doghouse', 86, 84, 0]] },
   { id: 'playroom', name: 'Playroom', style: 'fun', theme: 'candy', floor: 'checker', frame: 'racecar', bedding: '#ffe08a', curtain: ['shutters', '#a9d4f5'], light: 'rose',
-    items: [['beanbag', 10, 64, 0], ['toychest', 90, 64, 0], ['garland', 50, 26, 0], ['tv', 76, 64, 2], ['cactus', 22, 66, 0]] },
+    items: [['beanbag', 12, 84, 0], ['toychest', 92, 64, 0], ['garland', 50, 26, 0], ['tv', 88, 84, 2], ['cactus', 6, 62, 0]] },
   { id: 'reading', name: 'Reading nook', style: 'cosy', theme: 'ginger', floor: 'oak', frame: 'wood', bedding: '#ff9f80', curtain: ['drapes', '#e86a6a'], light: 'warm',
-    items: [['bookcase', 8, 62, 0], ['armchair', 90, 64, 3], ['lamp', 78, 62, 0], ['clock', 24, 28, 0], ['teddy', 66, 68, 0]] },
+    items: [['bookcase', 7, 62, 0], ['armchair', 86, 84, 3], ['lamp', 95, 64, 0], ['clock', 24, 28, 0], ['teddy', 14, 84, 0]] },
   { id: 'romance', name: 'Honeymoon hideaway', style: 'romantic', theme: 'rose', floor: 'pinkcarpet', frame: 'velvet', bedding: '#e86a6a', curtain: ['tied', '#fffdf9'], light: 'rose',
-    items: [['teatable', 10, 64, 1], ['candles', 90, 62, 0], ['vase', 78, 64, 2], ['mirror', 24, 28, 2], ['blossomtree', 68, 66, 0]] },
+    items: [['teatable', 14, 84, 1], ['candles', 92, 62, 0], ['vase', 86, 84, 2], ['mirror', 24, 28, 2], ['blossomtree', 6, 62, 0]] },
 ];
 
 // The style score: how well a room's look goes together. Its style is the one with the most points

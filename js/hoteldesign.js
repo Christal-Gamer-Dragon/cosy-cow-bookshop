@@ -3,16 +3,17 @@
 // storage. Below, a catalogue of furniture by kind, the hotel's storage, wallpaper, floors, bed frames
 // and bedding, curtains, lighting and ready-made sets. A room whose look goes together earns style stars,
 // and every style star makes stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612192216';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612192216';
-import { play } from './audio.js?v=202612192216';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612192216';
-import { HS, hotelSeason } from './hotelseason.js?v=202612192216';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612192216';
+import { G, save, changed, dayKey } from './game.js?v=202612192254';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612192254';
+import { play } from './audio.js?v=202612192254';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612192254';
+import { WIDE } from './hotelart.js?v=202612192254';
+import { HS, hotelSeason } from './hotelseason.js?v=202612192254';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612192254';
 
 const FRAME_ICON = { wood: '🪵', white: '🤍', canopy: '👑', velvet: '💜', cloud: '☁️', driftwood: '🐚', leafy: '🌿', racecar: '🏎️' };
 const CURTAIN_ICON = { drapes: '🪟', tied: '🎀', blinds: '🟰', shutters: '🚪', none: '⬜' };
-const TABS = [['shop', '🛋️', 'Furniture'], ['store', '📦', 'Storage'], ['walls', '🎨', 'Walls'], ['floor', '🪵', 'Floor'], ['bed', '🛏️', 'Bed'], ['curtains', '🪟', 'Curtains'], ['light', '💡', 'Lights'], ['sets', '✨', 'Sets']];
+const TABS = [['shop', '🛋️', 'Shop'], ['store', '📦', 'Storage'], ['walls', '🎨', 'Walls'], ['floor', '🪵', 'Floor'], ['bed', '🛏️', 'Bed'], ['curtains', '🪟', 'Curtains'], ['light', '💡', 'Lights'], ['sets', '✨', 'Sets']];
 const SIZES = [0.7, 0.85, 1, 1.15, 1.3, 1.5];
 
 // What the hotel owns for decorating, kept across all its rooms.
@@ -42,8 +43,8 @@ export function openDesigner(s0, done) {
   lastStars = roomStyle(r).stars;
   el = document.createElement('div'); el.className = 'sv-dz';
   el.innerHTML = `<div class="sv-dz-top"><button class="pill small" id="dzDone">‹ Done</button><div class="sv-dz-title" id="dzTitle"></div><span class="sv-dz-coins" id="dzCoins"></span></div>
-    <div class="sv-dz-stage"><div class="sv-dz-room" id="dzRoom"></div><div class="sv-dz-tool" id="dzTool"></div></div>
-    <div class="sv-dz-meter" id="dzMeter"></div>
+    <div class="sv-dz-stage"><div class="sv-dz-room" id="dzRoom"></div><span class="sv-dz-tip" id="dzTip"></span></div>
+    <div class="sv-dz-bar2" id="dzBar"></div>
     <div class="sv-dz-tabs" id="dzTabs">${TABS.map(([id, i, n]) => `<button data-tab="${id}"><span>${i}</span>${n}</button>`).join('')}</div>
     <div class="sv-dz-panel" id="dzPanel"></div>`;
   document.body.appendChild(el);
@@ -58,34 +59,36 @@ export function closeDesigner() {
 }
 
 function drawAll() { drawRoom(); drawTool(); drawTop(); drawPanel(); }
-function drawRoom() { const r = room(); el.querySelector('#dzRoom').innerHTML = roomInfo(r).art({ sel, guest: '' }); }
+function drawRoom() {
+  const r = room(); el.querySelector('#dzRoom').innerHTML = roomInfo(r).art({ sel, guest: '', wide: true, clean: true, night: false, vx: 0, vy: 0 });
+  const tip = el.querySelector('#dzTip'); tip.textContent = sel != null ? '' : r.items.length ? `👆 Tap a piece to change it · ${r.items.length}/${MAX_ITEMS}` : '👇 Pick a piece below to start'; tip.hidden = sel != null;
+}
 function drawTop() {
   const r = room(); const info = roomInfo(r); const st = roomStyle(r); const S = STYLES[st.style];
   el.querySelector('#dzTitle').innerHTML = `<b>${esc(info.typeName)}${info.seaView ? ' 🌊' : ''}</b><span class="sv-dz-stars">${starsTxt(st.stars)}</span>`;
   el.querySelector('#dzCoins').innerHTML = `${ico('coin')} ${money(G.state.money)}`;
   const pct = st.next ? Math.round(100 * st.score / st.next) : 100;
-  const tip = st.stars >= 5 ? 'A perfect five-star room!' : `${st.next - st.score} more style points for ${'★'.repeat(st.stars + 1)}. Pieces in ${S.name.toLowerCase()} style count double.`;
-  el.querySelector('#dzMeter').innerHTML = `<span class="sv-dz-style">${S.icon} ${esc(S.name)} style</span><span class="sv-dz-bar"><i style="width:${Math.min(100, pct)}%"></i></span><span class="sv-dz-pay">+${Math.round(STYLE_PAY * 100 * (st.stars - 1))}% pay${st.stars >= 4 ? ' · ½★ reviews' : ''}</span><small>${tip}</small>`;
+  const tip = st.stars >= 5 ? 'A perfect five-star room!' : `${st.next - st.score} more points for ${'★'.repeat(st.stars + 1)} · ${S.name.toLowerCase()} pieces count double`;
+  if (sel == null) el.querySelector('#dzBar').innerHTML = `<div class="sv-dz-meter"><span class="sv-dz-style">${S.icon} ${esc(S.name)} style</span><span class="sv-dz-bar"><i style="width:${Math.min(100, pct)}%"></i></span><span class="sv-dz-pay">+${Math.round(STYLE_PAY * 100 * (st.stars - 1))}% pay${st.stars >= 4 ? ' · ½★ reviews' : ''}</span><small>${tip}</small></div>`;
   if (st.stars > lastStars) { play('yay'); confetti(60); toast(`✨ ${'★'.repeat(st.stars)} style! Stays in this room now pay ${Math.round(STYLE_PAY * 100 * (st.stars - 1))}% more${st.stars >= 4 ? ', and guests write better reviews' : ''}.`, 3500); }
   lastStars = st.stars;
 }
 function drawTool() {
-  const r = room(); const box = el.querySelector('#dzTool');
+  const r = room(); const box = el.querySelector('#dzBar');
   const it = sel != null ? r.items[sel] : null; const x = it && itemOf(it.id);
-  if (!x) { sel = null; box.innerHTML = `<p class="sv-dz-hint">👆 Tap a piece to change it, or drag it. ${r.items.length}/${MAX_ITEMS} pieces.</p>`; return; }
+  if (!x) { sel = null; drawTop(); return; }
   const c = it.c || x.colors[0];
-  box.innerHTML = `<div class="sv-dz-sel"><b>${esc(x.name)}</b><span class="sv-dz-chip">${STYLES[x.style].icon} ${STYLES[x.style].name}</span></div>
-    <div class="sv-dz-swatches">${x.colors.map((k) => `<button class="sv-sw ${k === c ? 'on' : ''}" data-col="${k}" style="--c:${k}"></button>`).join('')}</div>
+  box.innerHTML = `<div class="sv-dz-toolcard"><div class="sv-dz-sel"><b>${esc(x.name)}</b><span class="sv-dz-chip">${STYLES[x.style].icon} ${STYLES[x.style].name}</span><span class="sv-dz-swatches">${x.colors.map((k) => `<button class="sv-sw ${k === c ? 'on' : ''}" data-col="${k}" style="--c:${k}"></button>`).join('')}</span></div>
     <div class="sv-dz-acts">
       <button data-act="flip" title="Flip">↔️</button>
       <button data-act="smaller" title="Smaller" ${(it.s || 1) <= SIZES[0] ? 'disabled' : ''}>➖</button>
       <button data-act="bigger" title="Bigger" ${(it.s || 1) >= SIZES[SIZES.length - 1] ? 'disabled' : ''}>➕</button>
       <button data-act="front" title="In front of the others">⬆️</button>
       <button data-act="back" title="Behind the others">⬇️</button>
-      ${x.wall ? '' : `<button data-act="bed" class="${it.b ? 'on' : ''}" title="Behind the bed">🛏️${it.b ? '↩' : '↪'}</button>`}
+      ${x.wall ? '' : `<button data-act="bed" class="${it.b ? 'on' : ''}" title="Behind the bed">🛏️</button>`}
       <button data-act="store" title="Put in storage">📦</button>
       <button data-act="off" title="Done with this piece">✔️</button>
-    </div>`;
+    </div></div>`;
   box.querySelectorAll('[data-col]').forEach((b) => { b.onclick = () => { it.c = b.dataset.col; play('tap'); changedRoom(); }; });
   box.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => act(b.dataset.act); });
 }
@@ -107,10 +110,10 @@ function changedRoom() { save(); drawRoom(); drawTool(); drawTop(); if (tab === 
 // Tap to pick a piece, drag to move it. Pointer positions are turned into the back wall's 100 x 62 grid.
 function wireRoom() {
   const box = el.querySelector('#dzRoom'); let drag = null;
-  const at = (e) => { const b = box.getBoundingClientRect(); const px = (e.clientX - b.left) / b.width * 100; const py = (e.clientY - b.top) / b.height * 78; return { x: (px - 11) / 0.78, y: (py - 7) / 0.78 }; };
+  const at = (e) => { const b = box.getBoundingClientRect(); const px = (e.clientX - b.left) / b.width * 100; const py = (e.clientY - b.top) / b.height * 78; return { x: (px - WIDE.L) / WIDE.K, y: (py - WIDE.T) / WIDE.K }; };
   box.addEventListener('pointerdown', (e) => {
     const r = room(); const p = at(e); let best = -1; let bd = 20;
-    r.items.forEach((it, i) => { const x = itemOf(it.id); if (!x) return; const s = (it.s || 1) * (it.y > 64 ? 1 + (it.y - 64) * 0.025 : 1); const d = Math.hypot(it.x - p.x, it.y - (x.wall ? 8 : 12) * s - p.y) / s; if (d <= bd) { bd = d; best = i; } });
+    r.items.forEach((it, i) => { const x = itemOf(it.id); if (!x) return; const s = (it.s || 1) * (it.y > 64 ? 1 + (it.y - 64) * 0.012 : 1); const d = Math.hypot(it.x - p.x, it.y - (x.wall ? 8 : 12) * s - p.y) / s; if (d <= bd) { bd = d; best = i; } });
     if (best < 0) { if (sel != null) { sel = null; drawRoom(); drawTool(); } return; }
     e.preventDefault(); box.setPointerCapture(e.pointerId);
     const it = r.items[best]; drag = { i: best, ox: it.x - p.x, oy: it.y - p.y, moved: false };
@@ -118,7 +121,7 @@ function wireRoom() {
   });
   box.addEventListener('pointermove', (e) => {
     if (!drag) return; const r = room(); const it = r.items[drag.i]; const x = itemOf(it.id); const p = at(e);
-    it.x = Math.round(clamp(p.x + drag.ox, 4, 96)); it.y = Math.round(x.wall ? clamp(p.y + drag.oy, 14, 54) : clamp(p.y + drag.oy, 56, 84));
+    it.x = Math.round(clamp(p.x + drag.ox, 4, 96)); it.y = Math.round(x.wall ? clamp(p.y + drag.oy, 14, 54) : clamp(p.y + drag.oy, 56, 88));
     drag.moved = true; drawRoom();
   });
   const end = () => { if (!drag) return; const m = drag.moved; drag = null; if (m) { save(); drawTop(); } };
@@ -173,7 +176,7 @@ function drawPanel() {
   } else if (tab === 'light') {
     html = `<div class="sv-dz-grid">${LIGHTING.map((L) => { const on = (r.light || '') === L.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-light="${L.id}"><span class="sv-dz-wp">${L.icon}</span><b>${esc(L.name)}</b><small>${priceTag(owned(d.lights, L.id), on, L.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'sets') {
-    html = `<p class="sv-dz-note">A whole look in one go. You only pay for what you don't own yet; the pieces in the room now go to storage.</p><div class="sv-dz-sets">${SETS.map((X) => { const c = setCost(X); return `<button class="sv-dz-set" data-set="${X.id}">${roomInfo(r).art({ ...setLook(X), theme: r.guest ? r.theme : X.theme, guest: '', vx: 0, vy: 0 })}<b>${STYLES[X.style].icon} ${esc(X.name)}</b><small>${c ? `${ico('coin')} ${money(c)}` : 'All owned: free'}</small></button>`; }).join('')}</div>`;
+    html = `<p class="sv-dz-note">A whole look in one go. You only pay for what you don't own yet; the pieces in the room now go to storage.</p><div class="sv-dz-sets">${SETS.map((X) => { const c = setCost(X); return `<button class="sv-dz-set" data-set="${X.id}">${roomInfo(r).art({ ...setLook(X), theme: r.guest ? r.theme : X.theme, guest: '', vx: 0, vy: 0, wide: true, clean: true, night: false })}<b>${STYLES[X.style].icon} ${esc(X.name)}</b><small>${c ? `${ico('coin')} ${money(c)}` : 'All owned: free'}</small></button>`; }).join('')}</div>`;
   }
   P.innerHTML = html; P.scrollTop = 0;
   P.onclick = (e) => {

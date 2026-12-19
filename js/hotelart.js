@@ -1,8 +1,8 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612192216';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612192216';
+import { starPath } from './bayart.js?v=202612192254';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612192254';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -131,11 +131,14 @@ function jobArt(season, done) {
 // ceiling and a floor. vx and vy (-1 to 1) are where you stand: rooms up high show more ceiling, rooms
 // to your left show more of their left wall.
 // o: { type, sea, night, comfort, guest (cow svg or ''), sleeping, dirty, season, vx, vy, job: 0|1|2 }
+export const WIDE = { L: 18, T: 5, K: 0.64 };
 export function roomArt(o, THEME) {
   const T = THEME;
   const lit = !!o.guest;
   const sx = (o.vx || 0) * 5; const sy = (o.vy || 0) * 4;
-  const L = 11 + sx; const R = 89 + sx; const Tp = 7 + sy; const K = (R - L) / 100; const B = Tp + 62 * K;
+  // the designer uses a wide view: the back wall further away, so there's more floor to fill
+  const W0 = o.wide ? WIDE : { L: 11, T: 7, K: 0.78 };
+  const L = W0.L + sx; const R = L + 100 * W0.K; const Tp = W0.T + sy; const K = W0.K; const B = Tp + 62 * K;
   const season = o.season || '';
   CURT = o.curtain || {}; FRAME = o.frame || 'wood';
   const Tb = o.bedding ? { ...T, bed: o.bedding } : T;
@@ -148,7 +151,7 @@ export function roomArt(o, THEME) {
   let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/><rect y="56" width="100" height="6" fill="${T.wall2}"/>`;
   back += windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, Tb, season || 'summer');
   if (o.sea) back += `<path d="M20 22 q-6 0 -6 -6 q3 -3 6 -3 q3 0 6 3 q0 6 -6 6Z" fill="#ffc9dc" ${st(1)}/><path d="M20 22 V14 M17 15 l1.5 6 M23 15 l-1.5 6" stroke="${O}" stroke-width=".7"/>`;
-  back += comfort(o.comfort || 0, o.type, T, o.night, lit);
+  if (!o.clean) back += comfort(o.comfort || 0, o.type, T, o.night, lit);
   const behind = (p) => p.it.b || itemOf(p.it.id).wall;
   back += wallItems.filter(behind).map((p) => pieceArt(p.it, p.i === o.sel)).join('');
   back += beds(o.type, Tb);
@@ -175,11 +178,11 @@ export function roomArt(o, THEME) {
   const cx = 50 + sx * 0.5;
   g += `<path d="M${cx} 0 V${Tp + 2}" stroke="${O}" stroke-width=".8"/>${(o.night && lit) ? `<circle cx="${cx}" cy="${Tp + 5}" r="12" fill="#fff3b0" opacity=".4"/>` : ''}<path d="M${cx - 5} ${Tp + 6} L${cx - 3} ${Tp + 2} H${cx + 3} L${cx + 5} ${Tp + 6}Z" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.9)}/>`;
   if (o.comfort >= 1) g += rugArt(T, B);
-  if (front.length) g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${front.sort((a, b) => a.it.y - b.it.y).map((p) => pieceArt(p.it, p.i === o.sel, 1 + (p.it.y - 64) * 0.025)).join('')}</g>`;
-  if (season) g += seasonTouch(season, L, R, Tp, B);
+  if (front.length) g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${front.sort((a, b) => a.it.y - b.it.y).map((p) => pieceArt(p.it, p.i === o.sel, 1 + (p.it.y - 64) * 0.012)).join('')}</g>`;
+  if (season && !o.clean) g += seasonTouch(season, L, R, Tp, B);
   if (o.job === 1 || o.job === 2) g += jobArt(season, o.job === 2);
   // sea-view rooms have a balcony rail across the front
-  if (o.sea) g += `<path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}`;
+  if (o.sea && !o.clean) g += `<path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}`;
   if (o.light && LIGHTS[o.light]) g += LIGHTS[o.light](L, R, Tp);
   if (o.night && !lit) g += `<rect width="100" height="78" fill="#1e2350" opacity=".35"/>`;
   else if (o.night) g += `<rect width="100" height="78" fill="#3a2a60" opacity=".12"/>`;

@@ -3,14 +3,14 @@
 // Dress your pets and your cow friends: each one can wear one thing at the neck and one on the head.
 // Pets show their outfit everywhere in the apartment (petlife.js wraps their art with wearSVG), and cow
 // friends wear theirs all over town (art.js calls the hook set here for every cowSVG).
-import { G, save, changed, E } from './game.js?v=202612192216';
-import { COWS } from './data.js?v=202612192216';
-import { cowSVG, setCowWear } from './art.js?v=202612192216';
-import { petSVG } from './pets.js?v=202612192216';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192216';
-import { play } from './audio.js?v=202612192216';
-import { friendClub, isRegular } from './friends.js?v=202612192216';
-import { myPets } from './petlife.js?v=202612192216';
+import { G, save, changed, E } from './game.js?v=202612192254';
+import { COWS } from './data.js?v=202612192254';
+import { cowSVG, setCowWear } from './art.js?v=202612192254';
+import { petSVG } from './pets.js?v=202612192254';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192254';
+import { play } from './audio.js?v=202612192254';
+import { friendClub, isRegular } from './friends.js?v=202612192254';
+import { myPets } from './petlife.js?v=202612192254';
 
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
