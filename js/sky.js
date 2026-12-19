@@ -3,10 +3,10 @@
 // Rainy days already water the garden for you (game.js rainWater). Here they also show: rain on the shop
 // windows and the town map, and the fish bite more (fish.js). After dark, lanterns glow in every shop and
 // along the town streets, and a few night cows come to the bookshop who never visit in the day.
-import { gardenWeather } from './garden.js?v=202612191934';
-import { G } from './game.js?v=202612191934';
-import { esc, openModal, closeModal } from './ui.js?v=202612191934';
-import { cowSVG } from './art.js?v=202612191934';
+import { gardenWeather } from './garden.js?v=202612191944';
+import { G } from './game.js?v=202612191944';
+import { esc, openModal, closeModal } from './ui.js?v=202612191944';
+import { cowSVG } from './art.js?v=202612191944';
 
 export const dayPart = (t = Date.now()) => { const h = new Date(t).getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 5 && h < 7 ? 'dawn' : 'night'; };
 export const isNight = (t = Date.now()) => dayPart(t) === 'night';
@@ -73,7 +73,7 @@ export function mapSkyFX(t = Date.now(), W = 360, H = 990, lamps = STREET_LAMPS)
     g += `<defs><radialGradient id="tmGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd36e" stop-opacity=".45"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient></defs>`;
     g += `<rect width="${W}" height="${H}" fill="#1d2550" opacity="${dark}" pointer-events="none"/>`;
     if (k.dp === 'night') {
-      g += `<g pointer-events="none">${Array.from({ length: Math.round(22 * W / 360) }, (_, i) => `<circle class="tm-star" cx="${(i * 97 + 13) % (W - 10) + 5}" cy="${H > 600 ? (i * 37 + 9) % 130 + 6 : (i * 37 + 9) % 24 + 3}" r="${0.9 + (i % 3) * 0.5}" fill="#fff8d6" style="animation-delay:${(i % 5) * 0.4}s"/>`).join('')}`;
+      g += `<g pointer-events="none">${Array.from({ length: Math.round(22 * W / 360) }, (_, i) => `<circle class="tm-star" cx="${(i * 97 + 13) % (W - 10) + 5}" cy="${H > 900 ? (i * 37 + 9) % 130 + 6 : (i * 37 + 9) % 24 + 3}" r="${0.9 + (i % 3) * 0.5}" fill="#fff8d6" style="animation-delay:${(i % 5) * 0.4}s"/>`).join('')}`;
       if (k.wx !== 'rainy') g += `<g transform="translate(${W > 360 ? 1060 : 340} ${W > 360 ? 16 : 30})"><circle r="12" fill="#fff6c8" stroke="${O}" stroke-width="1.6"/><circle cx="5" cy="-3" r="10" fill="#1d2550" opacity=".55"/></g>`;
       g += '</g>';
     }

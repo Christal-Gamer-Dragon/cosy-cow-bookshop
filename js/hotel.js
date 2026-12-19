@@ -14,15 +14,15 @@
 //    next star, and every star makes each stay pay more.
 //  - A daily hotel diary (3 small goals for hearts) and a lost & found to fill from tidying rooms.
 //  - Check-in rush (a 60-second front desk game) is still there for busy days.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612191934';
-import { COWS, RARE_COWS } from './data.js?v=202612191934';
-import { cowSVG } from './art.js?v=202612191934';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612191934';
-import { play } from './audio.js?v=202612191934';
-import { lvlOf, bs } from './bay.js?v=202612191934';
-import { openBayGame, playsLeft } from './baygames.js?v=202612191934';
-import { dayPart } from './sky.js?v=202612191934';
-import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE } from './hotelart.js?v=202612191934';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612191944';
+import { COWS, RARE_COWS } from './data.js?v=202612191944';
+import { cowSVG } from './art.js?v=202612191944';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612191944';
+import { play } from './audio.js?v=202612191944';
+import { lvlOf, bs } from './bay.js?v=202612191944';
+import { openBayGame, playsLeft } from './baygames.js?v=202612191944';
+import { dayPart } from './sky.js?v=202612191944';
+import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE } from './hotelart.js?v=202612191944';
 
 const MIN = 60000;
 const PER_FLOOR = 3;
