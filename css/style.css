@@ -3128,6 +3128,8 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 /* ---------- hand-drawn icons in place of emoji ---------- */
 .ico.emo { width: 1.2em; height: 1.2em; vertical-align: -0.24em; display: inline-block; line-height: 1; }
 .ico.emo svg { display: block; overflow: visible; }
+/* .cow-card svg sizes the cow picture; keep small icons inside cow cards (like the Letters envelope) icon-sized */
+.cow-card .ico svg { width: 100%; height: 100%; }
 
 /* ---------- cows come alive ---------- */
 .cw .cw-body { transform-box: view-box; transform-origin: 50px 106px; animation: cwBreathe 3.4s ease-in-out infinite; animation-delay: var(--cwd, 0s); }
