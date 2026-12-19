@@ -9,13 +9,13 @@
 //  - the room needs tidying before the next guest. Hire a housekeeper and a bellhop calf to help,
 //    and add a pool and a breakfast room;
 //  - Check-in rush (the old Front desk game) is still there for busy days.
-import { G, save, changed, earn } from './game.js?v=202612190333';
-import { COWS, RARE_COWS } from './data.js?v=202612190333';
-import { cowSVG } from './art.js?v=202612190333';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190333';
-import { play } from './audio.js?v=202612190333';
-import { lvlOf, bs } from './bay.js?v=202612190333';
-import { openBayGame, playsLeft } from './baygames.js?v=202612190333';
+import { G, save, changed, earn } from './game.js?v=202612190615';
+import { COWS, RARE_COWS } from './data.js?v=202612190615';
+import { cowSVG } from './art.js?v=202612190615';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190615';
+import { play } from './audio.js?v=202612190615';
+import { lvlOf, bs } from './bay.js?v=202612190615';
+import { openBayGame, playsLeft } from './baygames.js?v=202612190615';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -112,7 +112,7 @@ function bestRoom(h, g) {
 }
 export function stayStars(s, r) {
   const h = hs(s); const g = r.guest;
-  let stars = 3 + (r.type === g.type ? 1 : -1) + (r.theme === g.fav ? 1 : 0) + (g.svc.done ? 1 : 0) - (g.waited > 10 * MIN ? 1 : 0) + (h.extras.pool ? 0.5 : 0);
+  let stars = 3 + (r.type === g.type ? 1 : -1) + (r.theme === g.fav ? 1 : 0) + (g.svc.done ? 1 : 0) - (g.waited > 10 * MIN ? 1 : 0) + (h.extras.pool ? 0.5 : 0) + (g.pampered ? 0.5 : 0);
   return Math.max(1, Math.min(5, Math.round(stars * 2) / 2));
 }
 export function stayPay(s, r, stars) {
@@ -299,7 +299,7 @@ function openService(slot) {
 function openRoom(slot) {
   const s = G.state; const h = hs(s); const r = roomAt(h, slot); const t = typeOf(r.type); const g = r.guest; const now = Date.now();
   r.owned = r.owned || [r.theme];
-  const info = g ? `<div class="ho-svc-cow">${cowArt(g.cow)}<span class="bg-intro-say"><b>${esc(cowOf(g.cow).name)}</b>${g.vip ? ' 🌟 VIP' : ''} is staying here for ${fmtLeft(g.until - now)} more.<br>Wished for: ${esc(typeOf(g.type).name)} ${r.type === g.type ? '✓' : '✗'} · Loves: ${themeOf(g.fav).icon} ${r.theme === g.fav ? '✓' : ''}<br>Room service: ${g.svc.done ? 'done ✓' : g.svc.missed ? 'missed' : 'not yet'}</span></div>` : '<p style="text-align:center">This room is ready for a guest.</p>';
+  const info = g ? `<div class="ho-svc-cow">${cowArt(g.cow)}<span class="bg-intro-say"><b>${esc(cowOf(g.cow).name)}</b>${g.vip ? ' 🌟 VIP' : ''} is staying here for ${fmtLeft(g.until - now)} more.<br>Wished for: ${esc(typeOf(g.type).name)} ${r.type === g.type ? '✓' : '✗'} · Loves: ${themeOf(g.fav).icon} ${r.theme === g.fav ? '✓' : ''}<br>Room service: ${g.svc.done ? 'done ✓' : g.svc.missed ? 'missed' : 'not yet'} · Spa: ${g.pampered ? 'pampered ✓' : 'not yet'}</span></div>` : '<p style="text-align:center">This room is ready for a guest.</p>';
   const m = openModal(`<h2>${esc(t.name)}${isSea(slot) ? ' 🌊' : ''}</h2>
     <div class="ho-room-big" style="--wall:${themeOf(r.theme).wall};--wall2:${themeOf(r.theme).wall2}">${bedSVG(r.type, r.theme)}</div>
     ${info}

@@ -8,15 +8,16 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612190333';
-import { COWS, FURNITURE } from './data.js?v=202612190333';
-import { cowSVG, furnitureSVG } from './art.js?v=202612190333';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190333';
-import { play } from './audio.js?v=202612190333';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612190333';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612190333';
-import { openHotel, hotelNeeds } from './hotel.js?v=202612190333';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612190333';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612190615';
+import { COWS, FURNITURE } from './data.js?v=202612190615';
+import { cowSVG, furnitureSVG } from './art.js?v=202612190615';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190615';
+import { play } from './audio.js?v=202612190615';
+import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612190615';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612190615';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612190615';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612190615';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612190615';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map
@@ -185,7 +186,24 @@ export function takeFind(key) {
 // ---------- the mall ----------
 function mallDay(s) { const m = bs(s).mall; if (m.day !== dayKey()) { m.day = dayKey(); m.bought = {}; } return m; }
 const boughtToday = (s, k) => !!mallDay(s).bought[k];
-const markBought = (s, k) => { mallDay(s).bought[k] = 1; };
+const markBought = (s, k) => { mallDay(s).bought[k] = 1; stampCard(s); };
+// The mall loyalty card: a stamp for every purchase in any shop. Ten stamps fill a card.
+export const CARD_STAMPS = 10;
+function stampCard(s) { const m = bs(s).mall; m.stamps = (m.stamps || 0) + 1; if (m.stamps >= CARD_STAMPS && !m.cardFull) { m.cardFull = 1; setTimeout(() => toast('🎫 Your mall loyalty card is full! Claim your reward in the mini mall.', 4200), 600); } }
+const cardReward = (s) => { const n = (bs(s).mall.cards || 0) + 1; return n % 3 === 0 ? { hearts: 60, coins: 2000000, scoop: true } : { hearts: 40, coins: 1000000, scoop: false }; };
+// Today's special in each shop, picked from the date.
+const todayPick = (key, list) => (list.length ? list[Math.floor(seeded(`${key}:${dayKey()}`)() * list.length)] : null);
+// The cow who runs each shop, and what she says when you come in.
+export const KEEPERS = {
+  home: { id: 'k-home', name: 'Mabel', base: '#fffaf3', spot: '#e8a0b4', snout: '#ffd0dc', acc: 'bow', says: ['Welcome, welcome! Mind the ottoman.', 'Fresh pieces in this morning, dear!', 'I would put that lamp by a window. Just saying!'] },
+  gems: { id: 'k-gems', name: 'Opal', base: '#f6f0ff', spot: '#b49af0', snout: '#ffd6e2', acc: 'starclip', says: ['Ooh, everything sparkles today!', 'A heart charm suits everyone.', 'Polished them myself, every single one.'] },
+  scoops: { id: 'k-scoops', name: 'Sprinkles', base: '#fffdf3', spot: '#ffb3c7', snout: '#ffd0dc', acc: 'strawberry', says: ['One scoop or three? Three. Definitely three.', 'Try the flavour of the day!', 'Brain freeze is just extra fun.'] },
+  souvenir: { id: 'k-souv', name: 'Captain Kelp', base: '#f1fff8', spot: '#7fc6ea', snout: '#ffd6e2', acc: 'glasses', says: ['Ahoy! Something for the town?', 'Every bench tells a story, you know.', 'The gulls love the new bunting.'] },
+  gifts: { id: 'k-gifts', name: 'Posy', base: '#fff6fb', spot: '#a9c8f5', snout: '#ffd0dc', acc: 'bow', says: ['Who are we spoiling today?', 'I tie every bow by hoof!', 'A gift box says it all.'] },
+  pets: { id: 'k-pets', name: 'Biscuit', base: '#fffaf0', spot: '#d9a873', snout: '#ffcfc0', acc: 'cookie', says: ['Paws and purrs welcome!', 'The pupcakes just came out of the oven.', 'Our shop cat Muffin says hello.'] },
+};
+const keeperHTML = (id) => { const k = KEEPERS[id]; const line = k.says[Math.floor(Math.random() * k.says.length)]; return `<div class="mall-keeper"><svg viewBox="0 0 100 112">${inner(cowSVG(k, 'happy'))}</svg><span class="bg-intro-say"><b>${esc(k.name)}:</b> "${esc(line)}"</span></div>`; };
+
 // Home & Co: six pieces of furniture a day, for coins instead of hearts.
 const shopable = (f) => f.hearts > 0 && !f.starter && !f.exclusive && !f.secret && !f.once && !f.friendGift && !f.spirit && !f.rareCow && !f.fair && !f.fest && !f.gift;
 export const furnPrice = (f) => Math.max(150000, f.hearts * 15000);
@@ -448,19 +466,35 @@ const STORES = [
   { id: 'scoops', name: 'Sweet Scoops', what: 'Ice creams that speed up the bay' },
   { id: 'souvenir', name: 'Bay Souvenirs', what: 'Decor for the bay, each a lasting bonus' },
   { id: 'gifts', name: 'Petal & Post', what: 'Gift boxes for your cow friends' },
+  { id: 'pets', name: 'Paws & Purrs', what: 'Pet beds and treat hampers for your pets' },
 ];
 export function openMall() {
   const m = openModal(`<h2>🛍️ The mini mall</h2>
-    <p style="text-align:center">Five little shops under a glass roof. Stock changes every morning.</p>
+    <p style="text-align:center">Six little shops under a glass roof, each with a special every day.</p>
     <div class="mall-grid">${STORES.map((x) => `<button class="mall-front" data-store="${x.id}">${MALL_FRONTS[x.id]()}<b>${esc(x.name)}</b><small>${esc(x.what)}</small></button>`).join('')}
-    <div class="mall-front soon"><svg viewBox="0 0 120 120"><rect x="4" y="16" width="112" height="100" rx="8" fill="#f3ece2" ${st(2.4)}/>${Array.from({ length: 9 }, (_, i) => `<path d="M8 ${30 + i * 10} H112" stroke="#d9cfc3" stroke-width="2"/>`).join('')}<rect x="30" y="58" width="60" height="18" rx="4" fill="#fffdf9" ${st(1.6)}/><text x="60" y="71" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="9" fill="${O}" text-anchor="middle">COMING SOON</text></svg><b>To let</b><small>A new shop moves in soon</small></div></div>
+</div>
+    ${cardHTML(G.state)}
     <div class="btns"><button class="pill" id="mlClose">Back to the bay</button></div>`);
   m.querySelector('#mlClose').onclick = closeModal;
   m.querySelectorAll('[data-store]').forEach((b) => { b.onclick = () => openStore(b.dataset.store); });
+  const cc = m.querySelector('#cardClaim'); if (cc) cc.onclick = () => {
+    const s = G.state; const mm = bs(s).mall; if ((mm.stamps || 0) < CARD_STAMPS) return;
+    const r = cardReward(s); mm.stamps -= CARD_STAMPS; mm.cards = (mm.cards || 0) + 1; mm.cardFull = mm.stamps >= CARD_STAMPS ? 1 : 0;
+    s.hearts += r.hearts; earn(r.coins);
+    if (r.scoop && !boostOn(s)) { tickBay(s); bs(s).boost = { until: Date.now() + 120 * 60000, mult: 3 }; drawMap(); }
+    play('yay'); confetti(100); save(); changed('money'); changed('hearts');
+    toast(`🎫 Loyalty reward: +${r.hearts} ${ico('heart')} and ${money(r.coins)}${r.scoop ? ', plus a Golden scoop: the bay earns 3x for 2 hours!' : ''}`, 4800); openMall();
+  };
+}
+function cardHTML(s) {
+  const m = bs(s).mall; const n = Math.min(CARD_STAMPS, m.stamps || 0); const r = cardReward(s);
+  return `<div class="mall-card"><div class="mall-card-head"><b>🎫 Mini mall loyalty card</b><small>${m.cards ? `${m.cards} card${m.cards === 1 ? '' : 's'} filled` : 'A stamp for every purchase'}</small></div>
+    <div class="mall-stamps">${Array.from({ length: CARD_STAMPS }, (_, i) => `<i class="${i < n ? 'on' : ''}">${i < n ? '🐮' : i + 1}</i>`).join('')}</div>
+    ${n >= CARD_STAMPS ? `<button class="pill go" id="cardClaim">Claim: +${r.hearts} hearts and ${money(r.coins)}${r.scoop ? ' and a Golden scoop' : ''}</button>` : `<small class="mall-card-next">Fill it for ${r.hearts} hearts and ${money(r.coins)}${r.scoop ? ', plus a Golden scoop (3x for 2 hours)' : '. Every third card adds a Golden scoop!'}</small>`}</div>`;
 }
 function storeShell(id, body, foot = '') {
   const x = STORES.find((y) => y.id === id);
-  const m = openModal(`<h2>${esc(x.name)}</h2><div class="mall-sign">${MALL_FRONTS[id]()}</div>${body}${foot}
+  const m = openModal(`<h2>${esc(x.name)}</h2>${keeperHTML(id)}${body}${foot}
     <div class="btns"><button class="pill" id="stBack">‹ Back to the mall</button></div>`);
   m.querySelector('#stBack').onclick = openMall;
   return m;
@@ -468,36 +502,37 @@ function storeShell(id, body, foot = '') {
 function openStore(id) {
   const s = G.state;
   if (id === 'home') {
-    const stock = homeStock(s);
+    const stock = homeStock(s); const hot = todayPick('homepick', stock); const hp = (f) => Math.round(furnPrice(f) * (f === hot ? 0.7 : 1) / 1000) * 1000;
     const m = storeShell(id, `<p style="text-align:center">Lovely furniture, paid for in coins instead of hearts. Six new pieces every morning.</p>
-      <div class="mall-items">${stock.map((f) => { const k = `home:${f.id}`; const got = boughtToday(s, k); const own = s.apartment.owned[f.id] || 0; const c = furnPrice(f); return `<div class="mall-item"><div class="mall-thumb">${furnitureSVG(f.id, COWS)}</div><b>${esc(f.name)}</b><small>${own ? `You have ${own}` : 'New for you!'}</small>${got ? '<span class="secret-tag">Bought today</span>' : `<button class="buy" data-home="${f.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>`}</div>`; }).join('')}</div>
+      <div class="mall-items">${stock.map((f) => { const k = `home:${f.id}`; const got = boughtToday(s, k); const own = s.apartment.owned[f.id] || 0; const c = hp(f); return `<div class="mall-item ${f === hot ? 'special' : ''}">${f === hot ? '<span class="mall-deal">30% off today</span>' : ''}<div class="mall-thumb">${furnitureSVG(f.id, COWS)}</div><b>${esc(f.name)}</b><small>${own ? `You have ${own}` : 'New for you!'}</small>${got ? '<span class="secret-tag">Bought today</span>' : `<button class="buy" data-home="${f.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>`}</div>`; }).join('')}</div>
       <p class="hint" style="text-align:center">Pieces go to your apartment Storage.</p>`);
     m.querySelectorAll('[data-home]').forEach((b) => { b.onclick = () => {
       const s2 = G.state; const f = FURNITURE.find((x) => x.id === b.dataset.home); const k = `home:${f.id}`;
-      if (boughtToday(s2, k) || !spend(s2, furnPrice(f))) return;
+      if (boughtToday(s2, k) || !spend(s2, hp(f))) return;
       s2.apartment.owned[f.id] = (s2.apartment.owned[f.id] || 0) + 1; markBought(s2, k);
       play('yay'); save(); changed('money'); changed('apartment');
       toast(`🛋️ <b>${esc(f.name)}</b> is on its way to your apartment Storage!`); openStore(id);
     }; });
   } else if (id === 'gems') {
+    const gemDay = todayPick('gem', GEMS); const gh = (g) => (g === gemDay ? Math.round(g.hearts * 1.25) : g.hearts);
     const m = storeShell(id, `<p style="text-align:center">Sparkly heart jewellery. Each piece can be bought once a day, and turns into hearts for you to spend.</p>
-      ${GEMS.map((g) => { const got = boughtToday(s, `gem:${g.id}`); return `<div class="row"><span class="van-ico">💖</span><div class="grow"><div class="name">${esc(g.name)}</div><div class="sub">+${g.hearts} hearts</div></div>${got ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" data-gem="${g.id}" data-cost="${g.cost}" ${s.money < g.cost ? 'disabled' : ''}>${ico('coin')} ${money(g.cost)}</button>`}</div>`; }).join('')}`);
+      ${GEMS.map((g) => { const got = boughtToday(s, `gem:${g.id}`); return `<div class="row"><span class="van-ico">💖</span><div class="grow"><div class="name">${esc(g.name)}</div><div class="sub">+${gh(g)} hearts${g === gemDay ? ' · ✨ gem of the day, 25% more' : ''}</div></div>${got ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" data-gem="${g.id}" data-cost="${g.cost}" ${s.money < g.cost ? 'disabled' : ''}>${ico('coin')} ${money(g.cost)}</button>`}</div>`; }).join('')}`);
     m.querySelectorAll('[data-gem]').forEach((b) => { b.onclick = () => {
       const s2 = G.state; const g = GEMS.find((x) => x.id === b.dataset.gem); const k = `gem:${g.id}`;
       if (boughtToday(s2, k) || !spend(s2, g.cost)) return;
-      s2.hearts += g.hearts; markBought(s2, k);
+      s2.hearts += gh(g); markBought(s2, k);
       play('yay'); confetti(30); save(); changed('money'); changed('hearts');
-      toast(`💖 +${g.hearts} ${ico('heart')} from the <b>${esc(g.name)}</b>!`); openStore(id);
+      toast(`💖 +${gh(g)} ${ico('heart')} from the <b>${esc(g.name)}</b>!`); openStore(id);
     }; });
   } else if (id === 'scoops') {
-    const on = boostOn(s); const bo = bs(s).boost;
+    const on = boostOn(s); const bo = bs(s).boost; const flav = todayPick('scoop', SCOOPS); const sc = (s2, x) => Math.round(scoopCost(s2, x) * (x === flav ? 0.75 : 1) / 1000) * 1000;
     const m = storeShell(id, `<p style="text-align:center">An ice cream for every cow in the bay! While it lasts, every building earns faster. One boost at a time, and each ice cream once a day.</p>
       ${on ? `<div class="cb-news">🍦 The bay is earning <b>${bo.mult}x</b> until ${new Date(bo.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</div>` : ''}
-      ${SCOOPS.map((x) => { const got = boughtToday(s, `scoop:${x.id}`); const c = scoopCost(s, x); return `<div class="row"><span class="van-ico">🍦</span><div class="grow"><div class="name">${esc(x.name)}</div><div class="sub">The bay earns ${x.mult}x for ${x.mins >= 60 ? `${x.mins / 60} hour${x.mins > 60 ? 's' : ''}` : `${x.mins} minutes`} (about ${money(bayRate(s) * x.mins * (x.mult - 1))} extra)</div></div>${got ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" data-scoop="${x.id}" data-cost="${c}" ${s.money < c || on ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>`}</div>`; }).join('')}
+      ${SCOOPS.map((x) => { const got = boughtToday(s, `scoop:${x.id}`); const c = sc(s, x); return `<div class="row"><span class="van-ico">🍦</span><div class="grow"><div class="name">${esc(x.name)}${x === flav ? ' <small class="mall-deal-in">flavour of the day, 25% off</small>' : ''}</div><div class="sub">The bay earns ${x.mult}x for ${x.mins >= 60 ? `${x.mins / 60} hour${x.mins > 60 ? 's' : ''}` : `${x.mins} minutes`} (about ${money(bayRate(s) * x.mins * (x.mult - 1))} extra)</div></div>${got ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" data-scoop="${x.id}" data-cost="${c}" ${s.money < c || on ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>`}</div>`; }).join('')}
       <p class="hint" style="text-align:center">Collect the till now and then, so it has room for the extra.</p>`);
     m.querySelectorAll('[data-scoop]').forEach((b) => { b.onclick = () => {
       const s2 = G.state; const x = SCOOPS.find((y) => y.id === b.dataset.scoop); const k = `scoop:${x.id}`;
-      if (boughtToday(s2, k) || boostOn(s2) || !spend(s2, scoopCost(s2, x))) return;
+      if (boughtToday(s2, k) || boostOn(s2) || !spend(s2, sc(s2, x))) return;
       tickBay(s2); bs(s2).boost = { until: Date.now() + x.mins * 60000, mult: x.mult }; markBought(s2, k);
       play('yay'); confetti(40); save(); changed('money'); drawMap();
       toast(`🍦 <b>${esc(x.name)}</b> for everyone! The bay earns ${x.mult}x for a while.`); openStore(id);
@@ -508,22 +543,51 @@ function openStore(id) {
     m.querySelectorAll('[data-dec]').forEach((b) => { b.onclick = () => {
       const s2 = G.state; const d = DECOR.find((x) => x.id === b.dataset.dec);
       if (bs(s2).decor[d.id] || !areaOpen(s2, d.area) || !spend(s2, d.cost)) return;
-      tickBay(s2); bs(s2).decor[d.id] = Date.now();
+      tickBay(s2); bs(s2).decor[d.id] = Date.now(); stampCard(s2);
       play('yay'); confetti(40); save(); changed('money'); drawMap();
       toast(`🎀 The <b>${esc(d.name.toLowerCase())}</b> went up around the bay!`); openStore(id);
     }; });
   } else if (id === 'gifts') {
-    const cows = giftCows(s);
+    const cows = giftCows(s); const star = todayPick('giftcow', cows); const pts = (c) => (c === star ? GIFT_PTS * 2 : GIFT_PTS);
     const m = storeShell(id, `<p style="text-align:center">Send a gift box of flowers and treats to a cow friend back home: +${GIFT_PTS} friendship. One box per cow a day.</p>
-      ${cows.length ? cows.map((c) => { const f = (s.friends || {})[c.id] || { pts: 0 }; const lv = LEVELS[levelFor(f.pts || 0)].name; const got = boughtToday(s, `gift:${c.id}`); return `<div class="row"><svg class="mall-cow" viewBox="0 0 100 112">${inner(cowSVG(c, 'happy'))}</svg><div class="grow"><div class="name">${esc(c.name)}</div><div class="sub">${esc(lv)}</div></div>${got ? '<span class="secret-tag">Sent today</span>' : `<button class="buy" data-gift="${c.id}" data-cost="${GIFT_COST}" ${s.money < GIFT_COST ? 'disabled' : ''}>${ico('coin')} ${money(GIFT_COST)}</button>`}</div>`; }).join('') : '<p class="hint" style="text-align:center">Meet some regular cows in the bookshop first.</p>'}`);
+      ${cows.length ? cows.map((c) => { const f = (s.friends || {})[c.id] || { pts: 0 }; const lv = LEVELS[levelFor(f.pts || 0)].name; const got = boughtToday(s, `gift:${c.id}`); return `<div class="row"><svg class="mall-cow" viewBox="0 0 100 112">${inner(cowSVG(c, 'happy'))}</svg><div class="grow"><div class="name">${esc(c.name)}</div><div class="sub">${esc(lv)}${c === star ? ' · 💝 cow of the day: double friendship' : ''}</div></div>${got ? '<span class="secret-tag">Sent today</span>' : `<button class="buy" data-gift="${c.id}" data-cost="${GIFT_COST}" ${s.money < GIFT_COST ? 'disabled' : ''}>${ico('coin')} ${money(GIFT_COST)}</button>`}</div>`; }).join('') : '<p class="hint" style="text-align:center">Meet some regular cows in the bookshop first.</p>'}`);
     m.querySelectorAll('[data-gift]').forEach((b) => { b.onclick = () => {
       const s2 = G.state; const c = COWS.find((x) => x.id === b.dataset.gift); const k = `gift:${c.id}`;
       if (boughtToday(s2, k) || !spend(s2, GIFT_COST)) return;
-      markBought(s2, k); friendClub(c.id, GIFT_PTS);
+      const giftCows2 = giftCows(s2); const star2 = todayPick('giftcow', giftCows2); const n = star2 && star2.id === c.id ? GIFT_PTS * 2 : GIFT_PTS;
+      markBought(s2, k); friendClub(c.id, n);
       play('pat'); save(); changed('money');
-      toast(`💌 <b>${esc(c.name)}</b> loved her gift box! +${GIFT_PTS} friendship.`); openStore(id);
+      toast(`💌 <b>${esc(c.name)}</b> loved her gift box! +${n} friendship.`); openStore(id);
+    }; });
+  } else if (id === 'pets') {
+    const beds = petBedStock(s); const hamper = boughtToday(s, 'pets:hamper');
+    const m = storeShell(id, `<p style="text-align:center">Everything for the pets back home. Three cosy pet beds a day, paid for in coins, and a treat hamper.</p>
+      <div class="row"><div class="mall-hamper">${PET_TREATS.slice(0, 4).map((t) => petTreatSVG(t.id)).join('')}</div><div class="grow"><div class="name">Treat hamper</div><div class="sub">${HAMPER_N} treats of every kind for your pets' treat jar</div></div>${hamper ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" data-hamper="1" data-cost="${HAMPER_COST}" ${s.money < HAMPER_COST ? 'disabled' : ''}>${ico('coin')} ${money(HAMPER_COST)}</button>`}</div>
+      <div class="mall-items">${beds.map((f) => { const k = `pets:${f.id}`; const got = boughtToday(s, k); const own = s.apartment.owned[f.id] || 0; const c = furnPrice(f); return `<div class="mall-item"><div class="mall-thumb">${furnitureSVG(f.id, COWS)}</div><b>${esc(f.name)}</b><small>${own ? `You have ${own}` : 'New for you!'}</small>${got ? '<span class="secret-tag">Bought today</span>' : `<button class="buy" data-bed="${f.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>`}</div>`; }).join('') || '<p class="hint">You have every pet bed already!</p>'}</div>
+      <p class="hint" style="text-align:center">Beds go to your apartment Storage. Muffin the shop cat is asleep in the window.</p>`);
+    const hb = m.querySelector('[data-hamper]'); if (hb) hb.onclick = () => {
+      const s2 = G.state; if (boughtToday(s2, 'pets:hamper') || !spend(s2, HAMPER_COST)) return;
+      for (const t of PET_TREATS) s2.pet.treats[t.id] = (s2.pet.treats[t.id] || 0) + HAMPER_N;
+      markBought(s2, 'pets:hamper'); play('yay'); save(); changed('money');
+      toast(`🧺 A treat hamper: ${HAMPER_N} of every treat went into your pets' treat jar!`); openStore(id);
+    };
+    m.querySelectorAll('[data-bed]').forEach((b) => { b.onclick = () => {
+      const s2 = G.state; const f = FURNITURE.find((x) => x.id === b.dataset.bed); const k = `pets:${f.id}`;
+      if (boughtToday(s2, k) || !spend(s2, furnPrice(f))) return;
+      s2.apartment.owned[f.id] = (s2.apartment.owned[f.id] || 0) + 1; markBought(s2, k);
+      play('yay'); save(); changed('money'); changed('apartment');
+      toast(`🐾 <b>${esc(f.name)}</b> is in your apartment Storage!`); openStore(id);
     }; });
   }
+}
+const HAMPER_N = 3;
+const HAMPER_COST = 100000;
+function petBedStock(s) {
+  const pool = FURNITURE.filter((f) => f.group === 'petbeds' && f.hearts > 0 && !f.flower && !f.secret && !f.exclusive);
+  const fresh = pool.filter((f) => !(s.apartment.owned[f.id] > 0)); const src = fresh.length >= 3 ? fresh : pool;
+  const r = seeded(`beds:${dayKey()}`); const left = src.slice(); const out = [];
+  while (out.length < 3 && left.length) out.push(left.splice(Math.floor(r() * left.length), 1)[0]);
+  return out;
 }
 
 // One line for the town map and the Today list.
