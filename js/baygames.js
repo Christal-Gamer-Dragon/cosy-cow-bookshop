@@ -6,12 +6,12 @@
 //  - Starlight cinema, Find your seat: seat each cow in the row and colour on her ticket;
 //  - Aquarium, Fish spotting: tap the fish on the keeper's card as it swims past.
 // Rewards grow with the building's level: coins worth some minutes of what it earns, and hearts.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612190333';
-import { COWS, FURNITURE } from './data.js?v=202612190333';
-import { cowSVG, furnitureSVG } from './art.js?v=202612190333';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190333';
-import { play } from './audio.js?v=202612190333';
-import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612190333';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612190615';
+import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612190615';
+import { cowSVG, furnitureSVG } from './art.js?v=202612190615';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190615';
+import { play } from './audio.js?v=202612190615';
+import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612190615';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -40,6 +40,14 @@ export const GAME_UPS = {
     { id: 'glasses', name: 'Keeper\'s glasses', what: (l) => `${5 * l} more seconds every game`, cost: [1500000, 3000000] },
     { id: 'feed', name: 'Fish food', what: () => 'Fish swim a little slower while they nibble', cost: [2500000] },
   ],
+  carousel: [
+    { id: 'music', name: 'Slow waltz organ', what: (l) => `The carousel turns ${10 * l}% slower`, cost: [800000, 1600000] },
+    { id: 'arm', name: 'Long reach glove', what: () => 'Grab the ring from further away', cost: [2000000] },
+  ],
+  spa: [
+    { id: 'aroma', name: 'Lavender oil', what: (l) => `Guests stay relaxed ${20 * l}% longer`, cost: [3000000, 6000000] },
+    { id: 'robes', name: 'Fluffy robes', what: () => 'Every guest wants one treatment less', cost: [8000000] },
+  ],
 };
 export const upLvl = (id, u, s = G.state) => gs(s).up[`${id}.${u}`] || 0;
 
@@ -48,6 +56,8 @@ export const BAY_GAMES = {
   cafe: { name: 'Tide\'s coming', icon: '☕', unit: 'trays', stars: [6, 10, 14], how: 'Each cow orders a tray of treats. Tap the treats at the bottom to fill her tray. Pack as many trays as you can before the tide comes in. A wrong treat lets the tide in faster.' },
   arcade: { name: 'Claw machine', icon: '🕹️', unit: 'points', stars: [6, 11, 16], how: 'The claw swings from side to side. Tap Drop to send it down and grab a plushie. Land right on top for a firm grip. You get 10 tries. Rare plushies are worth 3 points, and the golden cow is worth 5.' },
   cinema: { name: 'Find your seat', icon: '🎬', unit: 'cows seated', stars: [8, 14, 20], how: 'Each cow shows her ticket: a row letter and a seat colour. Tap the matching seat before the lights go down. When the cinema is full, the film plays and a new crowd comes in.' },
+  carousel: { name: 'Brass ring', icon: '🎠', unit: 'rings', stars: [6, 11, 16], how: 'Ride round and round! Tap Grab (or anywhere) just as your ride passes under the ring arm in the middle. You get one grab each pass. Gold rings are worth 3. Catch more rings to unlock new ride animals.' },
+  spa: { name: 'Pamper time', icon: '🧖', unit: 'cows pampered', stars: [5, 9, 13], how: 'Each tired cow shows a list of treatments. Tap them in order before she gets restless. Guests staying at the hotel come first, and a pampered hotel guest writes a half star better review.' },
   aquarium: { name: 'Fish spotting', icon: '🐠', unit: 'fish spotted', stars: [8, 14, 20], how: 'The keeper holds up a card with a fish on it. Tap that fish as it swims by. Look closely, because some fish are nearly twins! A wrong tap costs 2 seconds.' },
 };
 
@@ -55,7 +65,7 @@ export const BAY_GAMES = {
 function gs(s = G.state) {
   const b = bs(s); const g = b.games || (b.games = {});
   g.plays = g.plays || {}; g.best = g.best || {}; g.fish = g.fish || {}; g.plush = g.plush || {}; g.total = g.total || 0;
-  g.up = g.up || {}; g.films = g.films || {}; g.tank = g.tank || {}; g.tickets = g.tickets || 0; g.trays = g.trays || 0; g.prizes = g.prizes || { day: '', got: {} };
+  g.up = g.up || {}; g.films = g.films || {}; g.tank = g.tank || {}; g.tickets = g.tickets || 0; g.trays = g.trays || 0; g.prizes = g.prizes || { day: '', got: {} }; g.rings = g.rings || 0;
   if (g.day !== dayKey()) { g.day = dayKey(); g.plays = {}; }
   return g;
 }
@@ -148,6 +158,7 @@ export function openBayGame(id, note = '') {
     s.money -= u.cost[l]; gs(s).up[`${id}.${u.id}`] = l + 1; play('yay'); save(); changed('money');
     openBayGame(id, `✨ <b>${esc(u.name)}</b>: ${esc(u.what(l + 1))}.`);
   }; });
+  m.querySelectorAll('[data-ride]').forEach((b) => { b.onclick = () => { const r = RIDES.find((x) => x.id === b.dataset.ride); const g = gs(); if (!r || g.rings < r.need) return; g.ride = r.id; play('tap'); save(); openBayGame(id, `🎠 You will ride the <b>${esc(r.name)}</b> ${r.icon}.`); }; });
   m.querySelectorAll('[data-prize]').forEach((b) => { b.onclick = () => { const msg = buyPrize(b.dataset.prize); if (msg) openBayGame(id, msg); }; });
   m.querySelectorAll('[data-tank]').forEach((b) => { b.onclick = () => {
     const s = G.state; const f = FISH.find((x) => x.id === b.dataset.tank); const gg = gs(s);
@@ -222,13 +233,22 @@ function extraInfo(id) {
     return `<div class="swatch-head">🎞️ Film posters: ${FILMS.filter((f) => g.films[f.id]).length}/${FILMS.length}</div><p class="hint">Fill every seat and the film starts. Each film you show goes on your poster wall, and a new one gives 10 hearts.</p>
       <div class="bg-posters">${FILMS.map((f) => `<div class="${g.films[f.id] ? '' : 'unknown'}">${filmPoster(f)}<small>${g.films[f.id] ? esc(f.name) : '?'}</small></div>`).join('')}</div>`;
   }
+  if (id === 'carousel') {
+    const on = rideOf(g);
+    return `<div class="swatch-head">🎠 Pick your ride · ${g.rings} rings caught</div><p class="hint">Every ring you catch counts towards new rides, and each ride has its own little perk.</p>
+      <div class="cr-rides">${RIDES.map((r) => { const open = g.rings >= r.need; return `<button class="cr-ride ${r === on ? 'on' : ''} ${open ? '' : 'unknown'}" data-ride="${r.id}" ${open ? '' : 'disabled'}>${rideSVG(r)}<b>${open ? esc(r.name) : `${r.need} rings`}</b><small>${open ? esc(r.perk) : '?'}</small></button>`; }).join('')}</div>`;
+  }
+  if (id === 'spa') {
+    const n = spaWaiting();
+    return `<div class="swatch-head">🏨 Hotel guests</div><p class="hint">${n ? `${n} hotel guest${n === 1 ? ' is' : 's are'} waiting for a pamper. They come in first, and leave a half star better review.` : 'No hotel guests are waiting for a pamper right now. Day visitors still pay!'}</p>`;
+  }
   if (id === 'cafe') {
     return `<div class="swatch-head">📜 Café menu</div><p class="hint">Pack more trays to add new treats to the menu (${g.trays} trays packed so far).</p>
       <div class="bg-menu">${TREATS.map((t) => { const open = g.trays >= t.at; return `<div class="${open ? '' : 'unknown'}">${treatSVG(t)}<small>${open ? esc(t.name) : `${t.at} trays`}</small></div>`; }).join('')}</div>`;
   }
   return '';
 }
-function startGame(id) { ({ hotel: hotelGame, cafe: cafeGame, arcade: arcadeGame, cinema: cinemaGame, aquarium: aquaGame })[id](); }
+function startGame(id) { ({ hotel: hotelGame, cafe: cafeGame, arcade: arcadeGame, cinema: cinemaGame, aquarium: aquaGame, carousel: carouselGame, spa: spaGame })[id](); }
 
 // ---------- Seaview hotel: Front desk ----------
 const FLOORS = ['Ground', 'Middle', 'Top'];
@@ -504,11 +524,116 @@ function aquaGame() {
   });
 }
 
+// ---------- Pier carousel: Brass ring ----------
+// Pick a ride animal, then tap Grab as your rider passes under the ring arm. Gold rings are worth 3.
+export const RIDES = [
+  { id: 'horse', name: 'Painted horse', icon: '🐴', c: '#ff9fbf', need: 0, perk: 'A steady old friend.' },
+  { id: 'cow', name: 'Carousel cow', icon: '🐮', c: '#fff3b0', need: 10, perk: 'One extra pass every ride.' },
+  { id: 'swan', name: 'Swan seat', icon: '🦢', c: '#dff4ff', need: 25, perk: 'Glides round 10% slower.' },
+  { id: 'dolphin', name: 'Sea dolphin', icon: '🐬', c: '#9fdcf0', need: 50, perk: 'Reaches further for the ring.' },
+  { id: 'unicorn', name: 'Rainbow unicorn', icon: '🦄', c: '#e3d0ff', need: 100, perk: 'Gold rings come twice as often.' },
+];
+const rideOf = (g) => RIDES.find((r) => r.id === g.ride && (g.rings || 0) >= r.need) || RIDES[0];
+export const rideSVG = (r) => `<svg viewBox="0 0 60 80"><rect x="28" y="0" width="4" height="80" fill="#e8c35a" ${st(1.2)}/><path d="M26 2 h8 M26 78 h8" ${st(2)}/><ellipse cx="30" cy="48" rx="24" ry="16" fill="${r.c}" ${st(2)}/><path d="M14 40 q16 -8 32 0" fill="none" stroke="#ff8fb1" stroke-width="3"/><text x="30" y="56" font-size="26" text-anchor="middle">${r.icon}</text></svg>`;
+const ringSVG = (gold) => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="none" stroke="${O}" stroke-width="9"/><circle cx="20" cy="20" r="13" fill="none" stroke="${gold ? '#ffd36e' : '#d9a560'}" stroke-width="6"/>${gold ? '<path d="M12 12 l3 3 M28 12 l-3 3" stroke="#fff" stroke-width="2"/>' : ''}</svg>`;
+function carouselGame() {
+  const { field, foot } = shell('carousel');
+  const g = gs(); const ride = rideOf(g);
+  const PASSES = 15 + (ride.id === 'cow' ? 1 : 0);
+  const slow = (1 - 0.1 * upLvl('carousel', 'music')) * (ride.id === 'swan' ? 0.9 : 1);
+  const reach = 26 + 10 * upLvl('carousel', 'arm') + (ride.id === 'dolphin' ? 10 : 0);
+  const goldP = (ride.id === 'unicorn' ? 0.24 : 0.12);
+  field.innerHTML = `<div class="cr-scene"><div class="cr-roof"></div><div class="cr-arm"><i></i><span id="crRing"></span></div><div class="cr-track"></div><div class="cr-rider" id="crRider">${rideSVG(ride)}</div><div class="cr-pass" id="crPass"></div></div>`;
+  foot.innerHTML = '<button class="pill go cr-grab" id="crGrab">✋ Grab!</button>';
+  const rider = field.querySelector('#crRider'); const ringEl = field.querySelector('#crRing');
+  let pass = 0; let x = -90; let score = 0; let gold = false; let tried = false; let speed = 0;
+  function newPass() {
+    pass += 1; if (pass > PASSES) { finish('carousel'); return false; }
+    gold = Math.random() < goldP; tried = false; x = -90; speed = (130 + pass * 9) * slow;
+    ringEl.innerHTML = ringSVG(gold); ringEl.className = gold ? 'gold' : '';
+    field.querySelector('#crPass').textContent = `Pass ${pass} of ${PASSES}`;
+    return true;
+  }
+  newPass();
+  function grab() {
+    if (!cur || cur.over || tried) return; tried = true;
+    const W = field.clientWidth; const off = Math.abs(x + 45 - W / 2);
+    if (off <= reach) {
+      const n = gold ? 3 : 1; score += n; setScore(score); g.rings = (g.rings || 0) + n; play('coin');
+      ringEl.className = 'got'; pop(field, W / 2, 70, gold ? '✨ Gold ring! +3' : off < reach / 2 ? '🎯 Perfect catch!' : '💍 Got it!', 'good');
+      const nu = RIDES.find((r) => r.need > g.rings - n && r.need <= g.rings);
+      if (nu) lastNote = `🎠 A new ride is ready: the <b>${esc(nu.name)}</b> ${nu.icon}! Pick it before your next go.`;
+    } else { play('tap'); shake(rider); pop(field, W / 2, 70, x + 45 < W / 2 ? 'Too early!' : 'Too late!', 'bad'); }
+  }
+  foot.querySelector('#crGrab').onclick = grab;
+  field.addEventListener('pointerdown', grab);
+  loop((dt, t) => {
+    const W = field.clientWidth;
+    x += speed * dt;
+    rider.style.transform = `translate(${x}px, ${Math.sin(t * 5) * 10}px)`;
+    setTime(1 - (pass - 1 + Math.min(1, (x + 90) / (W + 90))) / PASSES);
+    if (x > W) { if (!tried) pop(field, W / 2, 70, 'Missed that one', 'bad'); newPass(); }
+  });
+}
+
+// ---------- Clover spa: Pamper time ----------
+// A tired cow asks for a list of treatments. Tap them in order before she gets restless.
+// Guests from the hotel come first, and a pampered hotel guest writes a better review.
+export const SPA_TREATS = [
+  { id: 'mud', name: 'Mud mask', icon: '🟤' }, { id: 'cucumber', name: 'Cucumber slices', icon: '🥒' },
+  { id: 'bath', name: 'Bubble bath', icon: '🛁' }, { id: 'towel', name: 'Warm towel', icon: '🧺' },
+  { id: 'hoof', name: 'Hoof rub', icon: '💅' }, { id: 'tea', name: 'Daisy tea', icon: '🍵' },
+];
+function hotelGuests(s = G.state) {
+  const h = bs(s).hotel; if (!h || !h.rooms) return [];
+  return h.rooms.filter((r) => r.guest && !r.guest.pampered).map((r) => r.guest);
+}
+export const spaWaiting = (s = G.state) => hotelGuests(s).length;
+function spaGame() {
+  const { field, foot } = shell('spa');
+  const LEN = 60; const aroma = upLvl('spa', 'aroma'); const robes = upLvl('spa', 'robes');
+  const queue = hotelGuests().slice();
+  field.innerHTML = '<div class="sp-room"><div class="sp-steam"></div><div class="sp-cow" id="spCow"></div><div class="sp-list" id="spList"></div><i class="ht-pat"><span id="spPat"></span></i><div class="sp-tag" id="spTag"></div></div>';
+  foot.innerHTML = `<div class="sp-btns">${SPA_TREATS.map((t) => `<button class="sp-btn" data-t="${t.id}"><span>${t.icon}</span><small>${esc(t.name)}</small></button>`).join('')}</div>`;
+  let score = 0; let guest = null; let pampered = 0;
+  function next() {
+    const hotelG = queue.shift();
+    const len = Math.max(2, Math.min(5, 3 + Math.floor(score / 4)) - robes);
+    const list = Array.from({ length: len }, () => pick(SPA_TREATS));
+    guest = { hotel: hotelG || null, kind: hotelG ? ([...COWS, ...RARE_COWS].find((c) => c.id === hotelG.cow) || COWS[0]) : pick(COWS), list, step: 0, pat: 1, speed: 1 / ((5 + len * 1.6) * (1 + 0.2 * aroma)) };
+    field.querySelector('#spCow').innerHTML = cowArt(guest.kind, 'sleepy');
+    field.querySelector('#spTag').innerHTML = hotelG ? `🏨 Hotel guest${hotelG.vip ? ' ⭐ VIP' : ''}` : 'Day visitor';
+    drawList();
+  }
+  function drawList() { field.querySelector('#spList').innerHTML = guest.list.map((t, i) => `<span class="${i < guest.step ? 'done' : i === guest.step ? 'now' : ''}">${t.icon}</span>`).join(''); }
+  next();
+  foot.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.sp-btn'); if (!b || !guest || cur.over) return;
+    const want = guest.list[guest.step];
+    if (b.dataset.t !== want.id) { shake(b); play('tap'); guest.pat -= 0.15; pop(field, field.clientWidth / 2, 60, `She wants: ${want.icon} ${esc(want.name)}`, 'bad'); return; }
+    guest.step += 1; play('tap'); drawList();
+    if (guest.step >= guest.list.length) {
+      score += 1; setScore(score); play('coin');
+      if (guest.hotel) { guest.hotel.pampered = true; pampered += 1; }
+      pop(field, field.clientWidth / 2, 60, guest.hotel ? '😌 So relaxed! Her review will glow' : '😌 Aaah, bliss!', 'good');
+      field.querySelector('#spCow').innerHTML = cowArt(guest.kind, 'happy');
+      guest = null; later(() => { if (cur && !cur.over) next(); }, 350);
+    }
+  });
+  loop((dt, t) => {
+    setTime(1 - t / LEN);
+    if (guest) { guest.pat -= guest.speed * dt; field.querySelector('#spPat').style.width = `${Math.max(0, guest.pat) * 100}%`; if (guest.pat <= 0) { pop(field, field.clientWidth / 2, 60, 'She got restless and left…', 'bad'); guest = null; later(() => { if (cur && !cur.over) next(); }, 300); } }
+    if (t >= LEN) { if (pampered) lastNote = `🏨 ${pampered} hotel guest${pampered === 1 ? '' : 's'} pampered. They will write half a star better reviews!`; finish('spa'); }
+  });
+}
+
 // Little pictures for the how-to cards.
 const INTRO = {
   hotel: () => `<div class="bg-intro-row">${cowArt(COWS[0])}<span class="bg-intro-say">Top floor, 🌊 sea view, please!</span></div>`,
   cafe: () => `<div class="bg-intro-row">${TREATS.map(treatSVG).join('')}</div>`,
   arcade: () => `<div class="bg-intro-row">${[PLUSH[0], PLUSH[4], PLUSH[7], PLUSH[2]].map(plushSVG).join('')}</div>`,
   cinema: () => `<div class="bg-intro-row">${cowArt(COWS[3])}<span class="cn-stub" style="--seat:#ff8fb1"><b>B</b><small>pink</small></span></div>`,
+  carousel: () => `<div class="bg-intro-row">${rideSVG(rideOf(gs()))}${ringSVG(false)}${ringSVG(true)}</div>`,
+  spa: () => `<div class="bg-intro-row">${cowArt(COWS[1], 'sleepy')}<span class="bg-intro-say">🟤 🥒 🛁 please!</span></div>`,
   aquarium: () => `<div class="bg-intro-row">${[FISH[0], FISH[1], FISH[5], FISH[8]].map(fishSVG).join('')}</div>`,
 };
