@@ -2,10 +2,10 @@
 // Shoo a bug, pull a weed or catch the drifting petals. Each chore gives a heart and a little growth,
 // and a pot with two chores done is a tidy pot: +1 flower (or crop) at harvest.
 // Chores are never a punishment: leave them and nothing goes wrong, you just miss the bonus.
-import { G, save, changed } from './game.js?v=202612191922';
-import { growth, growMs, slotOpen } from './garden.js?v=202612191922';
-import { cropOf } from './crops.js?v=202612191922';
-import { play } from './audio.js?v=202612191922';
+import { G, save, changed } from './game.js?v=202612191934';
+import { growth, growMs, slotOpen } from './garden.js?v=202612191934';
+import { cropOf } from './crops.js?v=202612191934';
+import { play } from './audio.js?v=202612191934';
 
 export const CHORES_FOR_BONUS = 2;
 export const CHORE_GROW = 0.02;

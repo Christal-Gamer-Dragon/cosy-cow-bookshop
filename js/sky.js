@@ -3,10 +3,10 @@
 // Rainy days already water the garden for you (game.js rainWater). Here they also show: rain on the shop
 // windows and the town map, and the fish bite more (fish.js). After dark, lanterns glow in every shop and
 // along the town streets, and a few night cows come to the bookshop who never visit in the day.
-import { gardenWeather } from './garden.js?v=202612191922';
-import { G } from './game.js?v=202612191922';
-import { esc, openModal, closeModal } from './ui.js?v=202612191922';
-import { cowSVG } from './art.js?v=202612191922';
+import { gardenWeather } from './garden.js?v=202612191934';
+import { G } from './game.js?v=202612191934';
+import { esc, openModal, closeModal } from './ui.js?v=202612191934';
+import { cowSVG } from './art.js?v=202612191934';
 
 export const dayPart = (t = Date.now()) => { const h = new Date(t).getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 5 && h < 7 ? 'dawn' : 'night'; };
 export const isNight = (t = Date.now()) => dayPart(t) === 'night';
@@ -61,20 +61,20 @@ export function startSky() { applySky(); clearInterval(skyTimer); skyTimer = set
 // Drawn on top of the map: a dark blue wash, stars, the moon and glowing street lanterns at night,
 // and rain or extra snow on a rainy day. Fixed spots, so nothing jumps about between redraws.
 const STREET_LAMPS = [[30, 286], [110, 300], [250, 304], [330, 292], [60, 446], [300, 444], [160, 600], [40, 592], [320, 594], [92, 724], [268, 726], [180, 850]];
-export function mapSkyFX(t = Date.now(), H = 990, lamps = STREET_LAMPS) {
+export function mapSkyFX(t = Date.now(), W = 360, H = 990, lamps = STREET_LAMPS) {
   const k = skyNow(t); let g = '';
   const dark = k.dp === 'night' ? 0.34 : k.dp === 'dusk' ? 0.14 : 0;
   if (k.wx === 'rainy' && k.sea !== 'winter') {
-    g += `<g pointer-events="none" class="tm-rain">${Array.from({ length: 70 }, (_, i) => { const x = (i * 83 + 17) % 360; const y = (i * 151 + 23) % H; return `<path d="M${x} ${y} l-5 13" stroke="#7fb8e8" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`; }).join('')}</g>`;
-    g += `<g pointer-events="none" opacity=".9">${[[70, 26], [250, 18]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse rx="34" ry="12" fill="#eef3f8" stroke="${O}" stroke-width="1.6"/><circle cx="-12" cy="-7" r="12" fill="#eef3f8" stroke="${O}" stroke-width="1.6"/><circle cx="10" cy="-9" r="14" fill="#eef3f8" stroke="${O}" stroke-width="1.6"/><ellipse rx="33" ry="10" fill="#eef3f8"/></g>`).join('')}</g>`;
+    g += `<g pointer-events="none" class="tm-rain">${Array.from({ length: Math.round(70 * W / 360) }, (_, i) => { const x = (i * 83 + 17) % W; const y = (i * 151 + 23) % H; return `<path d="M${x} ${y} l-5 13" stroke="#7fb8e8" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`; }).join('')}</g>`;
+    g += `<g pointer-events="none" opacity=".9">${Array.from({ length: Math.ceil(W / 360) }, (_, i) => [[70 + i * 360, 26], [250 + i * 360, 18]]).flat().map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse rx="34" ry="12" fill="#eef3f8" stroke="${O}" stroke-width="1.6"/><circle cx="-12" cy="-7" r="12" fill="#eef3f8" stroke="${O}" stroke-width="1.6"/><circle cx="10" cy="-9" r="14" fill="#eef3f8" stroke="${O}" stroke-width="1.6"/><ellipse rx="33" ry="10" fill="#eef3f8"/></g>`).join('')}</g>`;
   }
-  if (k.wx === 'rainy' && k.sea === 'winter') g += `<g pointer-events="none">${Array.from({ length: 50 }, (_, i) => `<circle cx="${(i * 71 + 40) % 360}" cy="${(i * 193 + 61) % H}" r="${1.6 + (i % 3) * 0.8}" fill="#fff" stroke="#c9dcef" stroke-width=".5"/>`).join('')}</g>`;
+  if (k.wx === 'rainy' && k.sea === 'winter') g += `<g pointer-events="none">${Array.from({ length: Math.round(50 * W / 360) }, (_, i) => `<circle cx="${(i * 71 + 40) % W}" cy="${(i * 193 + 61) % H}" r="${1.6 + (i % 3) * 0.8}" fill="#fff" stroke="#c9dcef" stroke-width=".5"/>`).join('')}</g>`;
   if (dark) {
     g += `<defs><radialGradient id="tmGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd36e" stop-opacity=".45"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient></defs>`;
-    g += `<rect width="360" height="${H}" fill="#1d2550" opacity="${dark}" pointer-events="none"/>`;
+    g += `<rect width="${W}" height="${H}" fill="#1d2550" opacity="${dark}" pointer-events="none"/>`;
     if (k.dp === 'night') {
-      g += `<g pointer-events="none">${Array.from({ length: 22 }, (_, i) => `<circle class="tm-star" cx="${(i * 97 + 13) % 350 + 5}" cy="${(i * 37 + 9) % 130 + 6}" r="${0.9 + (i % 3) * 0.5}" fill="#fff8d6" style="animation-delay:${(i % 5) * 0.4}s"/>`).join('')}`;
-      if (k.wx !== 'rainy') g += `<g transform="translate(340 30)"><circle r="12" fill="#fff6c8" stroke="${O}" stroke-width="1.6"/><circle cx="5" cy="-3" r="10" fill="#1d2550" opacity=".55"/></g>`;
+      g += `<g pointer-events="none">${Array.from({ length: Math.round(22 * W / 360) }, (_, i) => `<circle class="tm-star" cx="${(i * 97 + 13) % (W - 10) + 5}" cy="${H > 600 ? (i * 37 + 9) % 130 + 6 : (i * 37 + 9) % 24 + 3}" r="${0.9 + (i % 3) * 0.5}" fill="#fff8d6" style="animation-delay:${(i % 5) * 0.4}s"/>`).join('')}`;
+      if (k.wx !== 'rainy') g += `<g transform="translate(${W > 360 ? 1060 : 340} ${W > 360 ? 16 : 30})"><circle r="12" fill="#fff6c8" stroke="${O}" stroke-width="1.6"/><circle cx="5" cy="-3" r="10" fill="#1d2550" opacity=".55"/></g>`;
       g += '</g>';
     }
     g += `<g pointer-events="none">${lamps.map(([x, y]) => `<circle cx="${x}" cy="${y - 18}" r="22" fill="url(#tmGlow)"/><path d="M${x} ${y} V${y - 16}" stroke="${O}" stroke-width="2"/><rect x="${x - 4}" y="${y - 24}" width="8" height="9" rx="2.5" fill="#fff3b0" stroke="${O}" stroke-width="1.4"/>`).join('')}</g>`;

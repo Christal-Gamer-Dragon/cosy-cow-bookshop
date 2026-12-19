@@ -1,15 +1,15 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612191922';
-import * as E from './economy.js?v=202612191922';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612191922';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612191922';
-import { saveNow, safetyBackup } from './save.js?v=202612191922';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612191922';
-import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612191922';
-import { toast, confetti, money, burstAt } from './ui.js?v=202612191922';
-import { play } from './audio.js?v=202612191922';
-import { floralOpen } from './floral.js?v=202612191922';
-import { tidyBonus } from './chores.js?v=202612191922';
+import { giveTokens } from './festcal.js?v=202612191934';
+import * as E from './economy.js?v=202612191934';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612191934';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612191934';
+import { saveNow, safetyBackup } from './save.js?v=202612191934';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612191934';
+import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612191934';
+import { toast, confetti, money, burstAt } from './ui.js?v=202612191934';
+import { play } from './audio.js?v=202612191934';
+import { floralOpen } from './floral.js?v=202612191934';
+import { tidyBonus } from './chores.js?v=202612191934';
 
 export const G = {
   state: null,
