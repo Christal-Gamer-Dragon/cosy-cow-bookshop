@@ -6,17 +6,19 @@
 //  - The excursions desk: send guests on boat trips, beach picnics, lighthouse tours and more. They come
 //    back with a souvenir for the collection, a story, and a better review.
 //  - The events calendar: a different night every day of the week, each a little game.
-//  - Room design: drag furniture into a room, and pick its lighting. Every piece makes stays pay a bit more.
+//  - Room design: see hoteldesign.js, the full-screen room designer.
 //  - The Seaview Gazette: a daily paper with the hotel's news, reviews, gossip and three rival hotels.
 //  - Hotel pets: Marmalade the lobby cat, guests who bring their pets (they want a pet bed), and a pet spa.
-import { G, save, changed, dayKey } from './game.js?v=202612192154';
-import { COWS } from './data.js?v=202612192154';
-import { cowSVG } from './art.js?v=202612192154';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192154';
-import { play } from './audio.js?v=202612192154';
-import { inner } from './hotelart.js?v=202612192154';
-import { hs, redrawHotel, roomInfo, hotelStars } from './hotel.js?v=202612192154';
-import { addXP, hotelLevel, ledger, ledgerAdd, onDuty, work, regOf } from './hotelsim.js?v=202612192154';
+import { G, save, changed, dayKey } from './game.js?v=202612192216';
+import { COWS } from './data.js?v=202612192216';
+import { cowSVG } from './art.js?v=202612192216';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192216';
+import { play } from './audio.js?v=202612192216';
+import { inner } from './hotelart.js?v=202612192216';
+import { hs, redrawHotel, roomInfo, hotelStars } from './hotel.js?v=202612192216';
+import { roomOfDay, ROTD_HEARTS } from './hoteldesign.js?v=202612192216';
+import { STYLES } from './hoteldecor.js?v=202612192216';
+import { addXP, hotelLevel, ledger, ledgerAdd, onDuty, work, regOf } from './hotelsim.js?v=202612192216';
 
 const MIN = 60000;
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -291,67 +293,7 @@ function playNight() {
   const t = setInterval(() => { left -= 1; const el = m.querySelector('#tgLeft'); if (el) el.textContent = left; if (left <= 0) { over = true; clearInterval(sp); clearInterval(t); finishNight(score >= 10, `${score} taps!`); } }, 1000);
 }
 
-// ---------- room design ----------
-export const ITEMS = [
-  { id: 'plant', name: 'Potted plant', icon: '🪴', cost: 120000 }, { id: 'armchair', name: 'Armchair', icon: '🛋️', cost: 200000 },
-  { id: 'painting', name: 'Seaside painting', icon: '🖼️', cost: 150000, wall: true }, { id: 'lamp', name: 'Floor lamp', icon: '💡', cost: 120000 },
-  { id: 'teddy', name: 'Teddy bear', icon: '🧸', cost: 80000 }, { id: 'tv', name: 'Little TV', icon: '📺', cost: 250000 },
-  { id: 'fishbowl', name: 'Goldfish bowl', icon: '🐠', cost: 180000 }, { id: 'bookcase', name: 'Bookcase', icon: '📚', cost: 220000 },
-  { id: 'mirror', name: 'Gold mirror', icon: '🪞', cost: 160000, wall: true }, { id: 'globe', name: 'Globe', icon: '🌍', cost: 140000 },
-  { id: 'rocker', name: 'Rocking sheep', icon: '🐑', cost: 160000 }, { id: 'petbed', name: 'Pet bed', icon: '🐾', cost: 150000, pet: true },
-];
-export const LIGHTING = [
-  { id: '', name: 'Daylight', icon: '☀️', cost: 0 }, { id: 'warm', name: 'Warm glow', icon: '🕯️', cost: 60000 },
-  { id: 'rose', name: 'Rose pink', icon: '🌸', cost: 60000 }, { id: 'ocean', name: 'Ocean blue', icon: '🌊', cost: 60000 }, { id: 'fairy', name: 'Fairy lights', icon: '✨', cost: 120000 },
-];
-export const MAX_ITEMS = 4;
-export const ITEM_PAY = 0.03; // each piece makes stays pay 3% more
-export function openDesign(slot, chosen = null) {
-  const s = G.state; const h = hs(s); const r = roomOf(h, slot); if (!r) return;
-  r.items = r.items || []; r.lights = r.lights || [''];
-  const T = roomInfo(r);
-  const m = openModal(`<h2>🎨 Design: ${esc(T.typeName)}</h2>
-    <div class="sv-room-big sv-design" id="dsRoom">${T.art({ items: r.items })}</div>
-    <p class="sv-peekhint">${chosen != null ? '👆 Drag the glowing piece to move it, or tap Put away.' : '👆 Drag any piece to move it around the room. Tap a piece to pick it.'}</p>
-    ${chosen != null && r.items[chosen] ? `<div class="btns"><button class="pill small" id="dsAway">📦 Put away the ${esc(ITEMS.find((x) => x.id === r.items[chosen].id).name.toLowerCase())}</button></div>` : ''}
-    <div class="swatch-head">Furniture ${r.items.length}/${MAX_ITEMS} <small>(each piece: stays pay ${Math.round(ITEM_PAY * 100)}% more)</small></div>
-    <div class="sv-items">${ITEMS.map((x) => `<button class="ho-titem" data-item="${x.id}" ${r.items.length >= MAX_ITEMS || s.money < x.cost ? 'disabled' : ''}><span>${x.icon}</span><small>${esc(x.name)}<br>${money(x.cost)}</small></button>`).join('')}</div>
-    <p class="hint" style="text-align:center">A pet bed makes the room pet-friendly, for guests who bring their pets.</p>
-    <div class="swatch-head">Lighting</div>
-    <div class="sv-items sv-lights">${LIGHTING.map((x) => { const own = r.lights.includes(x.id); const on = (r.light || '') === x.id; return `<button class="ho-titem ${on ? 'on' : ''}" data-light="${x.id}"><span>${x.icon}</span><small>${esc(x.name)}<br>${on ? 'On' : own ? 'Use' : money(x.cost)}</small></button>`; }).join('')}</div>
-    <div class="btns"><button class="pill" id="dsClose">Done</button></div>`);
-  m.querySelector('#dsClose').onclick = () => { closeModal(); redrawHotel(true); };
-  const away = m.querySelector('#dsAway');
-  if (away) away.onclick = () => { const r2 = roomOf(hs(), slot); r2.items.splice(chosen, 1); play('tap'); save(); openDesign(slot); };
-  m.querySelectorAll('[data-item]').forEach((b) => { b.onclick = () => {
-    const s2 = G.state; const r2 = roomOf(hs(s2), slot); const x = ITEMS.find((y) => y.id === b.dataset.item);
-    if (!x || r2.items.length >= MAX_ITEMS || s2.money < x.cost) return;
-    s2.money -= x.cost; changed('money'); r2.items.push({ id: x.id, x: 20 + rnd(60), y: x.wall ? 30 : 62 }); play('yay'); save(); openDesign(slot, r2.items.length - 1);
-  }; });
-  m.querySelectorAll('[data-light]').forEach((b) => { b.onclick = () => {
-    const s2 = G.state; const r2 = roomOf(hs(s2), slot); const x = LIGHTING.find((y) => y.id === b.dataset.light); r2.lights = r2.lights || [''];
-    if (!r2.lights.includes(x.id)) { if (s2.money < x.cost) { toast('Not quite enough coins yet.'); return; } s2.money -= x.cost; changed('money'); r2.lights.push(x.id); }
-    r2.light = x.id; play('tap'); save(); openDesign(slot, chosen);
-  }; });
-  // dragging pieces around: the picture is the room's back wall, so map the finger onto it
-  const box = m.querySelector('#dsRoom'); let drag = null;
-  const toWall = (e) => { const b = box.getBoundingClientRect(); const px = (e.clientX - b.left) / b.width * 100; const py = (e.clientY - b.top) / b.height * 78; const K = 0.78; return { x: Math.max(4, Math.min(96, (px - 11) / K)), y: Math.max(14, Math.min(70, (py - 7) / K)) }; };
-  box.addEventListener('pointerdown', (e) => {
-    const r2 = roomOf(hs(), slot); const p = toWall(e);
-    let best = -1; let bd = 1e9; r2.items.forEach((it, i) => { const d = Math.hypot(it.x - p.x, (it.y - 8) - p.y); if (d < bd) { bd = d; best = i; } });
-    if (best < 0 || bd > 22) return;
-    drag = best; box.setPointerCapture?.(e.pointerId); e.preventDefault();
-  });
-  box.addEventListener('pointermove', (e) => {
-    if (drag == null) return; const r2 = roomOf(hs(), slot); const it = r2.items[drag]; const p = toWall(e); const x = ITEMS.find((y) => y.id === it.id);
-    it.x = p.x; it.y = x.wall ? Math.min(46, p.y + 8) : Math.max(52, Math.min(70, p.y + 8));
-    box.innerHTML = T.art({ items: r2.items, glow: drag });
-  });
-  const endDrag = () => { if (drag == null) return; const was = drag; drag = null; save(); openDesign(slot, was); };
-  box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag);
-}
-export const itemPay = (r) => 1 + ITEM_PAY * ((r.items || []).length);
-export const petFriendly = (r) => (r.items || []).some((x) => x.id === 'petbed');
+// Room design lives in hoteldesign.js (the full-screen room designer).
 
 // ---------- hotel pets ----------
 export const PET_SPA = { cost: 3000000, lvl: 5 };
@@ -426,10 +368,13 @@ export function openPaper() {
   const rnd2 = (() => { let x = 0; for (const c of dayKey()) x = (x * 31 + c.charCodeAt(0)) % 9973; return x; })();
   const gossipName = (h.reviews[rnd2 % Math.max(1, h.reviews.length)] && cowOf(h.reviews[rnd2 % h.reviews.length].cow).name) || 'a mystery cow';
   const gossip = GOSSIP[rnd2 % GOSSIP.length](gossipName);
+  const rd = roomOfDay(s);
+  const rotd = rd ? `<div class="sv-rotd"><div class="sv-rotd-pic">${roomInfo(rd.r).art({ guest: '' })}</div><div><b>Room of the day</b><p>Our design pick: the ${esc(roomInfo(rd.r).typeName.toLowerCase())}, in ${STYLES[rd.st.style].icon} ${esc(STYLES[rd.st.style].name.toLowerCase())} style. <span class="sv-rotd-st">${'★'.repeat(rd.st.stars)}${'☆'.repeat(5 - rd.st.stars)}</span></p><small>${rd.prize ? `Readers love it! +${rd.prize} ❤️` : rd.st.stars >= 3 ? 'Readers love it.' : `Give a room ★★★ style for +${ROTD_HEARTS} ❤️ a day.`}</small></div></div>` : '';
   const ladder = [...RIVALS.map((R) => ({ ...R, you: false })), { name: 'The Seaview (you!)', score: mine, icon: '🏨', you: true }].sort((a, b) => b.score - a.score);
   const m = openModal(`<div class="sv-paper"><div class="sv-mast">THE SEAVIEW GAZETTE<small>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · Free with breakfast</small></div>
     <h3>${esc(head)}</h3>
     <p>Hotel level ${hotelLevel(h)}, rated ${hotelStars(s)}★, with ${h.stays} stays so far. Tonight: <b>${tonight().icon} ${esc(tonight().name)}</b>.</p>
+    ${rotd}
     <div class="sv-pcols"><div><b>Reviews</b><ul>${revs}</ul></div><div><b>Gossip corner</b><p>${esc(gossip)}</p></div></div>
     <b>Best hotels on the coast</b>
     <ol class="sv-ladder">${ladder.map((x) => `<li class="${x.you ? 'you' : ''}">${x.icon} ${esc(x.name)} <small>${x.score} pts</small></li>`).join('')}</ol>
