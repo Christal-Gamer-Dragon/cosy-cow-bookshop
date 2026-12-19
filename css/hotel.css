@@ -1,0 +1,161 @@
+/* The Seaview hotel: a tall drawn hotel by the sea (js/hotel.js, art in js/hotelart.js). */
+.sv-wrap { background: linear-gradient(#cfeaff, #fff6e8); }
+.sv-hint { margin: 2px 14px 6px; font-size: 12.5px; text-align: center; line-height: 1.3; min-height: 32px; }
+.sv-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 8px; border: 3px solid var(--line); border-radius: 22px; background: linear-gradient(#bfe6fa, #e6f6ff 40%, #dff3ff); }
+.sv-scroll:has(.sv-roof.night) { background: linear-gradient(#2a3270, #3c4a8a 40%, #4a5a9a); }
+
+/* rooftop */
+.sv-roof { display: block; position: relative; }
+.sv-roofart { display: block; width: 100%; height: auto; }
+
+/* the tower: a lift shaft down the left, then three rooms a floor */
+.sv-tower { position: relative; margin: 0 10px; background: linear-gradient(90deg, #d9e2ec 0 34px, #ffe9d6 34px); border: 3px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.sv-tower.night { background: linear-gradient(90deg, #a7b2c8 0 34px, #e8cdb8 34px); }
+.sv-tower::before { content: ''; position: absolute; left: 33px; top: 0; bottom: 0; width: 3px; background: var(--line); }
+.sv-tower::after { content: ''; position: absolute; left: 16px; top: 0; bottom: 150px; width: 2px; background: repeating-linear-gradient(#8a96aa 0 6px, transparent 6px 9px); }
+.sv-car { position: absolute; left: 3px; width: 28px; top: 0; height: 80px; z-index: 3; transition: top 1.1s cubic-bezier(.5, 0, .3, 1); pointer-events: none; display: flex; align-items: center; }
+.sv-car span { display: block; width: 100%; height: 44px; border: 2.5px solid var(--line); border-radius: 6px; background: linear-gradient(#fff3b0 0 22%, rgba(223, 243, 255, .85) 22%); box-shadow: inset 0 -6px 0 #f2805a; position: relative; }
+.sv-car span::after { content: ''; position: absolute; left: 50%; top: 22%; bottom: 6px; width: 2px; background: var(--line); opacity: .5; }
+.sv-car.busy span { background: linear-gradient(#ffd36e 0 22%, rgba(223, 243, 255, .85) 22%); }
+.sv-car.busy span::before { content: '🧳'; position: absolute; inset: 9px 0 0; text-align: center; font-size: 15px; }
+
+.sv-floor { position: relative; display: grid; grid-template-columns: 34px repeat(3, 1fr); gap: 5px; padding: 6px 6px 10px 0; align-items: stretch; }
+.sv-floor::after { content: ''; position: absolute; left: 34px; right: 0; bottom: 0; height: 7px; background: repeating-linear-gradient(90deg, #fffdf9 0 3px, transparent 3px 9px), #f2c9a3; border-top: 2.5px solid var(--line); border-bottom: 2.5px solid var(--line); }
+.sv-fnum { align-self: center; justify-self: center; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 50%; background: #fffdf9; font: 800 11px var(--head); display: grid; place-items: center; position: relative; z-index: 4; }
+
+.sv-room { position: relative; padding: 0; border: 2.5px solid var(--line); border-radius: 8px 8px 4px 4px; overflow: hidden; background: #fff; aspect-ratio: 100 / 82; font: inherit; color: var(--ink); }
+.sv-rart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sv-room .sv-tag { position: absolute; left: 3px; top: 3px; font: 800 8.5px var(--body); background: rgba(255, 255, 255, .88); border-radius: 6px; padding: 0 4px; max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.sv-free { position: absolute; right: 3px; bottom: 3px; font: 800 8.5px var(--body); background: #e6f8dc; border: 1.5px solid var(--line); border-radius: 99px; padding: 0 5px; }
+.sv-left { position: absolute; right: 3px; bottom: 3px; font: 800 9px var(--body); background: #fff; border: 1.5px solid var(--line); border-radius: 99px; padding: 0 5px; }
+.sv-badge { position: absolute; right: 3px; top: 3px; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 0 #fff); z-index: 2; }
+.sv-badge .ico, .sv-badge svg { width: 16px; height: 16px; }
+.sv-bell { position: absolute; left: 4px; top: 18px; font-size: 18px; background: #fff3b0; border: 2px solid var(--line); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; animation: hoRing .8s ease-in-out infinite; z-index: 2; }
+.sv-bell .ico, .sv-bell svg { width: 20px; height: 20px; }
+.sv-zzz { position: absolute; left: 52%; top: 8px; font: 800 11px var(--head); color: #7a5fc0; text-shadow: 0 0 3px #fff, 0 1px 0 #fff; animation: petZ 2s ease-in-out infinite; }
+.sv-zzz i { font-style: normal; font-size: 9px; position: relative; top: -6px; }
+.sv-zzz b { font-size: 7px; position: relative; top: -11px; }
+.sv-room.ring { box-shadow: 0 0 0 3px #ffd36e; }
+.sv-room.dirty .sv-rart { filter: saturate(.65); }
+.sv-dust { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; animation: bayFloat 1.6s ease-in-out infinite; }
+.sv-room.good { box-shadow: 0 0 0 4px #8fd16f; animation: glow 1.2s ease-in-out infinite; }
+.sv-room.ok { box-shadow: 0 0 0 3px #fff3b0; }
+.sv-room.empty { background: repeating-linear-gradient(45deg, #fff6e8 0 8px, #f9ecda 8px 16px); border-style: dashed; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; }
+.sv-room.empty b { font: 800 22px var(--head); color: var(--pink-d); line-height: 1; }
+.sv-room.empty small { font: 700 10px var(--body); line-height: 1.15; }
+
+.sv-up { width: 100%; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; padding: 8px 6px 12px 0; }
+.sv-upbox { grid-column: 2 / -1; display: block; border: 2.5px dashed var(--line); border-radius: 10px; padding: 10px 8px; text-align: center; font: 800 11.5px var(--body); background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .7) 0 8px, rgba(255, 233, 214, .7) 8px 16px); }
+.sv-upbox .ico { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* the amenities floor */
+.sv-amengrid { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.sv-amen { position: relative; padding: 0; aspect-ratio: 100 / 66; border: 2.5px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; font: inherit; color: var(--ink); }
+.sv-aart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sv-amen .sv-tag { position: absolute; left: 2px; right: 2px; bottom: 2px; font: 800 8.5px var(--body); background: rgba(255, 255, 255, .9); border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-amen .sv-tag .ico { width: 11px; height: 11px; vertical-align: -2px; }
+.sv-amen.empty { border-style: dashed; background: repeating-linear-gradient(45deg, #fff6e8 0 8px, #f9ecda 8px 16px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.sv-amen.empty b { font: 800 13px var(--head); color: var(--pink-d); }
+.sv-amen.empty b .ico { width: 16px; height: 16px; vertical-align: -3px; }
+.sv-amen.empty small { font: 700 9.5px var(--body); line-height: 1.1; }
+
+/* the lobby */
+.sv-lobby { position: relative; aspect-ratio: 360 / 150; min-height: 150px; margin: 0 -3px; border-top: 3px solid var(--line); overflow: hidden; }
+.sv-lobbyart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sv-lsign { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 800 12px var(--head); color: #c95f86; background: #fffdf9; border: 2px solid var(--line); border-radius: 99px; padding: 1px 10px; white-space: nowrap; z-index: 2; }
+.sv-lsign small { font: 800 10px var(--body); color: var(--ink); }
+.sv-lguests { position: absolute; left: 36px; right: 30%; bottom: 6px; top: 30px; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; gap: 3px; z-index: 2; }
+.sv-lguest { position: relative; width: calc(33.3% - 2px); max-width: 66px; height: 66px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: transform .15s; }
+.sv-lobby:has(.sv-lguest:nth-child(4)) .sv-lguest { height: 62px; }
+.sv-lguest.sel { transform: translateY(-4px); }
+.sv-lguest.sel .sv-lcow { filter: drop-shadow(0 0 4px #ffd36e) drop-shadow(0 0 2px #ffd36e); }
+.sv-lcow { position: relative; width: 40px; height: 44px; }
+.sv-lcow > svg { width: 100%; height: 100%; }
+.sv-lcow2 { position: absolute; right: -16px; bottom: 0; width: 30px; height: 34px; }
+.sv-lcow2.calf { width: 22px; height: 25px; right: -10px; }
+.sv-lcow2 svg { width: 100%; height: 100%; }
+.sv-wish { background: #fffdf9; border: 2px solid var(--line); border-radius: 10px; padding: 0 4px; font: 800 9px var(--body); white-space: nowrap; position: relative; margin-bottom: 1px; }
+.sv-wish::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -3px; border: 3px solid transparent; border-top-color: var(--line); }
+.sv-wish .ico, .sv-wish svg { width: 11px; height: 11px; vertical-align: -2px; }
+.sv-lguest.sel .sv-wish { background: #fff3b0; }
+.sv-lguest .sv-badge { right: 0; top: 14px; }
+.sv-lguest.inspector .sv-wish { background: #e2d4ff; }
+.sv-pat { display: block; width: 36px; height: 5px; border: 1.5px solid var(--line); border-radius: 99px; background: #fff; overflow: hidden; margin-top: 1px; }
+.sv-pat span { display: block; height: 100%; background: #ff8fb1; }
+.sv-quiet { position: absolute; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font: 700 11px var(--body); background: rgba(255, 253, 249, .85); border-radius: 10px; padding: 3px 6px; }
+.sv-maid { position: absolute; right: 31%; bottom: 8px; font-size: 18px; z-index: 2; animation: bayFloat 2.4s ease-in-out infinite; }
+
+/* the front garden, the shuttle and the beach */
+.sv-garden { position: relative; margin-top: -3px; border-top: 3px solid var(--line); }
+.sv-gardenart { display: block; width: 100%; height: auto; }
+.sv-bus { position: absolute; left: 40%; top: 28.5%; width: 26%; transform: translateX(-160%); opacity: 0; pointer-events: none; }
+.sv-bus svg { width: 100%; height: auto; display: block; }
+.sv-bus.drive { animation: svBus 4.2s ease-in-out forwards; }
+@keyframes svBus { 0% { transform: translateX(-260%); opacity: 1; } 35%, 60% { transform: translateX(0); opacity: 1; } 99% { transform: translateX(320%); opacity: 1; } 100% { transform: translateX(320%); opacity: 0; } }
+
+/* little life */
+.sv-cloud { animation: svDrift 26s linear infinite alternate; }
+.sv-cloud.slow { animation-duration: 40s; }
+@keyframes svDrift { from { transform: translateX(-14px); } to { transform: translateX(30px); } }
+.sv-flag { transform-box: fill-box; transform-origin: left center; animation: svFlag 1.6s ease-in-out infinite; }
+@keyframes svFlag { 50% { transform: scaleX(.82) skewY(4deg); } }
+.sv-gull { animation: svGull 9s ease-in-out infinite alternate; }
+@keyframes svGull { from { transform: translate(0, 0); } to { transform: translate(60px, -8px); } }
+.sv-twinkle { animation: spTwinkle 1.8s ease-in-out infinite; }
+.sv-bob { animation: svBob 2.2s ease-in-out infinite; }
+@keyframes svBob { 50% { transform: translateY(-2px); } }
+.sv-steam { animation: steam 2s ease-out infinite; }
+.sv-sway { animation: svSway 3.4s ease-in-out infinite alternate; }
+@keyframes svSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.sv-waves { animation: svWave 3s linear infinite; }
+@keyframes svWave { to { transform: translateX(20px); } }
+.sv-boat { animation: svBoat 4s ease-in-out infinite alternate; }
+@keyframes svBoat { from { transform: translate(0, 0) rotate(-2deg); } to { transform: translate(-30px, 1px) rotate(2deg); } }
+.sv-spout { animation: svBob 1.2s ease-in-out infinite; }
+
+/* bottom bar */
+.sv-bar { display: flex; gap: 5px; padding: 8px 8px; justify-content: center; }
+.sv-bar .pill { flex: 1; padding: 7px 2px; font-size: 12.5px; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; position: relative; white-space: nowrap; }
+.sv-bar .pill small { font: 700 9.5px var(--body); }
+.sv-bar .pill.sv-dot::after { content: ''; position: absolute; right: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ff6f91; border: 2px solid #fff; }
+
+/* popups */
+.sv-room-big { position: relative; margin: 0 auto 8px; max-width: 240px; aspect-ratio: 100 / 78; border: 2.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+.sv-amen-big { position: relative; margin: 0 auto 8px; max-width: 240px; aspect-ratio: 100 / 60; border: 2.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+.sv-mini { position: relative; width: 64px; aspect-ratio: 100 / 78; flex: none; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; }
+.sv-comfort { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; text-align: center; }
+.sv-comfort span { border: 2px dashed var(--line); border-radius: 12px; padding: 6px 2px; font-size: 20px; opacity: .55; display: flex; flex-direction: column; align-items: center; }
+.sv-comfort span.on { border-style: solid; background: #fff3b0; opacity: 1; }
+.sv-comfort small { font: 800 9.5px var(--body); line-height: 1.1; }
+.sv-trolley { grid-template-columns: repeat(4, 1fr); }
+.sv-trolley .ho-titem span { font-size: 24px; }
+.sv-trolley .ho-titem small { font-size: 9.5px; line-height: 1.1; display: block; }
+.sv-tabs { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+.sv-lost { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.sv-lost > div { position: relative; background: #fffdf9; border: 2px solid var(--line); border-radius: 12px; padding: 6px 2px; }
+.sv-lost span { font-size: 24px; display: block; }
+.sv-lost small { font: 800 9.5px var(--body); line-height: 1.1; display: block; }
+.sv-lost em { position: absolute; right: 3px; top: 2px; font: 800 9px var(--body); font-style: normal; }
+.sv-lost .unknown { opacity: .5; border-style: dashed; }
+.sv-grade { text-align: center; margin: 4px 0 8px; }
+.sv-grade b { display: block; font: 800 30px var(--head); color: #f2b63c; letter-spacing: 2px; }
+.sv-grade b span { color: #e6dccf; }
+.sv-grade small { font: 700 12.5px var(--body); }
+.sv-reqs { list-style: none; padding: 0; margin: 4px 0 8px; }
+.sv-reqs li { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 2px solid var(--line); border-radius: 10px; margin-bottom: 4px; background: #fffdf9; font: 700 12.5px var(--body); }
+.sv-reqs li.ok { background: #eaf8e2; }
+.sv-reqs li small { margin-left: auto; font: 800 11px var(--body); white-space: nowrap; }
+.sv-reqs li > span .ico, .sv-reqs li > span svg { width: 16px; height: 16px; }
+.sv-insp { text-align: center; font: 800 12.5px var(--body); background: #efe6ff; border: 2px solid var(--line); border-radius: 12px; padding: 6px; }
+.sv-cert { margin: 6px auto 10px; max-width: 250px; text-align: center; background: #fffaf0; border: 3px double var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 0 0 5px #ffe9a8; }
+.sv-cert-stars { font: 800 30px var(--head); color: #f2b63c; letter-spacing: 3px; }
+.sv-cert b { font: 800 16px var(--head); color: #f2805a; }
+.sv-cert span, .sv-cert small { font: 700 11.5px var(--body); }
+.sv-xicon { font-size: 22px; width: 32px; text-align: center; flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-cloud, .sv-flag, .sv-gull, .sv-twinkle, .sv-bob, .sv-steam, .sv-sway, .sv-waves, .sv-boat, .sv-spout, .sv-zzz, .sv-bell, .sv-dust, .sv-maid { animation: none; }
+  .sv-car { transition: none; }
+}
+.modal .btns.sv-stack { flex-direction: column; align-items: stretch; }
+.modal .btns.sv-stack .pill { width: 100%; }
