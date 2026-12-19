@@ -1,14 +1,14 @@
 // The back patio: sixteen pot spots in two raised beds. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612190319';
-import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612190319';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612190319';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612190319';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612190319';
-import { marketPrice, marketOpen } from './market.js?v=202612190319';
-import { plantInfo } from './garden.js?v=202612190319';
-import { bs, beesOpen, settleBees, hiveCost, buyHive, collectHive, ready as hiveReady, readyAll, nextJarMins, flowerPots, boost, jarsPerHour, hiveSVG, beeSVG, MAX_HIVES, HIVE_JARS, HOURS_PER_JAR } from './bees.js?v=202612190319';
-import { RECIPES, pieSVG } from './ovens.js?v=202612190319';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612190322';
+import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612190322';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612190322';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612190322';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612190322';
+import { marketPrice, marketOpen } from './market.js?v=202612190322';
+import { plantInfo } from './garden.js?v=202612190322';
+import { bs, beesOpen, settleBees, hiveCost, buyHive, collectHive, ready as hiveReady, readyAll, nextJarMins, flowerPots, boost, jarsPerHour, hiveSVG, beeSVG, MAX_HIVES, HIVE_JARS, HOURS_PER_JAR } from './bees.js?v=202612190322';
+import { RECIPES, pieSVG } from './ovens.js?v=202612190322';
 
 // Four rows of four in two raised beds, with a stepping-stone path between them. Back rows sit a
 // little smaller and closer together, so the garden has some depth. Each entry is [x%, y%, size, slot].

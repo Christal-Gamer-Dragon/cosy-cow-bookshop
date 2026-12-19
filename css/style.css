@@ -3680,3 +3680,20 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .ho-win.sea { background: linear-gradient(#e9f7ff 50%, #8fd0f0 50%); }
 .ho-room .ho-bed { margin-top: 30px; }
 .ho-room.busy .ho-win { opacity: .5; }
+.cf-btns.two { grid-template-columns: repeat(4, 1fr); }
+.cf-btns.two .cf-btn svg { width: 34px; height: 34px; }
+.cn-row.hl { background: rgba(255, 243, 176, .35); border-radius: 10px; box-shadow: 0 0 0 2px #ffd36e; }
+.buy.mini { padding: 2px 8px; font-size: 11px; margin-top: 2px; }
+.bg-log-grid em { display: block; font: 800 10px var(--body); font-style: normal; color: #4f8fc0; }
+.bg-tank { position: relative; height: 90px; margin: 6px 0; border: 2.5px solid var(--line); border-radius: 14px; background: linear-gradient(#bfe6fa, #7fc6ea); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; overflow: hidden; }
+.bg-tank span { width: 46px; height: 40px; animation: bayFloat 3s ease-in-out infinite; }
+.bg-tank span svg { width: 100%; height: 100%; }
+.bg-tank small { font-size: 12px; opacity: .8; }
+.bg-posters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
+.bg-posters svg { width: 100%; height: auto; }
+.bg-posters small { display: block; font-size: 9.5px; line-height: 1.1; }
+.bg-posters .unknown svg { filter: grayscale(1) brightness(1.3) opacity(.45); }
+.bg-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.bg-menu svg { width: 44px; height: 44px; }
+.bg-menu small { display: block; font: 700 10.5px var(--body); }
+.bg-menu .unknown svg { filter: brightness(0) opacity(.15); }

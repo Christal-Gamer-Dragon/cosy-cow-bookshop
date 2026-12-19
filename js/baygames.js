@@ -6,12 +6,12 @@
 //  - Starlight cinema, Find your seat: seat each cow in the row and colour on her ticket;
 //  - Aquarium, Fish spotting: tap the fish on the keeper's card as it swims past.
 // Rewards grow with the building's level: coins worth some minutes of what it earns, and hearts.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612190319';
-import { COWS } from './data.js?v=202612190319';
-import { cowSVG } from './art.js?v=202612190319';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190319';
-import { play } from './audio.js?v=202612190319';
-import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612190319';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612190322';
+import { COWS, FURNITURE } from './data.js?v=202612190322';
+import { cowSVG, furnitureSVG } from './art.js?v=202612190322';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190322';
+import { play } from './audio.js?v=202612190322';
+import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612190322';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -21,6 +21,27 @@ const rnd = (n) => Math.floor(Math.random() * n);
 const pick = (a) => a[rnd(a.length)];
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const PLAYS_PER_DAY = 3;
+// Upgrades for each game, bought with coins. cost: the price of each level in turn.
+export const GAME_UPS = {
+  hotel: [],
+  cafe: [
+    { id: 'seawall', name: 'Sea wall', what: (l) => `The tide comes in ${15 * l}% slower`, cost: [800000, 1600000, 3200000] },
+    { id: 'barista', name: 'Barista calf Mocha', what: () => 'Every tray starts with one treat already on it', cost: [2500000] },
+  ],
+  arcade: [
+    { id: 'coins', name: 'Lucky coin slot', what: (l) => `${2 * l} extra tries every game`, cost: [1500000, 3000000] },
+    { id: 'grip', name: 'Grippy claw', what: () => 'The claw holds on from further away', cost: [3500000] },
+  ],
+  cinema: [
+    { id: 'comfy', name: 'Comfy recliners', what: (l) => `Cows wait ${25 * l}% longer for their seat`, cost: [1200000, 2400000] },
+    { id: 'usher', name: 'Usher calf Reel', what: () => 'Lights up the row on each ticket', cost: [3000000] },
+  ],
+  aquarium: [
+    { id: 'glasses', name: 'Keeper\'s glasses', what: (l) => `${5 * l} more seconds every game`, cost: [1500000, 3000000] },
+    { id: 'feed', name: 'Fish food', what: () => 'Fish swim a little slower while they nibble', cost: [2500000] },
+  ],
+};
+export const upLvl = (id, u, s = G.state) => gs(s).up[`${id}.${u}`] || 0;
 
 export const BAY_GAMES = {
   hotel: { name: 'Front desk', icon: '🛎️', unit: 'guests', stars: [8, 14, 20], how: 'Guest cows arrive at the desk with a wish: which floor, and a sea or garden view. Tap a free room that matches before they get tired of waiting. Guests check out after a while, so rooms free up again.' },
@@ -34,6 +55,7 @@ export const BAY_GAMES = {
 function gs(s = G.state) {
   const b = bs(s); const g = b.games || (b.games = {});
   g.plays = g.plays || {}; g.best = g.best || {}; g.fish = g.fish || {}; g.plush = g.plush || {}; g.total = g.total || 0;
+  g.up = g.up || {}; g.films = g.films || {}; g.tank = g.tank || {}; g.tickets = g.tickets || 0; g.trays = g.trays || 0; g.prizes = g.prizes || { day: '', got: {} };
   if (g.day !== dayKey()) { g.day = dayKey(); g.plays = {}; }
   return g;
 }
@@ -42,7 +64,8 @@ export const anyPlaysLeft = (s = G.state) => Object.keys(BAY_GAMES).filter((id) 
 const starsFor = (id, score) => BAY_GAMES[id].stars.filter((n) => score >= n).length;
 export function rewardFor(id, stars, s = G.state) {
   const bd = BUILDINGS.find((b) => b.id === id); const l = Math.max(1, lvlOf(s, id));
-  const coins = Math.max(15000, Math.round((rateAt(bd, l) * bayMult(s) * 15 * Math.max(1, stars)) / 100) * 100);
+  const tank = id === 'aquarium' ? 1 + 0.05 * Object.keys(gs(s).tank).length : 1;
+  const coins = Math.max(15000, Math.round((rateAt(bd, l) * bayMult(s) * 15 * Math.max(1, stars) * tank) / 100) * 100);
   return { coins: stars ? coins : Math.round(coins / 3 / 100) * 100, hearts: 1 + 2 * stars };
 }
 
@@ -87,6 +110,8 @@ function finish(id) {
     const stars = starsFor(id, score); const r = rewardFor(id, stars, s);
     const best = score > (g.best[id] || 0); if (best) g.best[id] = score;
     if (paid) { g.plays[id] = (g.plays[id] || 0) + 1; g.total += 1; earn(r.coins); s.hearts += r.hearts; }
+    if (id === 'arcade') { g.tickets += score; lastNote = lastNote || `🎟️ +${score} prize tickets (${g.tickets} in all). Spend them at the prize counter!`; }
+    if (id === 'cafe') { const before = g.trays; g.trays += score; const nu = TREATS.filter((t) => t.at > before && t.at <= g.trays); if (nu.length) lastNote = `📜 New on the café menu: <b>${nu.map((t) => t.name).join(', ')}</b>!`; }
     play(stars >= 2 ? 'yay' : 'coin'); if (stars === 3) confetti(90);
     save(); changed('money'); changed('hearts');
     const G0 = BAY_GAMES[id];
@@ -104,22 +129,103 @@ function finish(id) {
 let lastNote = '';
 const resultNote = () => { const n = lastNote; lastNote = ''; return n ? `<div class="cb-news">${n}</div>` : ''; };
 
-// The how-to card before each game.
-export function openBayGame(id) {
-  const g = BAY_GAMES[id]; const left = playsLeft(id); const stars = 3; const r = rewardFor(id, stars);
+// Each game's home: how to play, the Play button, upgrades and what you have collected.
+export function openBayGame(id, note = '') {
+  const g = BAY_GAMES[id]; const left = playsLeft(id); const r = rewardFor(id, 3);
   const m = openModal(`<h2>${g.icon} ${esc(g.name)}</h2>
+    ${note ? `<div class="cb-news">${note}</div>` : ''}
     <div class="bg-intro">${INTRO[id]()}</div>
     <p style="text-align:center">${esc(g.how)}</p>
     <p class="hint" style="text-align:center">${left ? `${left} paid play${left === 1 ? '' : 's'} left today. Three stars pays ${money(r.coins)} and ${r.hearts} hearts.` : 'Today\'s paid plays are used up, but you can still play for fun.'}${gs().best[id] ? ` Your best: ${gs().best[id]} ${g.unit}.` : ''}</p>
+    <div class="btns"><button class="pill go" id="bgStart">${left ? 'Start!' : 'Play for fun'}</button><button class="pill" id="bgNo">Not now</button></div>
     ${extraInfo(id)}
-    <div class="btns"><button class="pill go" id="bgStart">${left ? 'Start!' : 'Play for fun'}</button><button class="pill" id="bgNo">Not now</button></div>`);
+    ${upsHTML(id)}`);
   m.querySelector('#bgNo').onclick = closeModal;
   m.querySelector('#bgStart').onclick = () => { closeModal(); startGame(id); };
+  m.querySelectorAll('[data-gup]').forEach((b) => { b.onclick = () => {
+    const s = G.state; const u = GAME_UPS[id].find((x) => x.id === b.dataset.gup); const l = upLvl(id, u.id, s);
+    if (l >= u.cost.length || s.money < u.cost[l]) return;
+    s.money -= u.cost[l]; gs(s).up[`${id}.${u.id}`] = l + 1; play('yay'); save(); changed('money');
+    openBayGame(id, `✨ <b>${esc(u.name)}</b>: ${esc(u.what(l + 1))}.`);
+  }; });
+  m.querySelectorAll('[data-prize]').forEach((b) => { b.onclick = () => { const msg = buyPrize(b.dataset.prize); if (msg) openBayGame(id, msg); }; });
+  m.querySelectorAll('[data-tank]').forEach((b) => { b.onclick = () => {
+    const s = G.state; const f = FISH.find((x) => x.id === b.dataset.tank); const gg = gs(s);
+    if (gg.tank[f.id] || (gg.fish[f.id] || 0) < TANK_NEED || s.money < TANK_COST) return;
+    s.money -= TANK_COST; gg.tank[f.id] = Date.now(); play('yay'); confetti(40); save(); changed('money');
+    openBayGame(id, `🐠 A <b>${esc(f.name)}</b> now lives in the big tank. Fish spotting pays 5% more for each fish on show.`);
+  }; });
 }
+function upsHTML(id) {
+  const ups = GAME_UPS[id]; if (!ups || !ups.length) return '';
+  const s = G.state;
+  return `<div class="swatch-head">Upgrades</div>${ups.map((u) => { const l = upLvl(id, u.id, s); const max = u.cost.length; const c = l < max ? u.cost[l] : 0; return `<div class="row"><div class="grow"><div class="name">${esc(u.name)} <small>${l}/${max}</small></div><div class="sub">${esc(u.what(Math.max(1, l + (l < max ? 1 : 0))))}</div></div>${l < max ? `<button class="buy" data-gup="${u.id}" data-cost="${c}" ${s.money < c ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>` : '<span class="secret-tag">Max</span>'}</div>`; }).join('')}`;
+}
+// The arcade's prize counter: tickets from the claw machine buy little treats and furniture.
+const PRIZES = [
+  { id: 'hearts', name: '5 hearts', icon: '💖', tickets: 15, daily: 3 },
+  { id: 'tries', name: '3 extra tries next game', icon: '🪙', tickets: 10, daily: 1 },
+  { id: 'gold', name: 'Golden claw next game (never slips)', icon: '✨', tickets: 25, daily: 1 },
+];
+const prizeShopable = (f) => f.hearts > 0 && f.hearts <= 60 && !f.starter && !f.exclusive && !f.secret && !f.once && !f.friendGift && !f.spirit && !f.rareCow && !f.fair && !f.fest && !f.gift;
+function prizeFurniture() {
+  const k = dayKey(); let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pool = FURNITURE.filter(prizeShopable); const out = [];
+  for (let i = 0; i < 3 && pool.length; i++) { h = (h * 1103515245 + 12345) >>> 0; out.push(pool.splice(h % pool.length, 1)[0]); }
+  return out;
+}
+const furnTickets = (f) => Math.max(30, Math.round(f.hearts * 1.2));
+function prizeDay(g) { if (g.prizes.day !== dayKey()) g.prizes = { day: dayKey(), got: {} }; return g.prizes.got; }
+function buyPrize(pid) {
+  const s = G.state; const g = gs(s); const got = prizeDay(g);
+  if (pid.startsWith('f:')) {
+    const f = FURNITURE.find((x) => x.id === pid.slice(2)); const t = furnTickets(f);
+    if (!f || got[pid] || g.tickets < t) return '';
+    g.tickets -= t; got[pid] = 1; s.apartment.owned[f.id] = (s.apartment.owned[f.id] || 0) + 1;
+    play('yay'); save(); changed('apartment');
+    return `🎁 You won the <b>${esc(f.name)}</b>! It is in your apartment Storage.`;
+  }
+  const p = PRIZES.find((x) => x.id === pid); if (!p || (got[pid] || 0) >= p.daily || g.tickets < p.tickets) return '';
+  g.tickets -= p.tickets; got[pid] = (got[pid] || 0) + 1;
+  if (pid === 'hearts') { s.hearts += 5; changed('hearts'); }
+  if (pid === 'tries') g.nextTries = (g.nextTries || 0) + 3;
+  if (pid === 'gold') g.goldClaw = 1;
+  play('yay'); save();
+  return `🎟️ Swapped ${p.tickets} tickets for <b>${esc(p.name)}</b>.`;
+}
+const TANK_NEED = 5;
+const TANK_COST = 750000;
+// Films the cinema shows: each full house plays one, and they go in your poster collection.
+export const FILMS = [
+  { id: 'moo', name: 'Moo York Story', c: '#ff8fb1', icon: '🗽' }, { id: 'space', name: 'Cows in Space', c: '#6f6fc0', icon: '🚀' },
+  { id: 'pirate', name: 'Pirates of the Dairy Sea', c: '#7fc6ea', icon: '🏴‍☠️' }, { id: 'ghost', name: 'The Friendly Ghost Cow', c: '#c6a8f0', icon: '👻' },
+  { id: 'bake', name: 'The Great Barn Bake Off', c: '#ffd36e', icon: '🎂' }, { id: 'dino', name: 'Jurassic Pasture', c: '#8fd16f', icon: '🦕' },
+  { id: 'love', name: 'Love in the Meadow', c: '#ff9f9f', icon: '💕' }, { id: 'snow', name: 'Frozen Pasture', c: '#bfe6fa', icon: '❄️' },
+  { id: 'detective', name: 'The Case of the Missing Milk', c: '#b4835a', icon: '🔍' }, { id: 'dance', name: 'Moo-sical Nights', c: '#ff9fbf', icon: '💃' },
+];
+export const filmPoster = (f) => `<svg viewBox="0 0 60 84"><rect x="2" y="2" width="56" height="80" rx="5" fill="${f.c}" ${st(2)}/><rect x="8" y="8" width="44" height="46" rx="3" fill="#fff" opacity=".85" ${st(1.4)}/><text x="30" y="40" font-size="24" text-anchor="middle">${f.icon}</text><text x="30" y="66" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="6.2" fill="#fff" text-anchor="middle" stroke="${O}" stroke-width=".4">${esc(f.name.length > 18 ? f.name.slice(0, 17) + '…' : f.name)}</text><path d="M14 74 h32" stroke="#fff" stroke-width="2" stroke-dasharray="2 3"/></svg>`;
 function extraInfo(id) {
   const g = gs();
-  if (id === 'aquarium') return `<details class="bg-log"><summary>🐟 Fish log: ${FISH.filter((f) => g.fish[f.id]).length}/${FISH.length} spotted</summary><div class="bg-log-grid">${FISH.map((f) => `<div class="${g.fish[f.id] ? '' : 'unknown'}">${fishSVG(f)}<small>${g.fish[f.id] ? `${esc(f.name)} × ${g.fish[f.id]}` : '?'}</small></div>`).join('')}</div></details>`;
-  if (id === 'arcade') return `<details class="bg-log"><summary>🧸 Plushie shelf: ${PLUSH.filter((p) => g.plush[p.id]).length}/${PLUSH.length} won</summary><div class="bg-log-grid">${PLUSH.map((p) => `<div class="${g.plush[p.id] ? '' : 'unknown'}">${plushSVG(p)}<small>${g.plush[p.id] ? `${esc(p.name)} × ${g.plush[p.id]}` : '?'}</small></div>`).join('')}</div></details>`;
+  if (id === 'aquarium') {
+    return `<div class="swatch-head">🐟 Fish log & the big tank</div><p class="hint">Spot a fish ${TANK_NEED} times and you can put one on show in the big tank (${money(TANK_COST)}). Each fish on show makes fish spotting pay 5% more. Golden fish are rare and worth 3!</p>
+      <div class="bg-tank">${Object.keys(g.tank).map((fid) => { const f = FISH.find((x) => x.id === fid); return f ? `<span style="animation-delay:-${(fid.length * 0.7) % 4}s">${fishSVG(f)}</span>` : ''; }).join('') || '<small>The big tank is empty, for now.</small>'}</div>
+      <div class="bg-log-grid">${FISH.map((f) => { const n = g.fish[f.id] || 0; return `<div class="${n ? '' : 'unknown'}">${fishSVG(f)}<small>${n ? `${esc(f.name)} × ${n}` : '?'}</small>${g.tank[f.id] ? '<em>On show</em>' : n >= TANK_NEED ? `<button class="buy mini" data-tank="${f.id}" ${G.state.money < TANK_COST ? 'disabled' : ''}>Show</button>` : n ? `<em>${n}/${TANK_NEED}</em>` : ''}</div>`; }).join('')}</div>`;
+  }
+  if (id === 'arcade') {
+    const got = prizeDay(g);
+    return `<div class="swatch-head">🎟️ Prize counter · ${g.tickets} tickets</div><p class="hint">Every point in the claw machine is a prize ticket.</p>
+      ${PRIZES.map((p) => { const used = (got[p.id] || 0) >= p.daily; return `<div class="row"><span class="van-ico">${p.icon}</span><div class="grow"><div class="name">${esc(p.name)}</div><div class="sub">${p.daily > 1 ? `${p.daily - (got[p.id] || 0)} left today` : 'Once a day'}</div></div>${used ? '<span class="secret-tag">Tomorrow</span>' : `<button class="buy" data-prize="${p.id}" ${g.tickets < p.tickets ? 'disabled' : ''}>🎟️ ${p.tickets}</button>`}</div>`; }).join('')}
+      <div class="mall-items">${prizeFurniture().map((f) => { const k = `f:${f.id}`; return `<div class="mall-item"><div class="mall-thumb">${furnitureSVG(f.id, COWS)}</div><b>${esc(f.name)}</b>${got[k] ? '<span class="secret-tag">Won today</span>' : `<button class="buy" data-prize="${k}" ${g.tickets < furnTickets(f) ? 'disabled' : ''}>🎟️ ${furnTickets(f)}</button>`}</div>`; }).join('')}</div>
+      <details class="bg-log"><summary>🧸 Plushie shelf: ${PLUSH.filter((p) => g.plush[p.id]).length}/${PLUSH.length} won</summary><div class="bg-log-grid">${PLUSH.map((p) => `<div class="${g.plush[p.id] ? '' : 'unknown'}">${plushSVG(p)}<small>${g.plush[p.id] ? `${esc(p.name)} × ${g.plush[p.id]}` : '?'}</small></div>`).join('')}</div></details>`;
+  }
+  if (id === 'cinema') {
+    return `<div class="swatch-head">🎞️ Film posters: ${FILMS.filter((f) => g.films[f.id]).length}/${FILMS.length}</div><p class="hint">Fill every seat and the film starts. Each film you show goes on your poster wall, and a new one gives 10 hearts.</p>
+      <div class="bg-posters">${FILMS.map((f) => `<div class="${g.films[f.id] ? '' : 'unknown'}">${filmPoster(f)}<small>${g.films[f.id] ? esc(f.name) : '?'}</small></div>`).join('')}</div>`;
+  }
+  if (id === 'cafe') {
+    return `<div class="swatch-head">📜 Café menu</div><p class="hint">Pack more trays to add new treats to the menu (${g.trays} trays packed so far).</p>
+      <div class="bg-menu">${TREATS.map((t) => { const open = g.trays >= t.at; return `<div class="${open ? '' : 'unknown'}">${treatSVG(t)}<small>${open ? esc(t.name) : `${t.at} trays`}</small></div>`; }).join('')}</div>`;
+  }
   return '';
 }
 function startGame(id) { ({ hotel: hotelGame, cafe: cafeGame, arcade: arcadeGame, cinema: cinemaGame, aquarium: aquaGame })[id](); }
@@ -173,10 +279,14 @@ function hotelGame() {
 
 // ---------- Lighthouse café: Tide's coming ----------
 const TREATS = [
-  { id: 'cocoa', name: 'Cocoa', art: `<path d="M10 16 H34 L31 38 Q22 42 13 38Z" fill="#fff" ${st(1.8)}/><path d="M34 20 q7 0 6 7 q-1 5 -8 4" fill="none" ${st(1.6)}/><ellipse cx="22" cy="16" rx="12" ry="3" fill="#a8693f" ${st(1.4)}/><circle cx="18" cy="14" r="2.5" fill="#fff"/><circle cx="24" cy="13" r="2.5" fill="#ffc9dc"/>` },
-  { id: 'scone', name: 'Scone', art: `<path d="M6 38 L10 20 Q22 12 34 20 L38 38Z" fill="#e8c18a" ${st(1.8)}/><ellipse cx="22" cy="19" rx="10" ry="3.5" fill="#fff" ${st(1.3)}/><circle cx="22" cy="15" r="3.6" fill="#e0475a" ${st(1.1)}/>` },
-  { id: 'cookie', name: 'Shortbread', art: `<circle cx="22" cy="26" r="15" fill="#f2cf8b" ${st(1.8)}/>${[[16, 21], [27, 20], [22, 30], [15, 31], [29, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#7a5240"/>`).join('')}` },
-  { id: 'cake', name: 'Cupcake', art: `<path d="M10 26 L14 40 H30 L34 26Z" fill="#a9c8f5" ${st(1.8)}/><path d="M8 27 Q8 12 22 12 Q36 12 36 27Z" fill="#ffc9dc" ${st(1.8)}/><circle cx="22" cy="10" r="3.4" fill="#e0475a" ${st(1.1)}/><path d="M15 20 l2 -1 M25 18 l2 1 M20 24 l2 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>` },
+  { id: 'cocoa', name: 'Cocoa', at: 0, art: `<path d="M10 16 H34 L31 38 Q22 42 13 38Z" fill="#fff" ${st(1.8)}/><path d="M34 20 q7 0 6 7 q-1 5 -8 4" fill="none" ${st(1.6)}/><ellipse cx="22" cy="16" rx="12" ry="3" fill="#a8693f" ${st(1.4)}/><circle cx="18" cy="14" r="2.5" fill="#fff"/><circle cx="24" cy="13" r="2.5" fill="#ffc9dc"/>` },
+  { id: 'scone', name: 'Scone', at: 0, art: `<path d="M6 38 L10 20 Q22 12 34 20 L38 38Z" fill="#e8c18a" ${st(1.8)}/><ellipse cx="22" cy="19" rx="10" ry="3.5" fill="#fff" ${st(1.3)}/><circle cx="22" cy="15" r="3.6" fill="#e0475a" ${st(1.1)}/>` },
+  { id: 'cookie', name: 'Shortbread', at: 0, art: `<circle cx="22" cy="26" r="15" fill="#f2cf8b" ${st(1.8)}/>${[[16, 21], [27, 20], [22, 30], [15, 31], [29, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#7a5240"/>`).join('')}` },
+  { id: 'cake', name: 'Cupcake', at: 0, art: `<path d="M10 26 L14 40 H30 L34 26Z" fill="#a9c8f5" ${st(1.8)}/><path d="M8 27 Q8 12 22 12 Q36 12 36 27Z" fill="#ffc9dc" ${st(1.8)}/><circle cx="22" cy="10" r="3.4" fill="#e0475a" ${st(1.1)}/><path d="M15 20 l2 -1 M25 18 l2 1 M20 24 l2 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>` },
+  { id: 'lemon', name: 'Lemonade', at: 10, art: `<path d="M12 12 H32 L29 40 H15Z" fill="#fff6a8" ${st(1.8)}/><path d="M13 20 H31" stroke="#ffd36e" stroke-width="2"/><circle cx="30" cy="12" r="6" fill="#ffe066" ${st(1.4)}/><path d="M30 12 l3 -3" stroke="#fff" stroke-width="1.2"/><path d="M20 12 L24 2" ${st(1.6)}/>` },
+  { id: 'croissant', name: 'Croissant', at: 25, art: `<path d="M4 30 Q10 14 22 14 Q34 14 40 30 Q34 26 30 30 Q26 22 22 22 Q18 22 14 30 Q10 26 4 30Z" fill="#e8b878" ${st(1.8)}/><path d="M14 30 Q16 24 18 22 M30 30 Q28 24 26 22" stroke="#c98a4a" stroke-width="1.4" fill="none"/>` },
+  { id: 'icecream', name: 'Ice cream', at: 50, art: `<path d="M14 22 L22 42 L30 22Z" fill="#e8b878" ${st(1.8)}/><circle cx="22" cy="18" r="9" fill="#bfe8d6" ${st(1.8)}/><circle cx="22" cy="9" r="3" fill="#e0475a" ${st(1.1)}/>` },
+  { id: 'pie', name: 'Berry pie', at: 100, art: `<path d="M4 28 Q4 40 22 40 Q40 40 40 28Z" fill="#e8b878" ${st(1.8)}/><ellipse cx="22" cy="28" rx="18" ry="7" fill="#9d4a8a" ${st(1.6)}/><path d="M8 28 L36 28 M14 23 L30 33 M30 23 L14 33" stroke="#f2cf8b" stroke-width="2.4"/>` },
 ];
 const treatSVG = (t) => `<svg viewBox="0 0 44 44">${t.art}</svg>`;
 function cafeGame() {
@@ -184,18 +294,20 @@ function cafeGame() {
   field.innerHTML = `<div class="cf-beach"><div class="cf-cafe">☕ Lighthouse café</div><div class="cf-sand"></div><div class="cf-tide" id="cfTide"></div></div>
     <div class="cf-order"><div class="cf-cow" id="cfCow"></div><div class="cf-bubble" id="cfWant"></div></div>
     <div class="cf-tray" id="cfTray"></div>`;
-  foot.innerHTML = `<div class="cf-btns">${TREATS.map((t) => `<button class="cf-btn" data-t="${t.id}">${treatSVG(t)}<small>${t.name}</small></button>`).join('')}</div>`;
+  const avail = TREATS.filter((t) => gs().trays >= t.at); const seawall = upLvl('cafe', 'seawall'); const barista = upLvl('cafe', 'barista');
+  foot.innerHTML = `<div class="cf-btns ${avail.length > 4 ? 'two' : ''}">${avail.map((t) => `<button class="cf-btn" data-t="${t.id}">${treatSVG(t)}<small>${t.name}</small></button>`).join('')}</div>`;
   let tide = 0; let score = 0; let want = {}; let have = {}; let cow = null;
   function nextOrder() {
     cow = pick(COWS); want = {}; have = {};
     const n = Math.min(6, 2 + Math.floor(score / 2) + rnd(2));
-    for (let i = 0; i < n; i++) { const t = pick(TREATS.slice(0, Math.min(4, 2 + Math.floor(score / 2)))); want[t.id] = (want[t.id] || 0) + 1; }
+    for (let i = 0; i < n; i++) { const t = pick(avail.slice(0, Math.min(avail.length, 2 + Math.floor(score / 2)))); want[t.id] = (want[t.id] || 0) + 1; }
+    if (barista) { const k = pick(Object.keys(want)); have[k] = 1; }
     field.querySelector('#cfCow').innerHTML = cowArt(cow);
     draw();
   }
   function draw() {
-    field.querySelector('#cfWant').innerHTML = TREATS.filter((t) => want[t.id]).map((t) => `<span class="${(have[t.id] || 0) >= want[t.id] ? 'done' : ''}">${treatSVG(t)}<b>${have[t.id] || 0}/${want[t.id]}</b></span>`).join('');
-    field.querySelector('#cfTray').innerHTML = TREATS.flatMap((t) => Array(have[t.id] || 0).fill(treatSVG(t))).map((x) => `<i>${x}</i>`).join('');
+    field.querySelector('#cfWant').innerHTML = avail.filter((t) => want[t.id]).map((t) => `<span class="${(have[t.id] || 0) >= want[t.id] ? 'done' : ''}">${treatSVG(t)}<b>${have[t.id] || 0}/${want[t.id]}</b></span>`).join('');
+    field.querySelector('#cfTray').innerHTML = avail.flatMap((t) => Array(have[t.id] || 0).fill(treatSVG(t))).map((x) => `<i>${x}</i>`).join('');
   }
   nextOrder();
   foot.addEventListener('pointerdown', (e) => {
@@ -203,7 +315,7 @@ function cafeGame() {
     const id = b.dataset.t;
     if ((have[id] || 0) >= (want[id] || 0)) { shake(b); tide = Math.min(1, tide + 0.04); play('tap'); pop(field, field.clientWidth / 2, field.clientHeight - 60, 'Not on her order!', 'bad'); return; }
     have[id] = (have[id] || 0) + 1; play('tap'); draw();
-    if (TREATS.every((t) => (have[t.id] || 0) >= (want[t.id] || 0))) {
+    if (avail.every((t) => (have[t.id] || 0) >= (want[t.id] || 0))) {
       score += 1; setScore(score); play('coin');
       pop(field, field.clientWidth / 2, field.clientHeight - 80, '💖 Thank you!', 'good');
       tide = Math.max(0, tide - 0.05); // a happy cow helps you bail out a little
@@ -211,7 +323,7 @@ function cafeGame() {
     }
   });
   loop((dt) => {
-    tide = Math.min(1, tide + dt / 62);
+    tide = Math.min(1, tide + (dt / 62) * (1 - 0.15 * seawall));
     field.querySelector('#cfTide').style.height = `${12 + tide * 70}%`;
     setTime(1 - tide);
     if (tide >= 1) { pop(field, field.clientWidth / 2, 60, '🌊 The tide is in!', 'bad'); finish('cafe'); }
@@ -241,7 +353,9 @@ function arcadeGame() {
   setTime(1);
   const glass = field.querySelector('#acGlass'); const clawEl = field.querySelector('#acClaw'); const cord = field.querySelector('#acCord'); const pile = field.querySelector('#acPile'); const held = field.querySelector('#acHeld');
   const W = () => glass.clientWidth; const H = () => glass.clientHeight;
-  let tries = 10; let score = 0; let prizes = []; let state = 'move'; let x = 0.5; let dir = 1; let y = 0; let grab = null; let slip = false; let t0 = 0;
+  const g0 = gs(); const total = 10 + 2 * upLvl('arcade', 'coins') + (g0.nextTries || 0); const gold = !!g0.goldClaw; const grip = upLvl('arcade', 'grip');
+  g0.nextTries = 0; g0.goldClaw = 0; save();
+  let tries = total; let score = 0; let prizes = []; let state = 'move'; let x = 0.5; let dir = 1; let y = 0; let grab = null; let slip = false; let t0 = 0;
   const chuteX = 0.1;
   function refill() {
     while (prizes.length < 9) {
@@ -253,17 +367,17 @@ function arcadeGame() {
     }
   }
   refill();
-  const triesText = () => { field.ownerDocument.querySelector('#acTries').textContent = `Tries left: ${tries}`; };
+  const triesText = () => { field.ownerDocument.querySelector('#acTries').textContent = `Tries left: ${tries}${gold ? ' · ✨ golden claw' : ''}`; };
   triesText();
   const drop = () => { if (state !== 'move' || tries <= 0 || cur.over) return; state = 'drop'; tries -= 1; triesText(); play('tap'); };
   foot.querySelector('#acDrop').onclick = drop;
   glass.addEventListener('pointerdown', drop);
   loop((dt, t) => {
     const w = W(); const h = H(); const floor = h * 0.62;
-    if (state === 'move') { x += dir * dt * (0.32 + (10 - tries) * 0.02); if (x > 0.9) { x = 0.9; dir = -1; } if (x < 0.22) { x = 0.22; dir = 1; } }
+    if (state === 'move') { x += dir * dt * (0.32 + (total - tries) * 0.02); if (x > 0.9) { x = 0.9; dir = -1; } if (x < 0.22) { x = 0.22; dir = 1; } }
     else if (state === 'drop') { y += dt * h * 0.9; if (y >= floor) { y = floor; state = 'grab'; t0 = t;
       const near = prizes.map((p) => ({ p, d: Math.abs(p.x - x) * w })).sort((a, b) => a.d - b.d)[0];
-      if (near && near.d < 34) { grab = near.p; slip = near.d > 18 && Math.random() < 0.55; grab.el.remove(); prizes = prizes.filter((p) => p !== grab); held.innerHTML = plushSVG(grab); }
+      if (near && near.d < (grip ? 46 : 34)) { grab = near.p; slip = !gold && near.d > (grip ? 28 : 18) && Math.random() < 0.55; grab.el.remove(); prizes = prizes.filter((p) => p !== grab); held.innerHTML = plushSVG(grab); }
       clawEl.classList.add('closed'); } }
     else if (state === 'grab') { if (t - t0 > 0.35) state = 'rise'; }
     else if (state === 'rise') { y -= dt * h * 0.7;
@@ -274,7 +388,7 @@ function arcadeGame() {
       pop(field, chuteX * w + 30, h * 0.3, `${p.pts > 1 ? '✨ ' : ''}${esc(p.name)}! +${p.pts}`, 'good'); play(p.pts > 1 ? 'yay' : 'coin'); refill(); } }
     else if (state === 'open') { clawEl.classList.remove('closed'); if (t - t0 > 0.3) { state = 'move'; if (x < 0.22) x = 0.22; if (tries <= 0) finish('arcade'); } }
     clawEl.style.left = `${x * 100}%`; cord.style.height = `${12 + y}px`; clawEl.querySelector('.ac-head').style.top = `${12 + y}px`; held.style.top = `${30 + y}px`;
-    setTime(tries / 10);
+    setTime(tries / total);
   });
 }
 
@@ -295,9 +409,15 @@ function cinemaGame() {
   let score = 0; let cow = null;
   function next() {
     const free = seats.filter((s) => !s.taken);
-    if (!free.length) { pop(field, field.clientWidth / 2, 70, '🍿 The film starts! A new crowd comes in.', 'good'); play('yay'); newHouse(); return next(); }
+    if (!free.length) {
+      const g = gs(); const unseen = FILMS.filter((f) => !g.films[f.id]); const film = pick(unseen.length ? unseen : FILMS);
+      const isNew = !g.films[film.id]; g.films[film.id] = (g.films[film.id] || 0) + 1;
+      if (isNew) { G.state.hearts += 10; changed('hearts'); lastNote = `🎞️ New poster for your wall: <b>${esc(film.name)}</b> (+10 hearts)`; }
+      pop(field, field.clientWidth / 2, 70, `🍿 Now showing: ${esc(film.name)}!`, 'good'); play('yay'); save(); newHouse(); return next();
+    }
     const t = pick(free);
-    cow = { kind: pick(COWS), row: t.row, col: t.col, c: t.c, pat: 1, speed: 1 / Math.max(4.5, 9 - score * 0.2) };
+    cow = { kind: pick(COWS), row: t.row, col: t.col, c: t.c, pat: 1, speed: 1 / (Math.max(4.5, 9 - score * 0.2) * (1 + 0.25 * upLvl('cinema', 'comfy'))) };
+    if (upLvl('cinema', 'usher')) grid.querySelectorAll('.cn-row').forEach((el, i) => el.classList.toggle('hl', i === t.row));
     field.querySelector('#cnCow').innerHTML = cowArt(cow.kind);
     field.querySelector('#cnTicket').innerHTML = `<span class="cn-stub" style="--seat:${cow.c}"><b>${ROWS[cow.row]}</b><small>${cow.col}</small></span><span>Row <b>${ROWS[cow.row]}</b>, a <b>${cow.col}</b> seat, please!</span>`;
   }
@@ -330,7 +450,9 @@ const FISH = [
   { id: 'puffer', name: 'Pink puffer', body: '#ffb3c7', fin: '#ff8fb1', pat: 'spots', round: true },
   { id: 'betta', name: 'Lilac betta', body: '#c6a8f0', fin: '#9d7bd8', pat: 'plain', big: true },
   { id: 'mint', name: 'Mint minnow', body: '#9fdcc4', fin: '#6cbf9a', pat: 'stripes' },
+  { id: 'golden', name: 'Golden fish', body: '#ffd36e', fin: '#fff3b0', pat: 'spots', gold: true },
 ];
+const REG_FISH = FISH.filter((f) => !f.gold);
 function fishSVG(f) {
   const ry = f.round ? 15 : 10;
   const tail = f.big ? `<path d="M34 22 L50 6 Q46 22 50 38Z" fill="${f.fin}" ${st(1.6)}/>` : `<path d="M34 22 L46 12 V32Z" fill="${f.fin}" ${st(1.6)}/>`;
@@ -340,22 +462,22 @@ function fishSVG(f) {
 }
 function aquaGame() {
   const { field, foot } = shell('aquarium');
-  const LEN = 45; let left = LEN;
+  const LEN = 45 + 5 * upLvl('aquarium', 'glasses'); let left = LEN; const slow = upLvl('aquarium', 'feed') ? 0.85 : 1;
   field.innerHTML = '<div class="aq-tank" id="aqTank"><div class="aq-weed w1"></div><div class="aq-weed w2"></div><div class="aq-weed w3"></div><div class="aq-sand"></div></div>';
   foot.innerHTML = '<div class="aq-card"><small>Find this fish:</small><div id="aqTarget"></div><b id="aqName"></b></div>';
   const tank = field.querySelector('#aqTank');
   let fish = []; let target = null; let score = 0;
   function spawn(kind, fromSide = true) {
     const W = tank.clientWidth; const H = tank.clientHeight;
-    const f = { kind: kind || pick(FISH), dir: Math.random() < 0.5 ? 1 : -1, y: 0.1 + Math.random() * 0.7, sp: 40 + Math.random() * 40 + score * 2.5, ph: Math.random() * 6 };
+    const f = { kind: kind || (Math.random() < 0.06 ? FISH.find((x) => x.gold) : pick(REG_FISH)), dir: Math.random() < 0.5 ? 1 : -1, y: 0.1 + Math.random() * 0.7, sp: (40 + Math.random() * 40 + score * 2.5) * slow, ph: Math.random() * 6 };
     f.x = fromSide ? (f.dir > 0 ? -60 : W + 10) : Math.random() * (W - 60);
     f.el = document.createElement('button'); f.el.className = 'aq-fish'; f.el.innerHTML = fishSVG(f.kind); f.el.setAttribute('aria-label', f.kind.name);
     f.el.style.top = `${f.y * H}px`; tank.appendChild(f.el); fish.push(f);
     return f;
   }
   function newTarget() {
-    const kinds = [...new Set(fish.map((f) => f.kind))];
-    target = pick(kinds.length ? kinds : FISH);
+    const kinds = [...new Set(fish.map((f) => f.kind))].filter((k) => !k.gold);
+    target = pick(kinds.length ? kinds : REG_FISH);
     if (!fish.some((f) => f.kind === target)) spawn(target);
     foot.querySelector('#aqTarget').innerHTML = fishSVG(target); foot.querySelector('#aqName').textContent = target.name;
   }
@@ -363,11 +485,11 @@ function aquaGame() {
   tank.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.aq-fish'); if (!b || cur.over || !target) return;
     const f = fish.find((x) => x.el === b); if (!f) return;
-    if (f.kind === target) {
-      score += 1; setScore(score); play('coin'); pop(field, ...at(field, b), '✓ Spotted!', 'good');
+    if (f.kind.gold || f.kind === target) {
+      const golden = f.kind.gold && f.kind !== target; score += golden ? 3 : 1; if (golden) pop(field, ...at(field, b), '✨ Golden fish! +3', 'good'); setScore(score); play('coin'); if (!golden) pop(field, ...at(field, b), '✓ Spotted!', 'good');
       const g = gs(); g.fish[f.kind.id] = (g.fish[f.kind.id] || 0) + 1;
       f.el.classList.add('gone'); f.dead = true; setTimeout(() => f.el.remove(), 300);
-      fish = fish.filter((x) => x !== f); spawn(); newTarget();
+      fish = fish.filter((x) => x !== f); spawn(); if (!golden) newTarget();
     } else { left -= 2; shake(b); play('tap'); pop(field, ...at(field, b), `That's a ${f.kind.name}`, 'bad'); }
   });
   loop((dt, t) => {
@@ -388,5 +510,5 @@ const INTRO = {
   cafe: () => `<div class="bg-intro-row">${TREATS.map(treatSVG).join('')}</div>`,
   arcade: () => `<div class="bg-intro-row">${[PLUSH[0], PLUSH[4], PLUSH[7], PLUSH[2]].map(plushSVG).join('')}</div>`,
   cinema: () => `<div class="bg-intro-row">${cowArt(COWS[3])}<span class="cn-stub" style="--seat:#ff8fb1"><b>B</b><small>pink</small></span></div>`,
-  aquarium: () => `<div class="bg-intro-row">${[FISH[0], FISH[1], FISH[5], FISH[6]].map(fishSVG).join('')}</div>`,
+  aquarium: () => `<div class="bg-intro-row">${[FISH[0], FISH[1], FISH[5], FISH[8]].map(fishSVG).join('')}</div>`,
 };

@@ -9,13 +9,13 @@
 //  - the room needs tidying before the next guest. Hire a housekeeper and a bellhop calf to help,
 //    and add a pool and a breakfast room;
 //  - Check-in rush (the old Front desk game) is still there for busy days.
-import { G, save, changed, earn } from './game.js?v=202612190319';
-import { COWS, RARE_COWS } from './data.js?v=202612190319';
-import { cowSVG } from './art.js?v=202612190319';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190319';
-import { play } from './audio.js?v=202612190319';
-import { lvlOf, bs } from './bay.js?v=202612190319';
-import { openBayGame, playsLeft } from './baygames.js?v=202612190319';
+import { G, save, changed, earn } from './game.js?v=202612190322';
+import { COWS, RARE_COWS } from './data.js?v=202612190322';
+import { cowSVG } from './art.js?v=202612190322';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190322';
+import { play } from './audio.js?v=202612190322';
+import { lvlOf, bs } from './bay.js?v=202612190322';
+import { openBayGame, playsLeft } from './baygames.js?v=202612190322';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

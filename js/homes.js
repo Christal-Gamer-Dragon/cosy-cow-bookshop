@@ -6,13 +6,13 @@
 // You can move back and forth between homes you own. Each home keeps its own furniture where you left it
 // (apartment.layouts holds the homes you are not living in), and every piece in every home still counts
 // as decor. Each home also has things to tap: a light switch for a cosy evening, curtains, a fireplace and more.
-import { G, save, changed } from './game.js?v=202612190319';
-import { esc, money, ico, confetti, toast } from './ui.js?v=202612190319';
-import { play } from './audio.js?v=202612190319';
-import { homeArtSVG, homeFxSVG, homeNightSVG, fxDefs, fxValue } from './homeart.js?v=202612190319';
-import { furnitureSVG } from './art.js?v=202612190319';
-import { COWS } from './data.js?v=202612190319';
-import { FURNITURE } from './data.js?v=202612190319';
+import { G, save, changed } from './game.js?v=202612190322';
+import { esc, money, ico, confetti, toast } from './ui.js?v=202612190322';
+import { play } from './audio.js?v=202612190322';
+import { homeArtSVG, homeFxSVG, homeNightSVG, fxDefs, fxValue } from './homeart.js?v=202612190322';
+import { furnitureSVG } from './art.js?v=202612190322';
+import { COWS } from './data.js?v=202612190322';
+import { FURNITURE } from './data.js?v=202612190322';
 
 // w: how many studio widths wide. cost: coins (about a quarter of the first prices, so the manor is
 // weeks of everyday play, not months).
