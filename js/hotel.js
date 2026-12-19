@@ -14,15 +14,15 @@
 //    next star, and every star makes each stay pay more.
 //  - A daily hotel diary (3 small goals for hearts) and a lost & found to fill from tidying rooms.
 //  - Check-in rush (a 60-second front desk game) is still there for busy days.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612190622';
-import { COWS, RARE_COWS } from './data.js?v=202612190622';
-import { cowSVG } from './art.js?v=202612190622';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190622';
-import { play } from './audio.js?v=202612190622';
-import { lvlOf, bs } from './bay.js?v=202612190622';
-import { openBayGame, playsLeft } from './baygames.js?v=202612190622';
-import { dayPart } from './sky.js?v=202612190622';
-import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE } from './hotelart.js?v=202612190622';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612190717';
+import { COWS, RARE_COWS } from './data.js?v=202612190717';
+import { cowSVG } from './art.js?v=202612190717';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612190717';
+import { play } from './audio.js?v=202612190717';
+import { lvlOf, bs } from './bay.js?v=202612190717';
+import { openBayGame, playsLeft } from './baygames.js?v=202612190717';
+import { dayPart } from './sky.js?v=202612190717';
+import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE } from './hotelart.js?v=202612190717';
 
 const MIN = 60000;
 const PER_FLOOR = 3;
@@ -96,6 +96,7 @@ const DIARY = [
   { id: 'special', text: 'Host a special guest (VIP, family, honeymooners or a celebrity)', n: 1 },
 ];
 const DIARY_HEARTS = 8; const DIARY_BONUS = 20;
+export const THANKS_PER_DAY = 10;
 
 // ---------- state ----------
 export function hs(s = G.state) {
@@ -273,6 +274,8 @@ function checkOut(s, r, now) {
     } else { h.inspAt = now + 30 * MIN; text = 'Official report: not quite ready. I shall return.'; }
   }
   if (stars >= 5) bump(s, 'five', 1, true);
+  // A really happy guest leaves a thank-you heart at the front desk (up to 10 a day).
+  if (stars >= 4.5) { const day = dayKey(); if (!h.thanks || h.thanks.day !== day) h.thanks = { day, n: 0 }; if (h.thanks.n < THANKS_PER_DAY) { h.thanks.n += 1; s.hearts += 1; changed('hearts'); } }
   h.reviews.unshift({ cow: g.cow, vip: g.vip, kind: g.kind || null, stars, text, room: r.type, at: now, pay: pay + g.tips });
   h.reviews = h.reviews.slice(0, 30);
   r.guest = null; r.dirty = now;
@@ -622,7 +625,7 @@ function openBook(tab = 'reviews') {
   const s = G.state; const h = hs(s);
   const vipN = Object.keys(h.vips).length; const lostN = LOST.filter((x) => h.lost[x.id]).length;
   const body = tab === 'reviews'
-    ? `<p class="hint" style="text-align:center">The rating is the average of the last 20 reviews. Better stars bring guests sooner${hotelStars(s) > 3 ? ', and VIP rare cows (they pay 3x)' : ', and above 3 stars, VIP rare cows'}.</p>
+    ? `<p class="hint" style="text-align:center">The rating is the average of the last 20 reviews. Better stars bring guests sooner${hotelStars(s) > 3 ? ', and VIP rare cows (they pay 3x)' : ', and above 3 stars, VIP rare cows'}. Guests who give 4½ stars or more leave a thank-you heart at the desk (${Math.min(THANKS_PER_DAY, h.thanks && h.thanks.day === dayKey() ? h.thanks.n : 0)}/${THANKS_PER_DAY} today).</p>
       ${h.reviews.length ? h.reviews.slice(0, 15).map((r) => `<div class="row"><svg class="mall-cow" viewBox="0 0 100 112">${inner(cowSvgOf(r.cow))}</svg><div class="grow"><div class="name">${esc(cowOf(r.cow).name)} <small class="ho-rstars">${starStr(r.stars)}</small>${r.kind ? ` ${KIND_BADGE[r.kind]}` : r.vip ? ' 🌟' : ''}</div><div class="sub">"${esc(r.text)}" · ${esc(typeOf(r.room).name)}, paid ${money(r.pay)}</div></div></div>`).join('') : '<p style="text-align:center">No reviews yet. Check in your first guest!</p>'}`
     : `<p class="hint" style="text-align:center">Guests leave things behind! Tidy rooms to find them (Bubbles finds some too). Each new find gives 2 ${ico('heart')}, and all 12 make every stay pay 5% more, for good.</p>
       <div class="sv-lost">${LOST.map((x) => `<div class="${h.lost[x.id] ? '' : 'unknown'}"><span>${h.lost[x.id] ? x.icon : '❔'}</span><small>${h.lost[x.id] ? esc(x.name) : '???'}</small>${h.lost[x.id] > 1 ? `<em>×${h.lost[x.id]}</em>` : ''}</div>`).join('')}</div>`;

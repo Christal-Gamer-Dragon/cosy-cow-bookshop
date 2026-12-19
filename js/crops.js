@@ -4,7 +4,7 @@
 // before market upgrades, and a whole harvest always sells for at least 2.5x the seed price
 // (about 3x to 3.8x), with profit per hour of growing a little ahead of flowers, since the market comes later.
 // unlock.sold: pieces of produce sold at the market before the seed opens up.
-import { fishOf, FISH_ART } from './fishdata.js?v=202612190622';
+import { fishOf, FISH_ART } from './fishdata.js?v=202612190717';
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 

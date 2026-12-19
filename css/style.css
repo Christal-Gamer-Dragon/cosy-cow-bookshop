@@ -3756,3 +3756,35 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .sp-btn span { font-size: 24px; }
 .sp-btn small { font: 800 10.5px var(--body); }
 .sp-btn:active { transform: translateY(2px); }
+
+/* Curio corner: the treasure cabinet */
+.curio-cab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; margin: 4px 0 8px; background: linear-gradient(#fdf6ea, #f3e2c6); border: 2.5px solid var(--line); border-radius: 14px; box-shadow: inset 0 0 0 4px rgba(255,255,255,.6); }
+.curio-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 4px 2px; border-radius: 10px; background: rgba(255,255,255,.55); border: 1.5px dashed rgba(107,74,63,.35); text-align: center; }
+.curio-cell span { font-size: 24px; line-height: 1; opacity: .35; font-family: var(--head); }
+.curio-cell small { font-size: 10px; line-height: 1.1; opacity: .7; }
+.curio-cell.got { background: #fffdf9; border: 1.5px solid var(--line); }
+.curio-cell.got span { opacity: 1; filter: drop-shadow(0 1px 0 rgba(107,74,63,.25)); }
+.curio-cell.next { border-color: #e0709a; background: #fff1f6; }
+.curio-cell.next span { opacity: .8; }
+.curio-offer .sub { line-height: 1.3; }
+
+/* Beach clean-up on the bay map */
+.bay-bob { animation: bayBob 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bayBob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-2px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .bay-bob { animation: none; } }
+
+/* The Today checklist */
+.ck-card { background: #fffdf9; border: 2.5px solid var(--line); border-radius: 18px; padding: 10px 12px; margin: 4px 0 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 0 rgba(107,74,63,.12); }
+.ck-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ck-head b { font: 400 16px var(--head); color: #e0709a; }
+.ck-head span { font-weight: 800; font-size: 13px; }
+.ck-bar { position: relative; height: 14px; border-radius: 99px; background: #f3e2c6; border: 2px solid var(--line); overflow: hidden; }
+.ck-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ffb3c7, #ff8fb1); border-radius: 99px; transition: width .4s; }
+.ck-bar em { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(107,74,63,.45); }
+.ck-note { text-align: center; font-size: 12.5px; opacity: .85; }
+.ck-card .pill { align-self: center; }
+.ck-mini { display: block; height: 5px; margin-top: 4px; border-radius: 99px; background: #f3e2c6; overflow: hidden; max-width: 160px; }
+.ck-mini i { display: block; height: 100%; background: #8fcf98; border-radius: 99px; }
+.ck-more { margin-top: 10px; }
+.ck-more summary { cursor: pointer; font-weight: 800; font-size: 13px; text-align: center; padding: 6px; opacity: .8; }
+.ck-more .today-list { margin-top: 6px; }

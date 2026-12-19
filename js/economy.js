@@ -1,6 +1,7 @@
 // Pure economy formulas. No DOM here, so the pacing can be simulated outside the browser.
-import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612190622';
-import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612190622';
+import { SHELVES, UPGRADES, UPGRADE_GROWTH, STAR_STEPS, FURNITURE, SETS, RESTOCK_MAX } from './data.js?v=202612190717';
+import { seasonShelf, IN_DEMAND } from './seasonal.js?v=202612190717';
+import { curioShopBonus } from './curiodata.js?v=202612190717';
 
 export const TUNING = {
   arrivalSeconds: 34,      // seconds between cows at 1 star, before upgrades
@@ -120,7 +121,7 @@ export function linkMult(s, now = Date.now()) {
 }
 
 export function decorMult(s) {
-  return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s);
+  return 1 + 0.01 * placedDecor(s).length + 0.05 * completedSets(s).length + 0.01 * bloomedFlowers(s) + curioShopBonus(s);
 }
 
 // Average money from one cow's visit, including tips, second books and decor.
