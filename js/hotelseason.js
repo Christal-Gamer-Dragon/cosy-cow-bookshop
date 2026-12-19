@@ -5,7 +5,7 @@
 //  - a seasonal room-service treat on the trolley (tips half as much again),
 //  - 5 small seasonal jobs a day around the hotel (watering window boxes, sandcastles, leaf piles, snow),
 //  - a season postcard: seasonal stays and jobs fill it for hearts, a boost, and a rooftop trophy to keep.
-import { seasonOf, seasonKey } from './seasonal.js?v=202612192003';
+import { seasonOf, seasonKey } from './seasonal.js?v=202612192139';
 
 // For screenshots on a test server only: ?season=winter shows the hotel in that season.
 export function hotelSeason() {
@@ -75,4 +75,4 @@ export const POSTCARD = [
 ];
 // Where the garden and beach jobs can appear, in % of the front garden picture (left, top).
 export const GARDEN_SPOTS = [[14, 26], [30, 12], [50, 25], [69, 10], [86, 24], [40, 4], [60, 30]];
-export const BEACH_SPOTS = [[36, 66], [47, 72], [58, 64], [68, 71], [80, 66], [92, 72], [42, 62]];
+export const BEACH_SPOTS = [[28, 66], [40, 73], [52, 64], [64, 73], [76, 65], [88, 73], [94, 64]];

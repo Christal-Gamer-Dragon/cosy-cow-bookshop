@@ -1,7 +1,7 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612192003';
+import { starPath } from './bayart.js?v=202612192139';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -332,3 +332,53 @@ export const busArt = () => `<svg viewBox="0 0 90 44"><rect x="4" y="6" width="8
 
 // Little badges for the special guests.
 export const KIND_BADGE = { vip: '🌟', family: '👪', honey: '💞', celeb: '🕶️', inspector: '📋' };
+
+// ---------- the ballroom and the staff room (3D boxes like the rooms) ----------
+// A wide room box: back wall, side walls, ceiling and a floor running towards you.
+function box(W, H, wall, wall2, floor, inset = 12) {
+  const L = inset; const R = W - inset; const T = 7; const B = H - 16;
+  return { L, R, T, B, g: `<rect width="${W}" height="${H}" fill="${wall}"/><path d="M0 0 H${W} L${R} ${T} H${L}Z" fill="${wall2}"/><path d="M0 0 L${L} ${T} V${B} L0 ${H}Z" fill="${wall2}"/><path d="M0 0 L${L} ${T} V${B} L0 ${H}Z" fill="#5a3a30" opacity=".12"/><path d="M${W} 0 L${R} ${T} V${B} L${W} ${H}Z" fill="${wall2}"/><path d="M${W} 0 L${R} ${T} V${B} L${W} ${H}Z" fill="#5a3a30" opacity=".06"/><path d="M${L} ${B} H${R} L${W} ${H} H0Z" fill="${floor}"/>${Array.from({ length: 7 }, (_, i) => { const bx = L + (R - L) * (i + 1) / 8; const fx = W / 2 + (bx - W / 2) * 1.5; return `<path d="M${bx.toFixed(1)} ${B} L${fx.toFixed(1)} ${H}" stroke="#000" stroke-opacity=".08" stroke-width="1"/>`; }).join('')}<path d="M0 0 L${L} ${T} H${R} L${W} 0 M${L} ${T} V${B} H${R} V${T} M0 ${H} L${L} ${B} M${W} ${H} L${R} ${B}" fill="none" stroke="${O}" stroke-width="1" opacity=".5"/>` };
+}
+const DECOR_ART = {
+  balloons: (L, R, T) => [0.12, 0.3, 0.7, 0.88].map((t, i) => { const x = L + (R - L) * t; return `<path d="M${x} ${T + 30} V${T + 18}" stroke="${O}" stroke-width=".6"/><ellipse class="sv-bob" style="animation-delay:${i * .3}s" cx="${x}" cy="${T + 13}" rx="4.5" ry="5.5" fill="${['#ff8fb1', '#ffd36e', '#7fd0e8', '#8fd16f'][i]}" ${st(.8)}/>`; }).join(''),
+  flowers: (L, R, T, B) => [0.1, 0.9].map((t) => { const x = L + (R - L) * t; return `<path d="M${x - 5} ${B} l2 -9 h6 l2 9Z" fill="#fff" ${st(.8)}/>${[-3, 0, 3].map((d, i) => `<circle cx="${x + d}" cy="${B - 12 - (i % 2) * 2}" r="3" fill="${['#ff8fb1', '#ffd36e', '#c6a8f0'][i]}" ${st(.6)}/>`).join('')}`; }).join(''),
+  lights: (L, R, T) => `<path d="M${L} ${T + 4} Q${(L + R) / 2} ${T + 16} ${R} ${T + 4}" fill="none" stroke="${O}" stroke-width=".6"/>${Array.from({ length: 14 }, (_, i) => { const t = (i + 0.5) / 14; const x = L + t * (R - L); const y = T + 4 + Math.sin(t * Math.PI) * 11; return `<circle class="sv-twinkle" style="animation-delay:${(i % 4) * .3}s" cx="${x.toFixed(1)}" cy="${(y + 1.5).toFixed(1)}" r="1.6" fill="${['#fff3b0', '#ffd36e', '#ffc9dc'][i % 3]}"/>`; }).join('')}`,
+  bunting: (L, R, T) => `<path d="M${L} ${T + 3} Q${(L + R) / 2} ${T + 12} ${R} ${T + 3}" fill="none" stroke="${O}" stroke-width=".6"/>${Array.from({ length: 12 }, (_, i) => { const t = (i + 0.5) / 12; const x = L + t * (R - L); const y = T + 3 + Math.sin(t * Math.PI) * 8.5; return `<path d="M${(x - 3).toFixed(1)} ${y.toFixed(1)} h6 l-3 6Z" fill="${['#ff8fb1', '#7fd0e8', '#ffd36e', '#8fd16f'][i % 4]}" stroke="${O}" stroke-width=".4"/>`; }).join('')}`,
+  candles: (L, R, T, B) => [0.2, 0.35, 0.65, 0.8].map((t, i) => { const x = L + (R - L) * t; return `<rect x="${x - 1.5}" y="${B - 30}" width="3" height="8" fill="#fffdf9" ${st(.6)}/><ellipse class="sv-twinkle" style="animation-delay:${i * .25}s" cx="${x}" cy="${B - 32}" rx="1.4" ry="2.4" fill="#ffc04d"/><circle cx="${x}" cy="${B - 30}" r="7" fill="#fff3b0" opacity=".3"/>`; }).join(''),
+};
+const FOOD_ART = { cake: '🎂', sandwich: '🥪', icecream: '🍨', cheese: '🧀', cookies: '🍪' };
+const MUSIC_ART = { quartet: '🎻', dj: '🎧', piano: '🎹', brass: '🎺', karaoke: '🎤' };
+// o: { open, picks: {decor, food, music} or null, dancers: [cow svg], night, big }
+export function ballroomArt(o) {
+  const W = 200; const H = 70; const b = box(W, H, '#fff1e0', '#f6dcc2', '#e9c48f');
+  let g = b.g;
+  // panelled back wall with tall windows and a chandelier
+  g += [0.18, 0.5, 0.82].map((t) => { const x = b.L + (b.R - b.L) * t; return `<path d="M${x - 9} ${b.B - 10} V${b.T + 14} q9 -10 18 0 V${b.B - 10}Z" fill="${o.night ? '#3c4a8a' : '#dff3ff'}" ${st(1)}/><path d="M${x} ${b.T + 6} V${b.B - 10} M${x - 9} ${b.T + 26} H${x + 9}" stroke="#fff" stroke-width="1"/>`; }).join('');
+  g += `<path d="M${b.L} ${b.B - 6} H${b.R}" stroke="#e6c7a0" stroke-width="5"/>`;
+  g += `<path d="M100 0 V8" stroke="${O}" stroke-width=".8"/><path d="M86 12 q14 8 28 0" fill="none" stroke="#e8b94f" stroke-width="2"/>${[86, 93, 100, 107, 114].map((x, i) => `<circle cx="${x}" cy="${12 + (i === 2 ? 4 : i % 2 ? 3 : 0)}" r="1.8" fill="#fff3b0" ${st(.5)}/>`).join('')}${o.night ? '<circle cx="100" cy="14" r="18" fill="#fff3b0" opacity=".25"/>' : ''}`;
+  // a little stage on the right
+  g += `<path d="M${b.R - 34} ${b.B} V${b.B - 4} H${b.R} V${b.B}Z" fill="#c98b5a" ${st(.8)}/><path d="M${b.R - 36} ${b.T + 2} q3 18 0 ${b.B - b.T - 6} h4 q-2 -18 0 -${b.B - b.T - 6}Z M${b.R + 2} ${b.T + 2} q-3 18 0 ${b.B - b.T - 6} h-4 q2 -18 0 -${b.B - b.T - 6}Z" fill="#e0505a" ${st(.7)}/>`;
+  if (o.picks) {
+    g += DECOR_ART[o.picks.decor](b.L, b.R, b.T, b.B);
+    g += `<text x="${b.R - 17}" y="${b.B - 7}" font-size="12" text-anchor="middle">${MUSIC_ART[o.picks.music]}</text>`;
+    g += `<rect x="${b.L + 6}" y="${b.B + 2}" width="30" height="4" rx="1.5" fill="#fff" ${st(.8)}/><path d="M${b.L + 10} ${b.B + 6} V${b.B + 12} M${b.L + 32} ${b.B + 6} V${b.B + 12}" ${st(1)}/><text x="${b.L + 21}" y="${b.B + 2}" font-size="10" text-anchor="middle">${FOOD_ART[o.picks.food]}</text>`;
+    (o.dancers || []).slice(0, 4).forEach((c, i) => { g += `<g class="sv-dance" style="animation-delay:${i * .25}s;transform-origin:${70 + i * 22}px ${H - 6}px">${cowAt(c, 58 + i * 22, H - 34, 24)}</g>`; });
+  } else if (o.open) {
+    g += `<rect x="70" y="${b.B + 3}" width="60" height="9" rx="4" fill="#fffdf9" ${st(1)}/><text x="100" y="${b.B + 10}" font-size="6.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="${O}">Tap to plan an event</text>`;
+  }
+  if (o.night) g += `<rect width="${W}" height="${H}" fill="#3a2a60" opacity=".14"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="sv-aart" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+}
+// o: { resting: [cow svg], sofa, coffee, radio, night }
+export function staffRoomArt(o) {
+  const W = 100; const H = 70; const b = box(W, H, '#eaf4e4', '#d3e6c8', '#d9c09a', 10);
+  let g = b.g;
+  g += `<rect x="${b.L + 4}" y="${b.T + 6}" width="22" height="16" rx="1" fill="#fffdf9" ${st(.8)}/><path d="M${b.L + 7} ${b.T + 11} h10 M${b.L + 7} ${b.T + 15} h14 M${b.L + 7} ${b.T + 19} h8" stroke="#c9b9a6" stroke-width="1"/><text x="${b.L + 15}" y="${b.T + 5}" font-size="4.5" text-anchor="middle" font-family="Sour Gummy" font-weight="800" fill="${O}">ROTA</text>`;
+  g += o.sofa ? `<path d="M${b.L + 8} ${b.B + 2} V${b.B - 12} q0 -4 4 -4 h42 q4 0 4 4 V${b.B + 2}Z" fill="#c6a8f0" ${st(1)}/><rect x="${b.L + 6}" y="${b.B - 6}" width="58" height="9" rx="3" fill="#d9c6f5" ${st(1)}/>` : `<rect x="${b.L + 10}" y="${b.B - 6}" width="18" height="4" rx="1" fill="#b4835a" ${st(.8)}/><path d="M${b.L + 12} ${b.B - 2} V${b.B + 4} M${b.L + 26} ${b.B - 2} V${b.B + 4}" ${st(1)}/><rect x="${b.L + 36}" y="${b.B - 6}" width="18" height="4" rx="1" fill="#b4835a" ${st(.8)}/><path d="M${b.L + 38} ${b.B - 2} V${b.B + 4} M${b.L + 52} ${b.B - 2} V${b.B + 4}" ${st(1)}/>`;
+  if (o.coffee) g += `<rect x="${b.R - 16}" y="${b.B - 20}" width="12" height="16" rx="2" fill="#ff8fb1" ${st(.9)}/><rect x="${b.R - 13}" y="${b.B - 12}" width="6" height="5" fill="#fff" ${st(.6)}/><path class="sv-steam" d="M${b.R - 10} ${b.B - 14} q-2 -4 0 -7" stroke="#fff" stroke-width="1.2" fill="none"/>`;
+  else g += `<path d="M${b.R - 10} ${b.B} l-4 -10 h8Z" fill="#ff9f80" ${st(.8)}/><path d="M${b.R - 10} ${b.B - 10} q-6 -6 -3 -14 q3 6 3 14 q0 -10 5 -14 q2 8 -5 14" fill="#8fd16f" ${st(.7)}/>`;
+  if (o.radio) g += `<rect x="${b.R - 30}" y="${b.T + 8}" width="14" height="9" rx="2" fill="#ffd36e" ${st(.8)}/><circle cx="${b.R - 26}" cy="${b.T + 12.5}" r="2.4" fill="${O}"/><text class="sv-bob" x="${b.R - 16}" y="${b.T + 7}" font-size="6">🎵</text>`;
+  (o.resting || []).slice(0, 3).forEach((c, i) => { g += cowAt(c, b.L + 6 + i * 18, b.B - 26, 22); });
+  if (o.night) g += `<rect width="${W}" height="${H}" fill="#1e2350" opacity=".2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="sv-aart" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+}
