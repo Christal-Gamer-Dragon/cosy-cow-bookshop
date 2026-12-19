@@ -1,42 +1,43 @@
 // Start-up, the main loop, and keeping the top bar in sync.
-import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612140224';
-import { loadBest, askPersist } from './save.js?v=202612140224';
-import { $, fillIcons, money, starsHTML, modalOpen, toast, onModalOpen } from './ui.js?v=202612140224';
-import { ICONS, setCowStyle } from './art.js?v=202612140224';
-import { sound } from './audio.js?v=202612140224';
-import { startPolish } from './polish.js?v=202612140224';
-import { music } from './music.js?v=202612140224';
-import { openCalendar, canClaim } from './calendar.js?v=202612140224';
-import { checkStickers } from './stickers.js?v=202612140224';
-import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612140224';
-import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612140224';
-import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612140224';
-import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms, setGardenView } from './patio.js?v=202612140224';
-import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612140224';
-import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612140224';
-import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612140224';
-import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612140224';
-import { welcomeBack } from './letter.js?v=202612140224';
-import { renderLinks } from './links.js?v=202612140224';
-import { openMap, renderMapDot, decorateModal, paintScenes } from './townmap.js?v=202612140224';
-import { setPlace } from './looks.js?v=202612140224';
-import { catchUpGifts } from './friends.js?v=202612140224';
-import { renderFest, openStall } from './festivals.js?v=202612140224';
-import { openBakeryFromMap } from './bakery.js?v=202612140224';
-import { openFishing } from './fish.js?v=202612140224';
-import { openMail } from './requests.js?v=202612140224';
-import { startSky } from './sky.js?v=202612140224';
-import { openOvens, tickOvens, retireOvens, ovensNote } from './ovens.js?v=202612140224';
-import { openClub } from './bookclub.js?v=202612140224';
-import { openCowBook } from './cowbook.js?v=202612140224';
-import { openVan } from './van.js?v=202612140224';
-import { openStore } from './store.js?v=202612140224';
-import { openProjects } from './town.js?v=202612140224';
-import { openTeaHouse, tickTea } from './teahouse.js?v=202612140224';
-import { openRestaurant } from './restaurant.js?v=202612140224';
-import { openKnitShop, tickKnit } from './knitshop.js?v=202612140224';
-import { openMarket, tickMarket } from './market.js?v=202612140224';
-import { openToyStore, tickToys } from './toystore.js?v=202612140224';
+import { G, onChange, save, catchUp, changed, E, bumpDay, rainWater } from './game.js?v=202612190322';
+import { loadBest, askPersist } from './save.js?v=202612190322';
+import { $, fillIcons, money, starsHTML, modalOpen, toast, onModalOpen } from './ui.js?v=202612190322';
+import { ICONS, setCowStyle } from './art.js?v=202612190322';
+import { sound } from './audio.js?v=202612190322';
+import { startPolish } from './polish.js?v=202612190322';
+import { music } from './music.js?v=202612190322';
+import { openCalendar, canClaim } from './calendar.js?v=202612190322';
+import { checkStickers } from './stickers.js?v=202612190322';
+import { renderBookcase, renderPanel, renderChurn, tickShop, bindShop, setTab, clearCows, refreshAffordability, refreshToyCell } from './shop.js?v=202612190322';
+import { renderRoom, renderAptPanel, bindApartment, checkTownLooks } from './apartment.js?v=202612190322';
+import { renderFlowerRoom, renderFlowerPanel, tickFlowerShop, fshopIdle, bindFlowerShop, clearFlowerCows, OFFLINE_CAP } from './flowershop.js?v=202612190322';
+import { renderPatio, renderPatioPanel, tickPatio, bindPatio, readyBlooms, setGardenView } from './patio.js?v=202612190322';
+import { renderPetRoom, renderPetPanel, tickPetShop, bindPetShop, checkPetUnlock, lockedArrowTap, setPetView, setPetUpstairs, awayMessage } from './petshop.js?v=202612190322';
+import { renderPark, renderParkPanel, bindPark } from './park.js?v=202612190322';
+import { openGames, openCoffeeRush, totalPlaysLeft } from './minigames.js?v=202612190322';
+import { openSettings, startTour, cloudPrompt, tickReminders, syncCloud, openStats } from './settings.js?v=202612190322';
+import { welcomeBack } from './letter.js?v=202612190322';
+import { renderLinks } from './links.js?v=202612190322';
+import { openMap, renderMapDot, decorateModal, paintScenes } from './townmap.js?v=202612190322';
+import { setPlace } from './looks.js?v=202612190322';
+import { catchUpGifts } from './friends.js?v=202612190322';
+import { renderFest, openStall } from './festivals.js?v=202612190322';
+import { openBakeryFromMap } from './bakery.js?v=202612190322';
+import { openFishing } from './fish.js?v=202612190322';
+import { openMail } from './requests.js?v=202612190322';
+import { startSky } from './sky.js?v=202612190322';
+import { openOvens, tickOvens, retireOvens, ovensNote } from './ovens.js?v=202612190322';
+import { openClub } from './bookclub.js?v=202612190322';
+import { openCowBook } from './cowbook.js?v=202612190322';
+import { openVan } from './van.js?v=202612190322';
+import { openStore } from './store.js?v=202612190322';
+import { openProjects } from './town.js?v=202612190322';
+import { openTeaHouse, tickTea } from './teahouse.js?v=202612190322';
+import { openRestaurant } from './restaurant.js?v=202612190322';
+import { openKnitShop, tickKnit } from './knitshop.js?v=202612190322';
+import { openMarket, tickMarket } from './market.js?v=202612190322';
+import { openToyStore, tickToys } from './toystore.js?v=202612190322';
+import { openBay } from './bay.js?v=202612190322';
 
 let view = 'shop';
 let last = performance.now();
@@ -223,6 +224,7 @@ async function boot() {
     else if (where === 'yarn') inPlace('yarn', openKnitShop);
     else if (where === 'market') inPlace('market', openMarket);
     else if (where === 'toys') inPlace('toys', () => openToyStore());
+    else if (where === 'bay') openBay();
     else if (where === 'pets') { if (G.state.pshop.unlocked) showView('pets'); else lockedArrowTap(); }
     else showView(where);
   });
@@ -290,7 +292,7 @@ async function boot() {
   // The daily gift waits until any welcome pop-ups are closed.
   let quiet = 0;
   const giftTimer = setInterval(() => {
-    if (!state.settings.tourDone || document.querySelector('#modalWrap:not(.hidden)') || document.querySelector('.stack-wrap')) { quiet = 0; return; }
+    if (!state.settings.tourDone || document.querySelector('#modalWrap:not(.hidden)') || document.querySelector('.stack-wrap, .bay-wrap')) { quiet = 0; return; }
     if (++quiet < 2) return;
     clearInterval(giftTimer);
     if (canClaim()) openCalendar();
