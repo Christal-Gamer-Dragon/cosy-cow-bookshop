@@ -3,9 +3,9 @@
 // planted in the garden. Tap a hive to collect its jars onto the honey shelf (s.bees.jars). Honey goes
 // into the honey dishes at the diner (ovens.js RECIPES with honey: true), and the restaurant takes jars
 // from the shelf with takeCrop.
-import { G, save, changed, E } from './game.js?v=202612190615';
-import { cropOf } from './crops.js?v=202612190615';
-import { slotOpen } from './garden.js?v=202612190615';
+import { G, save, changed, E } from './game.js?v=202612190622';
+import { cropOf } from './crops.js?v=202612190622';
+import { slotOpen } from './garden.js?v=202612190622';
 
 export const MAX_HIVES = 3;
 export const HIVE_BASE = [800, 2400, 6000]; // coins for the 1st, 2nd and 3rd hive, before seedScale
