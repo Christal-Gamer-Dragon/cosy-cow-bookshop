@@ -397,3 +397,5 @@
 .sv-rotd p { margin: 2px 0; font-size: 12px; }
 .sv-rotd small { font-size: 11px; opacity: .8; }
 .sv-rotd-st { color: #f2b632; white-space: nowrap; }
+.sv-dz-sub small { font: 700 10px var(--body); background: #dff3e4; border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px; margin-left: 4px; }
+.sv-dz-where { justify-content: center; padding: 8px 0 2px; }

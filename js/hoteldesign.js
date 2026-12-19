@@ -3,13 +3,13 @@
 // storage. Below, a catalogue of furniture by kind, the hotel's storage, wallpaper, floors, bed frames
 // and bedding, curtains, lighting and ready-made sets. A room whose look goes together earns style stars,
 // and every style star makes stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612192254';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612192254';
-import { play } from './audio.js?v=202612192254';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612192254';
-import { WIDE } from './hotelart.js?v=202612192254';
-import { HS, hotelSeason } from './hotelseason.js?v=202612192254';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612192254';
+import { G, save, changed, dayKey } from './game.js?v=202612192300';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612192300';
+import { play } from './audio.js?v=202612192300';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612192300';
+import { WIDE, bedLayoutsFor } from './hotelart.js?v=202612192300';
+import { HS, hotelSeason } from './hotelseason.js?v=202612192300';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612192300';
 
 const FRAME_ICON = { wood: '🪵', white: '🤍', canopy: '👑', velvet: '💜', cloud: '☁️', driftwood: '🐚', leafy: '🌿', racecar: '🏎️' };
 const CURTAIN_ICON = { drapes: '🪟', tied: '🎀', blinds: '🟰', shutters: '🚪', none: '⬜' };
@@ -25,7 +25,7 @@ export function dz(h) {
   return h.dz;
 }
 // Everything roomArt needs to draw a room's design.
-export const decoOf = (r) => ({ items: r.items, light: r.light, floor: r.floor, frame: r.frame, bedding: r.bedding, curtain: r.curtain });
+export const decoOf = (r) => ({ items: r.items, light: r.light, floor: r.floor, frame: r.frame, bedding: r.bedding, curtain: r.curtain, bedLay: r.bedLay, bedAt: r.bedAt });
 export const petFriendly = (r) => (r.items || []).some((x) => (itemOf(x.id) || {}).pet);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const starsTxt = (n) => '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>';
@@ -167,7 +167,10 @@ function drawPanel() {
     html = `<div class="sv-dz-grid">${FLOORS.map((F) => { const on = floorOf(r.floor).id === F.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-floor="${F.id}"><span class="sv-dz-fl" style="--f:${F.fill};--l:${F.line}" data-k="${F.check ? 'check' : F.grid ? 'grid' : F.soft ? (F.stars ? 'stars' : 'soft') : 'boards'}"></span><b>${esc(F.name)}</b><small>${STYLES[F.style].icon} ${priceTag(owned(d.floors, F.id), on, F.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'bed') {
     const fr = r.frame || 'wood';
-    html = `<div class="sv-dz-sub">Bedding</div><div class="sv-dz-swatches big">${BEDDING.map((c) => `<button class="sv-sw ${(r.bedding || '') === c ? 'on' : ''} ${c ? '' : 'auto'}" data-bedding="${c}" style="--c:${c || themeOf(r.theme).bed}" title="${c ? '' : 'Match the wallpaper'}"></button>`).join('')}</div>
+    const LAY_ICON = { '': '🛏️', single: '🛌', bunk: '🪜' };
+    html = `<div class="sv-dz-sub">How the beds fit <small>free</small></div><div class="sv-dz-grid">${bedLayoutsFor(r.type).map(([id, n]) => `<button class="sv-dz-card ${(r.bedLay || '') === id ? 'on' : ''}" data-lay="${id}"><span class="sv-dz-wp">${LAY_ICON[id]}</span><b>${esc(n)}</b><small>${id === 'bunk' ? 'Saves room' : id === 'single' ? 'Saves room' : 'The usual'}</small></button>`).join('')}</div>
+      <div class="sv-dz-cats sv-dz-where">${[['left', '⬅️ Left'], ['middle', '⏺️ Middle'], ['right', 'Right ➡️']].map(([id, n]) => `<button data-at="${id}" class="${(r.bedAt || '') === id ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="sv-dz-sub">Bedding</div><div class="sv-dz-swatches big">${BEDDING.map((c) => `<button class="sv-sw ${(r.bedding || '') === c ? 'on' : ''} ${c ? '' : 'auto'}" data-bedding="${c}" style="--c:${c || themeOf(r.theme).bed}" title="${c ? '' : 'Match the wallpaper'}"></button>`).join('')}</div>
       <div class="sv-dz-sub">Bed frame</div><div class="sv-dz-grid">${BED_FRAMES.map((B) => `<button class="sv-dz-card ${fr === B.id ? 'on' : ''}" data-frame="${B.id}"><span class="sv-dz-wp">${FRAME_ICON[B.id]}</span><b>${esc(B.name)}</b><small>${STYLES[B.style].icon} ${priceTag(owned(d.frames, B.id), fr === B.id, B.cost)}</small></button>`).join('')}</div>`;
   } else if (tab === 'curtains') {
     const cu = r.curtain || {};
@@ -192,6 +195,8 @@ function drawPanel() {
     } else if (b.dataset.floor) { const F = floorOf(b.dataset.floor); if (!buy(d2.floors, F.id, F.cost)) return; r2.floor = F.id; }
     else if (b.dataset.frame) { const B = BED_FRAMES.find((x) => x.id === b.dataset.frame); if (!buy(d2.frames, B.id, B.cost)) return; r2.frame = B.id; }
     else if (b.dataset.bedding != null) r2.bedding = b.dataset.bedding;
+    else if (b.dataset.lay != null) r2.bedLay = b.dataset.lay;
+    else if (b.dataset.at) r2.bedAt = r2.bedAt === b.dataset.at ? '' : b.dataset.at;
     else if (b.dataset.cur) { const C = CURTAINS.find((x) => x.id === b.dataset.cur); if (!buy(d2.curtains, C.id, C.cost)) return; r2.curtain = { ...(r2.curtain || {}), id: C.id }; }
     else if (b.dataset.cc != null) r2.curtain = { ...(r2.curtain || { id: 'drapes' }), color: b.dataset.cc };
     else if (b.dataset.light != null) { const L = LIGHTING.find((x) => x.id === b.dataset.light); if (!buy(d2.lights, L.id, L.cost)) return; r2.light = L.id; }

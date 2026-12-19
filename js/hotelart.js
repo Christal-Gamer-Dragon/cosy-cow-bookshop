@@ -1,8 +1,8 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612192254';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612192254';
+import { starPath } from './bayart.js?v=202612192300';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612192300';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -91,6 +91,31 @@ function beds(type, T) {
     default: return bed(30, 44, T);
   }
 }
+// Bunk beds: two mattresses stacked with a ladder up the side (x = left post, w = mattress width).
+function bunk(x, w, T) {
+  const post = POST[FRAME] || POST.wood;
+  const mat = (y) => `<rect x="${x}" y="${y}" width="${w}" height="9" rx="3" fill="#fff" ${st(1.3)}/><rect x="${x + w * 0.32}" y="${y - 1}" width="${w * 0.68}" height="10" rx="3" fill="${T.bed}" ${st(1.3)}/><path d="M${x + w * 0.32} ${y + 3} H${x + w}" stroke="#fff" stroke-width="1.2" opacity=".8"/><rect x="${x + 2}" y="${y - 5}" width="${w * 0.26}" height="6" rx="3" fill="#fff" ${st(1.1)}/>`;
+  return `<rect x="${x - 3}" y="14" width="5" height="48" rx="2" fill="${post}" ${st(1.2)}/><rect x="${x + w - 2}" y="14" width="5" height="48" rx="2" fill="${post}" ${st(1.2)}/>`
+    + `<rect x="${x - 1}" y="35" width="${w + 2}" height="4" rx="1.5" fill="${post}" ${st(1.1)}/><rect x="${x - 1}" y="55" width="${w + 2}" height="4" rx="1.5" fill="${post}" ${st(1.1)}/>`
+    + mat(26) + mat(46) + `<path d="M${x - 2} 22 h${w + 3}" stroke="${post}" stroke-width="2.4"/><path d="M${x - 2} 22 h${w + 3}" stroke="${O}" stroke-width=".6" fill="none"/>`
+    + `<path d="M${x + w + 4} 24 V62 M${x + w + 10} 24 V62" ${st(1.2)}/>${[30, 37, 44, 51, 58].map((y) => `<path d="M${x + w + 4} ${y} h6" ${st(1)}/>`).join('')}`;
+}
+// How the beds fit in a room: the usual layout, one cosy single bed, or bunk beds; at the left, middle
+// or right of the room. Gives the drawing, where the guests sit, and the span it takes up.
+function bedLayout(type, lay, at, T) {
+  let svg; let x0; let x1; let seat; let seat2 = null;
+  if (lay === 'bunk') { svg = bunk(36, 32, T); x0 = 33; x1 = 78; seat = [40, 26, 25]; seat2 = [50, 6, 21]; }
+  else if (lay === 'single') { svg = bed(42, 30, T); x0 = 40; x1 = 73; seat = [44, 24, 26]; }
+  else {
+    svg = beds(type, T); seat = SEAT[type] || SEAT.single;
+    [x0, x1] = { single: [28, 74], twin: [8, 90], family: [6, 92], suite: [4, 92], honey: [24, 80], pent: [22, 97] }[type] || [28, 74];
+  }
+  const dx = at === 'left' ? 4 - x0 : at === 'right' ? 96 - x1 : at === 'middle' ? 50 - (x0 + x1) / 2 : 0;
+  if (dx) { svg = `<g transform="translate(${dx} 0)">${svg}</g>`; seat = [seat[0] + dx, seat[1], seat[2]]; if (seat2) seat2 = [seat2[0] + dx, seat2[1], seat2[2]]; }
+  return { svg, seat, seat2, x0: x0 + dx, x1: x1 + dx };
+}
+export const BED_LAYOUTS = { one: [['', 'Big bed'], ['single', 'Cosy single']], two: [['', 'Two beds'], ['bunk', 'Bunk beds']] };
+export const bedLayoutsFor = (type) => (type === 'family' ? [['', 'Bed & bunk'], ['bunk', 'Bunk beds']] : type === 'twin' ? BED_LAYOUTS.two : BED_LAYOUTS.one);
 // Comfy extras: 1 a fluffy rug, 2 a reading lamp and books, 3 a minibar and fresh flowers.
 // The rug lies on the floor in front of the back wall, so it is drawn on its own (rugArt).
 function comfort(lv, type, T, night, lit) {
@@ -154,14 +179,15 @@ export function roomArt(o, THEME) {
   if (!o.clean) back += comfort(o.comfort || 0, o.type, T, o.night, lit);
   const behind = (p) => p.it.b || itemOf(p.it.id).wall;
   back += wallItems.filter(behind).map((p) => pieceArt(p.it, p.i === o.sel)).join('');
-  back += beds(o.type, Tb);
+  const BL = bedLayout(o.type, o.bedLay, o.bedAt, Tb);
+  back += BL.svg;
   back += wallItems.filter((p) => !behind(p)).map((p) => pieceArt(p.it, p.i === o.sel)).join('');
-  if (o.cat) back += catArt(o.type === 'twin' ? 50 : 22, 60, 0.8);
+  if (o.cat) back += catArt(o.type === 'twin' && !o.bedLay ? 50 : BL.x0 > 30 ? 16 : 84, 60, 0.8);
   if (o.guest) {
-    const [x, y, w] = SEAT[o.type] || SEAT.single;
+    const [x, y, w] = BL.seat;
     back += cowAt(o.guest, x, y, w);
     if (o.sleeping) back += `<rect x="${x}" y="${y + w * 0.78}" width="${w}" height="10" rx="3" fill="${Tb.bed}" ${st(1.2)}/>`;
-    if (o.guest2) back += cowAt(o.guest2, x + w * 0.62, y + 3, w * (o.small ? 0.7 : 0.95));
+    if (o.guest2) back += BL.seat2 ? cowAt(o.guest2, BL.seat2[0], BL.seat2[1], BL.seat2[2] * (o.small ? 0.85 : 1)) : cowAt(o.guest2, x + w * 0.62, y + 3, w * (o.small ? 0.7 : 0.95));
   }
   let g = pattern(T);
   // ceiling, side walls and floor
