@@ -3,13 +3,13 @@
 // storage. Below, a catalogue of furniture by kind, the hotel's storage, wallpaper, floors, bed frames
 // and bedding, curtains, lighting and ready-made sets. A room whose look goes together earns style stars,
 // and every style star makes stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612200119';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612200119';
-import { play } from './audio.js?v=202612200119';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612200119';
-import { WIDE, bedLayoutsFor } from './hotelart.js?v=202612200119';
-import { HS, hotelSeason } from './hotelseason.js?v=202612200119';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612200119';
+import { G, save, changed, dayKey } from './game.js?v=202612202115';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612202115';
+import { play } from './audio.js?v=202612202115';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612202115';
+import { WIDE, bedLayoutsFor, curtainThumb, frameThumb, layoutThumb } from './hotelart.js?v=202612202115';
+import { HS, hotelSeason } from './hotelseason.js?v=202612202115';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612202115';
 
 const FRAME_ICON = { wood: '🪵', white: '🤍', canopy: '👑', velvet: '💜', cloud: '☁️', driftwood: '🐚', leafy: '🌿', racecar: '🏎️' };
 const CURTAIN_ICON = { drapes: '🪟', tied: '🎀', blinds: '🟰', shutters: '🚪', none: '⬜' };
@@ -167,15 +167,15 @@ function drawPanel() {
     html = `<div class="sv-dz-grid">${FLOORS.map((F) => { const on = floorOf(r.floor).id === F.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-floor="${F.id}"><span class="sv-dz-fl" style="--f:${F.fill};--l:${F.line}" data-k="${F.check ? 'check' : F.grid ? 'grid' : F.soft ? (F.stars ? 'stars' : 'soft') : 'boards'}"></span><b>${esc(F.name)}</b><small>${STYLES[F.style].icon} ${priceTag(owned(d.floors, F.id), on, F.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'bed') {
     const fr = r.frame || 'wood';
-    const LAY_ICON = { '': '🛏️', single: '🛌', bunk: '🪜' };
-    html = `<div class="sv-dz-sub">How the beds fit <small>free</small></div><div class="sv-dz-grid">${bedLayoutsFor(r.type).map(([id, n]) => `<button class="sv-dz-card ${(r.bedLay || '') === id ? 'on' : ''}" data-lay="${id}"><span class="sv-dz-wp">${LAY_ICON[id]}</span><b>${esc(n)}</b><small>${id === 'bunk' ? 'Saves room' : id === 'single' ? 'Saves room' : 'The usual'}</small></button>`).join('')}</div>
+    const Tb = { ...themeOf(r.theme), bed: r.bedding || themeOf(r.theme).bed };
+    html = `<div class="sv-dz-sub">How the beds fit <small>free</small></div><div class="sv-dz-grid">${bedLayoutsFor(r.type).map(([id, n]) => `<button class="sv-dz-card ${(r.bedLay || '') === id ? 'on' : ''}" data-lay="${id}"><span class="sv-dz-wp sv-dz-th">${layoutThumb(r.type, id, Tb)}</span><b>${esc(n)}</b><small>${id === 'bunk' ? 'Saves room' : id === 'single' ? 'Saves room' : 'The usual'}</small></button>`).join('')}</div>
       <div class="sv-dz-cats sv-dz-where">${[['left', '⬅️ Left'], ['middle', '⏺️ Middle'], ['right', 'Right ➡️']].map(([id, n]) => `<button data-at="${id}" class="${(r.bedAt || '') === id ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="sv-dz-sub">Bedding</div><div class="sv-dz-swatches big">${BEDDING.map((c) => `<button class="sv-sw ${(r.bedding || '') === c ? 'on' : ''} ${c ? '' : 'auto'}" data-bedding="${c}" style="--c:${c || themeOf(r.theme).bed}" title="${c ? '' : 'Match the wallpaper'}"></button>`).join('')}</div>
-      <div class="sv-dz-sub">Bed frame</div><div class="sv-dz-grid">${BED_FRAMES.map((B) => `<button class="sv-dz-card ${fr === B.id ? 'on' : ''}" data-frame="${B.id}"><span class="sv-dz-wp">${FRAME_ICON[B.id]}</span><b>${esc(B.name)}</b><small>${STYLES[B.style].icon} ${priceTag(owned(d.frames, B.id), fr === B.id, B.cost)}</small></button>`).join('')}</div>`;
+      <div class="sv-dz-sub">Bed frame</div><div class="sv-dz-grid">${BED_FRAMES.map((B) => `<button class="sv-dz-card ${fr === B.id ? 'on' : ''}" data-frame="${B.id}"><span class="sv-dz-wp sv-dz-th">${frameThumb(B.id, Tb)}</span><b>${esc(B.name)}</b><small>${STYLES[B.style].icon} ${priceTag(owned(d.frames, B.id), fr === B.id, B.cost)}</small></button>`).join('')}</div>`;
   } else if (tab === 'curtains') {
-    const cu = r.curtain || {};
+    const cu = r.curtain || {}; const Tb = { ...themeOf(r.theme), bed: r.bedding || themeOf(r.theme).bed };
     html = `<div class="sv-dz-sub">Colour</div><div class="sv-dz-swatches big">${CURTAIN_COLORS.map((c) => `<button class="sv-sw ${(cu.color || '') === c ? 'on' : ''} ${c ? '' : 'auto'}" data-cc="${c}" style="--c:${c || (r.bedding || themeOf(r.theme).bed)}"></button>`).join('')}</div>
-      <div class="sv-dz-sub">Style</div><div class="sv-dz-grid">${CURTAINS.map((C) => { const on = (cu.id || 'drapes') === C.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-cur="${C.id}"><span class="sv-dz-wp">${CURTAIN_ICON[C.id]}</span><b>${esc(C.name)}</b><small>${priceTag(owned(d.curtains, C.id), on, C.cost)}</small></button>`; }).join('')}</div>`;
+      <div class="sv-dz-sub">Style</div><div class="sv-dz-grid">${CURTAINS.map((C) => { const on = (cu.id || 'drapes') === C.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-cur="${C.id}"><span class="sv-dz-wp sv-dz-th">${curtainThumb(C.id, cu.color || '', Tb)}</span><b>${esc(C.name)}</b><small>${priceTag(owned(d.curtains, C.id), on, C.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'light') {
     html = `<div class="sv-dz-grid">${LIGHTING.map((L) => { const on = (r.light || '') === L.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-light="${L.id}"><span class="sv-dz-wp">${L.icon}</span><b>${esc(L.name)}</b><small>${priceTag(owned(d.lights, L.id), on, L.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'sets') {

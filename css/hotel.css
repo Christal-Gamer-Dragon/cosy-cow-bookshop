@@ -399,3 +399,6 @@
 .sv-rotd-st { color: #f2b632; white-space: nowrap; }
 .sv-dz-sub small { font: 700 10px var(--body); background: #dff3e4; border: 1.5px solid var(--line); border-radius: 99px; padding: 0 6px; margin-left: 4px; }
 .sv-dz-where { justify-content: center; padding: 8px 0 2px; }
+.sv-dz-wp.sv-dz-th { overflow: hidden; padding: 0; width: 64px; height: 48px; }
+.sv-dz-wp.sv-dz-th svg { width: 100%; height: 100%; display: block; }
+.sv-dz-card .sv-dz-wp.sv-dz-th svg { width: 100%; height: 100%; }

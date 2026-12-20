@@ -1,8 +1,8 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612200119';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612200119';
+import { starPath } from './bayart.js?v=202612202115';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612202115';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -27,7 +27,13 @@ const MOTIF = {
   chalet: `<path d="M6 2.5 v7 M3 4.2 l6 3.6 M9 4.2 l-6 3.6" stroke="#a9c3e0" stroke-width=".8" stroke-linecap="round"/><circle cx="1" cy="11" r=".6" fill="#e05a6a"/>`,
   galaxy: `<circle cx="4" cy="5" r="1.8" fill="#ffb3d1"/><path d="M1.4 5.6 q2.6 -1.6 5.2 -1.2" stroke="#ffe08a" stroke-width=".7" fill="none"/><circle cx="10" cy="10" r=".6" fill="#fff"/><circle cx="9" cy="2" r=".5" fill="#fff"/>`,
 };
-const pattern = (T) => `<defs><pattern id="svp-${T.id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${T.wall}"/>${MOTIF[T.id] || ''}</pattern></defs>`;
+const pattern = (T) => `<defs><pattern id="svp-${T.id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${T.wall}"/>${MOTIF[T.id] || ''}</pattern><pattern id="svq-${T.id}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(.66 .74)"><rect width="12" height="12" fill="${T.wall}"/>${MOTIF[T.id] || ''}</pattern>${SHADE_DEFS}</defs>`;
+// Soft light and shade shared by every room: the wall darkening towards the floor, the floor darker
+// where it meets the wall, and a gentle vignette at the edges.
+const SHADE_DEFS = `<linearGradient id="svsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5a3a30" stop-opacity=".14"/></linearGradient>`
+  + `<linearGradient id="svfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a30" stop-opacity=".2"/><stop offset=".35" stop-color="#5a3a30" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>`
+  + `<radialGradient id="svvig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#5a3a30" stop-opacity="0"/><stop offset="1" stop-color="#5a3a30" stop-opacity=".2"/></radialGradient>`
+  + `<radialGradient id="svglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>`;
 
 // ---------- room parts ----------
 // What the window looks out on, by season: blossom, summer green, golden leaves or snow.
@@ -91,6 +97,30 @@ function beds(type, T) {
     default: return bed(30, 44, T);
   }
 }
+// A door on the left wall, drawn in perspective (only in the big designer view).
+function doorArt(L, Tp, B) {
+  const top = (x) => Tp * x / L; const bot = (x) => 78 + (B - 78) * x / L;
+  const a = L * 0.3; const b = L * 0.78; const h = 0.68;
+  const yA = bot(a) - (bot(a) - top(a)) * h; const yB = bot(b) - (bot(b) - top(b)) * h;
+  const f = (n) => n.toFixed(1);
+  const kx = a + (b - a) * 0.75; const ky = bot(kx) - (bot(kx) - top(kx)) * h * 0.48;
+  return `<path d="M${f(a - 1)} ${f(bot(a))} V${f(yA - 1.2)} L${f(b + 1)} ${f(yB - 0.8)} V${f(bot(b))}Z" fill="#fffdf9" ${st(.8)}/><path d="M${f(a)} ${f(bot(a))} V${f(yA)} L${f(b)} ${f(yB)} V${f(bot(b))}Z" fill="#d9a77a" ${st(.9)}/><path d="M${f(a + (b - a) * 0.18)} ${f(yA + (yB - yA) * 0.18 + 3)} L${f(a + (b - a) * 0.82)} ${f(yA + (yB - yA) * 0.82 + 3)} V${f(yA + (yB - yA) * 0.82 + 14)} L${f(a + (b - a) * 0.18)} ${f(yA + (yB - yA) * 0.18 + 15)}Z" fill="#c98b5a" stroke="${O}" stroke-width=".5" opacity=".8"/><circle cx="${f(kx)}" cy="${f(ky)}" r=".9" fill="#ffd36e" ${st(.4)}/>`;
+}
+// Small pictures for the designer's cards: a window with each kind of curtain, a bed in each frame,
+// and each way the beds can fit.
+export function curtainThumb(id, color, T) {
+  CURT = { id, color }; const svg = windowArt(9, 6, 32, 24, false, false, T, 'summer'); CURT = {};
+  return `<svg viewBox="0 0 50 36"><rect width="50" height="36" fill="${T.wall}"/>${svg}</svg>`;
+}
+export function frameThumb(id, T) {
+  FRAME = id; const svg = bed(10, 34, T, 40); FRAME = 'wood';
+  return `<svg viewBox="2 10 52 54" preserveAspectRatio="xMidYMax slice"><rect x="2" y="10" width="52" height="54" fill="${T.wall}"/><rect x="2" y="58" width="52" height="6" fill="${T.wall2}"/>${svg}</svg>`;
+}
+export function layoutThumb(type, lay, T) {
+  FRAME = 'wood'; const B = bedLayout(type, lay, 'middle', T);
+  const x0 = B.x0 - 6; const w = B.x1 - B.x0 + 12;
+  return `<svg viewBox="${x0} 10 ${w} 54" preserveAspectRatio="xMidYMax slice"><rect x="${x0}" y="10" width="${w}" height="54" fill="${T.wall}"/><rect x="${x0}" y="56" width="${w}" height="8" fill="${T.wall2}"/>${B.svg}</svg>`;
+}
 // Bunk beds: two mattresses stacked with a ladder up the side (x = left post, w = mattress width).
 function bunk(x, w, T) {
   const post = POST[FRAME] || POST.wood;
@@ -110,6 +140,7 @@ function bedLayout(type, lay, at, T) {
     svg = beds(type, T); seat = SEAT[type] || SEAT.single;
     [x0, x1] = { single: [28, 74], twin: [8, 90], family: [6, 92], suite: [4, 92], honey: [24, 80], pent: [22, 97] }[type] || [28, 74];
   }
+  svg = `<ellipse cx="${(x0 + x1) / 2}" cy="61.5" rx="${(x1 - x0) / 2 + 2}" ry="2.2" fill="#5a3a30" opacity=".14"/>` + svg;
   const dx = at === 'left' ? 4 - x0 : at === 'right' ? 96 - x1 : at === 'middle' ? 50 - (x0 + x1) / 2 : 0;
   if (dx) { svg = `<g transform="translate(${dx} 0)">${svg}</g>`; seat = [seat[0] + dx, seat[1], seat[2]]; if (seat2) seat2 = [seat2[0] + dx, seat2[1], seat2[2]]; }
   return { svg, seat, seat2, x0: x0 + dx, x1: x1 + dx };
@@ -133,7 +164,7 @@ function comfort(lv, type, T, night, lit) {
   }
   return g;
 }
-const rugArt = (T, B) => `<ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="27" ry="5.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="19" ry="3.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
+const rugArt = (T, B) => `<ellipse cx="50" cy="${(B + 78) / 2 + 1.8}" rx="27.5" ry="5.8" fill="#5a3a30" opacity=".1"/><ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="27" ry="5.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="19" ry="3.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
 // A little seasonal touch in every room: tulips, a beach ball, a pumpkin, or fairy lights.
 function seasonTouch(season, L, R, Tp, B) {
   const fy = B + 9;
@@ -156,7 +187,7 @@ function jobArt(season, done) {
 // ceiling and a floor. vx and vy (-1 to 1) are where you stand: rooms up high show more ceiling, rooms
 // to your left show more of their left wall.
 // o: { type, sea, night, comfort, guest (cow svg or ''), sleeping, dirty, season, vx, vy, job: 0|1|2 }
-export const WIDE = { L: 18, T: 5, K: 0.64 };
+export const WIDE = { L: 15, T: 6, K: 0.7 };
 export function roomArt(o, THEME) {
   const T = THEME;
   const lit = !!o.guest;
@@ -173,7 +204,8 @@ export function roomArt(o, THEME) {
   const wallItems = items.filter((p) => (p.it.y || 0) <= 64);
   const front = items.filter((p) => (p.it.y || 0) > 64);
   // the back wall and everything against it, drawn at 100 x 62 and shrunk into place
-  let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/><rect y="56" width="100" height="6" fill="${T.wall2}"/>`;
+  const wx = o.sea ? 75 : 50;
+  let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/>${o.night ? '' : `<ellipse cx="${wx}" cy="18" rx="34" ry="26" fill="url(#svglow)"/>`}<rect width="100" height="62" fill="url(#svsh)"/><rect y="0" width="100" height="2.4" fill="#fffdf9" opacity=".7"/><path d="M0 2.4 H100" stroke="${O}" stroke-width=".4" opacity=".35"/><rect y="53.5" width="100" height="2.5" fill="#5a3a30" opacity=".07"/><rect y="56" width="100" height="6" fill="${T.wall2}"/><path d="M0 56 H100" stroke="#fff" stroke-width=".8" opacity=".6"/>`;
   back += windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, Tb, season || 'summer');
   if (o.sea) back += `<path d="M20 22 q-6 0 -6 -6 q3 -3 6 -3 q3 0 6 3 q0 6 -6 6Z" fill="#ffc9dc" ${st(1)}/><path d="M20 22 V14 M17 15 l1.5 6 M23 15 l-1.5 6" stroke="${O}" stroke-width=".7"/>`;
   if (!o.clean) back += comfort(o.comfort || 0, o.type, T, o.night, lit);
@@ -192,17 +224,21 @@ export function roomArt(o, THEME) {
   let g = pattern(T);
   // ceiling, side walls and floor
   g += `<path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="${T.wall2}"/><path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="#fff" opacity=".35"/>`;
-  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="url(#svp-${T.id})"/><path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="#5a3a30" opacity=".16"/>`;
-  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="url(#svp-${T.id})"/><path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="#5a3a30" opacity=".09"/>`;
+  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="url(#svq-${T.id})"/><path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="#5a3a30" opacity=".16"/>`;
+  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="url(#svq-${T.id})"/><path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="#5a3a30" opacity=".09"/>`;
+  if (o.wide) g += doorArt(L, Tp, B);
   g += floorArt(F, L, R, B, sx, Tp);
+  g += `<path d="M${L} ${B} H${R} L100 78 H0Z" fill="url(#svfl)"/>`;
+  // daylight from the window falling on the floor
+  if (!o.night) { const a = L + K * (wx - 15); const b2 = L + K * (wx + 15); const d = (78 - B); g += `<path d="M${a.toFixed(1)} ${(B + 1).toFixed(1)} H${b2.toFixed(1)} L${(b2 + (wx - 50) * 0.3 + 6).toFixed(1)} ${(B + d * 0.62).toFixed(1)} H${(a + (wx - 50) * 0.3 - 6).toFixed(1)}Z" fill="#fffbe6" opacity=".22"/>`; }
   // skirting along the bottom of the side walls
   g += `<path d="M0 74 L${L} ${B - 2.5} V${B} L0 78Z M100 74 L${R} ${B - 2.5} V${B} L100 78Z" fill="${T.wall2}"/>`;
   g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${back}</g>`;
   // the corners of the room
   g += `<path d="M0 0 L${L} ${Tp} H${R} L100 0 M${L} ${Tp} V${B} H${R} V${Tp} M0 78 L${L} ${B} M100 78 L${R} ${B}" fill="none" stroke="${O}" stroke-width="1" opacity=".55"/>`;
-  // a ceiling lamp
-  const cx = 50 + sx * 0.5;
-  g += `<path d="M${cx} 0 V${Tp + 2}" stroke="${O}" stroke-width=".8"/>${(o.night && lit) ? `<circle cx="${cx}" cy="${Tp + 5}" r="12" fill="#fff3b0" opacity=".4"/>` : ''}<path d="M${cx - 5} ${Tp + 6} L${cx - 3} ${Tp + 2} H${cx + 3} L${cx + 5} ${Tp + 6}Z" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.9)}/>`;
+  // a round light on the ceiling
+  const cx = 50 + sx * 0.5; const cy = Tp * 0.55;
+  g += `${(o.night && lit) ? `<ellipse cx="${cx}" cy="${cy + 6}" rx="22" ry="10" fill="#fff3b0" opacity=".3"/>` : ''}<ellipse cx="${cx}" cy="${cy}" rx="${4 + Tp * 0.5}" ry="${0.8 + Tp * 0.12}" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.7)}/>`;
   if (o.comfort >= 1) g += rugArt(T, B);
   if (front.length) g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${front.sort((a, b) => a.it.y - b.it.y).map((p) => pieceArt(p.it, p.i === o.sel, 1 + (p.it.y - 64) * 0.012)).join('')}</g>`;
   if (season && !o.clean) g += seasonTouch(season, L, R, Tp, B);
@@ -210,6 +246,7 @@ export function roomArt(o, THEME) {
   // sea-view rooms have a balcony rail across the front
   if (o.sea && !o.clean) g += `<path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}`;
   if (o.light && LIGHTS[o.light]) g += LIGHTS[o.light](L, R, Tp);
+  g += `<rect width="100" height="78" fill="url(#svvig)"/>`;
   if (o.night && !lit) g += `<rect width="100" height="78" fill="#1e2350" opacity=".35"/>`;
   else if (o.night) g += `<rect width="100" height="78" fill="#3a2a60" opacity=".12"/>`;
   if (o.dirty) g += `<path d="M16 72 q4 -3 8 0 M70 74 q5 -3 9 0" stroke="#b49a7a" stroke-width="1.4" fill="none"/><path d="M80 64 v6 q0 3 3 3 h4 v-3 h-3 v-6Z" fill="#ff9fbf" ${st(1)}/><rect x="14" y="66" width="12" height="8" rx="1" fill="#fff" transform="rotate(-12 20 70)" ${st(1)}/>`;
@@ -219,7 +256,7 @@ export function roomArt(o, THEME) {
 // One placed piece: its colour, size and which way it faces; a dashed ring shows the one being moved.
 function pieceArt(it, sel, depth = 1) {
   const x = itemOf(it.id); const s = (it.s || 1) * depth;
-  const art = x.art(it.x, it.y, it.c || x.colors[0]);
+  const art = (x.wall ? '' : `<ellipse cx="${it.x}" cy="${it.y - 0.5}" rx="${11 * (it.s || 1)}" ry="2" fill="#5a3a30" opacity=".13"/>`) + x.art(it.x, it.y, it.c || x.colors[0]);
   const ring = sel ? `<ellipse cx="${it.x}" cy="${it.y - (x.wall ? 8 : 12) * s}" rx="${15 * s}" ry="${16 * s}" fill="#fff" fill-opacity=".18" stroke="#ff6f91" stroke-width="1.4" stroke-dasharray="3 2"/>` : '';
   if (s === 1 && !it.f) return ring + art;
   return ring + `<g transform="translate(${it.x} ${it.y}) scale(${it.f ? -s : s} ${s}) translate(${-it.x} ${-it.y})">${art}</g>`;
@@ -241,7 +278,9 @@ function floorArt(F, L, R, B, sx, Tp) {
   } else if (F.soft) {
     for (let j = 0; j < 14; j++) { const t = ((j * 37) % 100) / 100; const u = ((j * 61) % 100) / 100; const y = B + 2 + (78 - B - 4) * u; const x = colX(0, y) + (colX(N, y) - colX(0, y)) * t; g += F.stars ? `<path d="${starPath(x, y, 1.1 + u)}" fill="#ffe08a" opacity=".85"/>` : `<path d="M${f(x - 1.5)} ${f(y)} q1.5 -1.2 3 0" stroke="${F.line}" stroke-width=".8" fill="none"/>`; }
   } else {
-    for (let i = 1; i < N; i++) g += `<path d="M${f(colX(i, B))} ${f(B)} L${f(colX(i, 78))} 78" stroke="${F.line}" stroke-width=".9"/>`;
+    const NB = F.grid ? N : 12; const cX = (i, y) => colX(i * N / NB, y);
+    for (let i = 1; i < NB; i++) g += `<path d="M${f(cX(i, B))} ${f(B)} L${f(cX(i, 78))} 78" stroke="${F.line}" stroke-width="${F.grid ? .9 : .6}"/>`;
+    if (!F.grid) for (let i = 0; i < NB; i++) for (const t of [0.22 + (i % 3) * 0.24, 0.85 - (i % 2) * 0.5]) { const y = B + (78 - B) * t; g += `<path d="M${f(cX(i, y))} ${f(y)} L${f(cX(i + 1, y))} ${f(y)}" stroke="${F.line}" stroke-width=".5"/>`; }
     if (F.grid) for (let j = 1; j < ROWS; j++) { const y = rowY(j); g += `<path d="M${f(colX(0, y))} ${f(y)} H${f(colX(N, y))}" stroke="${F.line}" stroke-width=".8"/>`; }
   }
   g += '</g>';
