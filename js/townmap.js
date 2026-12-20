@@ -1,36 +1,40 @@
 // A little town map: every place on one page, with a dot where something is ready.
-import { G, E, save, dayKey } from './game.js?v=202612200119';
-import { $, money, ico, openModal, closeModal, toast, confetti, fillIcons } from './ui.js?v=202612200119';
-import { play } from './audio.js?v=202612200119';
-import { readyBlooms } from './patio.js?v=202612200119';
-import { tillCap } from './flowershop.js?v=202612200119';
-import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612200119';
-import { basketHearts } from './park.js?v=202612200119';
-import { myPets, feedsLeft } from './petlife.js?v=202612200119';
-import { totalPlaysLeft } from './minigames.js?v=202612200119';
-import { showcase, showcaseNew } from './store.js?v=202612200119';
-import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612200119';
-import { canClaim } from './calendar.js?v=202612200119';
-import { bakesLeft } from './bakery.js?v=202612200119';
-import { knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612200119';
-import { marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612200119';
-import { vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612200119';
-import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612200119';
-import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612200119';
-import { newSeason, openSeasonCard } from './seasons.js?v=202612200119';
-import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612200119';
-import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612200119';
-import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612200119';
-import { toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612200119';
-import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612200119';
-import { startPhoto, townPhoto } from './photo.js?v=202612200119';
-import { openCollections, collectReady } from './collections.js?v=202612200119';
-import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612200119';
-import { pondReady, castsLeft } from './fish.js?v=202612200119';
-import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612200119';
-import { bayPlace, bayShows } from './bay.js?v=202612200119';
-import { checklistInfo, claimChecklist, HALF_HEARTS } from './daily.js?v=202612200119';
-import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612200119';
+import { G, E, save, dayKey } from './game.js?v=202612200220';
+import { $, money, ico, openModal, closeModal, toast, confetti, fillIcons } from './ui.js?v=202612200220';
+import { play } from './audio.js?v=202612200220';
+import { readyBlooms } from './patio.js?v=202612200220';
+import { tillCap } from './flowershop.js?v=202612200220';
+import { UNLOCK_AT, flowersSold } from './petshop.js?v=202612200220';
+import { basketHearts } from './park.js?v=202612200220';
+import { myPets, feedsLeft } from './petlife.js?v=202612200220';
+import { totalPlaysLeft } from './minigames.js?v=202612200220';
+import { showcase, showcaseNew } from './store.js?v=202612200220';
+import { teaOpen, potFull, tickTea } from './teahouse.js?v=202612200220';
+import { canClaim } from './calendar.js?v=202612200220';
+import { bakesLeft, BAKER } from './bakery.js?v=202612200220';
+import { PURL, knitOpen, knitUnlocked, basketFull, ordersWaiting, tickKnit, KNIT_OPEN_COST } from './knitshop.js?v=202612200220';
+import { BRAMBLE, marketOpen, marketUnlocked, marketWants, tinCoins, listsWaiting, tickMarket, MARKET_OPEN_COST } from './market.js?v=202612200220';
+import { DRIVER as DOT, vanOpen, vanUnlocked, vanWants, vanAway, vanBack, VAN_COST, VAN_ART, routeOf as vanRoute } from './van.js?v=202612200220';
+import { cowBookWants, newStamps, stampCount, TOTAL as CB_TOTAL } from './cowbook.js?v=202612200220';
+import { seasonOf, SEASON_INFO } from './seasonal.js?v=202612200220';
+import { newSeason, openSeasonCard } from './seasons.js?v=202612200220';
+import { clubOpen, clubUnlocked, clubWants, meetingOn as clubNight, daysToClub, CLUB_COST } from './bookclub.js?v=202612200220';
+import { ovensOpen, ovensWant, tinCoins as breadCoins, ordersWaiting as cartOrders, idleOvens, canBakeAny, tickOvens } from './ovens.js?v=202612200220';
+import { restoOpen, tipCoins, rs as restoState } from './restaurant.js?v=202612200220';
+import { TINKER, toyStoreOpen, toysWant, wishesWaiting, jarCoins, jarFull, tickToys } from './toystore.js?v=202612200220';
+import { PROJECTS, activeProject, projectsOpen, isBuilt, progress, openProjects } from './town.js?v=202612200220';
+import { startPhoto, townPhoto } from './photo.js?v=202612200220';
+import { openCollections, collectReady } from './collections.js?v=202612200220';
+import { mapSkyFX, skyNow, openSkyCard, isRainy } from './sky.js?v=202612200220';
+import { pondReady, castsLeft } from './fish.js?v=202612200220';
+import { checkMail, mailWants, lettersWaiting, deliverable, unreadLetters } from './requests.js?v=202612200220';
+import { bayPlace, bayShows, KEEPERS } from './bay.js?v=202612200220';
+import { checklistInfo, claimChecklist, HALF_HEARTS } from './daily.js?v=202612200220';
+import { LOOKS, LOOK_HEARTS, PLACE_NAMES, lookOf, ownsLook, pickLook, recolor, recolorPlace as K, setPlace, curPlace, reopenPlace } from './looks.js?v=202612200220';
+
+import { cowSVG } from './art.js?v=202612200220';
+import { COWS } from './data.js?v=202612200220';
+import { me, myCowSVG } from './mycow.js?v=202612200220';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -331,6 +335,43 @@ const roadName = (x, y, t, rot = 0) => `<text x="${x}" y="${y}" font-family="Sou
 const MAP_W = 1500;
 const MAP_H = 640;
 const MAIN_Y = 400;
+
+// A drawn cow placed on the map: x, y is where her feet touch the ground, h is her height.
+function mapCow(svg, x, y, h) {
+  const w = h * 100 / 112;
+  return svg.replace(/^<svg/, `<svg x="${(x - w / 2).toFixed(1)}" y="${(y - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" overflow="visible"`);
+}
+// Who walks Main Street today: your own cow, the shopkeepers whose places are open, then your regulars.
+function walkerCast(s, R) {
+  const keep = [];
+  if (me(s).made) keep.push({ me: true });
+  if (R.bakery) keep.push(BAKER);
+  if (R.store) keep.push(KEEPERS.home);
+  if (toyStoreOpen(s)) keep.push(TINKER);
+  if (knitOpen(s)) keep.push(PURL);
+  if (marketOpen(s)) keep.push(BRAMBLE);
+  if (vanOpen(s)) keep.push(DOT);
+  const open = new Set(E.unlockedShelves(s).map((sh) => sh.id));
+  const regs = COWS.filter((c) => open.has(c.shelf));
+  for (const c of (regs.length ? regs : COWS.slice(0, 2))) { if (keep.length >= 8) break; keep.push(c); }
+  return keep.slice(0, 8);
+}
+const WALK_LANES = [[50, 300], [250, 220], [470, -260], [640, 240], [860, -220], [1020, 220], [1220, -260], [1420, -300]];
+function townWalkers(s, R) {
+  return walkerCast(s, R).map((c, i) => {
+    const [x, d] = WALK_LANES[i]; const h = i % 2 ? 34 : 38;
+    const y = MAIN_Y + (i % 2 ? 6 : 14);
+    const art = c.me ? myCowSVG('happy') : cowSVG(c, i % 3 === 1 ? 'happy' : 'normal');
+    return `<g class="bay-walk" style="--dist:${d}px;animation-duration:${20 + i * 3}s" pointer-events="none"><g class="tm-stroll" style="animation-delay:-${(i * 0.37).toFixed(2)}s"><title>${c.me ? 'You' : c.name}</title>${mapCow(art, x, y, h)}</g></g>`;
+  }).join('');
+}
+// A few of your regulars grazing up in the pasture.
+function pastureCows(s) {
+  const open = new Set(E.unlockedShelves(s).map((sh) => sh.id));
+  const regs = COWS.filter((c) => open.has(c.shelf));
+  const pick = (regs.length >= 3 ? regs.slice(-3) : COWS.slice(0, 3));
+  return `<g pointer-events="none">${[[446, 196, 30, 'sleepy'], [526, 176, 26, 'normal'], [570, 212, 28, 'happy']].map(([x, y, h, m], i) => mapCow(cowSVG(pick[i], m), x, y, h)).join('')}</g>`;
+}
 const RIVER = 'M1066 -10 C1030 90 1110 190 1074 300 C1050 380 1090 430 1096 500 C1102 560 1080 600 1110 660';
 // Street lamps along the streets, lit after dark (sky.js), and drawn as plain posts by day.
 const LAMPS = [[18, 386], [330, 386], [690, 386], [1010, 386], [1134, 386], [1440, 386], [440, 432], [860, 432], [1256, 200], [1256, 60], [720, 190], [1000, 190]];
@@ -358,7 +399,7 @@ function mapSVG(list) {
     <rect width="${MAP_W}" height="${MAP_H}" fill="url(#tmGrass)"/>`;
   // The hills behind town, with the cow pasture on top.
   g += `<path d="M330 236 C360 150 430 110 500 130 C560 60 650 70 700 140 C720 170 716 210 700 236Z" fill="${L.park}" stroke="${O}" stroke-width="1.6" stroke-opacity=".35"/><path d="M380 236 C420 170 500 160 560 186 C610 150 670 170 690 236Z" fill="${L.blade}" opacity=".35"/>`;
-  g += fence(396, 214, 280) + cottage(600, 116, '#fff', '#e8796f', 1.15) + '<text x="440" y="190" font-size="17" pointer-events="none">🐄</text><text x="520" y="170" font-size="14" pointer-events="none">🐄</text><text x="560" y="206" font-size="15" pointer-events="none">🐮</text>';
+  g += fence(396, 214, 280) + cottage(600, 116, '#fff', '#e8796f', 1.15) + pastureCows(s);
   // The river, winding down past the square and under the bridge.
   g += `<path d="${RIVER}" stroke="${O}" stroke-width="50" fill="none" opacity=".55"/><path d="${RIVER}" stroke="${water}" stroke-width="46" fill="none"/><path d="${RIVER}" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="6 18" opacity=".8"/>`;
   g += `<g transform="translate(1094 236)" pointer-events="none"><ellipse rx="7" ry="4.5" fill="#fff" ${st(1.4)}/><circle cx="5" cy="-4" r="3.4" fill="#fff" ${st(1.4)}/><path d="M8 -4 l4 1 -4 1.5Z" fill="#ff9f43"/></g>`;
@@ -433,8 +474,8 @@ function mapSVG(list) {
   g += reeds(1028, 150) + reeds(1104, 120) + reeds(1040, 340) + reeds(1118, 470) + reeds(1060, 600) + reeds(110, 200) + reeds(190, 196);
   // Lamp posts by day (the glow comes on after dark).
   g += LAMPS.map(([x, y]) => post(x, y)).join('');
-  // Cows strolling along Main Street.
-  g += [[60, 280], [620, -240], [880, 260], [1180, -220], [1360, -260]].map(([x, d], i) => `<g class="bay-walk" style="--dist:${d}px;animation-duration:${18 + i * 3}s" pointer-events="none"><text x="${x}" y="${MAIN_Y + (i % 2 ? 4 : 10)}" font-size="${15 + (i % 2) * 3}">${i % 2 ? '🐮' : '🐄'}</text></g>`).join('');
+  // The town's own cows strolling along Main Street: your cow, the shopkeepers you've met and your regulars.
+  g += townWalkers(s, R);
   g += seasonFX();
   g += mapSkyFX(Date.now(), MAP_W, MAP_H, LAMPS);
   return `<svg class="town-svg sea-${SEA}" viewBox="0 0 ${MAP_W} ${MAP_H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;

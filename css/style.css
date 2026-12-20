@@ -3810,3 +3810,8 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 @keyframes tmPing { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .photo-town-map:has(svg[viewBox^="0 0 1500"]) { overflow: auto; justify-content: flex-start; }
 .photo-town-map svg[viewBox^="0 0 1500"] { width: auto; height: 100%; max-width: none; }
+
+/* Town map: the cows on Main Street bob along as they walk. */
+.tm-stroll { animation: tmStroll .9s ease-in-out infinite; }
+@keyframes tmStroll { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .tm-stroll { animation: none; } }
