@@ -3,13 +3,13 @@
 // storage. Below, a catalogue of furniture by kind, the hotel's storage, wallpaper, floors, bed frames
 // and bedding, curtains, lighting and ready-made sets. A room whose look goes together earns style stars,
 // and every style star makes stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612192339';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612192339';
-import { play } from './audio.js?v=202612192339';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612192339';
-import { WIDE, bedLayoutsFor } from './hotelart.js?v=202612192339';
-import { HS, hotelSeason } from './hotelseason.js?v=202612192339';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612192339';
+import { G, save, changed, dayKey } from './game.js?v=202612200119';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612200119';
+import { play } from './audio.js?v=202612200119';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612200119';
+import { WIDE, bedLayoutsFor } from './hotelart.js?v=202612200119';
+import { HS, hotelSeason } from './hotelseason.js?v=202612200119';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612200119';
 
 const FRAME_ICON = { wood: '🪵', white: '🤍', canopy: '👑', velvet: '💜', cloud: '☁️', driftwood: '🐚', leafy: '🌿', racecar: '🏎️' };
 const CURTAIN_ICON = { drapes: '🪟', tied: '🎀', blinds: '🟰', shutters: '🚪', none: '⬜' };

@@ -2,10 +2,10 @@
 // hats, glasses, scarves and things to hold. Pieces come from the Moo-tique (for hearts), from story
 // chapters, festival quests and the Collection book. She stands behind the bookshop counter, stars in
 // the story, and pops into your photos.
-import { G, save, changed } from './game.js?v=202612192339';
-import { cowSVG } from './art.js?v=202612192339';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612192339';
-import { play } from './audio.js?v=202612192339';
+import { G, save, changed } from './game.js?v=202612200119';
+import { cowSVG } from './art.js?v=202612200119';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612200119';
+import { play } from './audio.js?v=202612200119';
 
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
