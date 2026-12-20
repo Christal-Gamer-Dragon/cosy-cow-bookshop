@@ -2,7 +2,7 @@
 //  - the phone's emoji become the game's own hand-drawn icons (emojiicons.js);
 //  - long tips fold to two lines with a little "more" to open them;
 //  - a panel slides softly into place when you switch tabs.
-import { EMOJI_ICONS, EMOJI_RE } from './emojiicons.js?v=202612192300';
+import { EMOJI_ICONS, EMOJI_RE } from './emojiicons.js?v=202612200119';
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'NOSCRIPT']);
 const skipEl = (el) => {

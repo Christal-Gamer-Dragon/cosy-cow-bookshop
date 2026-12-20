@@ -1,37 +1,38 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612192300';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612192300';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612192300';
-import { furnitureSVG } from './art.js?v=202612192300';
-import { floralOpen } from './floral.js?v=202612192300';
-import { pickNightCow } from './sky.js?v=202612192300';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612192300';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612192300';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612192300';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612192300';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612192300';
+import { buyToyShelf } from './game.js?v=202612200119';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612200119';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612200119';
+import { furnitureSVG } from './art.js?v=202612200119';
+import { floralOpen } from './floral.js?v=202612200119';
+import { pickNightCow } from './sky.js?v=202612200119';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612200119';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612200119';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612200119';
+import { arrivalMult } from './weather.js?v=202612200119';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612200119';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612200119';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612192300';
-import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612192300';
-import { nextRider } from './van.js?v=202612192300';
-import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612192300';
-import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612192300';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612192300';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612192300';
-import { COUNTERS } from './counters.js?v=202612192300';
-import { CHURNS } from './churns.js?v=202612192300';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612192300';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612192300';
-import { play } from './audio.js?v=202612192300';
-import { bookHTML } from './garden.js?v=202612192300';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612192300';
-import { openAlbum, albumButtonHTML } from './album.js?v=202612192300';
-import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612192300';
-import { openCowFriends } from './cowfriends.js?v=202612192300';
-import { galleryHTML } from './petshop.js?v=202612192300';
-import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612192300';
-import { setPlace } from './looks.js?v=202612192300';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612200119';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612200119';
+import { nextRider } from './van.js?v=202612200119';
+import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612200119';
+import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612200119';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612200119';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612200119';
+import { COUNTERS } from './counters.js?v=202612200119';
+import { CHURNS } from './churns.js?v=202612200119';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612200119';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612200119';
+import { play } from './audio.js?v=202612200119';
+import { bookHTML } from './garden.js?v=202612200119';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612200119';
+import { openAlbum, albumButtonHTML } from './album.js?v=202612200119';
+import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612200119';
+import { openCowFriends } from './cowfriends.js?v=202612200119';
+import { galleryHTML } from './petshop.js?v=202612200119';
+import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612200119';
+import { setPlace } from './looks.js?v=202612200119';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -379,7 +380,7 @@ export function tickShop(dt) {
   nextArrival -= dt;
   if (nextArrival <= 0) {
     if (shoppers() < E.capacity(s)) spawnCow();
-    nextArrival = E.arrivalSeconds(s) * (0.7 + Math.random() * 0.6);
+    nextArrival = E.arrivalSeconds(s) * arrivalMult() * (0.7 + Math.random() * 0.6); // more readers on rainy days (weather.js)
   }
   // Storytime Hour: a little group arrives every 10 minutes.
   if ((s.upgrades.storytime || 0) > 0) {

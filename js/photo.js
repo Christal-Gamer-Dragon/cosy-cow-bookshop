@@ -1,25 +1,68 @@
-// Photo mode: hide the buttons so a shop, the apartment or the town map can be snapped.
-// Shops and the apartment: everything but the scene fades away; take a phone screenshot, then tap
-// to come back. The town map can also be saved straight to a picture file.
-import { toast } from './ui.js?v=202612192300';
-import { play } from './audio.js?v=202612192300';
+// Photo mode: hide the buttons so a shop, the apartment, the garden, the park, the bay or the hotel can be
+// snapped into the photo album (snaps.js). The town map can also be saved straight to a picture file.
+import { toast } from './ui.js?v=202612200119';
+import { play } from './audio.js?v=202612200119';
+import { closeModal } from './ui.js?v=202612200119';
+import { festivalNow } from './festcal.js?v=202612200119';
+import { myCowSVG } from './mycow.js?v=202612200119';
+import { FILTERS, FRAMES, takePhoto, viewPhoto, openPhotoAlbum } from './snaps.js?v=202612200119';
 
 let leave = null;
-export function startPhoto() {
+// Which place a scene is, for the photo's caption.
+const placeOf = (el) => (!el ? 'shop' : el.id === 'scene' ? 'shop' : el.id === 'fscene' ? 'flowers' : el.id === 'pscene' ? 'pets' : el.id === 'room' ? 'apt' : el.id === 'patio' ? 'patio' : el.closest('#parkView') ? 'park' : el.closest('.bay-wrap') ? 'bay' : el.closest('.sv-wrap') ? 'hotel' : 'shop');
+const visibleScene = () => document.querySelector('.view:not(.hidden) > .scene, .view:not(.hidden) > .room');
+let cam = { filter: 'none', frame: 'polaroid', me: true };
+// Photo mode: the buttons fade away, a little camera bar comes up with filters, frames and your own cow,
+// and the shutter saves the picture to your photo album (snaps.js). A phone screenshot works too.
+export function startPhoto(target = null) {
   if (document.body.classList.contains('photo-mode')) return;
+  const el = target || visibleScene(); if (!el) return;
+  const place = placeOf(el);
   play('pat');
   document.body.classList.add('photo-mode');
+  el.classList.add('cam-target');
+  const frame = document.createElement('div'); frame.className = 'cam-frame'; el.appendChild(frame);
+  const ui = document.createElement('div'); ui.className = 'cam-ui';
+  const chips = (list, key) => list.map((x) => `<button class="cam-chip ${cam[key] === x.id ? 'on' : ''}" data-${key}="${x.id}">${x.name}</button>`).join('');
+  const draw = () => {
+    ui.innerHTML = `<div class="cam-row">${chips(FILTERS, 'filter')}</div><div class="cam-row">${chips(FRAMES.filter((f) => f.id !== 'fest' || festivalNow()), 'frame')}<button class="cam-chip ${cam.me ? 'on' : ''}" data-me="1">🐮 Me</button></div>
+      <div class="cam-bar"><button class="pill small" data-cam="album">📒 Album</button><button class="cam-shutter" data-cam="snap" aria-label="Take the photo"></button><button class="pill small" data-cam="close">✕ Done</button></div>`;
+    el.style.filter = (FILTERS.find((f) => f.id === cam.filter) || FILTERS[0]).css;
+    frame.className = `cam-frame f-${cam.frame}`;
+    frame.innerHTML = cam.me ? `<div class="cam-me">${myCowSVG('happy')}</div>` : '';
+  };
+  draw();
+  document.body.appendChild(ui);
   const tip = document.createElement('div');
-  tip.className = 'photo-tip'; tip.textContent = '📷 Take a screenshot now. Tap anywhere to come back.';
+  tip.className = 'photo-tip'; tip.textContent = '📷 Pick a filter and a frame, then tap the big button.';
   document.body.appendChild(tip);
   setTimeout(() => tip.classList.add('gone'), 2600);
-  const stop = (e) => { e.preventDefault(); e.stopPropagation(); endPhoto(); };
-  // Wait a moment so the tap that opened photo mode does not close it again.
-  const t = setTimeout(() => { document.addEventListener('pointerdown', stop, true); document.addEventListener('click', swallow, true); }, 350);
-  leave = () => { clearTimeout(t); document.removeEventListener('pointerdown', stop, true); setTimeout(() => document.removeEventListener('click', swallow, true), 400); tip.remove(); };
+  ui.addEventListener('pointerdown', (e) => e.stopPropagation());
+  ui.onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.filter) { cam.filter = b.dataset.filter; play('tap'); draw(); return; }
+    if (b.dataset.frame) { cam.frame = b.dataset.frame; play('tap'); draw(); return; }
+    if (b.dataset.me) { cam.me = !cam.me; play('tap'); draw(); return; }
+    if (b.dataset.cam === 'close') { endPhoto(); return; }
+    if (b.dataset.cam === 'album') { endPhoto(); openPhotoAlbum(); return; }
+    if (b.dataset.cam === 'snap') {
+      if (ui.dataset.busy) return;
+      ui.dataset.busy = 1; play('shutter');
+      const flash = document.createElement('div'); flash.className = 'cam-flash'; document.body.appendChild(flash); setTimeout(() => flash.remove(), 600);
+      const keep = { ...cam };
+      el.style.filter = ''; frame.style.display = 'none'; ui.style.visibility = 'hidden';
+      try {
+        const r = await takePhoto(el, place, { filter: keep.filter, frame: keep.frame, withMe: keep.me });
+        endPhoto();
+        viewPhoto(r.photo, closeModal, true);
+      } catch (err) {
+        endPhoto();
+        toast('Could not make the photo on this phone. A screenshot works too!', 3600);
+      }
+    }
+  };
+  leave = () => { ui.remove(); frame.remove(); tip.remove(); el.style.filter = ''; el.classList.remove('cam-target'); };
 }
-// The click that follows the closing tap should not press anything in the scene.
-function swallow(e) { e.preventDefault(); e.stopPropagation(); }
 export function endPhoto() {
   if (leave) { leave(); leave = null; }
   document.body.classList.remove('photo-mode');

@@ -1,8 +1,8 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612192300';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612192300';
+import { starPath } from './bayart.js?v=202612200119';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612200119';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
