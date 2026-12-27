@@ -2,23 +2,23 @@
 // homes lived in, festival pieces and cow friends). Fill a page to claim its hearts; fill every
 // page for a bonus. Everything here is counted from what the save already holds, so existing
 // progress counts straight away.
-import { G, save, changed } from './game.js?v=202612270741';
-import { COWS, FURNITURE } from './data.js?v=202612270741';
-import { SEEDS, flowerSVG } from './garden.js?v=202612270741';
-import { HOMES } from './homes.js?v=202612270741';
-import { LOOKS, PLACE_NAMES } from './looks.js?v=202612270741';
-import { LETTERS, GIFT_LVL } from './friends.js?v=202612270741';
-import { cowSVG, furnitureSVG } from './art.js?v=202612270741';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270741';
-import { play } from './audio.js?v=202612270741';
-import { STICKERS } from './stickers.js?v=202612270741';
-import { FISH, FINDS } from './fishdata.js?v=202612270741';
-import { DECOR } from './bay.js?v=202612270741';
-import { PLUSHIES, PLUSH_ART } from './spirits.js?v=202612270741';
-import { AWARDS } from './hotelsim.js?v=202612270741';
-import { CHAPTERS, FOLK } from './story.js?v=202612270741';
-import { WEAR, me, wearSVG, giveWear } from './mycow.js?v=202612270741';
-import { ALL_FESTIVALS } from './festcal.js?v=202612270741';
+import { G, save, changed } from './game.js?v=202612272320';
+import { COWS, FURNITURE } from './data.js?v=202612272320';
+import { SEEDS, flowerSVG } from './garden.js?v=202612272320';
+import { HOMES } from './homes.js?v=202612272320';
+import { LOOKS, PLACE_NAMES } from './looks.js?v=202612272320';
+import { LETTERS, GIFT_LVL } from './friends.js?v=202612272320';
+import { cowSVG, furnitureSVG } from './art.js?v=202612272320';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612272320';
+import { play } from './audio.js?v=202612272320';
+import { STICKERS } from './stickers.js?v=202612272320';
+import { FISH, FINDS } from './fishdata.js?v=202612272320';
+import { DECOR } from './bay.js?v=202612272320';
+import { PLUSHIES, PLUSH_ART } from './spirits.js?v=202612272320';
+import { AWARDS } from './hotelsim.js?v=202612272320';
+import { CHAPTERS, FOLK } from './story.js?v=202612272320';
+import { WEAR, me, wearSVG, giveWear } from './mycow.js?v=202612272320';
+import { ALL_FESTIVALS } from './festcal.js?v=202612272320';
 
 const BONUS = 200;
 // Prizes for filling pages: a piece for your cow at 5, 10 and 15 pages, and a golden crown for the lot.

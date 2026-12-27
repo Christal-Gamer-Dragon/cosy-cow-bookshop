@@ -1,9 +1,9 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { SWEET_MOTIFS } from './sweetprizes.js?v=202612270741';
-import { starPath } from './bayart.js?v=202612270741';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612270741';
+import { SWEET_MOTIFS } from './sweetprizes.js?v=202612272320';
+import { starPath } from './bayart.js?v=202612272320';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612272320';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -30,6 +30,28 @@ const MOTIF = {
   galaxy: `<circle cx="4" cy="5" r="1.8" fill="#ffb3d1"/><path d="M1.4 5.6 q2.6 -1.6 5.2 -1.2" stroke="#ffe08a" stroke-width=".7" fill="none"/><circle cx="10" cy="10" r=".6" fill="#fff"/><circle cx="9" cy="2" r=".5" fill="#fff"/>`,
 };
 const pattern = (T) => `<defs><pattern id="svp-${T.id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${T.wall}"/>${MOTIF[T.id] || ''}</pattern></defs>`;
+
+// ---------- light and shade ----------
+// Soft light and shade shared by every room: walls that darken towards the floor and into the corners, a
+// floor that is darker where it meets the wall, a gentle vignette, and the soft shadow under furniture.
+const INK = '#5a3a30';
+const stops = (color, list) => list.map(([at, o]) => `<stop offset="${at}" stop-color="${color}" stop-opacity="${o}"/>`).join('');
+const down = 'x1="0" y1="0" x2="0" y2="1"';
+const SHADE_DEFS = `<linearGradient id="svs-wall" ${down}>${stops(INK, [[0, .1], [.12, 0], [.55, 0], [1, .15]])}</linearGradient>`
+  + `<linearGradient id="svs-corner">${stops(INK, [[0, .16], [.13, 0], [.87, 0], [1, .16]])}</linearGradient>`
+  + `<linearGradient id="svs-left">${stops(INK, [[0, .1], [1, .24]])}</linearGradient><linearGradient id="svs-right">${stops(INK, [[0, .2], [1, .06]])}</linearGradient>`
+  + `<linearGradient id="svs-floor" ${down}>${stops(INK, [[0, .24], [.3, .05], [1, 0]])}</linearGradient>`
+  + `<linearGradient id="svs-sun" ${down}>${stops('#fff6cf', [[0, .5], [1, .1]])}</linearGradient>`
+  + `<radialGradient id="svs-edge" cx=".5" cy=".45" r=".75">${stops(INK, [[.6, 0], [1, .2]])}</radialGradient>`
+  + `<radialGradient id="svs-glow">${stops('#fff8d8', [[0, .7], [1, 0]])}</radialGradient>`
+  + `<radialGradient id="svs-drop">${stops(INK, [[0, .42], [.55, .26], [1, 0]])}</radialGradient>`;
+// Half the width of each piece where it stands on the floor, so its shadow fits it.
+const FOOT = { armchair: 12, sofa: 20, beanbag: 11, throne: 9, deckchair: 8, sidetable: 6, desk: 12, teatable: 5, vanity: 9, bookcase: 9, wardrobe: 11, plant: 5, palm: 5, cactus: 4, vase: 4, blossomtree: 6, lamp: 5, candles: 6, lavalamp: 4, shelllamp: 4, teddy: 8, tv: 9, piano: 13, gramophone: 6, telescope: 7, globe: 5, surfboard: 4, aquarium: 12, easel: 7, cattower: 8, 'sw-pouf': 13, 'sw-gelato': 6, 'sw-tower': 6 };
+// Framed things on the wall cast a small shadow on it: [half width, top, bottom, corner radius].
+const HUNG = { painting: [10, -15, 1, 1], portrait: [9, -20, 2, 11], mirror: [7, -20, 0, 9], clock: [6, -15, -6, 1], starmap: [10, -17, 1, 1] };
+// A soft shadow on the floor under something w wide each side of x, falling a little towards you.
+const floorShadow = (x, y, w, k = 1) => `<ellipse cx="${x.toFixed(1)}" cy="${(y + 0.7 * k).toFixed(1)}" rx="${(w * 1.22 + 1.5 * k).toFixed(1)}" ry="${(3.4 * k).toFixed(1)}" fill="url(#svs-drop)" pointer-events="none"/>`;
+const footOf = (it) => (FOOT[it.id] || 10) * (it.s || 1);
 
 // ---------- room parts ----------
 // What the window looks out on, by season: blossom, summer green, golden leaves or snow.
@@ -93,6 +115,17 @@ function beds(type, T) {
     default: return bed(30, 44, T);
   }
 }
+// A door on the left wall, drawn in perspective (only in the designer's big view).
+function doorArt(L, Tp, B, H) {
+  const top = (x) => Tp * x / L; const bot = (x) => H + (B - H) * x / L;
+  const f = (n) => n.toFixed(1);
+  // a point on the wall: x across it, and h up from the floor (0 to 1)
+  const at = (x, h) => `${f(x)} ${f(bot(x) - (bot(x) - top(x)) * h)}`;
+  const quad = (a, b, h0, h1) => `M${at(a, h0)} L${at(a, h1)} L${at(b, h1)} L${at(b, h0)}Z`;
+  const a = L * 0.3; const b = L * 0.8; const w = b - a; const top1 = 0.66;
+  const panel = (h0, h1) => `<path d="${quad(a + w * 0.2, b - w * 0.2, h0, h1)}" fill="#c98b5a" stroke="${O}" stroke-width=".5" opacity=".8"/>`;
+  return `<g pointer-events="none"><path d="${quad(a - 1.2, b + 1, 0, top1 + 0.025)}" fill="#fffdf9" ${st(.8)}/><path d="${quad(a, b, 0, top1)}" fill="#d9a77a" ${st(.9)}/>${panel(0.36, 0.6)}${panel(0.06, 0.27)}<circle cx="${f(b - w * 0.12)}" cy="${f(bot(b) - (bot(b) - top(b)) * 0.31)}" r=".9" fill="#ffd36e" ${st(.4)}/></g>`;
+}
 // Bunk beds: two mattresses stacked with a ladder up the side (x = left post, w = mattress width).
 function bunk(x, w, T) {
   const post = POST[FRAME] || POST.wood;
@@ -135,7 +168,7 @@ function comfort(lv, type, T, night, lit) {
   }
   return g;
 }
-const rugArt = (T, B, H) => `<ellipse cx="50" cy="${(B + H) / 2 + 1}" rx="30" ry="6.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + H) / 2 + 1}" rx="22" ry="4.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
+const rugArt = (T, B, H) => `<ellipse cx="50" cy="${(B + H) / 2 + 2}" rx="31" ry="7" fill="${INK}" opacity=".13"/><ellipse cx="50" cy="${(B + H) / 2 + 1}" rx="30" ry="6.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + H) / 2 + 1}" rx="22" ry="4.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
 // A little seasonal touch in every room: tulips, a beach ball, a pumpkin, or fairy lights.
 function seasonTouch(season, L, R, Tp, B) {
   const fy = B + 9;
@@ -186,8 +219,11 @@ export function roomArt(o, THEME) {
   const wallItems = items.filter((p) => (p.it.y || 0) <= 64);
   const front = items.filter((p) => (p.it.y || 0) > 64);
   // the back wall and everything against it, drawn at 100 x 62 and shrunk into place
-  let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/><rect y="56" width="100" height="6" fill="${T.wall2}"/>`;
-  back += `<g data-hit="curtains">${windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, Tb, season || 'summer')}</g>`;
+  const wx = o.sea ? 58 : 36; const ww = o.sea ? 34 : 28; const mid = wx + ww / 2; // the window
+  let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/>${o.night ? '' : `<ellipse cx="${mid}" cy="19" rx="${Math.min(38, 100 - mid)}" ry="28" fill="url(#svs-glow)"/>`}`;
+  // shade, a picture rail along the top and the skirting board
+  back += `<rect width="100" height="62" fill="url(#svs-wall)"/><rect width="100" height="62" fill="url(#svs-corner)"/><rect width="100" height="2.2" fill="#fffdf9" opacity=".75"/><path d="M0 2.4 H100" stroke="${O}" stroke-width=".5" opacity=".35"/><rect y="56" width="100" height="6" fill="${T.wall2}"/><path d="M0 56.4 H100" stroke="#fff" stroke-width=".8" opacity=".6"/><rect y="59.5" width="100" height="2.5" fill="${INK}" opacity=".1"/>`;
+  back += `<g data-hit="curtains">${windowArt(wx, 6, ww, 22, o.sea, o.night, Tb, season || 'summer')}</g>`;
   if (o.sea) back += `<path d="M20 22 q-6 0 -6 -6 q3 -3 6 -3 q3 0 6 3 q0 6 -6 6Z" fill="#ffc9dc" ${st(1)}/><path d="M20 22 V14 M17 15 l1.5 6 M23 15 l-1.5 6" stroke="${O}" stroke-width=".7"/>`;
   back += `<g data-hit="comfort">${comfort(o.comfort || 0, o.type, T, o.night, lit)}</g>`;
   const behind = (p) => p.it.b || itemOf(p.it.id).wall;
@@ -202,27 +238,40 @@ export function roomArt(o, THEME) {
     if (o.sleeping) back += `<rect x="${x}" y="${y + w * 0.78}" width="${w}" height="10" rx="3" fill="${Tb.bed}" ${st(1.2)}/>`;
     if (o.guest2) back += BL.seat2 ? cowAt(o.guest2, BL.seat2[0], BL.seat2[1], BL.seat2[2] * (o.small ? 0.85 : 1)) : cowAt(o.guest2, x + w * 0.62, y + 3, w * (o.small ? 0.7 : 0.95));
   }
-  let g = pattern(T);
+  // the side walls run away from you, so their wallpaper is drawn smaller and narrower
+  const side = `svq-${T.id}-${o.wide ? 'w' : 't'}`;
+  let g = pattern(T) + `<defs><pattern id="${side}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="scale(${(K * 0.8).toFixed(2)} ${(K * 1.1).toFixed(2)})"><rect width="12" height="12" fill="${T.wall}"/>${MOTIF[T.id] || ''}</pattern>${SHADE_DEFS}</defs>`;
   // ceiling, side walls and floor
   g += `<path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="${T.wall2}"/><path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="#fff" opacity=".35"/>`;
-  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 ${H}Z" fill="url(#svp-${T.id})"/><path d="M0 0 L${L} ${Tp} V${B} L0 ${H}Z" fill="#5a3a30" opacity=".16"/>`;
-  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 ${H}Z" fill="url(#svp-${T.id})"/><path d="M100 0 L${R} ${Tp} V${B} L100 ${H}Z" fill="#5a3a30" opacity=".09"/>`;
-  g += `<g data-hit="floor">${floorArt(F, L, R, B, sx, Tp, H)}</g>`;
+  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 ${H}Z" fill="url(#${side})"/><path d="M0 0 L${L} ${Tp} V${B} L0 ${H}Z" fill="url(#svs-left)"/>`;
+  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 ${H}Z" fill="url(#${side})"/><path d="M100 0 L${R} ${Tp} V${B} L100 ${H}Z" fill="url(#svs-right)"/>`;
+  g += `<g data-hit="floor">${floorArt(F, L, R, B, sx, Tp, H)}<path d="M${L} ${B} H${R} L100 ${H} H0Z" fill="url(#svs-floor)"/></g>`;
   // skirting along the bottom of the side walls
   g += `<path d="M0 ${H - 4} L${L} ${B - 2.5} V${B} L0 ${H}Z M100 ${H - 4} L${R} ${B - 2.5} V${B} L100 ${H}Z" fill="${T.wall2}"/>`;
+  if (o.wide) g += doorArt(L, Tp, B, H);
+  // shadows under the bed and whatever stands against the wall, then the wall itself
+  g += floorShadow(L + K * (BL.x0 + BL.x1) / 2, B, K * (BL.x1 - BL.x0) / 2 * 0.9, K);
+  g += wallItems.filter((p) => !itemOf(p.it.id).wall).map((p) => floorShadow(L + K * p.it.x, Math.max(B, Tp + K * p.it.y), K * footOf(p.it), K)).join('');
   g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${back}</g>`;
   // the corners of the room
   g += `<path d="M0 0 L${L} ${Tp} H${R} L100 0 M${L} ${Tp} V${B} H${R} V${Tp} M0 ${H} L${L} ${B} M100 ${H} L${R} ${B}" fill="none" stroke="${O}" stroke-width="1" opacity=".55"/>`;
-  // a ceiling lamp
-  const cx = 50 + sx * 0.5;
-  g += `<g data-hit="light"><path d="M${cx} 0 V${Tp + 2}" stroke="${O}" stroke-width=".8"/>${(o.night && lit) ? `<circle cx="${cx}" cy="${Tp + 5}" r="12" fill="#fff3b0" opacity=".4"/>` : ''}<path d="M${cx - 5} ${Tp + 6} L${cx - 3} ${Tp + 2} H${cx + 3} L${cx + 5} ${Tp + 6}Z" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.9)}/></g>`;
+  // a round light on the ceiling, with a bigger patch around it to tap
+  const cx = 50 + sx * 0.5; const cy = Tp * 0.52; const on = o.night && lit;
+  g += `<g data-hit="light"><rect x="${cx - 12}" y="0" width="24" height="${Tp + 3}" fill="#fff" fill-opacity="0"/>${on ? `<ellipse cx="${cx}" cy="${cy + 6}" rx="30" ry="14" fill="url(#svs-glow)" pointer-events="none"/>` : ''}<ellipse cx="${cx}" cy="${cy + 0.6}" rx="${4.6 + Tp * 0.5}" ry="${1 + Tp * 0.13}" fill="${INK}" opacity=".12"/><ellipse cx="${cx}" cy="${cy}" rx="${4 + Tp * 0.5}" ry="${0.8 + Tp * 0.12}" fill="${on ? '#fff3b0' : '#fffdf9'}" ${st(.7)}/></g>`;
   if (o.comfort >= 1) g += rugArt(T, B, H);
-  front.sort((a, b) => a.it.y - b.it.y).forEach((p) => { const f = floorSpot(p.it, W0, L, Tp); g += `<g transform="translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) scale(${f.k.toFixed(4)})">${pieceArt({ ...p.it, x: 0, y: 0 }, p.i)}</g>`; });
+  // daylight from the window lying on the floor, one patch for each pane
+  if (!o.night) {
+    const f = (n) => n.toFixed(1); const y0 = B + (H - B) * 0.1; const y1 = B + (H - B) * 0.62; const lean = (mid - 50) * 0.12;
+    const px = (t, near) => L + K * (wx + ww * t) + (near ? (t - 0.5) * 12 + lean : 0);
+    g += `<g pointer-events="none">${[[0.04, 0.47], [0.53, 0.96]].map(([p, q]) => `<path d="M${f(px(p))} ${f(y0)} H${f(px(q))} L${f(px(q, 1))} ${f(y1)} H${f(px(p, 1))}Z" fill="url(#svs-sun)"/>`).join('')}</g>`;
+  }
+  front.sort((a, b) => a.it.y - b.it.y).forEach((p) => { const f = floorSpot(p.it, W0, L, Tp); g += floorShadow(f.x, f.y, f.k * footOf(p.it), f.k) + `<g transform="translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) scale(${f.k.toFixed(4)})">${pieceArt({ ...p.it, x: 0, y: 0 }, p.i)}</g>`; });
   if (season && !o.clean) g += seasonTouch(season, L, R, Tp, B);
   if (o.job === 1 || o.job === 2) g += `<g transform="translate(0 ${low})">${jobArt(season, o.job === 2)}</g>`;
   // sea-view rooms have a balcony rail across the front
   if (o.sea && !o.clean) g += `<g transform="translate(0 ${low})"><path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}</g>`;
-  if (o.light && LIGHTS[o.light]) g += LIGHTS[o.light](L, R, Tp, H);
+  if (o.light && LIGHTS[o.light]) g += `<g pointer-events="none">${LIGHTS[o.light](L, R, Tp, H)}</g>`;
+  g += `<rect width="100" height="${H}" fill="url(#svs-edge)" pointer-events="none"/>`;
   if (o.night && !lit) g += `<rect width="100" height="${H}" fill="#1e2350" opacity=".35"/>`;
   else if (o.night) g += `<rect width="100" height="${H}" fill="#3a2a60" opacity=".12"/>`;
   if (o.dirty) g += `<g transform="translate(0 ${low})"><path d="M16 72 q4 -3 8 0 M70 74 q5 -3 9 0" stroke="#b49a7a" stroke-width="1.4" fill="none"/><path d="M80 64 v6 q0 3 3 3 h4 v-3 h-3 v-6Z" fill="#ff9fbf" ${st(1)}/><rect x="14" y="66" width="12" height="8" rx="1" fill="#fff" transform="rotate(-12 20 70)" ${st(1)}/></g>`;
@@ -233,7 +282,8 @@ export function roomArt(o, THEME) {
 function pieceArt(it, i) {
   const x = itemOf(it.id); const s = it.s || 1;
   const art = x.art(it.x, it.y, it.c || x.colors[0]);
-  return `<g data-i="${i}"${s === 1 && !it.f ? '' : ` transform="translate(${it.x} ${it.y}) scale(${it.f ? -s : s} ${s}) translate(${-it.x} ${-it.y})"`}>${art}</g>`;
+  const h = HUNG[it.id]; const drop = h ? `<rect x="${it.x - h[0] + 0.6}" y="${it.y + h[1] + 1.4}" width="${h[0] * 2}" height="${h[2] - h[1]}" rx="${h[3]}" fill="${INK}" opacity=".16"/>` : '';
+  return `<g data-i="${i}"${s === 1 && !it.f ? '' : ` transform="translate(${it.x} ${it.y}) scale(${it.f ? -s : s} ${s}) translate(${-it.x} ${-it.y})"`}>${drop}${art}</g>`;
 }
 // Small pictures for the designer's catalogue: the real bed frame, bed layout, curtains and wallpaper.
 export function bedThumb(type, lay, frame, bed0) {
@@ -262,7 +312,10 @@ function floorArt(F, L, R, B, sx, Tp, H) {
   } else if (F.soft) {
     for (let j = 0; j < 14; j++) { const t = ((j * 37) % 100) / 100; const u = ((j * 61) % 100) / 100; const y = B + 2 + (H - B - 4) * u; const x = colX(0, y) + (colX(N, y) - colX(0, y)) * t; g += F.stars ? `<path d="${starPath(x, y, 1.1 + u)}" fill="#ffe08a" opacity=".85"/>` : `<path d="M${f(x - 1.5)} ${f(y)} q1.5 -1.2 3 0" stroke="${F.line}" stroke-width=".8" fill="none"/>`; }
   } else {
-    for (let i = 1; i < N; i++) g += `<path d="M${f(colX(i, B))} ${f(B)} L${f(colX(i, H))} ${H}" stroke="${F.line}" stroke-width=".9"/>`;
+    // tiles, or narrow boards with staggered joints
+    const n = F.grid ? N : 12; const cX = (i, y) => colX(i * N / n, y);
+    for (let i = 1; i < n; i++) g += `<path d="M${f(cX(i, B))} ${f(B)} L${f(cX(i, H))} ${H}" stroke="${F.line}" stroke-width="${F.grid ? .9 : .6}"/>`;
+    if (!F.grid) for (let i = 0; i < n; i++) for (const t of [0.2 + (i % 3) * 0.24, 0.85 - (i % 2) * 0.5]) { const y = B + (H - B) * t; g += `<path d="M${f(cX(i, y))} ${f(y)} H${f(cX(i + 1, y))}" stroke="${F.line}" stroke-width=".5"/>`; }
     if (F.grid) for (let j = 1; j < ROWS; j++) { const y = rowY(j); g += `<path d="M${f(colX(0, y))} ${f(y)} H${f(colX(N, y))}" stroke="${F.line}" stroke-width=".8"/>`; }
   }
   g += '</g>';
