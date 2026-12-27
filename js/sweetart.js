@@ -1,6 +1,6 @@
 // Drawings for Sprinkle & Stack (sweetshop.js): plates, cake layers, scoops, sandwiches and toppings,
 // drawn so every piece sits on the one before it. Food stands on y = 0 and grows upwards (minus y).
-import { piece, ofCat, idOf } from './sweetdata.js?v=202612270442';
+import { KINDS, piece, ofCat, idOf } from './sweetdata.js?v=202612270454';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -27,20 +27,20 @@ const daisy = (x, y, r, c = '#fff', w = 0.9) => `${Array.from({ length: 6 }, (_,
 
 // ---------- plates ----------
 const ring = (n, rx, ry, fn, off = 0) => Array.from({ length: n }, (_, i) => { const a = off + (i * 2 * Math.PI) / n; return [a, f1(rx * Math.cos(a)), f1(ry * Math.sin(a)), i]; }).sort((a, b) => a[2] - b[2]).map(([a, x, y, i]) => fn(x, y, i, a)).join('');
-export function plateArt(id) {
+export function plateArt(id, flat0 = false) {
   const p = piece(id); if (!p) return '';
   const { c, c2 } = p; const dark = id === 'p-stars';
-  const flat = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} ${f1(s * 0.6)})">`;
-  let g = ell(16, 142, 36, 'rgba(70,40,25,.22)', 0);
+  const flat = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} ${(s * (flat0 ? 0.41 : 0.6)).toFixed(2)})">`;
+  const thick = flat0 ? 3 : 7; let g = ell(flat0 ? 6 : 16, 142, flat0 ? 38 : 36, 'rgba(70,40,25,.22)', 0);
   if (id === 'p-board') {
-    return `${g}<path d="M-138 0 Q-138 -34 -96 -34 H96 Q138 -34 138 0 Q138 34 96 34 H-96 Q-138 34 -138 0Z" transform="translate(0 9)" fill="${c2}" ${st()}/><path d="M-138 0 Q-138 -34 -96 -34 H96 Q138 -34 138 0 Q138 34 96 34 H-96 Q-138 34 -138 0Z" fill="${c}" ${st()}/><path d="M-120 -12 Q-40 -20 40 -12 T122 -14 M-128 6 Q-50 0 30 8 T128 6 M-108 22 Q-20 16 60 24 T112 20" fill="none" stroke="${c2}" stroke-width="2" opacity=".7"/><ellipse cx="116" cy="0" rx="8" ry="5" fill="#8d5f36" ${st(1.4)}/>`;
+    return `${g}<path d="M-138 0 Q-138 -34 -96 -34 H96 Q138 -34 138 0 Q138 34 96 34 H-96 Q-138 34 -138 0Z" transform="translate(0 ${thick + 2})" fill="${c2}" ${st()}/><path d="M-138 0 Q-138 -34 -96 -34 H96 Q138 -34 138 0 Q138 34 96 34 H-96 Q-138 34 -138 0Z" fill="${c}" ${st()}/><path d="M-120 -12 Q-40 -20 40 -12 T122 -14 M-128 6 Q-50 0 30 8 T128 6 M-108 22 Q-20 16 60 24 T112 20" fill="none" stroke="${c2}" stroke-width="2" opacity=".7"/><ellipse cx="116" cy="0" rx="8" ry="5" fill="#8d5f36" ${st(1.4)}/>`;
   }
-  if (id === 'p-stand') g = `${ell(56, 62, 13, 'rgba(70,40,25,.22)', 0)}<path d="M-16 20 Q-8 38 -46 50 Q0 64 46 50 Q8 38 16 20Z" fill="${c2}" ${st()}/><path d="M-16 20 Q-8 38 -46 50 Q0 64 46 50 Q8 38 16 20Z" fill="url(#swSh)"/>`;
+  if (id === 'p-stand' && !flat0) g = `${ell(56, 62, 13, 'rgba(70,40,25,.22)', 0)}<path d="M-16 20 Q-8 38 -46 50 Q0 64 46 50 Q8 38 16 20Z" fill="${c2}" ${st()}/><path d="M-16 20 Q-8 38 -46 50 Q0 64 46 50 Q8 38 16 20Z" fill="url(#swSh)"/>`;
   if (id === 'p-shell') {
     const edge = (dy) => `M${Array.from({ length: 15 }, (_, i) => { const a = (i * 2 * Math.PI) / 14; const b = a + Math.PI / 14; const pt = (t, k) => `${f1(k * 134 * Math.cos(t))} ${f1(k * 37 * Math.sin(t) + dy)}`; return i ? `Q${pt(a - Math.PI / 14, 1.13)} ${pt(a, 1)}` : pt(a, 1); }).join(' ')}Z`;
-    g += `<path d="${edge(8)}" fill="${c2}" ${st()}/><path d="${edge(0)}" fill="${c}" ${st()}/>${ring(14, 130, 36, (x, y) => `<path d="M${f1(x * 0.7)} ${f1(y * 0.7)} L${f1(x * 0.94)} ${f1(y * 0.94)}" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>`)}`;
+    g += `<path d="${edge(thick + 1)}" fill="${c2}" ${st()}/><path d="${edge(0)}" fill="${c}" ${st()}/>${ring(14, 130, 36, (x, y) => `<path d="M${f1(x * 0.7)} ${f1(y * 0.7)} L${f1(x * 0.94)} ${f1(y * 0.94)}" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>`)}`;
   } else {
-    g += `${ell(7, 140, 38, dark ? '#393464' : c2 === '#fff' || c2 === '#7a5a4e' ? '#d9cdc4' : c2)}${ell(0, 140, 38, c)}`;
+    g += `${ell(thick, 140, 38, dark ? '#393464' : c2 === '#fff' || c2 === '#7a5a4e' ? '#d9cdc4' : c2)}${ell(0, 140, 38, c)}`;
     if (id === 'p-cream') g += ell(0, 131, 34.5, 'none', 0).replace('/>', ` stroke="${c2}" stroke-width="2.4"/>`);
     if (id === 'p-ging') g += ring(26, 118, 31.5, (x, y, i) => (i % 2 ? '' : `<ellipse cx="${x}" cy="${y}" rx="13" ry="5.6" fill="${c2}" opacity=".75"/>`));
     if (id === 'p-daisy') g += ring(12, 118, 31.5, (x, y) => `${flat(x, y, 1.05)}${daisy(0, 0, 7, '#fff', 1)}</g>`);
@@ -48,7 +48,7 @@ export function plateArt(id) {
     if (id === 'p-dots') g += ring(18, 118, 31.5, (x, y) => `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="4" fill="#fff"/>`);
     if (id === 'p-berry') g += ring(10, 118, 31, (x, y, i) => (i % 2 ? `${flat(x, y, 1)}<path d="M-9 0 Q0 -9 9 0 Q0 7 -9 0Z" fill="#8fd07a" ${st(1)}/></g>` : `${flat(x, y, 1.1)}<path d="M0 10 C-12 2 -9 -8 0 -7 C9 -8 12 2 0 10Z" fill="${c2}" ${st(1.2)}/><path d="M-6 -7 L0 -3 L6 -7 L0 -11Z" fill="#7cc576"/></g>`));
     if (id === 'p-rain') g += RB.slice(0, 5).map((q, i) => ell(0, f1(136 - i * 6), f1(36.4 - i * 1.7), 'none', 0).replace('/>', ` stroke="${q}" stroke-width="5"/>`)).join('');
-    if (id === 'p-stand') g += `${ring(24, 135, 36.5, (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" ${st(1)}/>`)}`;
+    if (id === 'p-stand') g += `${ring(24, 135, 36.5, (x, y) => `${flat(x, y, 1)}<ellipse rx="3.6" ry="5" fill="#fff" ${st(1)}/></g>`)}`;
     if (id === 'p-stars') g += ring(16, 119, 31.5, (x, y, i) => (i % 2 ? `<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>` : `${flat(x, y, 1)}<path d="${starP(0, 0, 9)}" fill="${c2}"/></g>`));
     if (id === 'p-gold') g += `${ell(0, 134, 35.6, 'none', 0).replace('/>', ` stroke="${c2}" stroke-width="5"/>`)}${ring(20, 116, 31, (x, y) => `${flat(x, y, 1)}<circle r="7" fill="none" stroke="${c2}" stroke-width="2.4"/><circle r="2" fill="${c2}"/></g>`)}`;
   }
@@ -88,9 +88,14 @@ const S = {
   'x-pickle': () => `<g transform="rotate(-14)"><rect x="-21" y="-14" width="42" height="15" rx="7.5" fill="#8fbf5a" ${st(1.8)}/>${[[-12, -9], [-3, -4], [6, -10], [14, -5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#5f8f38"/>`).join('')}<path d="M-14 -11 H4" stroke="#cbe6a0" stroke-width="2" stroke-linecap="round"/></g>`,
   'x-chips': () => `${[-13, -7, -1, 5, 11].map((x, i) => `<rect x="${x - 3}" y="${-46 + (i % 2) * 6}" width="6.5" height="26" rx="1.5" transform="rotate(${x * 0.8} ${x} -24)" fill="#ffd97c" ${st(1.4)}/>`).join('')}<path d="M-18 -27 Q0 -20 18 -27 L10 0 Q0 4 -10 0Z" fill="#fff" ${st(1.8)}/><path d="M-10 -24 L-6 1 M0 -23 V2 M10 -24 L6 1" stroke="#ff8f8f" stroke-width="3"/>`,
   'x-soup': () => `<path d="M-22 -20 Q-20 2 0 2 Q20 2 22 -20Z" fill="#bfe2f8" ${st()}/><path d="M22 -16 q12 0 7 9 q-4 5 -11 3" fill="none" ${st(2.4)}/><ellipse cx="0" cy="-20" rx="22" ry="7" fill="#fff" ${st()}/><ellipse cx="0" cy="-19.5" rx="18" ry="5" fill="#f0774f"/><path d="M-8 -20 Q0 -23 6 -19" stroke="#fff3df" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-6 -31 q-4 -5 0 -10 M6 -31 q-4 -5 0 -10" stroke="#d8c8bf" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  'x-basil': () => `<path d="M0 0 Q-20 0 -21 -15 Q-5 -17 0 0Z" fill="#6db56a" ${st(1.7)}/><path d="M0 0 Q20 -2 20 -17 Q4 -17 0 0Z" fill="#6db56a" ${st(1.7)}/><path d="M0 -2 Q-13 -16 1 -30 Q13 -15 0 -2Z" fill="#8bcc7c" ${st(1.7)}/><path d="M0 -4 V-23 M-3 -3 L-14 -11 M3 -4 L14 -12" stroke="#3b7b45" stroke-width="1.4" stroke-linecap="round"/>`,
+  'x-lime': () => `<path d="M-19 -13 Q0 -21 19 -13 Q14 3 0 3 Q-14 3 -19 -13Z" fill="#7dba3f" ${st(1.8)}/><path d="M-19 -13 Q0 -21 19 -13 Q12 -5 0 -5 Q-12 -5 -19 -13Z" fill="#e6f7b4" ${st(1.4)}/><path d="M-9 -9 L-5 -15 M0 -7 V-16 M9 -9 L5 -15" stroke="#a5d65c" stroke-width="2"/>`,
+  'x-dip': () => `<path d="M-21 -13 Q-18 3 0 3 Q18 3 21 -13Z" fill="#a9d3f3" ${st()}/><ellipse cx="0" cy="-13" rx="21" ry="8" fill="#fff" ${st()}/><ellipse cx="0" cy="-12.5" rx="17" ry="5.6" fill="#fffaf0" ${st(1.2)}/><path d="M-7 -13 q4 -3 8 0 M4 -10 h3 M-10 -11 h2" stroke="#6db56a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  'x-guac': () => `<path d="M-21 -13 Q-18 3 0 3 Q18 3 21 -13Z" fill="#7a6a62" ${st()}/><path d="M-13 2 l-3 5 M13 2 l3 5" ${st(3)}/><ellipse cx="0" cy="-13" rx="21" ry="8" fill="#94847b" ${st()}/><path d="M-17 -13 Q-10 -23 0 -19 Q11 -24 17 -13 Q0 -5 -17 -13Z" fill="#b5d46a" ${st(1.5)}/><circle cx="-5" cy="-15" r="1.8" fill="#e8483c"/><circle cx="6" cy="-15" r="1.8" fill="#e8483c"/>`,
+  'x-chilli': () => `<path d="M-14 -20 Q-16 0 16 0 Q6 -5 2 -21 Q-6 -27 -14 -20Z" fill="#e8483c" ${st(1.8)}/><path d="M-15 -19 Q-6 -29 3 -20 Q-5 -17 -15 -19Z" fill="#7cc576" ${st(1.5)}/><path d="M-7 -24 Q-8 -31 -3 -34" ${st(2.6)} fill="none"/><path d="M-9 -14 Q-6 -6 0 -4" stroke="#fff" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>`,
   'x-daisy': () => daisy(0, -11, 8, '#fff', 1.6),
 };
-const SIDES = new Set(['x-crisp', 'x-cherry', 'x-pickle', 'x-chips', 'x-soup']); // these start beside the food
+const SIDES = new Set(['x-dip', 'x-guac', 'x-lime', 'x-crisp', 'x-cherry', 'x-pickle', 'x-chips', 'x-soup']); // these start beside the food
 
 // ---------- sprinkles ----------
 function bit(id, x, y, i, r) {
@@ -279,14 +284,161 @@ function sandArt(d, done) {
   return { g, top: y - (done ? 2 : 30) - lid.h - (flat ? 0 : 4), rx: 60, ry: flat ? 16 : 8 };
 }
 
+// ---------- flat food, seen from above: pizzas and cookies ----------
+// Outlines are lists of points, so toppings and sprinkles can check they are inside.
+const TAU = Math.PI * 2;
+const bump = (t, at, w) => { let q = Math.abs(t - at) % TAU; if (q > Math.PI) q = TAU - q; return Math.exp(-((q / w) ** 2)); };
+const polar = (fn) => Array.from({ length: 96 }, (_, i) => { const t = (i / 96) * TAU; const r = fn(t); return [r * Math.cos(t), r * Math.sin(t)]; });
+const OUT = {
+  round: () => polar(() => 1),
+  heart: () => Array.from({ length: 96 }, (_, i) => { const t = (i / 96) * TAU; return [(16 * Math.sin(t) ** 3) / 15.5, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 14.5]; }),
+  star: () => polar((t) => 0.84 + 0.24 * Math.cos(5 * (t + Math.PI / 2)) + 0.03 * Math.cos(10 * (t + Math.PI / 2))),
+  flower: () => polar((t) => 0.9 + 0.13 * Math.cos(6 * t)),
+  cow: () => polar((t) => 0.8 + 0.4 * (bump(t, -0.32, 0.19) + bump(t, Math.PI + 0.32, 0.19)) + 0.36 * (bump(t, -1.12, 0.1) + bump(t, Math.PI + 1.12, 0.1)) + 0.08 * bump(t, Math.PI / 2, 0.7)),
+  bear: () => polar((t) => 0.82 + 0.4 * (bump(t, -0.86, 0.23) ** 0.6 + bump(t, Math.PI + 0.86, 0.23) ** 0.6)),
+  book: () => { const top = (x) => -0.86 + 0.2 * Math.exp(-((x / 0.2) ** 2)) + 0.06 * Math.abs(x); const xs = Array.from({ length: 41 }, (_, i) => -1.08 + i * 0.054); return [...xs.map((x) => [x, top(x)]), ...xs.slice().reverse().map((x) => [x, top(x) + 1.56])]; },
+};
+const outline = (id, rx, ry) => OUT[id]().map(([x, y]) => [x * rx, y * ry]);
+const pathOf = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}Z`;
+const inside = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i]; const [e, f] = pts[j]; if (b > y !== f > y && x < ((e - a) * (y - b)) / (f - b) + a) c = !c; } return c; };
+
+const PRX = 108; const PRY = 78;
+// One bit of a pizza topping at (0, 0).
+function topBit(p, i) {
+  switch (p.id) {
+    case 'o-tom': return `<ellipse rx="10.5" ry="8.6" fill="${p.c}" ${st(1.6)}/><ellipse rx="7.4" ry="5.8" fill="${p.c2}"/><path d="M-3 -1 v2 M3 -1 v2 M0 2 v1.6" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round"/>`;
+    case 'o-mush': return `<path d="M-3.6 1 L-4 9 Q0 11 4 9 L3.6 1Z" fill="#fffaf0" ${st(1.4)}/><path d="M-11 2 C-11 -11 11 -11 11 2 Q6 4 3.6 1 H-3.6 Q-6 4 -11 2Z" fill="${p.c}" ${st(1.6)}/><path d="M-7 0 Q0 -5 7 0" stroke="${p.c2}" stroke-width="1.8" fill="none"/>`;
+    case 'o-pep': return `<path d="M-9 -3 Q-6 -10 0 -7 Q7 -11 10 -3 Q13 4 5 7 Q0 10 -5 7 Q-12 4 -9 -3Z" fill="none" stroke="${O}" stroke-width="6.4"/><path d="M-9 -3 Q-6 -10 0 -7 Q7 -11 10 -3 Q13 4 5 7 Q0 10 -5 7 Q-12 4 -9 -3Z" fill="none" stroke="${i % 3 === 1 ? p.c2 : i % 3 ? '#ef5f4c' : p.c}" stroke-width="3.6"/>`;
+    case 'o-olive': return `<ellipse rx="8" ry="6.6" fill="${p.c}" ${st(1.4)}/><ellipse rx="3" ry="2.4" fill="#f5d98a"/><path d="M-5 -3 q2 -2 4 -2" stroke="${p.c2}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    case 'o-basil': return `<g transform="rotate(${(i * 67) % 360})"><path d="M-13 0 Q0 -11 13 0 Q0 11 -13 0Z" fill="${p.c}" ${st(1.5)}/><path d="M-10 0 H9 M-3 0 l4 -4 M-3 0 l4 4" stroke="${p.c2}" stroke-width="1.3"/></g>`;
+    case 'o-corn': return [[-5, -2], [4, -4], [0, 4], [8, 3]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="3.4" fill="${p.c}" ${st(1.2)}/>`).join('');
+    case 'o-pine': return `<g transform="rotate(${(i * 53) % 360})"><path d="M-9 6 L-5 -7 H5 L9 6 Q0 10 -9 6Z" fill="${p.c}" ${st(1.6)}/><path d="M-3 -5 L-5 6 M3 -5 L5 6" stroke="${p.c2}" stroke-width="1.6"/></g>`;
+    case 'o-onion': return `<g transform="rotate(${(i * 71) % 360})" fill="none"><path d="M-11 4 Q0 -12 11 4" ${st(5.6)}/><path d="M-11 4 Q0 -12 11 4" stroke="${p.c2}" stroke-width="3.4"/><path d="M-10 4 Q0 -9 10 4" stroke="#fbeefd" stroke-width="1.6"/></g>`;
+    case 'o-art': return `<path d="M-3 2 L-4 10 H4 L3 2Z" fill="#c5e29a" ${st(1.4)}/><path d="M-10 3 Q-15 -4 -8 -7 Q-5 -14 1 -11 Q9 -13 10 -5 Q14 1 8 4 Q0 7 -10 3Z" fill="${p.c}" ${st(1.6)}/><circle cx="-4" cy="-4" r="1.6" fill="${p.c2}"/><circle cx="4" cy="-5" r="1.6" fill="${p.c2}"/><circle cx="1" cy="1" r="1.6" fill="${p.c2}"/>`;
+    case 'o-egg': return `<path d="M-13 0 Q-13 -10 -2 -9 Q9 -12 13 -2 Q14 8 4 9 Q-10 11 -13 0Z" fill="${p.c}" ${st(1.5)}/><circle cx="0" cy="-1" r="4.8" fill="${p.c2}" ${st(1.1)}/>`;
+    case 'o-chil': return `<ellipse rx="6.6" ry="5.4" fill="${p.c}" ${st(1.4)}/><ellipse rx="3.4" ry="2.6" fill="${p.c2}"/>`;
+    default: return daisy(0, 0, 6, ['#c9a5f0', '#ffb3cb', '#fff'][i % 3], 1.1);
+  }
+}
+function pizzaArt(d, done) {
+  const cr = ofCat(d, 'crust')[0]; const sauce = ofCat(d, 'psauce')[0]; const ch = ofCat(d, 'pcheese')[0]; const tops = ofCat(d, 'ptop');
+  if (!cr) return { g: '', top: 0 };
+  const sh = cr.id === 'z-heart' ? 'heart' : 'round'; const k = sh === 'heart' ? 1.04 : 1; const at = (u) => outline(sh, PRX * k * u, PRY * k * u); const P0 = pathOf(at(1)); const lift = sh === 'heart' ? ' translate(0 -2)' : '';
+  let g = `<g transform="${lift.trim()}"><path d="${P0}" transform="translate(0 9)" fill="${cr.c2}" ${st()}/><path d="${P0}" fill="${cr.c}" ${st()}/><path d="${P0}" fill="url(#swBall)"/>`;
+  g += at(0.94).filter((_, i) => i % 9 === 4).map(([x, y], i) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${5 + (i % 3) * 2}" ry="3" fill="${cr.c2}" opacity=".5"/>`).join('');
+  if (cr.id === 'z-stuff') g += at(0.95).filter((_, i) => i % 6 === 2).map(([x, y]) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="7" ry="5" fill="#ffd970" ${st(1.3)}/>`).join('');
+  if (cr.id === 'z-char') g += at(0.94).filter((_, i) => i % 8 === 0).map(([x, y], i) => `<path d="${starP(x, y, i % 2 ? 3 : 5)}" fill="#ffe9a8"/>`).join('');
+  if (cr.id === 'z-whole') g += at(0.94).filter((_, i) => i % 5 === 0).map(([x, y]) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="2.4" ry="1.5" fill="#fbe5bf"/>`).join('');
+  const base = `<path d="${pathOf(at(0.86))}" fill="${sauce ? sauce.c : '#f9e2b4'}" ${st(1.6)}/>`; g += base;
+  if (sauce) g += `<path d="${pathOf(at(0.8))}" fill="none" stroke="${sauce.c2}" stroke-width="2.6" stroke-dasharray="30 16" stroke-linecap="round" opacity=".6"/>`;
+  if (ch) {
+    if (ch.id === 'm-blobs') g += [[-46, -18, 24], [10, -34, 21], [52, -6, 23], [-8, 8, 25], [-50, 26, 19], [36, 34, 20], [-10, 46, 14]].filter(([x, y]) => inside(at(0.8), x, y)).map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f1(r * 0.72)}" fill="${ch.c}" stroke="${ch.c2}" stroke-width="2.4"/><path d="M${f1(x - r * 0.5)} ${y - 4} q${f1(r * 0.4)} -6 ${f1(r * 0.8)} -2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('');
+    else {
+      const pts = at(0.79).map(([x, y], i) => { const q = 1 + 0.035 * Math.sin(i * 1.05) + 0.025 * Math.sin(i * 0.53); return [x * q, y * q]; });
+      g += `<path d="${pathOf(pts)}" fill="${ch.c}" stroke="${ch.c2}" stroke-width="2.6"/>`;
+      if (ch.id === 'm-rain') g += RB.map((c, i) => `<path d="${pathOf(at(0.72 - i * 0.115))}" fill="${c}" opacity=".62"/>`).join('');
+      else g += [[-52, -8, 9], [-20, -36, 7], [22, -22, 10], [56, 10, 8], [-30, 24, 11], [14, 30, 8], [-4, -4, 6], [44, -34, 6], [-60, 16, 5]].filter(([x, y]) => inside(at(0.72), x, y)).map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f1(r * 0.66)}" fill="${ch.c2}" opacity=".6"/>`).join('') + '<path d="M-62 -26 Q-40 -46 -8 -50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>';
+    }
+  }
+  if (done) g += [0, 1, 2, 3].map((i) => { const a = (i * Math.PI) / 4 + 0.39; const e = (s) => { let u = 0.99; while (!inside(at(1), s * PRX * u * Math.cos(a), s * PRY * u * Math.sin(a)) && u > 0.3) u -= 0.03; return `${f1(s * PRX * u * Math.cos(a))} ${f1(s * PRY * u * Math.sin(a))}`; }; return `<path d="M${e(1)} L${e(-1)}" stroke="#8a5a34" stroke-width="2" opacity=".55"/>`; }).join('');
+  // Every handful shares one sunflower pattern, so the toppings mix without piling up.
+  const all = []; const n = tops.length; const zone = at(0.76); const pts = []; const M = [0, 11, 19, 27, 34][n];
+  for (let i = 0; i < M; i++) { const q = i + 0.6; const a = q * 2.39996; const r = Math.sqrt(q / M) * 0.77; const x = r * PRX * Math.cos(a); const y = r * PRY * Math.sin(a) + (sh === 'heart' ? -6 : 0); if (inside(zone, x, y)) pts.push([x, y]); }
+  // Each spot takes the topping whose nearest twin is furthest away, sharing the spots out evenly.
+  const used = tops.map(() => 0); const quota = Math.ceil(pts.length / Math.max(1, n));
+  pts.forEach(([x, y], i) => { let best = -1; let far = -1; for (let j = 0; j < n; j++) { if (used[j] >= quota) continue; const q = Math.min(999 + ((j * 7 + i) % 5), ...all.filter((o) => o[4] === j).map((o) => Math.hypot(o[0] - x, o[1] - y))); if (q > far) { far = q; best = j; } } if (best >= 0) { used[best]++; all.push([x, y, tops[best], i, best]); } });
+  all.sort((a, b) => a[1] - b[1]).forEach(([x, y, p, i]) => { g += `<g transform="translate(${f1(x)} ${f1(y)})"><ellipse cy="3" rx="10" ry="6" fill="#5a3322" opacity=".14"/>${topBit(p, i)}</g>`; });
+  return { g: `${g}</g>`, top: 0 };
+}
+const CKX = 96; const CKY = 82;
+function cookieArt(d) {
+  const sh = ofCat(d, 'shape')[0]; if (!sh) return { g: '', top: 0 };
+  const dough = ofCat(d, 'dough')[0]; const ice = ofCat(d, 'glaze')[0]; const pip = ofCat(d, 'pipe')[0]; const spr = ofCat(d, 'sprinkle')[0];
+  const id = sh.id.slice(2); const at = (u) => outline(id, CKX * u, CKY * u); const c = dough || { c: '#f8e7c6', c2: '#dcc191' }; const P0 = pathOf(at(1));
+  let g = `<path d="${P0}" transform="translate(0 9)" fill="${c.c2}" ${st()}/><path d="${P0}" fill="${c.c}" ${st()}/><path d="${P0}" fill="url(#swBall)"/>`;
+  if (!dough) return { g: `${g}<path d="${pathOf(at(0.88))}" fill="none" stroke="#c9a56c" stroke-width="2.4" stroke-dasharray="7 6"/>`, top: 0 };
+  g += `<path d="${pathOf(at(0.93))}" fill="none" stroke="${c.c2}" stroke-width="3" opacity=".45"/>`;
+  if (dough.id === 'a-chip' || dough.id === 'a-choc') g += Array.from({ length: 22 }, (_, i) => { const a = i * 2.39996; const r = Math.sqrt((i + 0.5) / 22) * 0.92; return [r * CKX * Math.cos(a), r * CKY * Math.sin(a), i]; }).filter(([x, y]) => inside(at(0.93), x, y)).map(([x, y, i]) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${5 + (i % 3)}" ry="4.4" transform="rotate(${i * 40} ${f1(x)} ${f1(y)})" fill="${dough.id === 'a-chip' ? '#6f4632' : '#4d2e1e'}"/><circle cx="${f1(x - 1.5)}" cy="${f1(y - 1.5)}" r="1.2" fill="#fff" opacity=".4"/>`).join('');
+  const zone = at(0.83);
+  if (ice) {
+    const p = pathOf(at(0.85)); const cid = `swc${++uid}`;
+    g += `<path d="${p}" fill="${ice.c}" ${st(1.8)}/>`;
+    if (pip) g += `<clipPath id="${cid}"><path d="${pathOf(at(0.84))}"/></clipPath><g clip-path="url(#${cid})">${pipeArt(pip, id)}</g>`;
+    g += `<path d="${pathOf(at(0.8))}" fill="none" stroke="${ice.c2}" stroke-width="2.4" opacity=".7"/>`;
+    if (pip && pip.id === 'v-lace') g += at(0.8).filter((_, i) => i % 4 === 0).map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="#fff" ${st(1)}/>`).join('');
+    g += `<path d="${pathOf(at(0.85))}" fill="url(#swTop)"/>`;
+  }
+  if (spr) g += scatter(spr.id, 46, 0, 0, CKX * 0.9, CKY * 0.9, (x, y) => inside(zone, x, y));
+  return { g, top: 0 };
+}
+function pipeArt(p, shape) {
+  const grid = (sx, sy, fn) => { let g = ''; for (let j = -4; j <= 4; j++) for (let i = -5; i <= 5; i++) g += fn(i * sx + (j % 2 ? sx / 2 : 0), j * sy, i + j); return g; };
+  if (p.id === 'v-dots') return grid(30, 22, (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5.6" fill="#fff" stroke="rgba(107,74,63,.35)" stroke-width="1.2"/>`);
+  if (p.id === 'v-strip') return Array.from({ length: 11 }, (_, i) => `<path d="M${-150 + i * 28} 100 L${-90 + i * 28} -100" stroke="${i % 2 ? '#ff7fa3' : '#fff'}" stroke-width="10" stroke-linecap="round"/>`).join('');
+  if (p.id === 'v-heart') return grid(34, 26, (x, y, n) => `<path d="${heartP(x, y, 1.9)}" fill="${n % 2 ? '#fff' : '#ff6f91'}" ${st(1.1)}/>`);
+  if (p.id === 'v-zig') return [-54, -27, 0, 27, 54].map((y, j) => `<path d="M-110 ${y} ${Array.from({ length: 12 }, (_, i) => `l10 ${i % 2 ? 12 : -12} l10 ${i % 2 ? -12 : 12}`).join(' ')}" fill="none" stroke="${j % 2 ? '#fff' : p.c}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  if (p.id === 'v-cow') return '<path d="M-80 -40 q26 -26 44 0 q6 26 -20 28 q-30 0 -24 -28Z M10 -70 q34 -10 46 14 q0 24 -24 22 q-30 -8 -22 -36Z M-34 14 q24 -14 36 6 q2 24 -20 24 q-26 -4 -16 -30Z M40 8 q28 -8 40 12 q-4 26 -26 22 q-24 -8 -14 -34Z M-78 44 q12 -12 24 0 q0 16 -16 14Z" fill="#7a5a4e"/>';
+  if (p.id === 'v-ging') return `${Array.from({ length: 8 }, (_, i) => `<path d="M${-105 + i * 30} -100 V100" stroke="${p.c2}" stroke-width="15" opacity=".55"/>`).join('')}${Array.from({ length: 7 }, (_, i) => `<path d="M-120 ${-84 + i * 28} H120" stroke="${p.c2}" stroke-width="14" opacity=".55"/>`).join('')}`;
+  if (p.id === 'v-lace') return `${[0.6, 0.38].map((u) => `<path d="${pathOf(outline(shape, CKX * u, CKY * u))}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/><path d="${pathOf(outline(shape, CKX * (u - 0.09), CKY * (u - 0.09)))}" fill="none" stroke="#fff" stroke-width="2.4"/>`).join('')}`;
+  // a happy face, with a snout on the cow and the teddy
+  const snout = shape === 'cow' || shape === 'bear';
+  return `${snout ? `<ellipse cx="0" cy="24" rx="${shape === 'cow' ? 40 : 28}" ry="21" fill="${shape === 'cow' ? '#ffc4d6' : '#fff3df'}" ${st(1.8)}/>${shape === 'cow' ? `<path d="M-13 19 v4 M13 19 v4" ${st(4)}/><path d="M-8 32 Q0 38 8 32" fill="none" ${st(2.6)}/>` : `<ellipse cx="0" cy="17" rx="7" ry="5" fill="${O}"/><path d="M0 22 V28 M-9 30 Q0 38 9 30" fill="none" ${st(2.6)}/>`}` : `<path d="M-15 14 Q0 32 15 14" fill="none" ${st(4)}/>`}<ellipse cx="-27" cy="-8" rx="6" ry="7.5" fill="${O}"/><ellipse cx="27" cy="-8" rx="6" ry="7.5" fill="${O}"/><circle cx="-25" cy="-11" r="2.2" fill="#fff"/><circle cx="29" cy="-11" r="2.2" fill="#fff"/><ellipse cx="-45" cy="8" rx="9" ry="5.5" fill="#ff8fb1" opacity=".75"/><ellipse cx="45" cy="8" rx="9" ry="5.5" fill="#ff8fb1" opacity=".75"/>`;
+}
+
+// ---------- tacos: a folded shell standing on the plate, with the fillings peeping out ----------
+const TX = 106; const TY = 84;
+const domeP = (rx, ry) => `M${-rx} -2 A${rx} ${ry} 0 0 1 ${rx} -2 Q${rx - 4} 12 ${rx - 22} 12 H${-rx + 22} Q${-rx + 4} 12 ${-rx} -2Z`;
+const arc = (n, r, a0 = 3) => Array.from({ length: n }, (_, i) => { const a = ((a0 + ((180 - 2 * a0) * i) / (n - 1)) * Math.PI) / 180; return [-(TX - 3 + r * 0.55) * Math.cos(a), -(TY - 4 + r) * Math.sin(a) - 1, 90 - (a * 180) / Math.PI, i]; });
+function tacoFill(p, r) {
+  const put = (n, fn, jit = 0) => arc(n, r).map(([x, y, a, i]) => `<g transform="translate(${f1(x)} ${f1(y - (i % 2) * jit)}) rotate(${f1(-a)})">${fn(i)}</g>`).join('');
+  const back = `<path d="${domeP(TX - 2 + r * 0.55, TY - 3 + r)}" fill="${p.c}" opacity=".9"/>`;
+  switch (p.id) {
+    case 'tf-let': case 'tf-cab': return back + put(26, (i) => `<path d="M-9 6 Q-12 -9 -3 -${9 + (i % 3) * 3} Q1 -15 5 -8 Q13 -8 9 6Z" fill="${i % 2 ? p.c : p.id === 'tf-let' ? '#bfe89a' : '#d9b8ec'}" ${st(1.4)}/><path d="M0 5 Q-1 -3 1 -8" stroke="${p.c2}" stroke-width="1.4" fill="none"/>`, 3);
+    case 'tf-chee': return back + put(34, (i) => `<path d="M-1 7 L${(i % 5) * 3 - 6} -${8 + (i % 3) * 4}" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M-1 7 L${(i % 5) * 3 - 6} -${8 + (i % 3) * 4}" stroke="${i % 2 ? p.c : '#ffdc7e'}" stroke-width="3.6" stroke-linecap="round"/>`);
+    case 'tf-bean': return back + put(20, (i) => `<ellipse cx="0" cy="-3" rx="9" ry="6.6" transform="rotate(${(i * 47) % 90 - 45})" fill="${i % 3 ? p.c : '#5a3a34'}" ${st(1.5)}/><path d="M-4 -6 q3 -2 6 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/>`, 6);
+    case 'tf-corn': return back + put(26, (i) => `<rect x="-6" y="-9" width="12" height="11" rx="4.6" fill="${i % 3 ? p.c : '#ffe78a'}" ${st(1.4)}/>`, 7);
+    case 'tf-tom': case 'tf-mango': return back + put(20, (i) => `<rect x="-8" y="-11" width="16" height="14" rx="3" transform="rotate(${(i * 31) % 50 - 25})" fill="${p.c}" ${st(1.6)}/><path d="M-4 -7 h5" stroke="${p.id === 'tf-tom' ? p.c2 : '#ffe3a6'}" stroke-width="3" stroke-linecap="round"/>`, 6);
+    case 'tf-rice': return back + put(40, (i) => `<ellipse cx="0" cy="-3" rx="6" ry="3.2" transform="rotate(${(i * 67) % 180})" fill="${i % 3 ? p.c : '#ffd7a8'}" ${st(1.1)}/>`, 7);
+    case 'tf-avo': return back + put(11, () => `<path d="M-13 6 Q-17 -14 0 -17 Q17 -14 13 6Z" fill="${p.c2}" ${st(1.6)}/><path d="M-9 6 Q-12 -10 0 -12.5 Q12 -10 9 6Z" fill="${p.c}"/>`);
+    case 'tf-pep': return back + put(15, (i) => `<path d="M-6 8 Q-10 -6 ${(i % 3) * 5 - 4} -14" stroke="${O}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M-6 8 Q-10 -6 ${(i % 3) * 5 - 4} -14" stroke="${[p.c, '#e8483c', p.c2][i % 3]}" stroke-width="7.6" stroke-linecap="round" fill="none"/>`);
+    default: return back + put(12, () => `<path d="M-14 5 Q-19 -6 -10 -9 Q-8 -17 1 -14 Q11 -17 12 -8 Q19 -3 13 5Z" fill="${p.c}" ${st(1.7)}/><path d="M-7 -5 q3 -4 6 -1 M3 -3 q4 -4 6 0" stroke="${p.c2}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`);
+  }
+}
+function tacoArt(d) {
+  const sh = ofCat(d, 'shell')[0]; if (!sh) return { g: '', top: 0 };
+  const F = ofCat(d, 'tfill'); const sal = ofCat(d, 'salsa')[0]; const dust = ofCat(d, 'dust')[0]; const step = 13; const R = F.length * step;
+  let g = `<path d="${domeP(TX + (F.length ? R * 0.5 : 5), TY + (F.length ? R + 1 : 13))}" fill="${sh.c2}" ${st()}/>`; const last = (F.length - 1) * step + 5;
+  // The newest filling is furthest up, so draw from the top down and let the shell cover the rest.
+  F.slice().reverse().forEach((p, i) => { g += tacoFill(p, (F.length - 1 - i) * step + 5); });
+  if (sal) { const pts = arc(17, last + 6, 24); const path = `M${pts.map(([x, y], i) => `${f1(x)} ${f1(y + (i % 2 ? 11 : -7))}`).join(' L')}`; g += `<path d="${path}" fill="none" ${st(10)}/><path d="${path}" fill="none" stroke="${sal.c}" stroke-width="6.6" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" transform="translate(-1 -1.5)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/>`; }
+  if (dust) { const r = seq(dust.id.length + dust.id.charCodeAt(4)); g += arc(30, last + 2, 18).map(([x, y], i) => dustBit(dust, x + r() * 6 - 3, y + r() * 20 - 12, i)).join(''); }
+  const cid = `swc${++uid}`; const f = domeP(TX, TY);
+  g += `<clipPath id="${cid}"><path d="${f}"/></clipPath><path d="${f}" fill="${sh.c}" ${st()}/><g clip-path="url(#${cid})">`;
+  if (sh.id === 'ta-waf') g += `<g stroke="${sh.c2}" stroke-width="3.4" fill="none">${waffle(-120, -90, 120, 16, 11)}</g>`;
+  else if (sh.id === 'ta-soft') g += [[-60, -30, 13], [-20, -56, 10], [30, -28, 15], [66, -34, 9], [-34, -10, 8], [6, -8, 7]].map(([x, y, q]) => `<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${f1(q * 0.65)}" fill="${sh.c2}" opacity=".6"/>`).join('');
+  else g += Array.from({ length: 34 }, (_, i) => { const a = i * 2.39996; const q = Math.sqrt((i + 0.5) / 34); return `<circle cx="${f1(q * 100 * Math.cos(a))}" cy="${f1(-34 + q * 48 * Math.sin(a))}" r="${1.4 + (i % 3) * 0.7}" fill="${sh.c2}" opacity=".75"/>`; }).join('');
+  g += `</g><path d="${f}" fill="url(#swBall)"/><path d="M-90 -24 Q-74 -60 -34 -72" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  return { g, top: F.length ? -(TY + last + 8) : -TY - 13, rx: 60, ry: 10 };
+}
+function dustBit(p, x, y, i) {
+  const t = `translate(${f1(x)} ${f1(y)}) rotate(${(i * 57) % 360})`;
+  if (p.id === 'du-herb') return `<g transform="${t}"><path d="M0 5 V0" stroke="${p.c2}" stroke-width="1.6"/><path d="M0 1 Q-8 0 -5 -5 Q-2 -9 0 -5 Q3 -9 5 -5 Q8 0 0 1Z" fill="${p.c}" ${st(1)}/></g>`;
+  if (p.id === 'du-onion') return `<g transform="${t}" fill="none"><path d="M-7 3 Q0 -7 7 3" ${st(5)}/><path d="M-7 3 Q0 -7 7 3" stroke="${p.c}" stroke-width="2.8"/></g>`;
+  if (p.id === 'du-chee') return `<path d="M-5 2 L-3 -4 L3 -4 L6 1 L1 5Z" transform="${t}" fill="${p.c}" ${st(1.1)}/>`;
+  if (p.id === 'du-chil') return `<path d="M-3 1 L0 -3 L3 1 L0 3Z" transform="${t}" fill="${i % 3 ? p.c : p.c2}" ${st(0.8)}/>`;
+  return `<path d="M-5 0 Q0 -6 5 0 Q0 4 -5 0Z" transform="${t}" fill="${[p.c, p.c2, '#ffb3cb'][i % 3]}" ${st(0.9)}/>`;
+}
+
 // ---------- the whole dish ----------
-export function foodArt(d, done = false) { return d.k === 'cake' ? cakeArt(d) : d.k === 'cupcake' ? cupArt(d) : d.k === 'ice' ? iceArt(d) : sandArt(d, done); }
+export function foodArt(d, done = false) { if (d.k === 'pizza') return pizzaArt(d, done); if (d.k === 'cookie') return cookieArt(d); if (d.k === 'taco') return tacoArt(d); return d.k === 'cake' ? cakeArt(d) : d.k === 'cupcake' ? cupArt(d) : d.k === 'ice' ? iceArt(d) : sandArt(d, done); }
 // Where a new topping lands: the first empty spot on the top (or beside the food for side dishes).
 export function spotFor(d, id) {
   const free = d.l.filter((x) => typeof x === 'object');
   const A = foodArt(d, false);
   let S0;
-  if (SIDES.has(id)) S0 = [[-112, 24], [112, 24], [-84, 36], [84, 36], [0, 40], [-124, 4], [124, 4]].map(([x, y]) => ({ x, y, b: 1 }));
+  if (KINDS[d.k].flat) S0 = (SIDES.has(id) ? [[-112, 56], [112, 56], [-122, -22], [122, -22], [0, 92], [-70, 84], [70, 84]] : [[0, 12], [-38, 0], [38, 0], [-20, 36], [22, 38], [0, -22], [-52, 30], [52, 30], [-30, -26], [32, -26], [0, 54], [-60, -6]]).map(([x, y]) => ({ x, y }));
+  else if (SIDES.has(id)) S0 = [[-112, 24], [112, 24], [-84, 36], [84, 36], [0, 40], [-124, 4], [124, 4]].map(([x, y]) => ({ x, y, b: 1 }));
+  else if (d.k === 'taco') S0 = [[0, 12], [-38, 20], [38, 20], [-66, 40], [66, 40], [-20, 10], [20, 10], [-52, 28], [52, 28], [-80, 58], [80, 58], [0, 26]];
   else if (d.k === 'cake') S0 = [[-44, 3], [-8, -9], [40, -9], [-72, 2], [-22, 13], [76, 2], [-40, -10], [16, -14], [-60, 12], [62, -10], [-4, 4], [-80, -5]];
   else if (d.k === 'cupcake') S0 = [[0, 4], [-22, 30], [24, 32], [2, 42], [-36, 56], [38, 58], [-12, 64], [16, 66], [-26, 82], [30, 84], [0, 90], [-44, 78]];
   else if (d.k === 'ice') { const t = A.scoops.slice().sort((a, b) => a[1] - b[1]); S0 = [[0, 2], [-17, 11], [18, 12], [0, 20], ...t.slice(1).flatMap(([x, y]) => [[x + Math.sign(x) * 8, y - A.r - A.top + 12], [x + Math.sign(x) * 20, y - A.top - 8]]), [-24, 30], [24, 32], [0, 34], [-10, 26], [12, 28]]; } else S0 = [[0, 0], [-40, 3], [40, 3], [-20, -4], [20, -4], [-58, 6], [58, 6], [0, 10], [-32, 12], [32, 12], [-12, 6], [14, 4]];
@@ -294,19 +446,20 @@ export function spotFor(d, id) {
   const taken = (q) => free.some((f) => !!f.b === !!q.b && Math.abs(f.x - q.x) < 9 && Math.abs(f.y - q.y) < 7);
   return S0.find((q) => !taken(q)) || S0[free.length % S0.length];
 }
-const PX = 180; const PY = 266;
+const PX = 180; const PY = 266; const FY = 172;
 export const STAGE = { w: 360, h: 336 };
-export function dishScale(d, done) { const A = foodArt(d, done); let hi = A.top; d.l.forEach((x) => { if (typeof x === 'object') hi = Math.min(hi, (x.b ? 0 : A.top) + x.y - 50); }); return { A, s: Math.min(d.k === 'cupcake' ? 1.3 : 1.12, 246 / Math.max(120, -hi)) }; }
+export function dishScale(d, done) { const A = foodArt(d, done); if (KINDS[d.k].flat) return { A, s: 1.08 }; let hi = A.top; d.l.forEach((x) => { if (typeof x === 'object') hi = Math.min(hi, (x.b ? 0 : A.top) + x.y - 50); }); return { A, s: Math.min(d.k === 'cupcake' ? 1.3 : 1.12, 246 / Math.max(120, -hi)) }; }
 // The plate with everything on it. live: toppings carry data-d so they can be dragged.
 export function dishSVG(d, { done = false, live = false, cls = '' } = {}) {
   const { A, s } = dishScale(d, done);
+  const flat = !!KINDS[d.k].flat; const cy = flat ? FY : PY;
   const bits = d.l.map((x, i) => ({ x, i })).filter(({ x }) => typeof x === 'object' && S[x.i]).map(({ x, i }) => ({ x: x.x, y: x.y + (x.b ? 0 : A.top), id: x.i, i })).sort((a, b) => a.y - b.y);
-  return `<svg class="${cls}" viewBox="0 0 ${STAGE.w} ${STAGE.h}" data-top="${f1(A.top)}" data-s="${f1(s * 100) / 100}">
-    ${d.p ? `<g transform="translate(${PX} ${PY})">${plateArt(d.p)}</g>` : ''}
-    <g class="sw-food" transform="translate(${PX} ${PY}) scale(${s.toFixed(3)})">${d.l.length ? `<ellipse cx="0" cy="6" rx="${{ cake: 100, cupcake: 50, ice: 54, sand: 106 }[d.k]}" ry="${{ cake: 26, cupcake: 13, ice: 14, sand: 27 }[d.k]}" fill="#5a3322" opacity=".16"/>` : ''}${A.g}${bits.map((b) => `<g ${live ? `class="sw-bit" data-d="${b.i}"` : ''} transform="translate(${f1(b.x)} ${f1(b.y)})">${live ? '<circle cx="0" cy="-14" r="20" fill="transparent"/>' : ''}${S[b.id]()}</g>`).join('')}</g></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 ${STAGE.w} ${STAGE.h}" data-top="${f1(A.top)}" data-s="${f1(s * 100) / 100}" data-cy="${cy}">
+    ${d.p ? `<g transform="translate(${PX} ${cy})${flat ? ' scale(1.1 2.7)' : ''}">${plateArt(d.p, flat)}</g>` : ''}
+    <g class="sw-food" transform="translate(${PX} ${cy}) scale(${s.toFixed(3)})">${d.l.length && !flat ? `<ellipse cx="0" cy="6" rx="${{ cake: 100, cupcake: 50, ice: 54, sand: 106, taco: 100 }[d.k]}" ry="${{ cake: 26, cupcake: 13, ice: 14, sand: 27, taco: 17 }[d.k]}" fill="#5a3322" opacity=".16"/>` : ''}${A.g}${bits.map((b) => `<g ${live ? `class="sw-bit" data-d="${b.i}"` : ''} transform="translate(${f1(b.x)} ${f1(b.y)})">${live ? '<circle cx="0" cy="-14" r="20" fill="transparent"/>' : ''}${S[b.id]()}</g>`).join('')}</g></svg>`;
 }
 // From a point on the stage to the food's own coordinates.
-export const toFood = (x, y, s) => [(x - PX) / s, (y - PY) / s];
+export const toFood = (x, y, s, cy = PY) => [(x - PX) / s, (y - cy) / s];
 
 // A little picture of one piece for the picker.
 export function pieceSVG(id) {
@@ -324,6 +477,18 @@ export function pieceSVG(id) {
     case 'drip': return box('-60 -46 120 92', `<path d="M-50 -8 C-54 -34 -20 -40 0 -36 C24 -42 54 -34 50 -8 ${lobes(50, -50, 6, (x) => -8 + 8 * (1 - (x / 50) ** 2), [26, 52, 30, 60, 24, 40])}Z" fill="${p.c}" ${st(2.4)}/><path d="M-36 -14 Q-30 -28 -8 -28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>${starry(id, [[-24, -4], [4, -16], [26, -8], [0, 10], [-30, 10]])}`);
     case 'sprinkle': return box('-34 -26 68 52', scatter(id, 24, 0, 0, 28, 20));
     case 'bread': { const b = breadBase(p); const l = breadLid(p, -b.h - 16); return box('-124 -104 248 136', b.g + l.g); }
+    case 'crust': return box('-114 -86 228 180', pizzaArt({ k: 'pizza', l: [id] }).g);
+    case 'psauce': return box('-114 -86 228 180', pizzaArt({ k: 'pizza', l: ['z-class', id] }).g);
+    case 'pcheese': return box('-114 -86 228 180', pizzaArt({ k: 'pizza', l: ['z-class', 'y-tom', id] }).g);
+    case 'ptop': return box('-34 -26 68 54', [[-16, -9], [15, -10], [0, 10], [-23, 14], [23, 13]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${topBit(p, i)}</g>`).join(''));
+    case 'shape': return box('-114 -92 228 190', cookieArt({ k: 'cookie', l: [id, 'a-van'] }).g);
+    case 'dough': return box('-114 -92 228 190', cookieArt({ k: 'cookie', l: ['q-round', id] }).g);
+    case 'glaze': return box('-114 -92 228 190', cookieArt({ k: 'cookie', l: ['q-round', 'a-van', id] }).g);
+    case 'pipe': return box('-114 -92 228 190', cookieArt({ k: 'cookie', l: ['q-round', 'a-van', ['v-dots', 'v-cow', 'v-ging'].includes(id) ? (id === 'v-dots' ? 'j-pink' : 'j-white') : 'j-blue', id] }).g);
+    case 'shell': return box('-116 -106 232 126', tacoArt({ k: 'taco', l: [id] }).g);
+    case 'tfill': return box('-122 -112 244 134', tacoFill(p, 8));
+    case 'salsa': return box('-60 -46 120 92', `<path d="M-50 -8 C-54 -34 -20 -40 0 -36 C24 -42 54 -34 50 -8 ${lobes(50, -50, 6, (x) => -8 + 8 * (1 - (x / 50) ** 2), [26, 52, 30, 60, 24, 40])}Z" fill="${p.c}" ${st(2.4)}/><path d="M-36 -14 Q-30 -28 -8 -28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`);
+    case 'dust': { const r = seq(9); return box('-34 -26 68 52', Array.from({ length: 20 }, (_, i) => { const q = Math.sqrt((i + 0.6) / 20); return dustBit(p, 27 * q * Math.cos(i * 2.4) + r() * 3, 19 * q * Math.sin(i * 2.4) + r() * 3, i); }).join('')); }
     case 'layer': case 'green': case 'spread': return box('-116 -50 232 100', layerArt(p, 0).g);
     default: return box(id === 'e-bunt' ? '-40 -46 80 56' : '-28 -54 56 60', S[id]());
   }

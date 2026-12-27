@@ -8,18 +8,18 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612270442';
-import { COWS, FURNITURE } from './data.js?v=202612270442';
-import { cowSVG, furnitureSVG } from './art.js?v=202612270442';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270442';
-import { play } from './audio.js?v=202612270442';
-import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612270442';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612270442';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612270442';
-import { openSweet, ordersLeft } from './sweetshop.js?v=202612270442';
-import { openHotel, hotelNeeds } from './hotel.js?v=202612270442';
-import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612270442';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612270442';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612270454';
+import { COWS, FURNITURE } from './data.js?v=202612270454';
+import { cowSVG, furnitureSVG } from './art.js?v=202612270454';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270454';
+import { play } from './audio.js?v=202612270454';
+import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612270454';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612270454';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612270454';
+import { openSweet, ordersLeft } from './sweetshop.js?v=202612270454';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612270454';
+import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612270454';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612270454';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map
@@ -39,7 +39,7 @@ export const AREAS = [
 export const BUILDINGS = [
   { id: 'branch', name: 'Bay branch bookshop', area: 'harbour', cost: 0, base: 250, x: 128, y: 418, what: 'Your second bookshop, run by the bay cows. Every level adds a shelf and a comfy chair.' },
   { id: 'carousel', name: 'Pier carousel', area: 'harbour', cost: 1500000, base: 650, x: 252, y: 448, what: 'Painted horses going round to music. Calves queue all day.' },
-  { id: 'cafe', name: 'Sprinkle & Stack', area: 'harbour', cost: 750000, base: 350, x: 382, y: 410, what: 'A decorating café by the sea. Pick a plate, then build cakes, cupcakes, ice creams and sandwiches for the cows, or make anything you like.' },
+  { id: 'cafe', name: 'Sprinkle & Stack', area: 'harbour', cost: 750000, base: 350, x: 382, y: 410, what: 'A decorating café by the sea. Pick a plate, then build cakes, cupcakes, ice creams, sandwiches, pizzas, cookies and tacos for the cows, or make anything you like.' },
   { id: 'mall', name: 'Mini mall', area: 'mallsq', cost: 0, base: 500, x: 50, y: 150, what: 'Five little shops under one glass roof. The shops pay rent, and you can shop there too.' },
   { id: 'cinema', name: 'Starlight cinema', area: 'mallsq', cost: 3000000, base: 1200, x: 330, y: 150, what: 'Cow movies every evening, with popcorn and comfy red seats.' },
   { id: 'hotel', name: 'Seaview hotel', area: 'hill', cost: 5000000, base: 1900, x: 586, y: 96, what: 'Holiday cows stay here and visit every shop in the bay.' },

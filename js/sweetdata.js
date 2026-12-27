@@ -10,7 +10,13 @@ export const KINDS = {
   cupcake: { name: 'Cupcake', what: 'Pick a case and swirl on the frosting', icon: '🧁', main: 'cup', tabs: ['plate', 'case', 'cup', 'frost', 'drip', 'sprinkle', 'deco', 'extra'] },
   ice: { name: 'Ice cream', what: 'Cones, sundaes and up to 4 scoops', icon: '🍨', main: 'scoop', tabs: ['plate', 'cone', 'scoop', 'drip', 'sprinkle', 'deco', 'extra'] },
   sand: { name: 'Sandwich', what: 'Bread, greens, sauce and tall fillings', icon: '🥪', main: 'layer', tabs: ['plate', 'bread', 'layer', 'green', 'spread', 'pick'] },
+  pizza: { name: 'Pizza', what: 'Sauce it, cheese it, scatter toppings', icon: '🍕', main: 'ptop', flat: 1, tabs: ['plate', 'crust', 'psauce', 'pcheese', 'ptop', 'pick'] },
+  cookie: { name: 'Cookie', what: 'A giant cookie to ice and pipe', icon: '🍪', main: 'shape', flat: 1, tabs: ['plate', 'shape', 'dough', 'glaze', 'pipe', 'sprinkle', 'deco', 'extra'] },
+  taco: { name: 'Taco', what: 'Fill a shell to the brim', icon: '🌮', main: 'tfill', tabs: ['plate', 'shell', 'tfill', 'salsa', 'dust', 'pick'] },
 };
+// What a dish cannot go out without, and what to call each when it is missing.
+const MUST = { cake: ['sponge'], cupcake: ['case', 'cup', 'frost'], ice: ['cone', 'scoop'], sand: ['bread', 'layer'], pizza: ['crust', 'psauce'], cookie: ['shape', 'dough'], taco: ['shell', 'tfill'] };
+const CALLED = { plate: 'a plate', sponge: 'a sponge', case: 'a paper case', cup: 'a cake', frost: 'some frosting', cone: 'a base', scoop: 'a scoop', bread: 'some bread', layer: 'a filling', crust: 'a crust', psauce: 'some sauce', shape: 'a cookie shape', dough: 'some dough', glaze: 'some icing', shell: 'a shell', tfill: 'a filling' };
 // how: one = one at a time (tap again to take it off), stack = each tap adds another on top,
 // free = toppings you can add several of and drag about.
 // needs: a piece from one of these has to be there first.
@@ -25,14 +31,26 @@ export const CATS = {
   cone: { name: 'Base', how: 'one', tip: 'A cone, a bowl or a tall glass?' },
   scoop: { name: 'Scoops', how: 'stack', max: 4, needs: ['cone'], tip: 'Tap to pile up to 4 scoops.' },
   drip: { name: 'Sauce', how: 'one', needs: ['sponge', 'frost', 'scoop'], tip: 'Pour a sauce over the top.' },
-  sprinkle: { name: 'Sprinkles', how: 'one', needs: ['sponge', 'frost', 'scoop'], tip: 'Shake something over it.' },
-  deco: { name: 'Toppings', how: 'free', needs: ['sponge', 'frost', 'scoop'], tip: 'Add as many as you like, and drag them where you want them.' },
-  extra: { name: 'Extras', how: 'free', needs: ['sponge', 'frost', 'scoop'], tip: 'The finishing touch. Drag to move, or into the bin.' },
+  sprinkle: { name: 'Sprinkles', how: 'one', needs: ['sponge', 'frost', 'scoop', 'dough'], tip: 'Shake something over it.' },
+  deco: { name: 'Toppings', how: 'free', needs: ['sponge', 'frost', 'scoop', 'dough'], tip: 'Add as many as you like, and drag them where you want them.' },
+  extra: { name: 'Extras', how: 'free', needs: ['sponge', 'frost', 'scoop', 'dough'], tip: 'The finishing touch. Drag to move, or into the bin.' },
   bread: { name: 'Bread', how: 'one', tip: 'Pick a bread. The lid goes on by itself when you finish.' },
   layer: { name: 'Fillings', how: 'stack', needs: ['bread'], tip: 'Tap to pile them up, in any order.' },
   green: { name: 'Greens', how: 'stack', needs: ['bread'], tip: 'Something crunchy and green.' },
   spread: { name: 'Sauce', how: 'stack', needs: ['bread'], tip: 'A good dollop of sauce.' },
-  pick: { name: 'Extras', how: 'free', needs: ['layer', 'green', 'spread'], tip: 'Picks for the top and little sides for the plate. Drag to move.' },
+  pick: { name: 'Extras', how: 'free', needs: ['layer', 'green', 'spread', 'psauce', 'tfill'], tip: 'Picks for the top and little sides for the plate. Drag to move.' },
+  crust: { name: 'Crust', how: 'one', tip: 'Roll out a crust.' },
+  psauce: { name: 'Sauce', how: 'one', needs: ['crust'], tip: 'Spread a sauce to the edges.' },
+  pcheese: { name: 'Cheese', how: 'one', needs: ['psauce'], tip: 'Melt some cheese over it, or leave it off.' },
+  ptop: { name: 'Toppings', how: 'stack', max: 4, needs: ['psauce'], tip: 'Each tap scatters a handful. Up to 4 handfuls fit.' },
+  shape: { name: 'Shape', how: 'one', tip: 'Choose a cookie cutter.' },
+  dough: { name: 'Dough', how: 'one', needs: ['shape'], tip: 'Which dough will you bake?' },
+  glaze: { name: 'Icing', how: 'one', needs: ['dough'], tip: 'Flood the top with smooth icing.' },
+  pipe: { name: 'Piping', how: 'one', needs: ['glaze'], tip: 'Pipe a pattern on the icing.' },
+  shell: { name: 'Shell', how: 'one', tip: 'Pick a shell for your taco.' },
+  tfill: { name: 'Fillings', how: 'stack', max: 5, needs: ['shell'], tip: 'Tap to fill it up, with up to 5 fillings.' },
+  salsa: { name: 'Salsa', how: 'one', needs: ['tfill'], tip: 'Drizzle a sauce along the top.' },
+  dust: { name: 'Sprinkle', how: 'one', needs: ['tfill'], tip: 'A last little sprinkle.' },
 };
 export const SAND_MAX = 8; // fillings, greens and sauces together
 export const FREE_MAX = 12; // toppings and extras together
@@ -117,7 +135,48 @@ export const PIECES = [
   P('x-olive', 'pick', 'Olive pick', 15, 0, '#8fae4c', '', 'veggie'), P('x-flag', 'pick', 'Cow flag', 20, 0, '#fff', ''),
   P('x-crisp', 'pick', 'Crisps', 25, 0, '#ffd36e', ''), P('x-cherry', 'pick', 'Cherry tomatoes', 25, 0, '#f0604f', '', 'veggie'),
   P('x-pickle', 'pick', 'Pickle', 25, 4, '#8fbf5a', '', 'green veggie'), P('x-chips', 'pick', 'Cone of chips', 45, 8, '#ffd36e', ''),
+  P('x-basil', 'pick', 'Basil sprig', 15, 0, '#6db56a', '', 'green'), P('x-lime', 'pick', 'Lime wedge', 15, 0, '#a5d65c', '', 'green fruity'),
+  P('x-dip', 'pick', 'Garlic dip', 30, 6, '#fffaf0', '', 'creamy'), P('x-guac', 'pick', 'Guacamole pot', 40, 10, '#b5d46a', '', 'green creamy'), P('x-chilli', 'pick', 'Little chilli', 20, 14, '#e8483c', '', 'spicy'),
   P('x-soup', 'pick', 'Tomato soup', 60, 12, '#f0774f', '', 'veggie'), P('x-daisy', 'pick', 'Edible daisy', 40, 16, '#fff', '', 'floral'),
+  // pizza (veggie too)
+  P('z-class', 'crust', 'Classic', 40, 0, '#efc07a', '#cf9148'), P('z-whole', 'crust', 'Wholemeal', 45, 0, '#cf9c66', '#a06d40'),
+  P('z-heart', 'crust', 'Heart-shaped', 60, 0, '#efc07a', '#cf9148', 'pink'), P('z-stuff', 'crust', 'Cheesy stuffed', 70, 6, '#f3c983', '#cf9148', 'cheesy'),
+  P('z-beet', 'crust', 'Beetroot', 70, 11, '#eb9db3', '#c4627f', 'pink'), P('z-char', 'crust', 'Starry night', 90, 18, '#6b6490', '#474168', 'sparkly'),
+  P('y-tom', 'psauce', 'Tomato sauce', 25, 0, '#e2553f', '#c23d2b'), P('y-pesto', 'psauce', 'Pesto sauce', 30, 0, '#9cc255', '#769b38', 'green'),
+  P('y-white', 'psauce', 'Creamy white sauce', 30, 0, '#fff3d8', '#e6d4ac', 'creamy'), P('y-bbq', 'psauce', 'Smoky sauce', 35, 7, '#9a4a2c', '#74331c', 'spicy'), P('y-pink', 'psauce', 'Pink beet sauce', 40, 13, '#f088ae', '#cf5f88', 'pink'),
+  P('m-moz', 'pcheese', 'Melted mozzarella', 40, 0, '#fff0bd', '#f0cd7c', 'cheesy'), P('m-ched', 'pcheese', 'Golden cheddar', 40, 0, '#ffcf63', '#eba83a', 'cheesy'),
+  P('m-blobs', 'pcheese', 'Mozzarella pools', 50, 4, '#fffbee', '#eadfc4', 'cheesy creamy'), P('m-rain', 'pcheese', 'Rainbow cheese', 90, 16, '#fff0bd', '#ff8fa3', 'cheesy rainbow'),
+  P('o-tom', 'ptop', 'Cherry tomatoes', 25, 0, '#f0604f', '#ff9a86', 'veggie'), P('o-mush', 'ptop', 'Mushrooms', 25, 0, '#f3e4cf', '#b58f6c', 'veggie'),
+  P('o-pep', 'ptop', 'Pepper rings', 25, 0, '#7cc05a', '#f5b53c', 'veggie green'), P('o-olive', 'ptop', 'Black olives', 25, 0, '#4a4152', '#8d8398', ''),
+  P('o-basil', 'ptop', 'Basil leaves', 20, 0, '#5fae5f', '#3b7b45', 'green'), P('o-corn', 'ptop', 'Sweetcorn', 25, 3, '#ffd84a', '#e8b42c', 'veggie'),
+  P('o-pine', 'ptop', 'Pineapple', 30, 5, '#ffe163', '#e5b52e', 'fruity'), P('o-onion', 'ptop', 'Red onion', 25, 8, '#d79be0', '#a05bb0', 'veggie'),
+  P('o-art', 'ptop', 'Broccoli', 30, 10, '#7cbc5c', '#528f3e', 'veggie green'), P('o-egg', 'ptop', 'Tiny eggs', 45, 14, '#fffdf6', '#ffc02e', ''),
+  P('o-chil', 'ptop', 'Chilli slices', 30, 17, '#e8483c', '#ffd9a8', 'spicy'), P('o-flow', 'ptop', 'Edible flowers', 60, 22, '#c9a5f0', '#ffd36e', 'floral'),
+  // cookies
+  P('q-round', 'shape', 'Round', 20, 0, '#eec287', '#c9914e'), P('q-heart', 'shape', 'Heart', 25, 0, '#eec287', '#c9914e'), P('q-star', 'shape', 'Star', 25, 0, '#eec287', '#c9914e'),
+  P('q-cow', 'shape', 'Cow', 40, 0, '#eec287', '#c9914e'), P('q-flower', 'shape', 'Flower', 30, 4, '#eec287', '#c9914e', 'floral'), P('q-bear', 'shape', 'Teddy', 40, 9, '#eec287', '#c9914e'), P('q-book', 'shape', 'Storybook', 50, 13, '#eec287', '#c9914e'),
+  P('a-van', 'dough', 'Vanilla sugar', 30, 0, '#f2cd8e', '#cf9a54'), P('a-chip', 'dough', 'Chocolate chip', 35, 0, '#e8b876', '#bd8443', 'choc'),
+  P('a-choc', 'dough', 'Double chocolate', 40, 0, '#8d5d45', '#64402c', 'choc'), P('a-ging', 'dough', 'Gingerbread', 40, 3, '#cb8446', '#9c5f2b', 'spicy'),
+  P('a-straw', 'dough', 'Strawberry', 45, 8, '#ffb9c8', '#e6859d', 'pink fruity'), P('a-match', 'dough', 'Matcha', 50, 15, '#bcd58b', '#8fae5b', 'green'),
+  P('j-white', 'glaze', 'Snow white', 30, 0, '#fffdf8', '#e4dacd', 'creamy'), P('j-pink', 'glaze', 'Candy pink', 30, 0, '#ffb3cb', '#ee86a8', 'pink'),
+  P('j-blue', 'glaze', 'Sky blue', 30, 0, '#aedaf6', '#7db8de', 'blue'), P('j-mint', 'glaze', 'Fresh mint', 30, 0, '#b5e8cf', '#83c7a7', 'green'),
+  P('j-choc', 'glaze', 'Dark chocolate', 35, 2, '#6f4632', '#523122', 'choc'), P('j-lem', 'glaze', 'Lemon yellow', 35, 7, '#ffec8e', '#e8c94e', 'fruity'), P('j-lav', 'glaze', 'Lavender', 40, 12, '#d4c3f6', '#ae97e2', 'floral'),
+  P('v-dots', 'pipe', 'Polka dots', 20, 0, '#fff'), P('v-strip', 'pipe', 'Candy stripes', 20, 0, '#fff', '#ff7fa3', 'pink'), P('v-face', 'pipe', 'Happy face', 30, 0, '#5a3e36'),
+  P('v-heart', 'pipe', 'Little hearts', 30, 0, '#ff6f91', '', 'pink'), P('v-zig', 'pipe', 'Zigzags', 30, 5, '#ffd45c'), P('v-cow', 'pipe', 'Cow patches', 35, 8, '#7a5a4e'),
+  P('v-ging', 'pipe', 'Gingham', 45, 11, '#ffffff', '#ff9fbf', 'pink'), P('v-lace', 'pipe', 'Lace and pearls', 60, 19, '#fff', '', 'sparkly'),
+  // tacos
+  P('ta-corn', 'shell', 'Crunchy corn', 30, 0, '#f7c95c', '#d99c30'), P('ta-soft', 'shell', 'Soft flour', 30, 0, '#f8e6c4', '#d8b483'),
+  P('ta-spin', 'shell', 'Spinach', 40, 0, '#a9cf78', '#7ba34c', 'green'), P('ta-blue', 'shell', 'Blue corn', 45, 5, '#8f9fda', '#6273b5', 'blue'),
+  P('ta-beet', 'shell', 'Beetroot', 45, 10, '#f096b4', '#c9658a', 'pink'), P('ta-waf', 'shell', 'Waffle', 60, 16, '#edbb78', '#c88d48'),
+  P('tf-bean', 'tfill', 'Smoky beans', 25, 0, '#a5533a', '#7a3826', 'spicy'), P('tf-let', 'tfill', 'Shredded lettuce', 15, 0, '#9bd672', '#6fb04c', 'green'),
+  P('tf-chee', 'tfill', 'Grated cheese', 25, 0, '#ffc94d', '#e8a92c', 'cheesy'), P('tf-tom', 'tfill', 'Diced tomato', 20, 0, '#f0604f', '#ffb0a0', 'veggie'),
+  P('tf-corn', 'tfill', 'Sweetcorn', 25, 0, '#ffd84a', '#e8b42c', 'veggie'), P('tf-avo', 'tfill', 'Avocado', 40, 4, '#d4e58a', '#6f9f4a', 'green'),
+  P('tf-rice', 'tfill', 'Tomato rice', 25, 6, '#ffb877', '#ef8f45', 'spicy'), P('tf-pep', 'tfill', 'Pepper strips', 30, 8, '#f58a3c', '#7cc05a', 'veggie'),
+  P('tf-cauli', 'tfill', 'Crispy cauliflower', 40, 12, '#f1cf92', '#cf9c4e', 'veggie spicy'), P('tf-cab', 'tfill', 'Purple cabbage', 25, 15, '#b98ad6', '#8e5bb0', 'veggie'), P('tf-mango', 'tfill', 'Mango cubes', 40, 20, '#ffc04f', '#f09a2c', 'fruity'),
+  P('sa-cream', 'salsa', 'Soured cream', 20, 0, '#fffdf6', '#e3d8c6', 'creamy'), P('sa-red', 'salsa', 'Tomato salsa', 20, 0, '#e2452f', '#b9301f', 'spicy'),
+  P('sa-guac', 'salsa', 'Guacamole', 30, 0, '#a9cb5c', '#7da03a', 'green'), P('sa-chip', 'salsa', 'Smoky pink mayo', 30, 9, '#ff9f8c', '#e27862', 'pink spicy'), P('sa-lime', 'salsa', 'Lime cream', 35, 13, '#dcf29a', '#abc95c', 'green creamy'),
+  P('du-herb', 'dust', 'Coriander', 10, 0, '#6db56a', '#4c8a3c', 'green'), P('du-onion', 'dust', 'Pink onions', 15, 0, '#f3a6cf', '#cf6ca2', 'pink'),
+  P('du-chee', 'dust', 'Crumbled cheese', 20, 0, '#fffbee', '#e6dcc6', 'cheesy'), P('du-chil', 'dust', 'Chilli flakes', 15, 7, '#e8483c', '#b9301f', 'spicy'), P('du-petal', 'dust', 'Flower petals', 40, 18, '#c9a5f0', '#ffd36e', 'floral'),
 ];
 const BY = Object.fromEntries(PIECES.map((p) => [p.id, p]));
 export const piece = (id) => BY[id] || null;
@@ -132,10 +191,15 @@ const catLocked = (d, cat) => { const n = CATS[cat].needs; return !!n && !n.some
 // Why a tab cannot be used yet, or '' when it can.
 export function whyNot(d, cat) {
   if (cat !== 'plate' && !d.p) return 'Choose a plate first.';
-  if (catLocked(d, cat)) { const n = CATS[cat].needs.find((c) => KINDS[d.k].tabs.includes(c)); return `Add ${{ sponge: 'a sponge', case: 'a paper case', cup: 'a cake', frost: 'some frosting', cone: 'a base', scoop: 'a scoop', bread: 'some bread', layer: 'a filling' }[n] || 'something'} first.`; }
+  if (catLocked(d, cat)) { const n = CATS[cat].needs.find((c) => KINDS[d.k].tabs.includes(c)); return `Add ${CALLED[n] || 'something'} first.`; }
   return '';
 }
-export const ready = (d) => !!d.p && ({ cake: ['sponge'], cupcake: ['case', 'cup', 'frost'], ice: ['cone', 'scoop'] }[d.k] || []).every((c) => ofCat(d, c).length) && (d.k !== 'sand' || (ofCat(d, 'bread').length > 0 && ofCat(d, 'layer').length + ofCat(d, 'green').length > 0));
+// The first thing still missing before it can be served: { cat, name }, or null when it is ready.
+export function missing(d) {
+  const c = !d.p ? 'plate' : MUST[d.k].find((x) => !ofCat(d, x).length && !(x === 'layer' && ofCat(d, 'green').length));
+  return c ? { cat: c, name: CALLED[c] } : null;
+}
+export const ready = (d) => !missing(d);
 const isSand = (p) => ['layer', 'green', 'spread'].includes(p.cat);
 const isFree = (p) => CATS[p.cat].how === 'free';
 // Taking a piece away takes away whatever was standing on it (no scoops without a cone).
@@ -167,12 +231,18 @@ export function undo(d) { if (d.l.length) { d.l.pop(); tidy(d); } else d.p = '';
 export function dropAt(d, i) { d.l.splice(i, 1); tidy(d); }
 
 // ---------- what cows wish for ----------
-export const TAGS = { fruity: 'something fruity', choc: 'something chocolatey', creamy: 'something creamy', floral: 'something with flowers', sparkly: 'something sparkly', cheesy: 'something cheesy', veggie: 'crunchy veggies', rainbow: 'something rainbow' };
+export const TAGS = { fruity: 'something fruity', choc: 'something chocolatey', creamy: 'something creamy', floral: 'something with flowers', sparkly: 'something sparkly', cheesy: 'something cheesy', veggie: 'crunchy veggies', rainbow: 'something rainbow', spicy: 'something spicy' };
 const COLOURS = { pink: 'pink', blue: 'blue', green: 'green' };
-const COUNTS = { sponge: ['sponges', 2, 4], frost: ['swirls of frosting', 2, 3], scoop: ['scoops', 2, 4], layer: ['fillings', 2, 4] };
-const CAT_ORDER = ['plate', 'sponge', 'fill', 'coat', 'case', 'cup', 'frost', 'cone', 'scoop', 'bread', 'layer', 'green', 'spread', 'drip', 'sprinkle', 'deco', 'extra', 'pick'];
+const COUNTS = { sponge: ['sponges', 2, 4], frost: ['swirls of frosting', 2, 3], scoop: ['scoops', 2, 4], layer: ['fillings', 2, 4], ptop: ['handfuls of toppings', 2, 4], tfill: ['fillings', 2, 5], deco: ['toppings', 2, 4] };
+// Which pieces each kind of order can ask for by name, and what it counts.
+const ASK = {
+  cake: { n: 'sponge', mid: ['fill', 'coat'], end: ['drip', 'sprinkle', 'deco', 'extra'] }, cupcake: { n: 'frost', mid: ['case', 'frost'], end: ['drip', 'sprinkle', 'deco', 'extra'] },
+  ice: { n: 'scoop', mid: ['cone'], end: ['drip', 'sprinkle', 'deco', 'extra'] }, sand: { n: 'layer', mid: ['bread', 'green', 'spread'], end: ['pick'] },
+  pizza: { n: 'ptop', mid: ['crust', 'psauce', 'pcheese'], end: ['pick'] }, cookie: { n: 'deco', mid: ['dough', 'glaze'], end: ['pipe', 'sprinkle', 'extra'] }, taco: { n: 'tfill', mid: ['shell', 'salsa'], end: ['dust', 'pick'] },
+};
+const CAT_ORDER = ['plate', 'crust', 'psauce', 'pcheese', 'ptop', 'shape', 'dough', 'glaze', 'pipe', 'shell', 'tfill', 'salsa', 'dust', 'sponge', 'fill', 'coat', 'case', 'cup', 'frost', 'cone', 'scoop', 'bread', 'layer', 'green', 'spread', 'drip', 'sprinkle', 'deco', 'extra', 'pick'];
 export function wishText(w) {
-  if (w.t === 'id') { const p = piece(w.v); if (!p) return ''; const c = { plate: ' plate', coat: ' icing', cup: ' cake', scoop: ' scoop', case: ' case' }[p.cat] || ''; if (/board|stand|china/.test(p.name)) return p.name; return p.name + (c && !p.name.toLowerCase().includes(c.trim()) ? c : ''); }
+  if (w.t === 'id') { const p = piece(w.v); if (!p) return ''; const c = { plate: ' plate', coat: ' icing', cup: ' cake', scoop: ' scoop', case: ' case', crust: ' crust', shape: ' shape', dough: ' dough', glaze: ' icing', pipe: ' piping', shell: ' shell' }[p.cat] || ''; if (/board|stand|china/.test(p.name)) return p.name; return p.name + (c && !p.name.toLowerCase().includes(c.trim()) ? c : ''); }
   if (w.t === 'n') return `${w.n} ${COUNTS[w.v][0]}`;
   if (w.t === 'col') return `${w.n} ${COLOURS[w.v]} things`;
   return TAGS[w.v];
@@ -188,7 +258,7 @@ export function makeWishes(k, made, r = Math.random) {
   const open = PIECES.filter((p) => KINDS[k].tabs.includes(p.cat) && p.at <= made); const again = open.filter((p) => CATS[p.cat].how !== 'one');
   const item = (cat) => ({ t: 'id', v: pick(open.filter((p) => p.cat === cat)).id });
   const main = KINDS[k].main; const out = [item(main)];
-  const count = k === 'cupcake' ? 'frost' : main; const [, lo, hi] = COUNTS[count];
+  const { n: count, mid, end } = ASK[k]; const [, lo, hi] = COUNTS[count];
   const cols = Object.keys(COLOURS).filter((t) => again.some((p) => p.tags.includes(t)));
   const tags = Object.keys(TAGS).filter((t) => again.some((p) => p.tags.includes(t)) && !piece(out[0].v).tags.includes(t));
   const pool = [
@@ -196,8 +266,8 @@ export function makeWishes(k, made, r = Math.random) {
     () => (tags.length ? { t: 'tag', v: pick(tags) } : item('plate')),
     () => (cols.length ? { t: 'col', v: pick(cols), n: made > 8 ? 3 : 2 } : item('plate')),
     () => item('plate'),
-    () => item(k === 'sand' ? pick(['bread', 'green', 'spread']) : k === 'ice' ? 'cone' : k === 'cake' ? pick(['fill', 'coat']) : pick(['case', 'frost'])),
-    () => item(k === 'sand' ? 'pick' : pick(['drip', 'sprinkle', 'deco', 'extra'])),
+    () => item(pick(mid)),
+    () => item(pick(end)),
   ];
   const want = made >= 6 ? 4 : 3;
   while (out.length < want && pool.length) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]());
@@ -210,5 +280,5 @@ export function dishName(d) {
   const top = d.k === 'cake' ? ofCat(d, 'coat')[0] || m[0] : d.k === 'cupcake' ? ofCat(d, 'frost').slice(-1)[0] || m[0] : m[0];
   const base = top.name.replace(/ (sponge|swirl|icing|buttercream|cream|fudge)$/i, '');
   const fancy = ['Dream', 'Delight', 'Cloud', 'Surprise', 'Special', 'Daydream', 'Wonder']; const n = d.l.length + m.length * 3 + base.length;
-  return `${base} ${fancy[n % fancy.length]}`;
+  return `${base}${d.k === 'cookie' ? ' Cookie' : ''} ${fancy[n % fancy.length]}`;
 }

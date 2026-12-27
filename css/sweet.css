@@ -38,6 +38,7 @@
 .sw-wip b, .sw-wip small { display: block; }
 .sw-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sw-kinds button { background: #fff; border: 2.5px solid var(--line); border-radius: 18px; padding: 6px 6px 10px; box-shadow: var(--shadow); }
+.sw-kinds button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .sw-kinds svg { width: 100%; height: 116px; display: block; }
 .sw-kinds b { display: block; font: 400 17px var(--head); color: var(--pink-d); }
 .sw-kinds small { display: block; font-size: 12.5px; line-height: 1.2; }

@@ -1,18 +1,19 @@
 // Sprinkle & Stack: the decorating café in Buttercup Bay (it took over from the Lighthouse café, and
-// keeps that building's level). Cows order cakes, cupcakes, ice creams and sandwiches with a few
+// keeps that building's level). Cows order cakes, cupcakes, ice creams, sandwiches,
+// pizzas, cookies and tacos with a few
 // wishes. You pick a plate, then build the food piece by piece. Ingredients cost a few coins each,
 // paid when you serve. A few orders a day pay well, and after that you can keep going for a small tip.
 // Or make anything you like. Finished dishes go in the glass case, and each one there makes the
 // building earn a bit more. Everything is saved as you go, even a half-built cake.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612270442';
-import { COWS } from './data.js?v=202612270442';
-import { cowSVG } from './art.js?v=202612270442';
-import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612270442';
-import { play } from './audio.js?v=202612270442';
-import { friendClub, isRegular } from './friends.js?v=202612270442';
-import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612270442';
-import { KINDS, CATS, PIECES, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612270442';
-import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612270442';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612270454';
+import { COWS } from './data.js?v=202612270454';
+import { cowSVG } from './art.js?v=202612270454';
+import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612270454';
+import { play } from './audio.js?v=202612270454';
+import { friendClub, isRegular } from './friends.js?v=202612270454';
+import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612270454';
+import { KINDS, CATS, PIECES, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612270454';
+import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612270454';
 
 export const SWEET_NAME = 'Sprinkle & Stack';
 export const ORDERS_A_DAY = 6;
@@ -79,7 +80,8 @@ function frame(title, back, onBack) {
   $w('.sw-money').innerHTML = `${ico('coin')} ${money(G.state.money)}`;
   const body = $w('#swBody'); body.scrollTop = 0; return body;
 }
-const kindPic = { cake: ['p-ging', ['s-van', 'f-jam', 's-choc', 'f-cream', 's-straw', 'd-white', 'k-rain', { i: 't-straw', x: 0, y: 0 }]], cupcake: ['p-daisy', ['w-blue', 'u-van', 'r-pink', 'r-van', 'k-heart', { i: 't-cherry', x: 0, y: 4 }]], ice: ['p-dots', ['n-glass', 'i-choc', 'i-straw', 'i-van', 'd-choc', { i: 't-cherry', x: 0, y: 3 }]], sand: ['p-board', ['b-bun', 'g-let', 'l-tom', 'l-cheese', 'h-mayo', { i: 'x-olive', x: 0, y: 0 }]] };
+const kindPic = { cake: ['p-ging', ['s-van', 'f-jam', 's-choc', 'f-cream', 's-straw', 'd-white', 'k-rain', { i: 't-straw', x: 0, y: 0 }]], cupcake: ['p-daisy', ['w-blue', 'u-van', 'r-pink', 'r-van', 'k-heart', { i: 't-cherry', x: 0, y: 4 }]], ice: ['p-dots', ['n-glass', 'i-choc', 'i-straw', 'i-van', 'd-choc', { i: 't-cherry', x: 0, y: 3 }]], sand: ['p-board', ['b-bun', 'g-let', 'l-tom', 'l-cheese', 'h-mayo', { i: 'x-olive', x: 0, y: 0 }]],
+  pizza: ['p-board', ['z-class', 'y-tom', 'm-moz', 'o-tom', 'o-basil', 'o-mush']], cookie: ['p-dots', ['q-cow', 'a-van', 'j-white', 'v-face']], taco: ['p-ging', ['ta-corn', 'tf-bean', 'tf-let', 'tf-tom', 'tf-chee', 'sa-cream']] };
 const kindSVG = (k) => dishSVG({ k, p: kindPic[k][0], l: kindPic[k][1] }, { done: true });
 
 function home() {
@@ -160,7 +162,7 @@ function drawPicker() {
 // Drag a topping about, or into the bin.
 function drag(stage, d, done) {
   let g = null;
-  const pt = (e) => { const svg = stage.querySelector('svg[data-top]'); const m = svg.getScreenCTM(); const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return toFood(q.x, q.y, +svg.dataset.s); };
+  const pt = (e) => { const svg = stage.querySelector('svg[data-top]'); const m = svg.getScreenCTM(); const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return toFood(q.x, q.y, +svg.dataset.s, +svg.dataset.cy); };
   const overBin = (e) => { const r = $w('#swBin').getBoundingClientRect(); return e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14; };
   stage.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('[data-d]'); if (!el || g) return; e.preventDefault();
@@ -168,15 +170,15 @@ function drag(stage, d, done) {
     g = { el, x, i, top, dx: x.x - px, dy: y - py, at: null, id: e.pointerId }; try { stage.setPointerCapture(e.pointerId); } catch { /* fine without */ }
     el.classList.add('drag'); stage.classList.add('dragging');
   });
-  stage.addEventListener('pointermove', (e) => { if (!g || e.pointerId !== g.id) return; const [px, py] = pt(e); g.at = [Math.max(-150, Math.min(150, px + g.dx)), Math.max(-300, Math.min(52, py + g.dy))]; g.el.setAttribute('transform', `translate(${g.at[0].toFixed(1)} ${g.at[1].toFixed(1)})`); $w('#swBin').classList.toggle('hot', overBin(e)); });
+  stage.addEventListener('pointermove', (e) => { if (!g || e.pointerId !== g.id) return; const [px, py] = pt(e); g.at = [Math.max(-150, Math.min(150, px + g.dx)), Math.max(-300, Math.min(KINDS[d.k].flat ? 118 : 52, py + g.dy))]; g.el.setAttribute('transform', `translate(${g.at[0].toFixed(1)} ${g.at[1].toFixed(1)})`); $w('#swBin').classList.toggle('hot', overBin(e)); });
   const end = (e) => {
     if (!g || e.pointerId !== g.id) return; const k = g; g = null; const bin = e.type === 'pointerup' && overBin(e); stage.classList.remove('dragging'); $w('#swBin').classList.remove('hot');
     if (bin) { dropAt(d, k.i); play('tap'); done(); return; }
     // Low down it belongs to the plate; higher up it rides along on top of the food.
     // Nothing floats: past the edge of the food it drops to the plate, and above the food it settles on top.
     if (k.at) {
-      const [x, y] = k.at; const b = y > Math.min(-6, k.top * 0.25) || Math.abs(x) > { cake: 90, cupcake: 60, ice: 74, sand: 100 }[d.k];
-      k.x.x = Math.round(x); k.x.y = Math.round(b ? Math.max(-22, y) : Math.max(d.k === 'cake' ? -20 : -5, y - k.top)); if (b) k.x.b = 1; else delete k.x.b; play('tap');
+      const [x, y] = k.at; const b = !KINDS[d.k].flat && (y > Math.min(-6, k.top * 0.25) || Math.abs(x) > { cake: 90, cupcake: 60, ice: 74, sand: 100, taco: 100 }[d.k]);
+      k.x.x = Math.round(x); k.x.y = Math.round(b ? Math.max(-22, y) : KINDS[d.k].flat ? Math.max(-84, y) : Math.max(d.k === 'cake' ? -20 : -5, y - k.top)); if (b) k.x.b = 1; else delete k.x.b; play('tap');
     }
     done();
   };
@@ -186,7 +188,7 @@ function drag(stage, d, done) {
 // ---------- serving ----------
 function serve(o) {
   const s = G.state; const w = sw(s); const { d } = w.wip; const cost = costOf(d);
-  if (!ready(d)) { play('tap'); const miss = !d.p ? 'plate' : KINDS[d.k].tabs.find((c) => ({ cake: ['sponge'], cupcake: ['case', 'cup', 'frost'], ice: ['cone', 'scoop'], sand: ['bread', 'layer'] }[d.k].includes(c) && !ofCat(d, c).length)); toast(`Almost! It still needs ${{ plate: 'a plate', sponge: 'a sponge', case: 'a paper case', cup: 'a cake', frost: 'some frosting', cone: 'a base', scoop: 'a scoop', bread: 'some bread', layer: 'a filling' }[miss]}.`, 2200); if (miss && !whyNot(d, miss)) { tab = miss; drawPicker(); } return; }
+  if (!ready(d)) { play('tap'); const miss = missing(d); toast(`Almost! It still needs ${miss.name}.`, 2200); if (!whyNot(d, miss.cat)) { tab = miss.cat; drawPicker(); } return; }
   if (s.money < cost) { toast('Not enough coins for these ingredients.'); return; }
   s.money -= cost; let pay = null; let stars = 0;
   if (o) {
