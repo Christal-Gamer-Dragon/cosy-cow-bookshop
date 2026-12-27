@@ -1,8 +1,9 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { starPath } from './bayart.js?v=202612270454';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612270454';
+import { SWEET_MOTIFS } from './sweetprizes.js?v=202612270552';
+import { starPath } from './bayart.js?v=202612270552';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612270552';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -12,6 +13,7 @@ export const cowAt = (cowSvg, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" h
 
 // ---------- wallpaper ----------
 const MOTIF = {
+  ...SWEET_MOTIFS,
   plain: `<circle cx="6" cy="6" r="1" fill="#e9dccb"/>`,
   beach: `<path d="M6 9 q-4 0 -4 -4 q2 -2 4 -2 q2 0 4 2 q0 4 -4 4Z" fill="#fff" stroke="#9ccbe4" stroke-width=".8"/>`,
   rose: `<circle cx="6" cy="6" r="2.6" fill="#ff9fbf"/><circle cx="6" cy="6" r="1.1" fill="#e8749b"/><path d="M8 8 l2 2" stroke="#8fd16f" stroke-width="1"/>`,

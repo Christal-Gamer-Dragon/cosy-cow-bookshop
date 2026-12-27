@@ -1,7 +1,7 @@
 // Room Designer tags for every furniture piece: [type, colours, style, coziness 1-3].
 // Edit here to change how clients see an item. New items without a row are tagged from their name.
-import { HEART_SET_TAGS } from './heartsets.js?v=202612270454';
-import { ROOM_SET_TAGS } from './roomsets.js?v=202612270454';
+import { HEART_SET_TAGS } from './heartsets.js?v=202612270552';
+import { ROOM_SET_TAGS } from './roomsets.js?v=202612270552';
 export const FURN_TAGS = {
   'toy-chest': ['storage', 'pink blue yellow', 'cute', 2],
   'toy-horse': ['cute thing', 'white pink blue', 'cute', 2],
@@ -137,6 +137,11 @@ export const FURN_TAGS = {
   'cafe-honeylamp': ['lamp', 'yellow brown', 'cosy', 3],
   'cafe-cart': ['table', 'brown', 'floral', 1],
   'cafe-cakestand': ['table', 'pink brown', 'cosy', 2],
+  'sw-stool': ['comfy seat', 'pink green', 'cute', 2],
+  'sw-rug': ['rug', 'brown', 'cute', 3],
+  'sw-lamp': ['lamp', 'pink yellow', 'cute', 3],
+  'sw-sofa': ['comfy seat', 'purple pink green', 'cute', 3],
+  'sw-bed': ['bed', 'pink blue', 'cute', 3],
   'cafe-golden': ['cute thing', 'yellow brown', 'fancy', 2],
   'kp-highland': ['comfy seat', 'brown', 'fancy', 3],
   'kp-cloud': ['lamp', 'blue', 'fancy', 3],

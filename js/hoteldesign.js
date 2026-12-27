@@ -3,13 +3,14 @@
 // storage. Below, a catalogue of furniture by kind, the hotel's storage, wallpaper, floors, bed frames
 // and bedding, curtains, lighting and ready-made sets. A room whose look goes together earns style stars,
 // and every style star makes stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612270454';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612270454';
-import { WIDE, bedLayoutsFor } from './hotelart.js?v=202612270454';
-import { HS, hotelSeason } from './hotelseason.js?v=202612270454';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612270454';
+import { G, save, changed, dayKey } from './game.js?v=202612270552';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612270552';
+import { play } from './audio.js?v=202612270552';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612270552';
+import { WIDE, bedLayoutsFor } from './hotelart.js?v=202612270552';
+import { sweetWon, sweetToStorage } from './sweetprizes.js?v=202612270552';
+import { HS, hotelSeason } from './hotelseason.js?v=202612270552';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612270552';
 
 const FRAME_ICON = { wood: '🪵', white: '🤍', canopy: '👑', velvet: '💜', cloud: '☁️', driftwood: '🐚', leafy: '🌿', racecar: '🏎️' };
 const CURTAIN_ICON = { drapes: '🪟', tied: '🎀', blinds: '🟰', shutters: '🚪', none: '⬜' };
@@ -36,7 +37,7 @@ const room = () => hs().rooms.find((r) => r.slot === slot);
 export function openDesigner(s0, done) {
   slot = s0; onDone = done || null; sel = null; tab = 'shop';
   const r = room(); if (!r) return;
-  const d = dz(hs()); r.items = r.items || [];
+  const d = dz(hs()); r.items = r.items || []; sweetToStorage(G.state, d);
   // old saves: the fish bowl became the fish tank
   for (const x of hs().rooms) for (const it of x.items || []) if (it.id === 'fishbowl') it.id = 'aquarium';
   if (d.store.fishbowl) { d.store.aquarium = (d.store.aquarium || 0) + d.store.fishbowl; delete d.store.fishbowl; }
@@ -155,14 +156,14 @@ function drawPanel() {
   let html = '';
   if (tab === 'shop') {
     html = `<div class="sv-dz-cats">${CATS.map(([id, i, n]) => `<button data-cat="${id}" class="${cat === id ? 'on' : ''}">${i} ${n}</button>`).join('')}</div>
-      <div class="sv-dz-grid">${ITEMS.filter((x) => x.cat === cat).map((x) => `<button class="sv-dz-card" data-buy="${x.id}" ${s.money < x.cost ? 'data-poor="1"' : ''}>${itemThumb(x)}<b>${esc(x.name)}</b><small>${STYLES[x.style].icon} ${ico('coin')} ${money(x.cost)}</small>${d.store[x.id] ? `<em>${d.store[x.id]} stored</em>` : ''}</button>`).join('')}</div>`;
+      <div class="sv-dz-grid">${ITEMS.filter((x) => x.cat === cat && (!x.sweet || sweetWon(s, x))).map((x) => `<button class="sv-dz-card" data-buy="${x.id}" ${s.money < x.cost ? 'data-poor="1"' : ''}>${itemThumb(x)}<b>${esc(x.name)}</b><small>${STYLES[x.style].icon} ${ico('coin')} ${money(x.cost)}</small>${d.store[x.id] ? `<em>${d.store[x.id]} stored</em>` : ''}</button>`).join('')}</div>`;
   } else if (tab === 'store') {
     const ids = Object.keys(d.store).filter((id) => d.store[id] && itemOf(id));
     html = ids.length ? `<p class="sv-dz-note">Pieces you've put away. Placing them is free, in any room.</p><div class="sv-dz-grid">${ids.map((id) => { const x = itemOf(id); return `<button class="sv-dz-card" data-place="${id}">${itemThumb(x)}<b>${esc(x.name)}</b><small>${STYLES[x.style].icon} Free</small><em>×${d.store[id]}</em></button>`; }).join('')}</div>`
       : '<p class="sv-dz-note">Storage is empty. Tap a piece in a room and press 📦 to put it away here, then bring it out in another room.</p>';
   } else if (tab === 'walls') {
     const g = r.guest;
-    html = `${g ? '<p class="sv-dz-note">The wallpaper can change once the guest checks out.</p>' : ''}<div class="sv-dz-grid">${ALL_THEMES.map((T) => { const own = (r.owned || [r.theme]).includes(T.id); const on = r.theme === T.id; const away = T.season && T.season !== hotelSeason() && !own; const S = STYLES[THEME_STYLE[T.id] || 'cosy']; return `<button class="sv-dz-card sv-dz-wall ${on ? 'on' : ''}" data-th="${T.id}" style="--wall:${T.wall};--wall2:${T.wall2}" ${(g && !on) || away ? 'disabled' : ''}><span class="sv-dz-wp">${T.icon}</span><b>${esc(T.name)}</b><small>${S.icon} ${away ? `${HS[T.season].icon} In ${HS[T.season].name.toLowerCase()}` : priceTag(own, on, T.cost)}</small></button>`; }).join('')}</div>`;
+    html = `${g ? '<p class="sv-dz-note">The wallpaper can change once the guest checks out.</p>' : ''}<div class="sv-dz-grid">${ALL_THEMES.map((T) => { const own = (r.owned || [r.theme]).includes(T.id); const on = r.theme === T.id; const away = T.season && T.season !== hotelSeason() && !own; const shut = T.sweet && !own && !sweetWon(s, T); const S = STYLES[THEME_STYLE[T.id] || 'cosy']; return `<button class="sv-dz-card sv-dz-wall ${on ? 'on' : ''}" data-th="${T.id}" style="--wall:${T.wall};--wall2:${T.wall2}" ${(g && !on) || away || shut ? 'disabled' : ''}><span class="sv-dz-wp">${T.icon}</span><b>${esc(T.name)}</b><small>${S.icon} ${away ? `${HS[T.season].icon} In ${HS[T.season].name.toLowerCase()}` : shut ? `★ ${T.sweet} at the bay café` : priceTag(own, on, T.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'floor') {
     html = `<div class="sv-dz-grid">${FLOORS.map((F) => { const on = floorOf(r.floor).id === F.id; return `<button class="sv-dz-card ${on ? 'on' : ''}" data-floor="${F.id}"><span class="sv-dz-fl" style="--f:${F.fill};--l:${F.line}" data-k="${F.check ? 'check' : F.grid ? 'grid' : F.soft ? (F.stars ? 'stars' : 'soft') : 'boards'}"></span><b>${esc(F.name)}</b><small>${STYLES[F.style].icon} ${priceTag(owned(d.floors, F.id), on, F.cost)}</small></button>`; }).join('')}</div>`;
   } else if (tab === 'bed') {
@@ -190,7 +191,7 @@ function drawPanel() {
     if (b.dataset.place) { place(itemOf(b.dataset.place), true); return; }
     if (b.dataset.th) {
       if (r2.guest) return; const T = themeOf(b.dataset.th); r2.owned = r2.owned || [r2.theme];
-      if (!r2.owned.includes(T.id)) { if (T.season && T.season !== hotelSeason()) return; if (s2.money < T.cost) { toast('Not quite enough coins yet.'); return; } s2.money -= T.cost; r2.owned.push(T.id); changed('money'); play('yay'); }
+      if (!r2.owned.includes(T.id)) { if ((T.season && T.season !== hotelSeason()) || (T.sweet && !sweetWon(s2, T))) return; if (s2.money < T.cost) { toast('Not quite enough coins yet.'); return; } s2.money -= T.cost; r2.owned.push(T.id); changed('money'); play('yay'); }
       r2.theme = T.id;
     } else if (b.dataset.floor) { const F = floorOf(b.dataset.floor); if (!buy(d2.floors, F.id, F.cost)) return; r2.floor = F.id; }
     else if (b.dataset.frame) { const B = BED_FRAMES.find((x) => x.id === b.dataset.frame); if (!buy(d2.frames, B.id, B.cost)) return; r2.frame = B.id; }

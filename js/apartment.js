@@ -1,20 +1,20 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612270454';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612270454';
-import { furnitureSVG } from './art.js?v=202612270454';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612270454';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612270454';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612270454';
-import { floralOpen } from './floral.js?v=202612270454';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612270454';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612270454';
-import { fromApartment, toApartment, park } from './park.js?v=202612270454';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612270454';
-import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612270454';
-import { openSewing, dressPet, sewButtonArt, sewingNote } from './sewing.js?v=202612270454';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612270454';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, E } from './game.js?v=202612270552';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612270552';
+import { furnitureSVG } from './art.js?v=202612270552';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612270552';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612270552';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612270552';
+import { play } from './audio.js?v=202612270552';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612270552';
+import { floralOpen } from './floral.js?v=202612270552';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612270552';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612270552';
+import { fromApartment, toApartment, park } from './park.js?v=202612270552';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612270552';
+import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612270552';
+import { openSewing, dressPet, sewButtonArt, sewingNote } from './sewing.js?v=202612270552';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS } from './petlife.js?v=202612270552';
 
 let mode = 'storage';
 let decorKind = 'wall';
@@ -233,7 +233,7 @@ function openSpiritPicker() {
 }
 
 const NEW = ['bath', 'kitchen', 'diamond', 'princess', 'walnut', 'pets'];
-const THUMB = { floral: 'fl-bed', banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', clinic: 'clinic-bed', frost: 'fr-bed', cottage: 'ct-armchair', cafe: 'cafe-golden', diamond: 'dm-bed', princess: 'pr-bed', walnut: 'vt-bed', bath: 'bt-tub', kitchen: 'kt-stove', extras: 'sleigh-bed', windows: 'window-arch' };
+const THUMB = { floral: 'fl-bed', banana: 'banana-bed', orchard: 'apple-bed', peach: 'peach-bed', strawberry: 'strawberry-bed', blueberry: 'blueberry-bed', katrina: 'katrina-bed', cosycow: 'cow-bed', bookish: 'book-bed', dreamy: 'cloud-bed', stargazer: 'star-bed', rainbow: 'rb-bed', golden: 'gd-bed', clinic: 'clinic-bed', frost: 'fr-bed', cottage: 'ct-armchair', cafe: 'cafe-golden', sprinkle: 'sw-bed', diamond: 'dm-bed', princess: 'pr-bed', walnut: 'vt-bed', bath: 'bt-tub', kitchen: 'kt-stove', extras: 'sleigh-bed', windows: 'window-arch' };
 // Newest sets first, in the order of NEW, then everything else as it was.
 const rankNew = (id) => (NEW.includes(id) ? NEW.indexOf(id) : NEW.length);
 let shopView = 'grid';
@@ -249,7 +249,7 @@ function itemRow(f) {
   const owned = s.apartment.owned[f.id] || 0;
   return `<div class="row cat-item"><div class="thumb">${furnitureSVG(f.id, COWS)}</div>
     <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${owned ? `You have ${owned}` : 'Not owned yet'}</div></div>
-    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : !floralOpen(s, f) ? `<span class="secret-tag fl-lock">🔒 ${esc(f.unlockText)}</span>` : f.secret ? `<span class="secret-tag">${f.store ? 'Home Store' : f.fest ? 'Festival stall' : f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : f.friendGift ? 'Friendship gift' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
+    ${f.once && owned ? '<span class="secret-tag">Owned ✓</span>' : !floralOpen(s, f) ? `<span class="secret-tag fl-lock">🔒 ${esc(f.unlockText)}</span>` : f.secret ? `<span class="secret-tag">${f.store ? 'Home Store' : f.fest ? 'Festival stall' : f.sweet ? `★ ${f.sweet} at Sprinkle &amp; Stack` : f.cafeDay ? `Café day ${f.cafeDay}` : f.keepsake ? prizeLock(f.keepsake) : f.plush ? 'Comes with the spirit' : f.friendGift ? 'Friendship gift' : 'Secret ✨'}</span>` : `<button class="buy pink" data-buy="${f.id}" ${s.hearts < f.hearts ? 'disabled' : ''}>${ico('heart')} ${f.hearts}</button>`}</div>`;
 }
 
 // The pedestal shows whichever spirit the player picked.
@@ -505,7 +505,7 @@ export function renderAptPanel() {
     for (const [n, it] of list.entries()) {
       if (it.town && !(list[n - 1] || {}).town) html += `</div><div class="swatch-head">From around town</div><p class="hint">A new pair arrives each time a business opens or a town building is finished.</p><div class="swatches">`;
       const has = owned.includes(it.id);
-      if ((it.fair || it.rareCow || it.spirit || it.dzprize || it.petPrize) && !has) continue; // prize looks stay a surprise until won
+      if ((it.fair || it.rareCow || it.spirit || it.dzprize || it.petPrize || it.sweet) && !has) continue; // prize looks stay a surprise until won
       const flLock = !has && !floralOpen(G.state, it);
       html += `<button class="swatch ${cur === it.id ? 'on' : ''} ${((it.fair || it.rareCow || it.spirit) && !has) || flLock ? 'locked' : ''}" data-surface="${it.id}" ${flLock ? 'disabled' : ''}>
         <div class="sw ${isWall ? 'wp-' : 'fl-'}${it.id}"></div>

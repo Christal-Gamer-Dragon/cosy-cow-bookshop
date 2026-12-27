@@ -2,11 +2,11 @@
 // Seaview hotel, pick a filter and a frame, pop your own cow into the corner, and the picture goes into
 // your photo album. Photos are kept on this device (in the browser's storage, not in the save file, so
 // they never make your save or cloud save heavy). Save any photo to your phone from the album.
-import { G, save, changed } from './game.js?v=202612270454';
-import { esc, openModal, closeModal, toast } from './ui.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
-import { festivalNow } from './festcal.js?v=202612270454';
-import { myCowSVG, giveWear } from './mycow.js?v=202612270454';
+import { G, save, changed } from './game.js?v=202612270552';
+import { esc, openModal, closeModal, toast } from './ui.js?v=202612270552';
+import { play } from './audio.js?v=202612270552';
+import { festivalNow } from './festcal.js?v=202612270552';
+import { myCowSVG, giveWear } from './mycow.js?v=202612270552';
 
 export const FILTERS = [
   { id: 'none', name: 'Natural', css: 'none' },
@@ -16,7 +16,7 @@ export const FILTERS = [
   { id: 'film', name: 'Old film', css: 'sepia(.7) contrast(.95) brightness(1.02)' },
 ];
 export const FRAMES = [
-  { id: 'none', name: 'No frame' }, { id: 'polaroid', name: 'Polaroid' }, { id: 'hearts', name: 'Hearts' }, { id: 'stars', name: 'Starry' }, { id: 'fest', name: 'Festival' },
+  { id: 'none', name: 'No frame' }, { id: 'polaroid', name: 'Polaroid' }, { id: 'hearts', name: 'Hearts' }, { id: 'stars', name: 'Starry' }, { id: 'sprinkle', name: 'Sprinkles' }, { id: 'gingham', name: 'Gingham' }, { id: 'fest', name: 'Festival' },
 ];
 export const PHOTO_MAX = 40;
 
@@ -102,7 +102,7 @@ async function fonts() {
   fontCSS = parts.join('');
   return fontCSS;
 }
-const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+export const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 // The element as a canvas, at the given scale.
 export async function sceneCanvas(el, scale = 2) {
   const r = el.getBoundingClientRect(); const w = Math.round(r.width); const h = Math.round(r.height);
@@ -143,17 +143,26 @@ function applyFilter(c, id) {
 const heartPath = (g, x, y, s) => { const h = s / 2; g.beginPath(); g.moveTo(x, y + h * 0.9); g.bezierCurveTo(x - h * 1.9, y - h * 0.2, x - h * 0.9, y - h * 1.5, x, y - h * 0.5); g.bezierCurveTo(x + h * 0.9, y - h * 1.5, x + h * 1.9, y - h * 0.2, x, y + h * 0.9); g.closePath(); };
 const starPath = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = (Math.PI / 5) * i - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r; g[i ? 'lineTo' : 'moveTo'](x + rr * Math.cos(a), y + rr * Math.sin(a)); } g.closePath(); };
 function frameIt(src, frame, caption, scale) {
-  const pad = frame === 'none' ? 0 : 14 * scale; const bottom = frame === 'polaroid' ? 46 * scale : frame === 'none' ? 0 : pad;
+  const pad = frame === 'none' ? 0 : 14 * scale; const named = frame === 'polaroid' || frame === 'sprinkle' || frame === 'gingham'; const bottom = named ? 46 * scale : frame === 'none' ? 0 : pad;
   const c = document.createElement('canvas'); c.width = src.width + pad * 2; c.height = src.height + pad + bottom;
   const g = c.getContext('2d');
-  const bg = { polaroid: '#fffdf8', hearts: '#ffd6e5', stars: '#2f3a6b', fest: '#fff6e8', none: '#fff' }[frame];
+  const bg = { polaroid: '#fffdf8', hearts: '#ffd6e5', stars: '#2f3a6b', fest: '#fff6e8', sprinkle: '#ffd3e2', gingham: '#fff', none: '#fff' }[frame];
   g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  if (frame === 'sprinkle') {
+    const cols = ['#ff6f91', '#ffd45c', '#6cc48b', '#6fb4ea', '#a886e6', '#ffffff']; const step = 17 * scale; g.lineCap = 'round'; let i = 0;
+    for (let y = step / 2; y < c.height; y += step) for (let x = step / 2; x < c.width; x += step) { const a = i * 2.4; const px = x + Math.sin(i * 5.1) * 4 * scale; const py = y + Math.cos(i * 3.7) * 4 * scale; const dx = Math.cos(a) * 3 * scale; const dy = Math.sin(a) * 3 * scale; g.strokeStyle = cols[i % 6]; g.lineWidth = 3.4 * scale; g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke(); i++; }
+  }
+  if (frame === 'gingham') { const q = 8 * scale; g.fillStyle = 'rgba(111,180,150,.5)'; for (let x = 0; x < c.width; x += q * 2) g.fillRect(x, 0, q, c.height); for (let y = 0; y < c.height; y += q * 2) g.fillRect(0, y, c.width, q); }
   g.drawImage(src, pad, pad);
   if (frame !== 'none') { g.strokeStyle = '#6b4a3f'; g.lineWidth = 2 * scale; g.strokeRect(pad, pad, src.width, src.height); }
   if (frame === 'hearts') { for (let i = 0; i < 28; i++) { const t = i / 28; const per = 2 * (c.width + c.height); let d = t * per; let x; let y; if (d < c.width) { x = d; y = pad / 2; } else if ((d -= c.width) < c.height) { x = c.width - pad / 2; y = d; } else if ((d -= c.height) < c.width) { x = c.width - d; y = c.height - pad / 2; } else { d -= c.width; x = pad / 2; y = c.height - d; } heartPath(g, x, y, 10 * scale); g.fillStyle = i % 2 ? '#ff8fb1' : '#fff'; g.fill(); g.lineWidth = 1.2 * scale; g.strokeStyle = '#6b4a3f'; g.stroke(); } }
   if (frame === 'stars') { for (let i = 0; i < 26; i++) { const x = (i * 97) % c.width; const y = i % 2 ? pad / 2 : c.height - pad / 2; starPath(g, x, y, (3 + (i % 3) * 1.6) * scale); g.fillStyle = ['#ffd86b', '#fff6c2', '#ffb3c9'][i % 3]; g.fill(); } }
   if (frame === 'fest') { const f = festivalNow(); const cols = ['#ff8fb1', '#ffd86b', '#9fd8c4', '#a9c8f5']; for (let i = 0; i < 16; i++) { const x = (i + 0.5) * (c.width / 16); g.beginPath(); g.moveTo(x - 7 * scale, 2 * scale); g.lineTo(x + 7 * scale, 2 * scale); g.lineTo(x, 13 * scale); g.closePath(); g.fillStyle = cols[i % 4]; g.fill(); g.strokeStyle = '#6b4a3f'; g.lineWidth = scale; g.stroke(); } if (f) { g.font = `${16 * scale}px sans-serif`; g.textAlign = 'right'; g.fillText(f.token, c.width - pad - 4 * scale, c.height - pad - 6 * scale); } }
-  if (frame === 'polaroid') {
+  if (named) {
+    if (frame !== 'polaroid') { // a little label for the words to sit on
+      const w = Math.min(c.width - pad * 2, 250 * scale); const y = src.height + pad + 5 * scale;
+      g.fillStyle = '#fffdf8'; g.strokeStyle = '#6b4a3f'; g.lineWidth = 2 * scale; g.beginPath(); if (g.roundRect) g.roundRect((c.width - w) / 2, y, w, 38 * scale, 12 * scale); else g.rect((c.width - w) / 2, y, w, 38 * scale); g.fill(); g.stroke();
+    }
     g.fillStyle = '#6b4a3f'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `${15 * scale}px 'Cherry Bomb One', sans-serif`; g.fillText(caption[0], c.width / 2, src.height + pad + 18 * scale);
     g.font = `600 ${10.5 * scale}px 'Sour Gummy', sans-serif`; g.fillText(caption[1], c.width / 2, src.height + pad + 35 * scale);
@@ -169,19 +178,27 @@ async function addMyCow(c, scale) {
   } catch { /* the photo is fine without her */ }
 }
 
-const PLACE_NAMES = { shop: 'The bookshop', flowers: 'The Flower Shop', pets: 'The Pet Shop', apt: 'Home sweet home', patio: 'The garden', park: 'The park', bay: 'Buttercup Bay', hotel: 'The Seaview hotel' };
+const PLACE_NAMES = { shop: 'The bookshop', flowers: 'The Flower Shop', pets: 'The Pet Shop', apt: 'Home sweet home', patio: 'The garden', park: 'The park', bay: 'Buttercup Bay', hotel: 'The Seaview hotel', cafe: 'Sprinkle & Stack' };
+const titleOf = (p) => p.name || PLACE_NAMES[p.place] || '';
 export async function takePhoto(el, place, { filter = 'none', frame = 'polaroid', withMe = true } = {}) {
   const scale = 2;
-  let c = await sceneCanvas(el, scale);
+  const c = await sceneCanvas(el, scale);
   try { c.getContext('2d').getImageData(0, 0, 1, 1); } catch { throw new Error('tainted'); }
   if (withMe) await addMyCow(c, scale);
-  c = applyFilter(c, filter);
-  const d = new Date();
-  c = frameIt(c, frame, [PLACE_NAMES[place] || 'The Dairy Tale', `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })} · The Dairy Tale`], scale);
+  return finishPhoto(c, place, { filter, frame, caption: [PLACE_NAMES[place] || 'The Dairy Tale', 'The Dairy Tale'] });
+}
+// The filter, the frame and the words under it. caption: [the name, where it was]; the date goes in between.
+export function frameUp(c, { filter = 'none', frame = 'polaroid', caption = ['The Dairy Tale', 'The Dairy Tale'] } = {}) {
+  const date = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  return frameIt(applyFilter(c, filter), frame, [caption[0], `${date} · ${caption[1]}`], 2);
+}
+// Finishes a picture (drawn at twice its size) and puts it in the album. name: what to call it there.
+export async function finishPhoto(src, place, { name = '', ...how } = {}) {
+  const c = frameUp(src, how);
   const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
   if (!blob) throw new Error('blob');
   const f = festivalNow();
-  const photo = { id: `p${Date.now()}`, t: Date.now(), place, fest: f ? f.id : '', blob };
+  const photo = { id: `p${Date.now()}`, t: Date.now(), place, fest: f ? f.id : '', blob, ...(name ? { name } : {}) };
   const all = await listPhotos();
   if (all.length >= PHOTO_MAX) for (const old of all.slice(PHOTO_MAX - 1)) await delPhoto(old.id);
   const ok = await putPhoto(photo);
@@ -212,8 +229,8 @@ export async function openPhotoAlbum(back = null) {
   const sn = snaps();
   const goBack = () => { freeUrls(); back ? back() : closeModal(); };
   const m = openModal(`<h2>📷 Photo album</h2>
-    <p class="small" style="text-align:center">${all.length ? `${all.length} photo${all.length === 1 ? '' : 's'} (keeps your newest ${PHOTO_MAX}). Tap one to see it big or save it to your phone.` : 'No photos yet! Tap 📷 in the corner of a shop, your home, the garden, the park, the bay or the hotel to take one.'}</p>
-    <div class="ph-grid">${all.map((p) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button class="ph-cell" data-ph="${p.id}"><img src="${u}" alt="${esc(PLACE_NAMES[p.place] || 'Photo')}"><small>${esc(PLACE_NAMES[p.place] || '')}</small></button>`; }).join('')}</div>
+    <p class="small" style="text-align:center">${all.length ? `${all.length} photo${all.length === 1 ? '' : 's'} (keeps your newest ${PHOTO_MAX}). Tap one to see it big or save it to your phone.` : 'No photos yet! Tap 📷 in the corner of a shop, your home, the garden, the park, the bay or the hotel to take one, or snap a dish you made at Sprinkle &amp; Stack.'}</p>
+    <div class="ph-grid">${all.map((p) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button class="ph-cell" data-ph="${p.id}"><img src="${u}" alt="${esc(titleOf(p) || 'Photo')}"><small>${esc(titleOf(p))}</small></button>`; }).join('')}</div>
     <p class="hint" style="text-align:center">${sn.n} photo${sn.n === 1 ? '' : 's'} taken in all. Photos live on this device only, so save your favourites to your phone.</p>
     <div class="btns"><button class="pill" id="phBack">${back ? 'Back' : 'Close'}</button></div>`);
   m.querySelector('#phBack').onclick = goBack;
@@ -221,7 +238,7 @@ export async function openPhotoAlbum(back = null) {
 }
 export function viewPhoto(p, back, fresh = false) {
   const u = URL.createObjectURL(p.blob); urls.push(u);
-  const m = openModal(`<h2>${fresh ? '📸 Snap!' : esc(PLACE_NAMES[p.place] || 'Photo')}</h2><div class="ph-big"><img src="${u}" alt="Your photo"></div>
+  const m = openModal(`<h2>${fresh ? '📸 Snap!' : esc(titleOf(p) || 'Photo')}</h2><div class="ph-big"><img src="${u}" alt="Your photo"></div>
     <p class="small" style="text-align:center">${new Date(p.t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}${fresh ? ' · saved in your photo album' : ''}</p>
     <div class="btns"><button class="pill go" id="phSave">💾 Save to my phone</button>${fresh ? '' : '<button class="pill warn" id="phDel">Delete</button>'}</div>
     <div class="btns"><button class="pill" id="phBack">${fresh ? 'Done' : 'Back'}</button>${fresh ? '<button class="pill" id="phAlbum">📷 Album</button>' : ''}</div>`);
