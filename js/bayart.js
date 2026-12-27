@@ -24,16 +24,17 @@ export const BAY_ART = {
     g += `<rect x="66" y="96" width="26" height="16" rx="3" fill="#fff6e8" ${st(1.5)}/>${['#ffd36e', '#f48fb1', '#a9c8f5', '#9fd8c4', '#ff9f80'].map((c, i) => `<rect x="${68.5 + i * 4.4}" y="${100 + (i % 2) * 2}" width="3.6" height="${12 - (i % 2) * 2}" fill="${c}" stroke="${O}" stroke-width=".8"/>`).join('')}`;
     g += door(43, 92, 18, 20, '#ff8fb1');
     return g; } },
-  // The lighthouse café: a striped lighthouse with a little café hut and parasols at its foot.
-  cafe: { w: 104, h: 118, draw: () => { let g = shadow(104, 118);
-    g += `<path d="M58 112 L62 30 H82 L86 112Z" fill="#fff" ${st()}/>${[44, 66, 88].map((y) => `<path d="M${61.3 - (y - 30) * 0.0} ${y} L${83 + (y - 30) * 0.04} ${y} L${83.6 + (y - 30) * 0.04} ${y + 11} L${60.6 - (y - 30) * 0.04} ${y + 11}Z" fill="#ff8fa8" stroke="${O}" stroke-width="1.2"/>`).join('')}`;
-    g += `<rect x="58" y="18" width="28" height="13" rx="2" fill="#fff3b0" ${st(1.8)}/><path d="M66 18 V31 M78 18 V31" stroke="${O}" stroke-width="1.2"/><path d="M54 18 L72 2 L90 18Z" fill="#ff8fa8" ${st(1.8)}/><circle cx="72" cy="2" r="2.4" fill="#ffd36e" ${st(1)}/>`;
-    g += `<path d="M86 22 L104 14 V30 Z" fill="#fff3b0" opacity=".7"/><rect x="54" y="30" width="36" height="4" rx="1.5" fill="#e3b47c" ${st(1.2)}/>`;
-    g += `<rect x="2" y="70" width="58" height="42" rx="4" fill="#fff6e8" ${st()}/><path d="M-3 74 L8 58 H54 L64 74Z" fill="#9fdcc4" ${st()}/>${sign(8, 60, 46, 'CAFÉ', '#fffdf9', '#4fa58a', 7.5)}`;
-    g += awning(2, 74, 58, '#9fdcc4', 5) + pane(8, 86, 16, 14, '#fff3b0') + door(32, 88, 18, 24, '#ffd36e');
-    g += `<g transform="translate(18 98)"><path d="M-10 0 Q0 -10 10 0Z" fill="#ff8fb1" ${st(1.2)}/><path d="M0 0 V12" ${st(1.2)}/></g>`;
-    g += `<path d="M48 102 q2 -6 6 -2" stroke="#cdbfb6" stroke-width="1.4" fill="none"/>`;
-    return g; } },
+  // Sprinkle & Stack: a little café with a giant cupcake for a roof and an ice cream by the door.
+  cafe: { w: 104, h: 118, draw: () => { let g = `${shadow(104, 118)}<g transform="translate(7 18) scale(.86)">`;
+    g += `<rect x="12" y="62" width="80" height="54" rx="4" fill="#fff6e8" ${st()}/>`;
+    g += `<path d="M2 64 L10 44 H94 L102 64Z" fill="#a9d3f3" ${st()}/>${[1, 3, 5].map((i) => `<path d="M${10 + i * 14} 44 L${2 + i * 16.7} 64 h16.7 L${24 + i * 14} 44Z" fill="#fff" stroke="none"/>`).join('')}<path d="M2 64 L10 44 H94 L102 64Z" fill="none" ${st()}/>`;
+    g += `<path d="M6 46 C-6 30 12 22 22 24 C18 8 36 4 44 8 C46 -2 58 -4 58 -12 C72 -6 70 4 66 8 C80 6 88 14 82 24 C96 22 108 34 98 46 Q52 54 6 46Z" fill="#ffc0d3" ${st()}/><path d="M22 25 Q50 34 80 24 M44 9 Q56 14 66 8" fill="none" stroke="#f094b1" stroke-width="2.4" stroke-linecap="round"/>`;
+    g += [[24, 38, '#8fc9f0'], [40, 20, '#ffe57a'], [56, 40, '#9fdc9a'], [72, 34, '#fff'], [64, 18, '#c3a8f0'], [88, 38, '#ffe57a'], [34, 30, '#fff']].map(([x, y, c], i) => `<path d="M${x} ${y} l${i % 2 ? 5 : 4} ${i % 2 ? 2 : -3}" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M${x} ${y} l${i % 2 ? 5 : 4} ${i % 2 ? 2 : -3}" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`).join('');
+    g += `<path d="M58 -15 q3 -9 10 -10" fill="none" ${st(1.4)}/><circle cx="57" cy="-13" r="6.5" fill="#d93a55" ${st(1.6)}/><path d="M54 -16 q1 -2 3 -2" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    g += sign(12, 60, 80, 'SPRINKLE & STACK', '#fffdf9', '#e0709a', 7.6);
+    g += pane(18, 80, 26, 20, '#fff3b0') + `<path d="M22 100 h18 M31 92 l-5 8 h10Z" fill="#ff9fbf" ${st(1.2)}/><circle cx="31" cy="90" r="3.6" fill="#fff" ${st(1.1)}/>` + flowerBox(16, 102, 30) + door(52, 86, 19, 30, '#9fdcc4');
+    g += `<path d="M79 94 L85.5 115 L92 94Z" fill="#edbb78" ${st(1.5)}/><circle cx="85.5" cy="88" r="8" fill="#bdeed8" ${st(1.6)}/><circle cx="85.5" cy="77" r="6.5" fill="#ffb3c7" ${st(1.6)}/><circle cx="85.5" cy="69.5" r="2.4" fill="#d93a55" ${st(1.1)}/>`;
+    return `${g}</g>`; } },
   // The pier carousel: a striped big-top roof with horses on poles.
   carousel: { w: 104, h: 100, draw: () => { let g = shadow(104, 100);
     g += `<ellipse cx="52" cy="92" rx="48" ry="9" fill="#e3b47c" ${st()}/><ellipse cx="52" cy="89" rx="44" ry="6" fill="#fff6e8" ${st(1.4)}/>`;

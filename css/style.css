@@ -3540,19 +3540,11 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .ht-queue span { width: 30px; height: 34px; }
 .ht-queue svg { width: 100%; height: 100%; }
 
-/* Tide's coming */
-.bg-cafe .bg-field { display: flex; flex-direction: column; background: #fffaf0; }
-.cf-beach { position: relative; height: 34%; background: linear-gradient(#dff4ff, #eaf7ff); border-bottom: 3px solid var(--line); overflow: hidden; }
-.cf-cafe { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #fff; border: 2.5px solid var(--line); border-radius: 12px; padding: 4px 12px; font: 800 14px var(--head); color: #4fa58a; z-index: 2; }
-.cf-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: #fbe3b4; }
-.cf-tide { position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: repeating-linear-gradient(90deg, #9fd6f2 0 30px, #b4e1f6 30px 60px); border-top: 3px solid #6fb8e0; transition: height .2s; z-index: 1; }
-.cf-order { display: flex; align-items: center; gap: 8px; padding: 10px 12px 4px; }
+/* Shared by the café games */
 .cf-bubble { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; background: #fff; border: 2.5px solid var(--line); border-radius: 16px; padding: 6px 8px; }
 .cf-bubble span { display: flex; align-items: center; gap: 2px; font: 800 13px var(--body); }
 .cf-bubble span.done { opacity: .45; }
 .cf-bubble svg { width: 32px; height: 32px; }
-.cf-tray { margin: 6px 14px 10px; flex: 1; min-height: 60px; background: #e3b47c; border: 3px solid var(--line); border-radius: 18px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; padding: 6px; }
-.cf-tray i svg { width: 36px; height: 36px; animation: pop .25s; }
 .cf-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .cf-btn { background: #fff; border: 2.5px solid var(--line); border-radius: 16px; padding: 4px 2px; box-shadow: var(--shadow); font: inherit; color: var(--ink); }
 .cf-btn svg { width: 44px; height: 44px; display: block; margin: 0 auto; }
@@ -3682,8 +3674,6 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .ho-win.sea { background: linear-gradient(#e9f7ff 50%, #8fd0f0 50%); }
 .ho-room .ho-bed { margin-top: 30px; }
 .ho-room.busy .ho-win { opacity: .5; }
-.cf-btns.two { grid-template-columns: repeat(4, 1fr); }
-.cf-btns.two .cf-btn svg { width: 34px; height: 34px; }
 .cn-row.hl { background: rgba(255, 243, 176, .35); border-radius: 10px; box-shadow: 0 0 0 2px #ffd36e; }
 .buy.mini { padding: 2px 8px; font-size: 11px; margin-top: 2px; }
 .bg-log-grid em { display: block; font: 800 10px var(--body); font-style: normal; color: #4f8fc0; }

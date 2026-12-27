@@ -8,17 +8,18 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612200119';
-import { COWS, FURNITURE } from './data.js?v=202612200119';
-import { cowSVG, furnitureSVG } from './art.js?v=202612200119';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612200119';
-import { play } from './audio.js?v=202612200119';
-import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612200119';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612200119';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612200119';
-import { openHotel, hotelNeeds } from './hotel.js?v=202612200119';
-import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612200119';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612200119';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612270442';
+import { COWS, FURNITURE } from './data.js?v=202612270442';
+import { cowSVG, furnitureSVG } from './art.js?v=202612270442';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270442';
+import { play } from './audio.js?v=202612270442';
+import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612270442';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612270442';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612270442';
+import { openSweet, ordersLeft } from './sweetshop.js?v=202612270442';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612270442';
+import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612270442';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612270442';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map
@@ -38,7 +39,7 @@ export const AREAS = [
 export const BUILDINGS = [
   { id: 'branch', name: 'Bay branch bookshop', area: 'harbour', cost: 0, base: 250, x: 128, y: 418, what: 'Your second bookshop, run by the bay cows. Every level adds a shelf and a comfy chair.' },
   { id: 'carousel', name: 'Pier carousel', area: 'harbour', cost: 1500000, base: 650, x: 252, y: 448, what: 'Painted horses going round to music. Calves queue all day.' },
-  { id: 'cafe', name: 'Lighthouse café', area: 'harbour', cost: 750000, base: 350, x: 382, y: 410, what: 'Hot cocoa and scones at the foot of the lighthouse, with a view of the sea.' },
+  { id: 'cafe', name: 'Sprinkle & Stack', area: 'harbour', cost: 750000, base: 350, x: 382, y: 410, what: 'A decorating café by the sea. Pick a plate, then build cakes, cupcakes, ice creams and sandwiches for the cows, or make anything you like.' },
   { id: 'mall', name: 'Mini mall', area: 'mallsq', cost: 0, base: 500, x: 50, y: 150, what: 'Five little shops under one glass roof. The shops pay rent, and you can shop there too.' },
   { id: 'cinema', name: 'Starlight cinema', area: 'mallsq', cost: 3000000, base: 1200, x: 330, y: 150, what: 'Cow movies every evening, with popcorn and comfy red seats.' },
   { id: 'hotel', name: 'Seaview hotel', area: 'hill', cost: 5000000, base: 1900, x: 586, y: 96, what: 'Holiday cows stay here and visit every shop in the bay.' },
@@ -101,7 +102,14 @@ export const upCost = (b, l) => Math.round((Math.max(b.cost, 600000) * 0.6 * Mat
 export const decorBonus = (s) => DECOR.reduce((t, d) => t + (bs(s).decor[d.id] ? d.bonus : 0), 0);
 export const journalDone = (s) => FINDS.every((f) => (bs(s).journal[f.id] || 0) > 0);
 export const bayMult = (s) => 1 + decorBonus(s) + (journalDone(s) ? EXPLORER_BONUS : 0) + curioBayBonus(s);
-export const baseRate = (s) => BUILDINGS.reduce((t, b) => t + rateAt(b, lvlOf(s, b.id)), 0);
+// Dishes on show in Sprinkle & Stack's glass case (sweetshop.js) each make that building earn a bit more.
+export const SWEET_CASE = 6;
+export const SWEET_BONUS = 0.05;
+const sweetMult = (s) => 1 + SWEET_BONUS * Math.min(SWEET_CASE, ((bs(s).sweet || {}).book || []).filter((x) => x.on).length);
+const buildRate = (s, b, l = lvlOf(s, b.id)) => rateAt(b, l) * (b.id === 'cafe' ? sweetMult(s) : 1);
+export const baseRate = (s) => BUILDINGS.reduce((t, b) => t + buildRate(s, b), 0);
+// Coins per star for one of its orders: a few minutes of what the café earns.
+export const sweetOrderPay = (s) => Math.max(5000, rateAt(BUILDINGS.find((b) => b.id === 'cafe'), Math.max(1, lvlOf(s, 'cafe'))) * bayMult(s) * 8);
 export const bayRate = (s = G.state) => (bayOpen(s) ? baseRate(s) * bayMult(s) : 0);
 export const tillCap = (s = G.state) => bayRate(s) * TILL_MINS;
 export const boostOn = (s = G.state, now = Date.now()) => bs(s).boost.until > now;
@@ -473,7 +481,7 @@ function openingCard(leave) {
   const m = openModal(`<h2>🚂 Open a new branch</h2>
     <div class="bay-hero"><svg viewBox="-10 -40 240 160">${`<g transform="translate(0 0)">${BAY_ART.branch.draw()}</g><g transform="translate(118 50) scale(.8)">${TRAIN()}</g>`}</svg></div>
     <p style="text-align:center">A train ride away is <b>Buttercup Bay</b>, a sunny seaside town with no bookshop at all. Time for a second Dairy Tale!</p>
-    <ul class="kn-pitch"><li>🗺️ A brand new town map to scroll around and explore, with districts hidden under clouds until you clear the path.</li><li>🏗️ Buildings to buy and expand: a carousel, a lighthouse café, a cinema, a hotel, a spa, an aquarium and an arcade. They all earn into the bay's till, even while you are away.</li><li>🛍️ A mini mall with five shops: furniture for coins, hearts, ice creams, souvenirs and gifts for your cow friends.</li><li>✨ Sparkles hide little finds around town every day.</li></ul>
+    <ul class="kn-pitch"><li>🗺️ A brand new town map to scroll around and explore, with districts hidden under clouds until you clear the path.</li><li>🏗️ Buildings to buy and expand: a carousel, a food decorating café, a cinema, a hotel, a spa, an aquarium and an arcade. They all earn into the bay's till, even while you are away.</li><li>🛍️ A mini mall with five shops: furniture for coins, hearts, ice creams, souvenirs and gifts for your cow friends.</li><li>✨ Sparkles hide little finds around town every day.</li></ul>
     <p class="hint" style="text-align:center">Nothing at home changes: your bookshop, town and apartment stay just as they are.</p>
     <div class="btns bay-btns"><button class="pill go" id="bayBuy" ${can ? '' : 'disabled'}>Open it for ${ico('coin')} ${money(BAY_COST)}</button><button class="pill" id="bayClose">Not yet</button></div>`);
   m.querySelector('#bayClose').onclick = closeModal;
@@ -511,15 +519,16 @@ export function openBuilding(id) {
   const s = G.state; const bd = BUILDINGS.find((x) => x.id === id); const l = lvlOf(s, id);
   const c = l ? (l < MAX_LVL ? upCost(bd, l) : 0) : bd.cost;
   const mult = bayMult(s);
-  const now = rateAt(bd, l) * mult; const next = rateAt(bd, Math.min(MAX_LVL, l + 1)) * mult;
+  const now = buildRate(s, bd, l) * mult; const next = buildRate(s, bd, Math.min(MAX_LVL, l + 1)) * mult;
   const m = openModal(`<h2>${esc(bd.name)}</h2>
     <div class="bay-hero ${l ? '' : 'dim'}">${buildingSVG(id)}</div>
     <p style="text-align:center">${esc(bd.what)}</p>
     ${l ? `<p class="bay-stars">${stars(l)} <small>${LVL_NAMES[l]}</small></p><div class="van-haul"><span>Earns <b>${money(now)}/min</b></span>${l < MAX_LVL ? `<span>Next level: <b>${money(next)}/min</b></span>` : '<span>Fully expanded!</span>'}</div>` : `<div class="van-haul"><span>Will earn <b>${money(next)}/min</b></span></div>`}
-    <div class="btns bay-btns">${id === 'hotel' && l ? `<button class="pill pink" id="bdHotel">🏨 Go inside and run the hotel${hotelNeeds(s) ? ` <small>(${hotelNeeds(s)} waiting)</small>` : ''}</button>` : ''}${l && BAY_GAMES[id] && id !== 'hotel' ? `<button class="pill pink" id="bdGame">${BAY_GAMES[id].icon} Play ${esc(BAY_GAMES[id].name)} <small>(${playsLeft(id) ? `${playsLeft(id)} left today` : 'for fun'})</small></button>` : ''}${id === 'mall' && l ? '<button class="pill pink" id="bdMall">🛍️ Go inside</button>' : ''}${l < MAX_LVL ? `<button class="pill go" id="bdBuy" ${s.money < c ? 'disabled' : ''}>${l ? `Expand to ${LVL_NAMES[l + 1].toLowerCase()}` : 'Buy it'} for ${ico('coin')} ${money(c)}</button>` : ''}<button class="pill" id="bdClose">Close</button></div>`);
+    <div class="btns bay-btns">${id === 'hotel' && l ? `<button class="pill pink" id="bdHotel">🏨 Go inside and run the hotel${hotelNeeds(s) ? ` <small>(${hotelNeeds(s)} waiting)</small>` : ''}</button>` : ''}${id === 'cafe' && l ? `<button class="pill pink" id="bdSweet">🧁 Go inside and decorate <small>(${ordersLeft(s) ? `${ordersLeft(s)} paid orders left` : 'for fun'})</small></button>` : ''}${l && BAY_GAMES[id] && id !== 'hotel' ? `<button class="pill pink" id="bdGame">${BAY_GAMES[id].icon} Play ${esc(BAY_GAMES[id].name)} <small>(${playsLeft(id) ? `${playsLeft(id)} left today` : 'for fun'})</small></button>` : ''}${id === 'mall' && l ? '<button class="pill pink" id="bdMall">🛍️ Go inside</button>' : ''}${l < MAX_LVL ? `<button class="pill go" id="bdBuy" ${s.money < c ? 'disabled' : ''}>${l ? `Expand to ${LVL_NAMES[l + 1].toLowerCase()}` : 'Buy it'} for ${ico('coin')} ${money(c)}</button>` : ''}<button class="pill" id="bdClose">Close</button></div>`);
   m.querySelector('#bdClose').onclick = closeModal;
   const mb = m.querySelector('#bdMall'); if (mb) mb.onclick = () => openMall();
   const gb = m.querySelector('#bdGame'); if (gb) gb.onclick = () => openBayGame(id);
+  const wb = m.querySelector('#bdSweet'); if (wb) wb.onclick = () => { closeModal(); openSweet(() => { if (wrap) drawMap(); }); };
   const hb = m.querySelector('#bdHotel'); if (hb) hb.onclick = () => { closeModal(); openHotel(); };
   const b = m.querySelector('#bdBuy');
   if (b) b.onclick = () => {
@@ -533,7 +542,7 @@ function openPlaces() {
   const s = G.state;
   const rows = AREAS.map((a) => {
     if (!areaOpen(s, a.id)) return `<div class="row dim"><span class="van-ico">${a.icon}</span><div class="grow"><div class="name">${esc(a.name)}</div><div class="sub">☁️ Under clouds. Clear the path for ${money(a.cost)}</div></div><button class="buy" data-ar="${a.id}">Look</button></div>`;
-    return `<div class="swatch-head">${a.icon} ${esc(a.name)}</div>` + BUILDINGS.filter((b) => b.area === a.id).map((b) => { const l = lvlOf(s, b.id); return `<div class="row"><div class="grow"><div class="name">${esc(b.name)} <small>${l ? stars(l) : 'for sale'}</small></div><div class="sub">${l ? `${money(rateAt(b, l) * bayMult(s))}/min` : `${money(b.cost)} to buy`}</div></div><button class="buy" data-bd="${b.id}">${l ? (l < MAX_LVL ? 'Expand' : 'View') : 'Buy'}</button></div>`; }).join('');
+    return `<div class="swatch-head">${a.icon} ${esc(a.name)}</div>` + BUILDINGS.filter((b) => b.area === a.id).map((b) => { const l = lvlOf(s, b.id); return `<div class="row"><div class="grow"><div class="name">${esc(b.name)} <small>${l ? stars(l) : 'for sale'}</small></div><div class="sub">${l ? `${money(buildRate(s, b) * bayMult(s))}/min` : `${money(b.cost)} to buy`}</div></div><button class="buy" data-bd="${b.id}">${l ? (l < MAX_LVL ? 'Expand' : 'View') : 'Buy'}</button></div>`; }).join('');
   }).join('');
   const m = openModal(`<h2>📋 Around the bay</h2>
     <div class="van-haul"><span>Earning <b>${money(bayRate(s))}/min</b></span><span>Till holds <b>12 hours</b></span></div>
