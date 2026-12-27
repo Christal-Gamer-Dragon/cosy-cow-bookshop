@@ -1,17 +1,16 @@
 // Games inside the Buttercup Bay buildings. Each building you own has a little game to play inside,
 // three paid plays a day (more plays are just for fun):
 //  - Seaview hotel, Front desk: check guests into the room they wish for before they tire of waiting;
-//  - Lighthouse café, Tide's coming: pack trays of treats for the cows before the tide comes in;
 //  - Seashell arcade, Claw machine: drop the swinging claw on plushies and win them;
 //  - Starlight cinema, Find your seat: seat each cow in the row and colour on her ticket;
 //  - Aquarium, Fish spotting: tap the fish on the keeper's card as it swims past.
 // Rewards grow with the building's level: coins worth some minutes of what it earns, and hearts.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612200119';
-import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612200119';
-import { cowSVG, furnitureSVG } from './art.js?v=202612200119';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612200119';
-import { play } from './audio.js?v=202612200119';
-import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612200119';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612270454';
+import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612270454';
+import { cowSVG, furnitureSVG } from './art.js?v=202612270454';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270454';
+import { play } from './audio.js?v=202612270454';
+import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612270454';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -24,10 +23,6 @@ export const PLAYS_PER_DAY = 3;
 // Upgrades for each game, bought with coins. cost: the price of each level in turn.
 export const GAME_UPS = {
   hotel: [],
-  cafe: [
-    { id: 'seawall', name: 'Sea wall', what: (l) => `The tide comes in ${15 * l}% slower`, cost: [800000, 1600000, 3200000] },
-    { id: 'barista', name: 'Barista calf Mocha', what: () => 'Every tray starts with one treat already on it', cost: [2500000] },
-  ],
   arcade: [
     { id: 'coins', name: 'Lucky coin slot', what: (l) => `${2 * l} extra tries every game`, cost: [1500000, 3000000] },
     { id: 'grip', name: 'Grippy claw', what: () => 'The claw holds on from further away', cost: [3500000] },
@@ -53,7 +48,6 @@ export const upLvl = (id, u, s = G.state) => gs(s).up[`${id}.${u}`] || 0;
 
 export const BAY_GAMES = {
   hotel: { name: 'Front desk', icon: '🛎️', unit: 'guests', stars: [8, 14, 20], how: 'Guest cows arrive at the desk with a wish: which floor, and a sea or garden view. Tap a free room that matches before they get tired of waiting. Guests check out after a while, so rooms free up again.' },
-  cafe: { name: 'Tide\'s coming', icon: '☕', unit: 'trays', stars: [6, 10, 14], how: 'Each cow orders a tray of treats. Tap the treats at the bottom to fill her tray. Pack as many trays as you can before the tide comes in. A wrong treat lets the tide in faster.' },
   arcade: { name: 'Claw machine', icon: '🕹️', unit: 'points', stars: [6, 11, 16], how: 'The claw swings from side to side. Tap Drop to send it down and grab a plushie. Land right on top for a firm grip. You get 10 tries. Rare plushies are worth 3 points, and the golden cow is worth 5.' },
   cinema: { name: 'Find your seat', icon: '🎬', unit: 'cows seated', stars: [8, 14, 20], how: 'Each cow shows her ticket: a row letter and a seat colour. Tap the matching seat before the lights go down. When the cinema is full, the film plays and a new crowd comes in.' },
   carousel: { name: 'Brass ring', icon: '🎠', unit: 'rings', stars: [6, 11, 16], how: 'Ride round and round! Tap Grab (or anywhere) just as your ride passes under the ring arm in the middle. You get one grab each pass. Gold rings are worth 3. Catch more rings to unlock new ride animals.' },
@@ -65,7 +59,7 @@ export const BAY_GAMES = {
 function gs(s = G.state) {
   const b = bs(s); const g = b.games || (b.games = {});
   g.plays = g.plays || {}; g.best = g.best || {}; g.fish = g.fish || {}; g.plush = g.plush || {}; g.total = g.total || 0;
-  g.up = g.up || {}; g.films = g.films || {}; g.tank = g.tank || {}; g.tickets = g.tickets || 0; g.trays = g.trays || 0; g.prizes = g.prizes || { day: '', got: {} }; g.rings = g.rings || 0;
+  g.up = g.up || {}; g.films = g.films || {}; g.tank = g.tank || {}; g.tickets = g.tickets || 0; g.prizes = g.prizes || { day: '', got: {} }; g.rings = g.rings || 0;
   if (g.day !== dayKey()) { g.day = dayKey(); g.plays = {}; }
   return g;
 }
@@ -121,7 +115,6 @@ function finish(id) {
     const best = score > (g.best[id] || 0); if (best) g.best[id] = score;
     if (paid) { g.plays[id] = (g.plays[id] || 0) + 1; g.total += 1; earn(r.coins); s.hearts += r.hearts; }
     if (id === 'arcade') { g.tickets += score; lastNote = lastNote || `🎟️ +${score} prize tickets (${g.tickets} in all). Spend them at the prize counter!`; }
-    if (id === 'cafe') { const before = g.trays; g.trays += score; const nu = TREATS.filter((t) => t.at > before && t.at <= g.trays); if (nu.length) lastNote = `📜 New on the café menu: <b>${nu.map((t) => t.name).join(', ')}</b>!`; }
     play(stars >= 2 ? 'yay' : 'coin'); if (stars === 3) confetti(90);
     save(); changed('money'); changed('hearts');
     const G0 = BAY_GAMES[id];
@@ -242,13 +235,9 @@ function extraInfo(id) {
     const n = spaWaiting();
     return `<div class="swatch-head">🏨 Hotel guests</div><p class="hint">${n ? `${n} hotel guest${n === 1 ? ' is' : 's are'} waiting for a pamper. They come in first, and leave a half star better review.` : 'No hotel guests are waiting for a pamper right now. Day visitors still pay!'}</p>`;
   }
-  if (id === 'cafe') {
-    return `<div class="swatch-head">📜 Café menu</div><p class="hint">Pack more trays to add new treats to the menu (${g.trays} trays packed so far).</p>
-      <div class="bg-menu">${TREATS.map((t) => { const open = g.trays >= t.at; return `<div class="${open ? '' : 'unknown'}">${treatSVG(t)}<small>${open ? esc(t.name) : `${t.at} trays`}</small></div>`; }).join('')}</div>`;
-  }
   return '';
 }
-function startGame(id) { ({ hotel: hotelGame, cafe: cafeGame, arcade: arcadeGame, cinema: cinemaGame, aquarium: aquaGame, carousel: carouselGame, spa: spaGame })[id](); }
+function startGame(id) { ({ hotel: hotelGame, arcade: arcadeGame, cinema: cinemaGame, aquarium: aquaGame, carousel: carouselGame, spa: spaGame })[id](); }
 
 // ---------- Seaview hotel: Front desk ----------
 const FLOORS = ['Ground', 'Middle', 'Top'];
@@ -294,59 +283,6 @@ function hotelGame() {
     rooms.forEach((r, i) => { if (r.until && r.until <= now) { r.until = 0; els[i].classList.remove('busy'); els[i].querySelector('.ht-guest').innerHTML = ''; els[i].classList.add('clean'); setTimeout(() => els[i].classList.remove('clean'), 600); } });
     if (guest) { guest.pat -= guest.speed * dt; field.querySelector('#htPat').style.width = `${Math.max(0, guest.pat) * 100}%`; if (guest.pat <= 0) { pop(field, field.clientWidth / 2, field.clientHeight - 90, 'She left for another hotel…', 'bad'); next(); } }
     if (t >= LEN) finish('hotel');
-  });
-}
-
-// ---------- Lighthouse café: Tide's coming ----------
-const TREATS = [
-  { id: 'cocoa', name: 'Cocoa', at: 0, art: `<path d="M10 16 H34 L31 38 Q22 42 13 38Z" fill="#fff" ${st(1.8)}/><path d="M34 20 q7 0 6 7 q-1 5 -8 4" fill="none" ${st(1.6)}/><ellipse cx="22" cy="16" rx="12" ry="3" fill="#a8693f" ${st(1.4)}/><circle cx="18" cy="14" r="2.5" fill="#fff"/><circle cx="24" cy="13" r="2.5" fill="#ffc9dc"/>` },
-  { id: 'scone', name: 'Scone', at: 0, art: `<path d="M6 38 L10 20 Q22 12 34 20 L38 38Z" fill="#e8c18a" ${st(1.8)}/><ellipse cx="22" cy="19" rx="10" ry="3.5" fill="#fff" ${st(1.3)}/><circle cx="22" cy="15" r="3.6" fill="#e0475a" ${st(1.1)}/>` },
-  { id: 'cookie', name: 'Shortbread', at: 0, art: `<circle cx="22" cy="26" r="15" fill="#f2cf8b" ${st(1.8)}/>${[[16, 21], [27, 20], [22, 30], [15, 31], [29, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#7a5240"/>`).join('')}` },
-  { id: 'cake', name: 'Cupcake', at: 0, art: `<path d="M10 26 L14 40 H30 L34 26Z" fill="#a9c8f5" ${st(1.8)}/><path d="M8 27 Q8 12 22 12 Q36 12 36 27Z" fill="#ffc9dc" ${st(1.8)}/><circle cx="22" cy="10" r="3.4" fill="#e0475a" ${st(1.1)}/><path d="M15 20 l2 -1 M25 18 l2 1 M20 24 l2 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>` },
-  { id: 'lemon', name: 'Lemonade', at: 10, art: `<path d="M12 12 H32 L29 40 H15Z" fill="#fff6a8" ${st(1.8)}/><path d="M13 20 H31" stroke="#ffd36e" stroke-width="2"/><circle cx="30" cy="12" r="6" fill="#ffe066" ${st(1.4)}/><path d="M30 12 l3 -3" stroke="#fff" stroke-width="1.2"/><path d="M20 12 L24 2" ${st(1.6)}/>` },
-  { id: 'croissant', name: 'Croissant', at: 25, art: `<path d="M4 30 Q10 14 22 14 Q34 14 40 30 Q34 26 30 30 Q26 22 22 22 Q18 22 14 30 Q10 26 4 30Z" fill="#e8b878" ${st(1.8)}/><path d="M14 30 Q16 24 18 22 M30 30 Q28 24 26 22" stroke="#c98a4a" stroke-width="1.4" fill="none"/>` },
-  { id: 'icecream', name: 'Ice cream', at: 50, art: `<path d="M14 22 L22 42 L30 22Z" fill="#e8b878" ${st(1.8)}/><circle cx="22" cy="18" r="9" fill="#bfe8d6" ${st(1.8)}/><circle cx="22" cy="9" r="3" fill="#e0475a" ${st(1.1)}/>` },
-  { id: 'pie', name: 'Berry pie', at: 100, art: `<path d="M4 28 Q4 40 22 40 Q40 40 40 28Z" fill="#e8b878" ${st(1.8)}/><ellipse cx="22" cy="28" rx="18" ry="7" fill="#9d4a8a" ${st(1.6)}/><path d="M8 28 L36 28 M14 23 L30 33 M30 23 L14 33" stroke="#f2cf8b" stroke-width="2.4"/>` },
-];
-const treatSVG = (t) => `<svg viewBox="0 0 44 44">${t.art}</svg>`;
-function cafeGame() {
-  const { field, foot } = shell('cafe');
-  field.innerHTML = `<div class="cf-beach"><div class="cf-cafe">☕ Lighthouse café</div><div class="cf-sand"></div><div class="cf-tide" id="cfTide"></div></div>
-    <div class="cf-order"><div class="cf-cow" id="cfCow"></div><div class="cf-bubble" id="cfWant"></div></div>
-    <div class="cf-tray" id="cfTray"></div>`;
-  const avail = TREATS.filter((t) => gs().trays >= t.at); const seawall = upLvl('cafe', 'seawall'); const barista = upLvl('cafe', 'barista');
-  foot.innerHTML = `<div class="cf-btns ${avail.length > 4 ? 'two' : ''}">${avail.map((t) => `<button class="cf-btn" data-t="${t.id}">${treatSVG(t)}<small>${t.name}</small></button>`).join('')}</div>`;
-  let tide = 0; let score = 0; let want = {}; let have = {}; let cow = null;
-  function nextOrder() {
-    cow = pick(COWS); want = {}; have = {};
-    const n = Math.min(6, 2 + Math.floor(score / 2) + rnd(2));
-    for (let i = 0; i < n; i++) { const t = pick(avail.slice(0, Math.min(avail.length, 2 + Math.floor(score / 2)))); want[t.id] = (want[t.id] || 0) + 1; }
-    if (barista) { const k = pick(Object.keys(want)); have[k] = 1; }
-    field.querySelector('#cfCow').innerHTML = cowArt(cow);
-    draw();
-  }
-  function draw() {
-    field.querySelector('#cfWant').innerHTML = avail.filter((t) => want[t.id]).map((t) => `<span class="${(have[t.id] || 0) >= want[t.id] ? 'done' : ''}">${treatSVG(t)}<b>${have[t.id] || 0}/${want[t.id]}</b></span>`).join('');
-    field.querySelector('#cfTray').innerHTML = avail.flatMap((t) => Array(have[t.id] || 0).fill(treatSVG(t))).map((x) => `<i>${x}</i>`).join('');
-  }
-  nextOrder();
-  foot.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('[data-t]'); if (!b || cur.over) return;
-    const id = b.dataset.t;
-    if ((have[id] || 0) >= (want[id] || 0)) { shake(b); tide = Math.min(1, tide + 0.04); play('tap'); pop(field, field.clientWidth / 2, field.clientHeight - 60, 'Not on her order!', 'bad'); return; }
-    have[id] = (have[id] || 0) + 1; play('tap'); draw();
-    if (avail.every((t) => (have[t.id] || 0) >= (want[t.id] || 0))) {
-      score += 1; setScore(score); play('coin');
-      pop(field, field.clientWidth / 2, field.clientHeight - 80, '💖 Thank you!', 'good');
-      tide = Math.max(0, tide - 0.05); // a happy cow helps you bail out a little
-      later(nextOrder, 250);
-    }
-  });
-  loop((dt) => {
-    tide = Math.min(1, tide + (dt / 62) * (1 - 0.15 * seawall));
-    field.querySelector('#cfTide').style.height = `${12 + tide * 70}%`;
-    setTime(1 - tide);
-    if (tide >= 1) { pop(field, field.clientWidth / 2, 60, '🌊 The tide is in!', 'bad'); finish('cafe'); }
   });
 }
 
@@ -630,7 +566,6 @@ function spaGame() {
 // Little pictures for the how-to cards.
 const INTRO = {
   hotel: () => `<div class="bg-intro-row">${cowArt(COWS[0])}<span class="bg-intro-say">Top floor, 🌊 sea view, please!</span></div>`,
-  cafe: () => `<div class="bg-intro-row">${TREATS.map(treatSVG).join('')}</div>`,
   arcade: () => `<div class="bg-intro-row">${[PLUSH[0], PLUSH[4], PLUSH[7], PLUSH[2]].map(plushSVG).join('')}</div>`,
   cinema: () => `<div class="bg-intro-row">${cowArt(COWS[3])}<span class="cn-stub" style="--seat:#ff8fb1"><b>B</b><small>pink</small></span></div>`,
   carousel: () => `<div class="bg-intro-row">${rideSVG(rideOf(gs()))}${ringSVG(false)}${ringSVG(true)}</div>`,
