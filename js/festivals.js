@@ -1,13 +1,13 @@
 // Town-wide festivals: a banner under the top bar, festival tokens from every corner of town,
 // a festival stall with a limited furniture set, and a little weather of petals, snow or bats in the shop.
-import { G, save, changed, dayKey, earn, E } from './game.js?v=202612270554';
-import { FURNITURE, SETS } from './data.js?v=202612270554';
-import { F2 } from './furniture2.js?v=202612270554';
-import { heart } from './cowstyles.js?v=202612270554';
-import { $, esc, openModal, closeModal, toast, confetti, money } from './ui.js?v=202612270554';
-import { play } from './audio.js?v=202612270554';
-import { ALL_FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612270554';
-import { questBlock, festNote } from './festquests.js?v=202612270554';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612270741';
+import { FURNITURE, SETS } from './data.js?v=202612270741';
+import { F2 } from './furniture2.js?v=202612270741';
+import { heart } from './cowstyles.js?v=202612270741';
+import { $, esc, openModal, closeModal, toast, confetti, money } from './ui.js?v=202612270741';
+import { play } from './audio.js?v=202612270741';
+import { ALL_FESTIVALS, festivalNow, festivalDaysLeft, festState, festKey, giveTokens } from './festcal.js?v=202612270741';
+import { questBlock, festNote } from './festquests.js?v=202612270741';
 
 const OUT = '#6b4a3f';
 const st = (w = 2.2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

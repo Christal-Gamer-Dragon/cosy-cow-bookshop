@@ -1,23 +1,24 @@
-import { FURNITURE2, SETS2 } from './furniture2.js?v=202612270554';
-import { FURNITURE3, SETS3 } from './furniture3.js?v=202612270554';
-import { TV_ROOM } from './axolotl.js?v=202612270554';
-import { RAINBOW, SETS_RB } from './rainbow.js?v=202612270554';
-import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612270554';
-import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612270554';
-import { applyTags } from './furntags.js?v=202612270554';
-import { GOLDEN, SETS_GD } from './golden.js?v=202612270554';
-import { TOWN_WALLS, TOWN_FLOORS } from './townlooks.js?v=202612270554';
-import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612270554';
-import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612270554';
-import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612270554';
-import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612270554';
-import { STARGAZE, SETS_SG } from './stargaze.js?v=202612270554';
-import { HEART_SETS, SETS_HEART } from './heartsets.js?v=202612270554';
-import { ROOM_SETS, SETS_ROOM } from './roomsets.js?v=202612270554';
-import { BEDS } from './beds.js?v=202612270554';
-import { PET_BEDS } from './pets.js?v=202612270554';
-import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612270554';
-import { WINDOWS3 } from './windows3.js?v=202612270554';
+import { FURNITURE2, SETS2 } from './furniture2.js?v=202612270741';
+import { FURNITURE3, SETS3 } from './furniture3.js?v=202612270741';
+import { TV_ROOM } from './axolotl.js?v=202612270741';
+import { RAINBOW, SETS_RB } from './rainbow.js?v=202612270741';
+import { FLORAL, SETS_FLORAL, FL_WALL, FL_FLOOR } from './floral.js?v=202612270741';
+import { DZ_ITEMS, DZ_WALL, DZ_FLOOR, TOY_WALL, TOY_FLOOR, giftItems, DZ_SWALLS, DZ_SFLOORS } from './dzitems.js?v=202612270741';
+import { applyTags } from './furntags.js?v=202612270741';
+import { GOLDEN, SETS_GD } from './golden.js?v=202612270741';
+import { TOWN_WALLS, TOWN_FLOORS } from './townlooks.js?v=202612270741';
+import { SWEET_DECOR, SETS_SWEET, SWEET_WALLS, SWEET_FLOORS } from './sweetprizes.js?v=202612270741';
+import { CAFE_DECOR, SETS_CAFE } from './cafeprizes.js?v=202612270741';
+import { KEEPSAKES, SETS_KP } from './rarecows.js?v=202612270741';
+import { CLINIC, SETS_CLINIC } from './rescue.js?v=202612270741';
+import { FROST, SETS_FROST, COTTAGE, SETS_COTTAGE } from './ultra.js?v=202612270741';
+import { STARGAZE, SETS_SG } from './stargaze.js?v=202612270741';
+import { HEART_SETS, SETS_HEART } from './heartsets.js?v=202612270741';
+import { ROOM_SETS, SETS_ROOM } from './roomsets.js?v=202612270741';
+import { BEDS } from './beds.js?v=202612270741';
+import { PET_BEDS } from './pets.js?v=202612270741';
+import { PEDESTAL, PLUSHIES, SETS_PL } from './spirits.js?v=202612270741';
+import { WINDOWS3 } from './windows3.js?v=202612270741';
 // All the static game content for The Dairy Tale.
 
 export const SHELVES = [
@@ -264,6 +265,7 @@ export const FURNITURE = [
   ...GOLDEN,
   TV_ROOM,
   ...CAFE_DECOR,
+  ...SWEET_DECOR,
   ...KEEPSAKES,
   ...PLUSHIES,
   ...CLINIC,
@@ -286,6 +288,7 @@ export const SETS = [
   ...SETS_RB,
   ...SETS_GD,
   ...SETS_CAFE,
+  ...SETS_SWEET,
   ...SETS_KP,
   ...SETS_PL,
   ...SETS_CLINIC,
@@ -333,6 +336,7 @@ export const WALLPAPERS = [
   DZ_WALL,
   ...DZ_SWALLS,
   TOY_WALL,
+  ...SWEET_WALLS,
   // One for each business and town building, unlocked when it opens (townlooks.js).
   ...TOWN_WALLS,
 ];
@@ -360,6 +364,7 @@ export const FLOORS = [
   DZ_FLOOR,
   ...DZ_SFLOORS,
   TOY_FLOOR,
+  ...SWEET_FLOORS,
   ...TOWN_FLOORS,
 ];
 

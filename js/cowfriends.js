@@ -5,15 +5,15 @@
 //  - home visits: each day one Close friend drops by your home, and you can invite one Pal or closer
 //    over. Tap a visitor to chat. The first chat of her visit, she gives you a present: hearts, and
 //    from Close friends sometimes a piece of furniture for Storage.
-import { G, save, changed, dayKey } from './game.js?v=202612270554';
-import { COWS, FURNITURE, SHELVES } from './data.js?v=202612270554';
-import { cowSVG, furnitureSVG } from './art.js?v=202612270554';
-import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612270554';
-import { play } from './audio.js?v=202612270554';
-import { LEVELS, MAX_LVL, GIFT_LVL, isRegular, friendClub, openLetters } from './friends.js?v=202612270554';
-import { homeOf, fxOf, aptWidth } from './homes.js?v=202612270554';
-import { fxValue } from './homeart.js?v=202612270554';
-import { RECIPES } from './ovens.js?v=202612270554';
+import { G, save, changed, dayKey } from './game.js?v=202612270741';
+import { COWS, FURNITURE, SHELVES } from './data.js?v=202612270741';
+import { cowSVG, furnitureSVG } from './art.js?v=202612270741';
+import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612270741';
+import { play } from './audio.js?v=202612270741';
+import { LEVELS, MAX_LVL, GIFT_LVL, isRegular, friendClub, openLetters } from './friends.js?v=202612270741';
+import { homeOf, fxOf, aptWidth } from './homes.js?v=202612270741';
+import { fxValue } from './homeart.js?v=202612270741';
+import { RECIPES } from './ovens.js?v=202612270741';
 
 export const INVITE_LVL = 2;   // Pals and up can be invited over
 export const DROP_LVL = GIFT_LVL; // Close friends and up drop by on their own

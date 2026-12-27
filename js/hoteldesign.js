@@ -4,13 +4,14 @@
 // in the room, with what it does for the style stars, and nothing is paid until you press Buy. Every
 // change can be undone. A room whose look goes together earns style stars, and every style star makes
 // stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612270554';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612270554';
-import { play } from './audio.js?v=202612270554';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612270554';
-import { WIDE, DEEP, SPREAD, floorSpot, bedLayout, bedLayoutsFor, bedThumb, curtainThumb, wallThumb } from './hotelart.js?v=202612270554';
-import { hotelSeason } from './hotelseason.js?v=202612270554';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612270554';
+import { G, save, changed, dayKey } from './game.js?v=202612270741';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612270741';
+import { play } from './audio.js?v=202612270741';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612270741';
+import { WIDE, DEEP, SPREAD, floorSpot, bedLayout, bedLayoutsFor, bedThumb, curtainThumb, wallThumb } from './hotelart.js?v=202612270741';
+import { sweetWon, sweetToStorage } from './sweetprizes.js?v=202612270741';
+import { hotelSeason } from './hotelseason.js?v=202612270741';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612270741';
 
 // What the hotel owns for decorating, kept across all its rooms.
 export function dz(h) {
@@ -83,7 +84,7 @@ function stepBack() {
 export function openDesigner(s0, done) {
   slot = s0; onDone = done || null; sel = null; tab = 'shop'; cat = 'seating'; trial = null; undo = [];
   const r = room(); if (!r) return;
-  const d = dz(hs()); r.items = r.items || [];
+  const d = dz(hs()); r.items = r.items || []; sweetToStorage(G.state, d);
   // old saves: the fish bowl became the fish tank
   for (const x of hs().rooms) for (const it of x.items || []) if (it.id === 'fishbowl') it.id = 'aquarium';
   if (d.store.fishbowl) { d.store.aquarium = (d.store.aquarium || 0) + d.store.fishbowl; delete d.store.fishbowl; }
@@ -324,13 +325,13 @@ function tabHTML() {
   const bed0 = r.bedding || themeOf(wearing('theme')).bed; const info = roomInfo(r);
   if (tab === 'shop') {
     const mine = Object.keys(d.store).filter((id) => d.store[id] && itemOf(id)); const n = mine.reduce((a, id) => a + d.store[id], 0);
-    const list = cat === 'mine' ? mine.map(itemOf) : ITEMS.filter((x) => x.cat === cat).sort((a, b) => (d.store[b.id] ? 1 : 0) - (d.store[a.id] ? 1 : 0));
+    const list = cat === 'mine' ? mine.map(itemOf) : ITEMS.filter((x) => x.cat === cat && (!x.sweet || sweetWon(s, x))).sort((a, b) => (d.store[b.id] ? 1 : 0) - (d.store[a.id] ? 1 : 0));
     return `<div class="sv-dz-cats"><button data-cat="mine" class="${cat === 'mine' ? 'on' : ''}">📦 Yours${n ? ` ${n}` : ''}</button>${CATS.map(([id, i, nm]) => `<button data-cat="${id}" class="${cat === id ? 'on' : ''}">${i} ${nm}</button>`).join('')}</div>
       ${list.length ? `<div class="sv-dz-grid">${list.map((x) => card(`data-item="${x.id}"`, itemThumb(x), x.name, { own: 0, note: d.store[x.id] ? `Yours ×${d.store[x.id]}` : '', cost: x.cost, gain: gain({ items: [...r.items, { id: x.id }] }) })).join('')}</div>`
     : '<p class="sv-dz-note">Nothing in storage yet. Pieces you put away wait here, free to use in any room.</p>'}`;
   }
   if (tab === 'walls') {
-    return `${r.guest ? '<p class="sv-dz-note">The wallpaper can change once the guest checks out.</p>' : ''}<div class="sv-dz-grid">${ALL_THEMES.map((T) => { const own = (r.owned || [r.theme]).includes(T.id); const away = T.season && T.season !== hotelSeason() && !own; return card(`data-th="${T.id}"`, wallThumb(T), T.name, { on: wearing('theme') === T.id, trying: r.theme !== T.id, own, off: !!r.guest || away, note: away ? `In ${T.season}` : '', cost: T.cost, gain: gain({ theme: T.id }) }); }).join('')}</div>`;
+    return `${r.guest ? '<p class="sv-dz-note">The wallpaper can change once the guest checks out.</p>' : ''}<div class="sv-dz-grid">${ALL_THEMES.map((T) => { const own = (r.owned || [r.theme]).includes(T.id); const away = T.season && T.season !== hotelSeason() && !own; const shut = T.sweet && !own && !sweetWon(s, T); return card(`data-th="${T.id}"`, wallThumb(T), T.name, { on: wearing('theme') === T.id, trying: r.theme !== T.id, own, off: !!r.guest || away || shut, note: away ? `In ${T.season}` : shut ? `★ ${T.sweet} at the bay café` : '', cost: T.cost, gain: gain({ theme: T.id }) }); }).join('')}</div>`;
   }
   if (tab === 'floor') {
     const pic = (F) => `<span class="sv-dz-fl" style="--f:${F.fill};--l:${F.line}" data-k="${F.check ? 'check' : F.grid ? 'grid' : F.soft ? (F.stars ? 'stars' : 'soft') : 'boards'}"></span>`;
@@ -360,7 +361,7 @@ function onPanel(e) {
   else if (v.item) pick(itemOf(v.item));
   else if (v.th) {
     if (r.guest) return; const T = themeOf(v.th); const own = r.owned || (r.owned = [r.theme]);
-    if (!own.includes(T.id) && T.season && T.season !== hotelSeason()) return;
+    if (!own.includes(T.id) && ((T.season && T.season !== hotelSeason()) || (T.sweet && !sweetWon(G.state, T)))) return;
     choose({ theme: T.id }, T.name, yours(own, T.id, T.cost), () => own.push(T.id));
   } else if (v.floor) { const F = floorOf(v.floor); choose({ floor: F.id }, F.name, yours(d.floors, F.id, F.cost), () => d.floors.push(F.id)); }
   else if (v.frame) { const B = BED_FRAMES.find((x) => x.id === v.frame); choose({ frame: B.id }, B.name, yours(d.frames, B.id, B.cost), () => d.frames.push(B.id)); }

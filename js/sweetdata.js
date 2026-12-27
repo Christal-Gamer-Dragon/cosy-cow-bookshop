@@ -4,6 +4,7 @@
 // A dish is { k: kind, p: plate id, l: pieces in the order they went on }. A piece is an id, or
 // { i: id, x, y, b } for a topping you can drag (y counts from the top of the food, or from the
 // plate when b is 1).
+import { hotelSeason } from './hotelseason.js?v=202612270741';
 
 export const KINDS = {
   cake: { name: 'Cake', what: 'Stack sponges and fillings, then ice it', icon: '🎂', main: 'sponge', tabs: ['plate', 'sponge', 'fill', 'coat', 'drip', 'sprinkle', 'deco', 'extra'] },
@@ -178,9 +179,36 @@ export const PIECES = [
   P('du-herb', 'dust', 'Coriander', 10, 0, '#6db56a', '#4c8a3c', 'green'), P('du-onion', 'dust', 'Pink onions', 15, 0, '#f3a6cf', '#cf6ca2', 'pink'),
   P('du-chee', 'dust', 'Crumbled cheese', 20, 0, '#fffbee', '#e6dcc6', 'cheesy'), P('du-chil', 'dust', 'Chilli flakes', 15, 7, '#e8483c', '#b9301f', 'spicy'), P('du-petal', 'dust', 'Flower petals', 40, 18, '#c9a5f0', '#ffd36e', 'floral'),
 ];
-const BY = Object.fromEntries(PIECES.map((p) => [p.id, p]));
+// Seasonal pieces: ten for each season, in the pantry only while that season lasts. They need no dishes
+// to unlock, and a dish made with one keeps it for good. Drawings are in sweetseason.js.
+const Q = (season, ...a) => ({ ...P(...a), season });
+export const SEASONAL = [
+  Q('winter', 'p-snow', 'plate', 'Snowflake china', 80, 0, '#d3e8f8', '#a3c6e4', 'blue sparkly'), Q('winter', 's-ging', 'sponge', 'Gingerbread sponge', 90, 0, '#c98a4e', '#9c5f2b', 'spicy'),
+  Q('winter', 'r-pepp', 'frost', 'Peppermint swirl', 60, 0, '#fff4f4', '#ea6a80', 'pink creamy'), Q('winter', 'i-cane', 'scoop', 'Candy cane', 65, 0, '#fff2f2', '#ea6a80', 'pink creamy'),
+  Q('winter', 'k-snow', 'sprinkle', 'Snowflake sprinkles', 45, 0, '#fff', '#a3c6e4', 'sparkly blue'), Q('winter', 't-holly', 'deco', 'Sugar holly', 45, 0, '#5fae6a', '', 'green fruity'),
+  Q('winter', 'e-cane', 'extra', 'Candy cane stick', 50, 0, '#e8506c', '', 'pink'), Q('winter', 'e-snow', 'extra', 'Little snowcow', 90, 0, '#fff', '', 'blue'),
+  Q('winter', 'q-tree', 'shape', 'Winter tree', 45, 0, '#eec287', '#c9914e'), Q('winter', 'x-cran', 'pick', 'Cranberry pot', 40, 0, '#c22f4b', '', 'fruity'),
+  Q('spring', 'p-blos', 'plate', 'Cherry blossom', 80, 0, '#fff3f7', '#f5bdd0', 'floral pink'), Q('spring', 's-blos', 'sponge', 'Blossom sponge', 90, 0, '#ffd6e2', '#f2a5bf', 'floral pink'),
+  Q('spring', 'r-prim', 'frost', 'Primrose swirl', 60, 0, '#fff6c2', '#ecd377', 'floral creamy'), Q('spring', 'i-rhub', 'scoop', 'Rhubarb and custard', 65, 0, '#ffe9a6', '#f07f9b', 'fruity pink'),
+  Q('spring', 'k-blos', 'sprinkle', 'Blossom sprinkles', 45, 0, '#ffc1d6', '#fff', 'floral pink'), Q('spring', 't-egg', 'deco', 'Speckled eggs', 45, 0, '#bfe3f5', '', 'choc blue'),
+  Q('spring', 'e-bun', 'extra', 'Sugar bunny', 90, 0, '#fff', ''), Q('spring', 'e-tulip', 'extra', 'Sugar tulips', 60, 0, '#ff9fc0', '', 'floral pink'),
+  Q('spring', 'q-egg', 'shape', 'Spring egg', 45, 0, '#eec287', '#c9914e'), Q('spring', 'x-rad', 'pick', 'Baby radishes', 40, 0, '#f05a86', '', 'veggie pink'),
+  Q('summer', 'p-melon', 'plate', 'Watermelon', 80, 0, '#ff8f9d', '#63b86a', 'fruity green'), Q('summer', 's-peach', 'sponge', 'Peach sponge', 90, 0, '#ffcf9e', '#f2a066', 'fruity'),
+  Q('summer', 'r-melon', 'frost', 'Watermelon swirl', 60, 0, '#ff9fae', '#e2607a', 'pink fruity creamy'), Q('summer', 'i-sun', 'scoop', 'Sunshine sorbet', 65, 0, '#ffd45c', '#ff9a3c', 'fruity'),
+  Q('summer', 'k-sea', 'sprinkle', 'Seaside sprinkles', 45, 0, '#7fd0e8', '#ffd84a', 'blue'), Q('summer', 't-melon', 'deco', 'Watermelon wedge', 45, 0, '#ff6b7d', '', 'fruity pink'),
+  Q('summer', 'e-lolly', 'extra', 'Ice lolly', 60, 0, '#ff7f97', '', 'fruity'), Q('summer', 'e-sun', 'extra', 'Happy sun', 70, 0, '#ffd84a', ''),
+  Q('summer', 'q-sun', 'shape', 'Sunshine', 45, 0, '#eec287', '#c9914e'), Q('summer', 'x-corn', 'pick', 'Corn on the cob', 40, 0, '#ffd84a', '', 'veggie'),
+  Q('fall', 'p-leaf', 'plate', 'Maple leaves', 80, 0, '#fff3df', '#e8b47c'), Q('fall', 's-pump', 'sponge', 'Pumpkin sponge', 90, 0, '#f0a050', '#c9742c', 'spicy'),
+  Q('fall', 'r-pump', 'frost', 'Pumpkin spice swirl', 60, 0, '#ffb366', '#dd8030', 'spicy creamy'), Q('fall', 'i-tapp', 'scoop', 'Toffee apple', 65, 0, '#f0c078', '#c8483c', 'fruity'),
+  Q('fall', 'k-leaf', 'sprinkle', 'Falling leaves', 45, 0, '#e8733a', '#f2b33c'), Q('fall', 't-pump', 'deco', 'Sugar pumpkin', 45, 0, '#f28a35', ''),
+  Q('fall', 'e-apple', 'extra', 'Toffee apple stick', 60, 0, '#d9374c', '', 'fruity'), Q('fall', 'e-ghost', 'extra', 'Little ghost', 90, 0, '#fff', ''),
+  Q('fall', 'q-pump', 'shape', 'Pumpkin', 45, 0, '#eec287', '#c9914e'), Q('fall', 'x-psoup', 'pick', 'Pumpkin soup', 60, 0, '#f7a03c', '', 'veggie'),
+];
+export const inSeason = (season = hotelSeason()) => SEASONAL.filter((p) => p.season === season);
+const BY = Object.fromEntries([...PIECES, ...SEASONAL].map((p) => [p.id, p]));
 export const piece = (id) => BY[id] || null;
-export const inCat = (cat) => PIECES.filter((p) => p.cat === cat);
+// The season's own pieces come first. extra: ids to list as well (an order may still wish for one).
+export const inCat = (cat, extra = []) => { const now = hotelSeason(); return [...SEASONAL.filter((p) => p.season === now || extra.includes(p.id)), ...PIECES].filter((p) => p.cat === cat); };
 export const idOf = (x) => (typeof x === 'string' ? x : x.i);
 export const ofCat = (d, cat) => d.l.map(idOf).map(piece).filter((p) => p && p.cat === cat);
 export const allPieces = (d) => [d.p, ...d.l.map(idOf)].map(piece).filter(Boolean);
@@ -253,7 +281,9 @@ export function wishMet(d, w) {
   return allPieces(d).filter((p) => p.tags.includes(w.v)).length >= (w.n || 1);
 }
 // Three wishes (four once you have made a few), using only pieces you have unlocked.
-export function makeWishes(k, made, r = Math.random) {
+// About half the orders swap one of those for something from the season.
+export const SEASON_WISH = 0.5;
+export function makeWishes(k, made, r = Math.random, season = hotelSeason()) {
   const pick = (a) => a[Math.floor(r() * a.length)];
   const open = PIECES.filter((p) => KINDS[k].tabs.includes(p.cat) && p.at <= made); const again = open.filter((p) => CATS[p.cat].how !== 'one');
   const item = (cat) => ({ t: 'id', v: pick(open.filter((p) => p.cat === cat)).id });
@@ -271,9 +301,17 @@ export function makeWishes(k, made, r = Math.random) {
   ];
   const want = made >= 6 ? 4 : 3;
   while (out.length < want && pool.length) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]());
+  if (r() < SEASON_WISH) {
+    // Never two wishes for the same single spot, or for more pieces than fit.
+    const busy = out.slice(0, -1).filter((w) => w.t === 'id').map((w) => piece(w.v).cat);
+    const fits = inSeason(season).filter((p) => KINDS[k].tabs.includes(p.cat) && CATS[p.cat].how !== 'stack' && !busy.includes(p.cat));
+    if (fits.length) out[out.length - 1] = { t: 'id', v: pick(fits).id };
+  }
   const place = (w) => (w.t === 'id' ? CAT_ORDER.indexOf(piece(w.v).cat) : w.t === 'n' ? CAT_ORDER.indexOf(w.v) + 0.5 : 50);
   return out.filter((w, i) => out.findIndex((x) => x.t === w.t && x.v === w.v) === i).sort((a, b) => place(a) - place(b));
 }
+// An order for something whose season is over can't be made any more.
+export const outOfSeason = (wishes, season = hotelSeason()) => wishes.some((w) => w.t === 'id' && piece(w.v).season && piece(w.v).season !== season);
 // A name for a dish, from its main piece.
 export function dishName(d) {
   const m = ofCat(d, KINDS[d.k].main); if (!m.length) return KINDS[d.k].name;

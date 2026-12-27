@@ -2,17 +2,17 @@
 // as the town grows, plus little storylines for the townsfolk (Butterbun, Tinker, Purl, Bramble, Dot and
 // Strawberry Cow). Each chapter is a few illustrated pages; reading one gives hearts, and some give
 // your cow something new to wear.
-import { G, save, changed, E } from './game.js?v=202612270554';
-import { COWS } from './data.js?v=202612270554';
-import { cowSVG } from './art.js?v=202612270554';
-import { BAKER } from './bakery.js?v=202612270554';
-import { PURL } from './knitshop.js?v=202612270554';
-import { BRAMBLE } from './market.js?v=202612270554';
-import { TINKER } from './toystore.js?v=202612270554';
-import { DRIVER } from './van.js?v=202612270554';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270554';
-import { play } from './audio.js?v=202612270554';
-import { me, myCowSVG, giveWear, wearOf, wearSVG, openMyCow } from './mycow.js?v=202612270554';
+import { G, save, changed, E } from './game.js?v=202612270741';
+import { COWS } from './data.js?v=202612270741';
+import { cowSVG } from './art.js?v=202612270741';
+import { BAKER } from './bakery.js?v=202612270741';
+import { PURL } from './knitshop.js?v=202612270741';
+import { BRAMBLE } from './market.js?v=202612270741';
+import { TINKER } from './toystore.js?v=202612270741';
+import { DRIVER } from './van.js?v=202612270741';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270741';
+import { play } from './audio.js?v=202612270741';
+import { me, myCowSVG, giveWear, wearOf, wearSVG, openMyCow } from './mycow.js?v=202612270741';
 
 const O = '#6b4a3f';
 const cow = (id) => COWS.find((c) => c.id === id);
