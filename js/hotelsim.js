@@ -10,15 +10,15 @@
 //  - Regular guests: six cows who keep coming back, each with a wish for her room and a little story.
 //  - Turn-down service: when a special guest leaves, make the room up perfectly in the right order.
 //  - A daily ledger, and hotel awards to claim.
-import { G, save, changed, dayKey } from './game.js?v=202612270454';
-import { COWS } from './data.js?v=202612270454';
-import { cowSVG } from './art.js?v=202612270454';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
-import { inner } from './hotelart.js?v=202612270454';
-import { HS, hotelSeason } from './hotelseason.js?v=202612270454';
-import { buildPlace, openPetSpa, RESTAURANT, TOUR_DESK, PET_SPA } from './hotelplus.js?v=202612270454';
-import { hs, AMEN, LOST, ROOM_TYPES, buyExtra, redrawHotel } from './hotel.js?v=202612270454';
+import { G, save, changed, dayKey } from './game.js?v=202612270540';
+import { COWS } from './data.js?v=202612270540';
+import { cowSVG } from './art.js?v=202612270540';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270540';
+import { play } from './audio.js?v=202612270540';
+import { inner } from './hotelart.js?v=202612270540';
+import { HS, hotelSeason } from './hotelseason.js?v=202612270540';
+import { buildPlace, openPetSpa, RESTAURANT, TOUR_DESK, PET_SPA } from './hotelplus.js?v=202612270540';
+import { hs, AMEN, LOST, ROOM_TYPES, buyExtra, redrawHotel } from './hotel.js?v=202612270540';
 
 const MIN = 60000;
 const rnd = (n) => Math.floor(Math.random() * n);

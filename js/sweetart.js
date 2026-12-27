@@ -1,6 +1,6 @@
 // Drawings for Sprinkle & Stack (sweetshop.js): plates, cake layers, scoops, sandwiches and toppings,
 // drawn so every piece sits on the one before it. Food stands on y = 0 and grows upwards (minus y).
-import { KINDS, piece, ofCat, idOf } from './sweetdata.js?v=202612270454';
+import { KINDS, piece, ofCat, idOf } from './sweetdata.js?v=202612270540';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

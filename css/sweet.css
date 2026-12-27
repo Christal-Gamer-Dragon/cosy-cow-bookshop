@@ -69,11 +69,17 @@
 .sw-bit.drag { cursor: grabbing; filter: drop-shadow(0 6px 3px rgba(70,40,25,.35)); }
 .sw-tools { position: absolute; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .sw-tools button { width: 46px; height: 46px; border: 2.5px solid var(--line); border-radius: 14px; background: #fffdf9; font: 700 15px/1 var(--body); padding: 0; box-shadow: var(--shadow); }
+.sw-tools svg { display: block; width: 19px; height: 19px; margin: 0 auto; }
 .sw-tools small { display: block; font: 700 10.5px var(--body); margin-top: 2px; }
 .sw-bin { position: absolute; right: 8px; top: 8px; width: 54px; height: 54px; display: none; place-items: center; font-size: 26px; background: #fff; border: 3px dashed var(--line); border-radius: 16px; }
 .sw-stage.dragging .sw-bin { display: grid; }
 .sw-bin.hot { background: #ffc4d0; transform: scale(1.12); }
-.sw-total { position: absolute; left: 8px; bottom: 8px; background: #fffdf9; border: 2.5px solid var(--line); border-radius: 99px; padding: 4px 10px; font: 800 14px var(--body); }
+.sw-total { position: absolute; left: 8px; bottom: 8px; background: #fffdf9; border: 2.5px solid var(--line); border-radius: 14px; padding: 4px 10px; font: 600 13px/1.35 var(--body); }
+.sw-total span { display: block; white-space: nowrap; }
+.sw-total .pay { color: #24583a; }
+.sw-total i { font-style: normal; color: #f2b63c; letter-spacing: 1px; }
+.sw-total em { font-style: normal; color: #e2d3c6; }
+.sw-pays { display: block; font: 600 12.5px var(--body); color: #24583a; margin-top: 5px; }
 .sw-done { position: absolute; right: 8px; bottom: 8px; }
 .sw-done.off { filter: grayscale(.8); opacity: .85; }
 .sw-tabs { display: flex; gap: 5px; overflow-x: auto; flex: none; padding: 9px 6px 3px; margin: 0 -6px; scrollbar-width: none; position: relative; }

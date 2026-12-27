@@ -5,11 +5,11 @@
 //  - a three-day forecast on the weather card;
 //  - the weather and the time of day in the places that didn't show them yet: the apartment (night
 //    falls and rain or snow on the windows), Buttercup Bay's map and the Seaview hotel.
-import { G, save, changed, E, dayKey } from './game.js?v=202612270454';
-import { gardenWeather } from './garden.js?v=202612270454';
-import { skyNow } from './sky.js?v=202612270454';
-import { money, toast, ico } from './ui.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
+import { G, save, changed, E, dayKey } from './game.js?v=202612270540';
+import { gardenWeather } from './garden.js?v=202612270540';
+import { skyNow } from './sky.js?v=202612270540';
+import { money, toast, ico } from './ui.js?v=202612270540';
+import { play } from './audio.js?v=202612270540';
 
 const DAY = 86400000;
 export const isSnowDay = (t = Date.now()) => { const w = gardenWeather(t); return w.id === 'rainy' && w.sea === 'winter'; };

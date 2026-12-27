@@ -5,15 +5,15 @@
 // paid when you serve. A few orders a day pay well, and after that you can keep going for a small tip.
 // Or make anything you like. Finished dishes go in the glass case, and each one there makes the
 // building earn a bit more. Everything is saved as you go, even a half-built cake.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612270454';
-import { COWS } from './data.js?v=202612270454';
-import { cowSVG } from './art.js?v=202612270454';
-import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
-import { friendClub, isRegular } from './friends.js?v=202612270454';
-import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612270454';
-import { KINDS, CATS, PIECES, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612270454';
-import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612270454';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612270540';
+import { COWS } from './data.js?v=202612270540';
+import { cowSVG } from './art.js?v=202612270540';
+import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612270540';
+import { play } from './audio.js?v=202612270540';
+import { friendClub, isRegular } from './friends.js?v=202612270540';
+import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612270540';
+import { KINDS, CATS, PIECES, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612270540';
+import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612270540';
 
 export const SWEET_NAME = 'Sprinkle & Stack';
 export const ORDERS_A_DAY = 6;
@@ -91,7 +91,7 @@ function home() {
   const got = PIECES.filter((p) => p.at <= w.made).length;
   body.innerHTML = `<button class="sw-case" id="swCase" aria-label="Your dishes"><span class="sw-awn"></span><span class="sw-shelves">${Array.from({ length: SWEET_CASE }, (_, i) => `<i>${on[i] ? dishSVG(on[i].d, { done: true }) : '<em>empty</em>'}</i>`).join('')}</span><span class="sw-plaque">On show: ${on.length}/${SWEET_CASE} · café earns +${Math.round(on.length * SWEET_BONUS * 100)}%</span></button>
     <h3 class="sw-h">Orders <small>${left ? `${left} paid order${left === 1 ? '' : 's'} left today` : 'Paid orders are done for today. New ones just tip.'}</small></h3>
-    ${w.orders.map((o) => `<div class="sw-order"><div class="sw-cow">${cowPic(o.cow)}</div><div class="sw-say"><b>${KINDS[o.k].name} for ${esc(cowOf(o.cow).name)}</b><span class="sw-wishes">${o.w.map((x) => `<span>${esc(wishText(x))}</span>`).join('')}</span></div><div class="sw-obtns"><button class="pill go small" data-make="${o.id}">Make it</button><button class="sw-skip" data-skip="${o.id}">Swap</button></div></div>`).join('')}
+    ${w.orders.map((o) => `<div class="sw-order"><div class="sw-cow">${cowPic(o.cow)}</div><div class="sw-say"><b>${KINDS[o.k].name} for ${esc(cowOf(o.cow).name)}</b><span class="sw-wishes">${o.w.map((x) => `<span>${esc(wishText(x))}</span>`).join('')}</span><span class="sw-pays">${left ? `${ico('coin')} Up to <b>${money(payFor(3, 0, s).coins)}</b> + pieces back` : `${ico('coin')} Pieces back + a small tip`}</span></div><div class="sw-obtns"><button class="pill go small" data-make="${o.id}">Make it</button><button class="sw-skip" data-skip="${o.id}">Swap</button></div></div>`).join('')}
     <h3 class="sw-h">Make anything you like</h3>
     <div class="sw-kinds">${Object.keys(KINDS).map((k) => `<button data-kind="${k}">${kindSVG(k)}<b>${KINDS[k].name}</b><small>${KINDS[k].what}</small></button>`).join('')}</div>
     <h3 class="sw-h">Pantry <small>${got} of ${PIECES.length} pieces</small></h3>
@@ -115,7 +115,7 @@ function build() {
   body.innerHTML = `<div class="sw-build">
     ${o ? `<div class="sw-ticket"><div class="sw-cow">${cowPic(o.cow)}</div><div class="sw-wishes" id="swWish"></div></div>` : `<div class="sw-ticket own"><span>${ico('heart')} Anything goes. Make it your way!</span></div>`}
     <div class="sw-stage" id="swStage"><div class="sw-dish" id="swDish"></div>
-      <div class="sw-tools"><button id="swUndo" aria-label="Undo">↩<small>Undo</small></button><button id="swClear" aria-label="Start again">✕<small>Clear</small></button></div>
+      <div class="sw-tools"><button id="swUndo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4 10 H14 Q20 10 20 15 Q20 19 15 19 H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>Undo</small></button><button id="swClear" aria-label="Start again">✕<small>Clear</small></button></div>
       <div class="sw-bin" id="swBin">🗑️</div>
       <div class="sw-total" id="swTotal"></div><button class="pill go sw-done" id="swDone">${o ? 'Serve it' : 'Finish'}</button></div>
     <nav class="sw-tabs" id="swTabs"></nav><p class="sw-tip" id="swTip"></p><div class="sw-grid" id="swGrid"></div></div>`;
@@ -146,7 +146,9 @@ function drawDish(bounce) {
   const s = G.state; const w = sw(s); const { d } = w.wip; const o = w.orders.find((x) => x.id === w.wip.o);
   $w('#swDish').innerHTML = d.p ? dishSVG(d, { live: true, cls: bounce ? 'in' : '' }) : '<div class="sw-noplate"><span>Pick a plate to start</span></div>';
   const wish = $w('#swWish'); if (wish && o) wish.innerHTML = o.w.map((x) => { const ok = wishMet(d, x); return `<span class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${esc(wishText(x))}</span>`; }).join('');
-  const cost = costOf(d); $w('#swTotal').innerHTML = `${ico('coin')} ${money(cost)}`;
+  const cost = costOf(d); // What you have spent, and what the cow would pay for it as it stands.
+  const stars = o ? starsFor(d, o) : 0; const pay = o ? payFor(stars, cost, s).coins : 0;
+  $w('#swTotal').innerHTML = `<span>Spent <b>${money(cost)}</b></span>${o ? `<span class="pay">Pays <b>${money(pay)}</b> <i>${'★'.repeat(stars)}<em>${'★'.repeat(3 - stars)}</em></i></span>` : ''}`;
   const can = ready(d) && s.money >= cost; const b = $w('#swDone'); b.classList.toggle('off', !can); b.setAttribute('aria-disabled', String(!can));
 }
 function drawPicker() {
