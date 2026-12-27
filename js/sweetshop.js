@@ -5,15 +5,15 @@
 // paid when you serve. A few orders a day pay well, and after that you can keep going for a small tip.
 // Or make anything you like. Finished dishes go in the glass case, and each one there makes the
 // building earn a bit more. Everything is saved as you go, even a half-built cake.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612270454';
-import { COWS } from './data.js?v=202612270454';
-import { cowSVG } from './art.js?v=202612270454';
-import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612270454';
-import { play } from './audio.js?v=202612270454';
-import { friendClub, isRegular } from './friends.js?v=202612270454';
-import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612270454';
-import { KINDS, CATS, PIECES, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612270454';
-import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612270454';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612270554';
+import { COWS } from './data.js?v=202612270554';
+import { cowSVG } from './art.js?v=202612270554';
+import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612270554';
+import { play } from './audio.js?v=202612270554';
+import { friendClub, isRegular } from './friends.js?v=202612270554';
+import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612270554';
+import { KINDS, CATS, PIECES, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612270554';
+import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612270554';
 
 export const SWEET_NAME = 'Sprinkle & Stack';
 export const ORDERS_A_DAY = 6;

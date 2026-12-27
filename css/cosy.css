@@ -188,7 +188,7 @@ body.photo-mode .my-cow { pointer-events: none; }
 @keyframes camFlash { from { opacity: .95; } to { opacity: 0; } }
 .cosy-cam { position: absolute; top: 8px; left: 8px; z-index: 30; }
 .bay-wrap > .cosy-cam { top: auto; bottom: 64px; left: 10px; position: fixed; z-index: 2100; }
-.sv-wrap > .cosy-cam { top: auto; bottom: 74px; left: 10px; position: fixed; z-index: 2100; }
+.sv-wrap > .cosy-cam { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); left: 10px; position: fixed; z-index: 2100; }
 body.photo-mode .bay-wrap .bay-top, body.photo-mode .bay-wrap .bay-bar, body.photo-mode .bay-wrap .bay-hint, body.photo-mode .cosy-cam { visibility: hidden; }
 .ph-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .ph-cell { padding: 3px; background: #fff; border: 2px solid var(--line); border-radius: 10px; color: var(--ink); font: 600 10px var(--body); }
