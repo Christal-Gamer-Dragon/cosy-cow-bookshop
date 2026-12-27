@@ -1,9 +1,9 @@
 // Art for the Seaview hotel: the rooftop and its sign, room interiors (wallpaper, window, bed, comfy
 // extras and the guest), the amenities floor, the lobby with its front desk, and the front garden
 // running down to the beach. Same soft outlined pastel style as the rest of Buttercup Bay.
-import { SWEET_MOTIFS } from './sweetprizes.js?v=202612270552';
-import { starPath } from './bayart.js?v=202612270552';
-import { itemOf, floorOf } from './hoteldecor.js?v=202612270552';
+import { SWEET_MOTIFS } from './sweetprizes.js?v=202612270741';
+import { starPath } from './bayart.js?v=202612270741';
+import { itemOf, floorOf } from './hoteldecor.js?v=202612270741';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -64,7 +64,7 @@ const POST = { wood: '#b4835a', white: '#fffdf9', canopy: '#e8b94f', velvet: '#8
 function headboard(x, y, w, T) {
   const c = POST[FRAME] || POST.wood; const foot = y + 16;
   switch (FRAME) {
-    case 'white': return `<path d="M${x - 2} ${foot} V${y - 14} M${x + 3} ${foot} V${y - 14}" stroke="#fffdf9" stroke-width="2.4"/><path d="M${x - 2} ${foot} V${y - 14} M${x + 3} ${foot} V${y - 14}" stroke="${O}" stroke-width=".6" fill="none"/><path d="M${x - 2} ${y - 12} q2.5 -6 5 0 M${x - 2} ${y - 6} q2.5 -4 5 0" stroke="${O}" stroke-width=".9" fill="none"/><circle cx="${x - 2}" cy="${y - 15}" r="1.4" fill="#ffd36e" ${st(.6)}/><circle cx="${x + 3}" cy="${y - 15}" r="1.4" fill="#ffd36e" ${st(.6)}/>`;
+    case 'white': return `<rect x="${x - 1.5}" y="${y - 13}" width="4" height="${foot - y + 13}" rx="1.8" fill="${c}" ${st(1.1)}/><path d="M${x - 1.5} ${y - 7} h4 M${x - 1.5} ${y - 4.5} h4" ${st(.6)}/><circle cx="${x + .5}" cy="${y - 15}" r="2" fill="#ffd36e" ${st(.8)}/>`;
     case 'canopy': return `<path d="M${x - 1} ${foot} V${y - 30} M${x + w} ${foot} V${y - 30}" stroke="${c}" stroke-width="2.4"/><path d="M${x - 4} ${y - 31} H${x + w + 3}" stroke="${c}" stroke-width="3"/><path d="M${x - 3} ${y - 30} q${w / 2 + 2} 10 ${w + 5} 0 v4 q-${w / 2 + 2} 8 -${w + 5} 0Z" fill="${T.bed}" ${st(.9)}/><path d="M${x - 2} ${y - 27} q-3 14 1 24 l3 -1 q-2 -12 1 -23Z M${x + w + 1} ${y - 27} q3 14 -1 24 l-3 -1 q2 -12 -1 -23Z" fill="#fffdf9" ${st(.7)} opacity=".95"/><rect x="${x - 2}" y="${y - 12}" width="5" height="${foot - y + 12}" rx="2" fill="${c}" ${st(1.1)}/>`;
     case 'velvet': return `<path d="M${x - 4} ${foot} V${y - 14} q0 -6 6 -6 q4 0 4 6 V${foot}Z" fill="${T.bed}" ${st(1.2)}/><path d="M${x - 4} ${foot} V${y - 14} q0 -6 6 -6 q4 0 4 6 V${foot}Z" fill="#000" opacity=".12"/>${[y - 13, y - 7, y - 1].map((yy) => `<circle cx="${x + 1}" cy="${yy}" r=".9" fill="#ffd36e"/>`).join('')}`;
     case 'cloud': return `<path d="M${x - 2} ${foot} V${y - 6} q-5 -2 -2 -7 q-2 -6 4 -7 q4 -4 7 1 q4 3 0 7 q2 4 -2 6 V${foot}Z" fill="${c}" ${st(1.1)}/><path d="${starPath(x + 1, y - 10, 2.2)}" fill="#ffe08a"/>`;
@@ -87,7 +87,7 @@ function beds(type, T) {
   switch (type) {
     case 'twin': return bed(10, 34, T) + bed(56, 34, T) + `<rect x="46" y="48" width="8" height="14" rx="1.5" fill="#d9a77a" ${st(1)}/>`;
     case 'family': return bed(8, 44, T) + `<rect x="60" y="30" width="32" height="32" rx="2" fill="none" ${st(1.3)}/>` + bed(62, 28, T, 52) + `<rect x="62" y="34" width="28" height="9" rx="2" fill="${T.bed}" ${st(1.1)}/><path d="M60 44 H92" ${st(1.1)}/>`;
-    case 'suite': return bed(40, 52, T) + `<path d="M6 62 V48 Q6 42 12 42 H28 Q34 42 34 48 V62Z" fill="${T.bed}" ${st(1.4)}/><rect x="9" y="50" width="22" height="6" rx="2" fill="#fff" opacity=".6"/>`;
+    case 'suite': return bed(40, 52, T) + `<g transform="translate(21 60) scale(.88)">${itemOf('sofa').art(0, 0, T.bed)}</g>`;
     case 'honey': return bed(26, 54, T) + `<path d="M53 20 C46 13 41 20 53 27 C65 20 60 13 53 20Z" fill="#ff8fb1" ${st(1.1)}/><path d="M20 30 q33 -12 66 0" fill="none" stroke="#ffc9dc" stroke-width="2.5"/>${[30, 46, 62, 78].map((x) => `<circle cx="${x}" cy="${28 - Math.sin((x - 20) / 66 * Math.PI) * 6}" r="1.6" fill="#ffd36e"/>`).join('')}`;
     case 'pent': return `<path d="M22 32 Q53 16 84 32" fill="none" stroke="#ffd36e" stroke-width="3"/><path d="M24 32 V62 M82 32 V62" stroke="#e8b94f" stroke-width="2.2"/>` + bed(26, 58, T) + `<rect x="88" y="44" width="9" height="18" rx="2" fill="#ffd36e" ${st(1.1)}/><circle cx="92.5" cy="40" r="3.5" fill="#fff3b0" ${st(1)}/>`;
     default: return bed(30, 44, T);
@@ -103,8 +103,8 @@ function bunk(x, w, T) {
     + `<path d="M${x + w + 4} 24 V62 M${x + w + 10} 24 V62" ${st(1.2)}/>${[30, 37, 44, 51, 58].map((y) => `<path d="M${x + w + 4} ${y} h6" ${st(1)}/>`).join('')}`;
 }
 // How the beds fit in a room: the usual layout, one cosy single bed, or bunk beds; at the left, middle
-// or right of the room. Gives the drawing, where the guests sit, and the span it takes up.
-function bedLayout(type, lay, at, T) {
+// or right of the room, or slid along the wall by a number. Gives the drawing, where the guests sit, and the span it takes up.
+export function bedLayout(type, lay, at, T) {
   let svg; let x0; let x1; let seat; let seat2 = null;
   if (lay === 'bunk') { svg = bunk(36, 32, T); x0 = 33; x1 = 78; seat = [40, 26, 25]; seat2 = [50, 6, 21]; }
   else if (lay === 'single') { svg = bed(42, 30, T); x0 = 40; x1 = 73; seat = [44, 24, 26]; }
@@ -112,9 +112,9 @@ function bedLayout(type, lay, at, T) {
     svg = beds(type, T); seat = SEAT[type] || SEAT.single;
     [x0, x1] = { single: [28, 74], twin: [8, 90], family: [6, 92], suite: [4, 92], honey: [24, 80], pent: [22, 97] }[type] || [28, 74];
   }
-  const dx = at === 'left' ? 4 - x0 : at === 'right' ? 96 - x1 : at === 'middle' ? 50 - (x0 + x1) / 2 : 0;
+  const dx = typeof at === 'number' ? Math.max(4 - x0, Math.min(96 - x1, at)) : at === 'left' ? 4 - x0 : at === 'right' ? 96 - x1 : at === 'middle' ? 50 - (x0 + x1) / 2 : 0;
   if (dx) { svg = `<g transform="translate(${dx} 0)">${svg}</g>`; seat = [seat[0] + dx, seat[1], seat[2]]; if (seat2) seat2 = [seat2[0] + dx, seat2[1], seat2[2]]; }
-  return { svg, seat, seat2, x0: x0 + dx, x1: x1 + dx };
+  return { svg, seat, seat2, dx, x0: x0 + dx, x1: x1 + dx };
 }
 export const BED_LAYOUTS = { one: [['', 'Big bed'], ['single', 'Cosy single']], two: [['', 'Two beds'], ['bunk', 'Bunk beds']] };
 export const bedLayoutsFor = (type) => (type === 'family' ? [['', 'Bed & bunk'], ['bunk', 'Bunk beds']] : type === 'twin' ? BED_LAYOUTS.two : BED_LAYOUTS.one);
@@ -135,7 +135,7 @@ function comfort(lv, type, T, night, lit) {
   }
   return g;
 }
-const rugArt = (T, B) => `<ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="27" ry="5.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + 78) / 2 + 1}" rx="19" ry="3.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
+const rugArt = (T, B, H) => `<ellipse cx="50" cy="${(B + H) / 2 + 1}" rx="30" ry="6.5" fill="${T.bed}" opacity=".8" ${st(1.1)}/><ellipse cx="50" cy="${(B + H) / 2 + 1}" rx="22" ry="4.2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`;
 // A little seasonal touch in every room: tulips, a beach ball, a pumpkin, or fairy lights.
 function seasonTouch(season, L, R, Tp, B) {
   const fy = B + 9;
@@ -158,13 +158,24 @@ function jobArt(season, done) {
 // ceiling and a floor. vx and vy (-1 to 1) are where you stand: rooms up high show more ceiling, rooms
 // to your left show more of their left wall.
 // o: { type, sea, night, comfort, guest (cow svg or ''), sleeping, dirty, season, vx, vy, job: 0|1|2 }
-export const WIDE = { L: 18, T: 5, K: 0.64 };
+// H is how tall the drawing is, L and T where the back wall starts, and K how big that wall is drawn.
+export const WIDE = { L: 14, T: 6, K: 0.72, H: 88 };
+const TILE = { L: 8, T: 7, K: 0.84, H: 92 };
+// Pieces are saved on the designer's own grid. DEEP is how far its floor runs in front of the back wall
+// (y 62 to 114), and SPREAD how much wider the floor gets on each side by then.
+export const DEEP = 52; export const SPREAD = WIDE.L / WIDE.K;
+// Where a piece on the floor goes in a view: the same spot on the floor however near the back wall is.
+export function floorSpot(it, V = WIDE, L = V.L, Tp = V.T) {
+  const R = L + 100 * V.K; const B = Tp + 62 * V.K; const t = Math.max(0, (it.y - 62) / DEEP);
+  const l = L * (1 - t); const r = R + (100 - R) * t;
+  return { x: l + (it.x + SPREAD * t) / (100 + 2 * SPREAD * t) * (r - l), y: B + t * (V.H - B), k: V.K * (r - l) / (R - L) };
+}
 export function roomArt(o, THEME) {
   const T = THEME;
   const lit = !!o.guest;
   const sx = (o.vx || 0) * 5; const sy = (o.vy || 0) * 4;
   // the designer uses a wide view: the back wall further away, so there's more floor to fill
-  const W0 = o.wide ? WIDE : { L: 11, T: 7, K: 0.78 };
+  const W0 = o.wide ? WIDE : TILE; const H = W0.H; const low = H - 78;
   const L = W0.L + sx; const R = L + 100 * W0.K; const Tp = W0.T + sy; const K = W0.K; const B = Tp + 62 * K;
   const season = o.season || '';
   CURT = o.curtain || {}; FRAME = o.frame || 'wood';
@@ -176,14 +187,14 @@ export function roomArt(o, THEME) {
   const front = items.filter((p) => (p.it.y || 0) > 64);
   // the back wall and everything against it, drawn at 100 x 62 and shrunk into place
   let back = `<rect width="100" height="62" fill="url(#svp-${T.id})"/><rect y="56" width="100" height="6" fill="${T.wall2}"/>`;
-  back += windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, Tb, season || 'summer');
+  back += `<g data-hit="curtains">${windowArt(o.sea ? 58 : 36, 6, o.sea ? 34 : 28, 22, o.sea, o.night, Tb, season || 'summer')}</g>`;
   if (o.sea) back += `<path d="M20 22 q-6 0 -6 -6 q3 -3 6 -3 q3 0 6 3 q0 6 -6 6Z" fill="#ffc9dc" ${st(1)}/><path d="M20 22 V14 M17 15 l1.5 6 M23 15 l-1.5 6" stroke="${O}" stroke-width=".7"/>`;
-  if (!o.clean) back += comfort(o.comfort || 0, o.type, T, o.night, lit);
+  back += `<g data-hit="comfort">${comfort(o.comfort || 0, o.type, T, o.night, lit)}</g>`;
   const behind = (p) => p.it.b || itemOf(p.it.id).wall;
-  back += wallItems.filter(behind).map((p) => pieceArt(p.it, p.i === o.sel)).join('');
+  back += wallItems.filter(behind).map((p) => pieceArt(p.it, p.i)).join('');
   const BL = bedLayout(o.type, o.bedLay, o.bedAt, Tb);
-  back += BL.svg;
-  back += wallItems.filter((p) => !behind(p)).map((p) => pieceArt(p.it, p.i === o.sel)).join('');
+  back += `<g data-hit="bed">${BL.svg}</g>`;
+  back += wallItems.filter((p) => !behind(p)).map((p) => pieceArt(p.it, p.i)).join('');
   if (o.cat) back += catArt(o.type === 'twin' && !o.bedLay ? 50 : BL.x0 > 30 ? 16 : 84, 60, 0.8);
   if (o.guest) {
     const [x, y, w] = BL.seat;
@@ -194,56 +205,64 @@ export function roomArt(o, THEME) {
   let g = pattern(T);
   // ceiling, side walls and floor
   g += `<path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="${T.wall2}"/><path d="M0 0 H100 L${R} ${Tp} H${L}Z" fill="#fff" opacity=".35"/>`;
-  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="url(#svp-${T.id})"/><path d="M0 0 L${L} ${Tp} V${B} L0 78Z" fill="#5a3a30" opacity=".16"/>`;
-  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="url(#svp-${T.id})"/><path d="M100 0 L${R} ${Tp} V${B} L100 78Z" fill="#5a3a30" opacity=".09"/>`;
-  g += floorArt(F, L, R, B, sx, Tp);
+  g += `<path d="M0 0 L${L} ${Tp} V${B} L0 ${H}Z" fill="url(#svp-${T.id})"/><path d="M0 0 L${L} ${Tp} V${B} L0 ${H}Z" fill="#5a3a30" opacity=".16"/>`;
+  g += `<path d="M100 0 L${R} ${Tp} V${B} L100 ${H}Z" fill="url(#svp-${T.id})"/><path d="M100 0 L${R} ${Tp} V${B} L100 ${H}Z" fill="#5a3a30" opacity=".09"/>`;
+  g += `<g data-hit="floor">${floorArt(F, L, R, B, sx, Tp, H)}</g>`;
   // skirting along the bottom of the side walls
-  g += `<path d="M0 74 L${L} ${B - 2.5} V${B} L0 78Z M100 74 L${R} ${B - 2.5} V${B} L100 78Z" fill="${T.wall2}"/>`;
+  g += `<path d="M0 ${H - 4} L${L} ${B - 2.5} V${B} L0 ${H}Z M100 ${H - 4} L${R} ${B - 2.5} V${B} L100 ${H}Z" fill="${T.wall2}"/>`;
   g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${back}</g>`;
   // the corners of the room
-  g += `<path d="M0 0 L${L} ${Tp} H${R} L100 0 M${L} ${Tp} V${B} H${R} V${Tp} M0 78 L${L} ${B} M100 78 L${R} ${B}" fill="none" stroke="${O}" stroke-width="1" opacity=".55"/>`;
+  g += `<path d="M0 0 L${L} ${Tp} H${R} L100 0 M${L} ${Tp} V${B} H${R} V${Tp} M0 ${H} L${L} ${B} M100 ${H} L${R} ${B}" fill="none" stroke="${O}" stroke-width="1" opacity=".55"/>`;
   // a ceiling lamp
   const cx = 50 + sx * 0.5;
-  g += `<path d="M${cx} 0 V${Tp + 2}" stroke="${O}" stroke-width=".8"/>${(o.night && lit) ? `<circle cx="${cx}" cy="${Tp + 5}" r="12" fill="#fff3b0" opacity=".4"/>` : ''}<path d="M${cx - 5} ${Tp + 6} L${cx - 3} ${Tp + 2} H${cx + 3} L${cx + 5} ${Tp + 6}Z" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.9)}/>`;
-  if (o.comfort >= 1) g += rugArt(T, B);
-  if (front.length) g += `<g transform="translate(${L.toFixed(2)} ${Tp.toFixed(2)}) scale(${K.toFixed(4)})">${front.sort((a, b) => a.it.y - b.it.y).map((p) => pieceArt(p.it, p.i === o.sel, 1 + (p.it.y - 64) * 0.012)).join('')}</g>`;
+  g += `<g data-hit="light"><path d="M${cx} 0 V${Tp + 2}" stroke="${O}" stroke-width=".8"/>${(o.night && lit) ? `<circle cx="${cx}" cy="${Tp + 5}" r="12" fill="#fff3b0" opacity=".4"/>` : ''}<path d="M${cx - 5} ${Tp + 6} L${cx - 3} ${Tp + 2} H${cx + 3} L${cx + 5} ${Tp + 6}Z" fill="${(o.night && lit) ? '#fff3b0' : '#fffdf9'}" ${st(.9)}/></g>`;
+  if (o.comfort >= 1) g += rugArt(T, B, H);
+  front.sort((a, b) => a.it.y - b.it.y).forEach((p) => { const f = floorSpot(p.it, W0, L, Tp); g += `<g transform="translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) scale(${f.k.toFixed(4)})">${pieceArt({ ...p.it, x: 0, y: 0 }, p.i)}</g>`; });
   if (season && !o.clean) g += seasonTouch(season, L, R, Tp, B);
-  if (o.job === 1 || o.job === 2) g += jobArt(season, o.job === 2);
+  if (o.job === 1 || o.job === 2) g += `<g transform="translate(0 ${low})">${jobArt(season, o.job === 2)}</g>`;
   // sea-view rooms have a balcony rail across the front
-  if (o.sea && !o.clean) g += `<path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}`;
-  if (o.light && LIGHTS[o.light]) g += LIGHTS[o.light](L, R, Tp);
-  if (o.night && !lit) g += `<rect width="100" height="78" fill="#1e2350" opacity=".35"/>`;
-  else if (o.night) g += `<rect width="100" height="78" fill="#3a2a60" opacity=".12"/>`;
-  if (o.dirty) g += `<path d="M16 72 q4 -3 8 0 M70 74 q5 -3 9 0" stroke="#b49a7a" stroke-width="1.4" fill="none"/><path d="M80 64 v6 q0 3 3 3 h4 v-3 h-3 v-6Z" fill="#ff9fbf" ${st(1)}/><rect x="14" y="66" width="12" height="8" rx="1" fill="#fff" transform="rotate(-12 20 70)" ${st(1)}/>`;
+  if (o.sea && !o.clean) g += `<g transform="translate(0 ${low})"><path d="M0 66 H100" stroke="#fff" stroke-width="2.4"/><path d="M0 66 H100" stroke="${O}" stroke-width=".8" opacity=".6"/>${[6, 18, 30, 42, 54, 66, 78, 90].map((x) => `<path d="M${x} 66 V78" stroke="#fff" stroke-width="1.6"/>`).join('')}</g>`;
+  if (o.light && LIGHTS[o.light]) g += LIGHTS[o.light](L, R, Tp, H);
+  if (o.night && !lit) g += `<rect width="100" height="${H}" fill="#1e2350" opacity=".35"/>`;
+  else if (o.night) g += `<rect width="100" height="${H}" fill="#3a2a60" opacity=".12"/>`;
+  if (o.dirty) g += `<g transform="translate(0 ${low})"><path d="M16 72 q4 -3 8 0 M70 74 q5 -3 9 0" stroke="#b49a7a" stroke-width="1.4" fill="none"/><path d="M80 64 v6 q0 3 3 3 h4 v-3 h-3 v-6Z" fill="#ff9fbf" ${st(1)}/><rect x="14" y="66" width="12" height="8" rx="1" fill="#fff" transform="rotate(-12 20 70)" ${st(1)}/></g>`;
   CURT = {}; FRAME = 'wood';
-  return `<svg viewBox="0 0 100 78" class="sv-rart" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+  return `<svg viewBox="0 0 100 ${H}" class="sv-rart" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
 }
-// One placed piece: its colour, size and which way it faces; a dashed ring shows the one being moved.
-function pieceArt(it, sel, depth = 1) {
-  const x = itemOf(it.id); const s = (it.s || 1) * depth;
+// One placed piece: its colour, size and which way it faces.
+function pieceArt(it, i) {
+  const x = itemOf(it.id); const s = it.s || 1;
   const art = x.art(it.x, it.y, it.c || x.colors[0]);
-  const ring = sel ? `<ellipse cx="${it.x}" cy="${it.y - (x.wall ? 8 : 12) * s}" rx="${15 * s}" ry="${16 * s}" fill="#fff" fill-opacity=".18" stroke="#ff6f91" stroke-width="1.4" stroke-dasharray="3 2"/>` : '';
-  if (s === 1 && !it.f) return ring + art;
-  return ring + `<g transform="translate(${it.x} ${it.y}) scale(${it.f ? -s : s} ${s}) translate(${-it.x} ${-it.y})">${art}</g>`;
+  return `<g data-i="${i}"${s === 1 && !it.f ? '' : ` transform="translate(${it.x} ${it.y}) scale(${it.f ? -s : s} ${s}) translate(${-it.x} ${-it.y})"`}>${art}</g>`;
 }
+// Small pictures for the designer's catalogue: the real bed frame, bed layout, curtains and wallpaper.
+export function bedThumb(type, lay, frame, bed0) {
+  FRAME = frame || 'wood'; const B = bedLayout(type, lay, 'middle', { bed: bed0 }); FRAME = 'wood';
+  return `<svg viewBox="${lay === undefined ? '18 10 64 54' : '0 8 100 56'}">${B.svg}</svg>`;
+}
+export function curtainThumb(cur, sea, T, season) {
+  CURT = cur; const g = windowArt(16, 6, 28, 22, sea, false, T, season); CURT = {};
+  return `<svg viewBox="2 0 56 32">${g}</svg>`;
+}
+export const wallThumb = (T) => `<svg viewBox="0 0 48 34" preserveAspectRatio="xMidYMid slice">${pattern(T).replace('svp-', 'svt-')}<rect width="48" height="34" fill="url(#svt-${T.id})"/><rect y="29" width="48" height="5" fill="${T.wall2}"/></svg>`;
 // The floor in perspective: boards, carpet, tiles or a checkerboard.
-function floorArt(F, L, R, B, sx, Tp) {
-  const vpY = Tp - 40; const k = (78 - vpY) / (B - vpY);
+function floorArt(F, L, R, B, sx, Tp, H) {
+  const vpY = Tp - 40; const k = (H - vpY) / (B - vpY);
   const N = 6; const ROWS = 4;
-  const colX = (i, y) => { const bx = L + (R - L) * i / N; const fx = 50 + sx + (bx - 50 - sx) * k; return bx + (fx - bx) * (y - B) / (78 - B); };
-  const rowY = (j) => B + (78 - B) * Math.pow(j / ROWS, 1.25);
+  const colX = (i, y) => { const bx = L + (R - L) * i / N; const fx = 50 + sx + (bx - 50 - sx) * k; return bx + (fx - bx) * (y - B) / (H - B); };
+  const rowY = (j) => B + (H - B) * Math.pow(j / ROWS, 1.25);
   const f = (n) => n.toFixed(1);
-  const id = `svf${sx}_${Math.round(B * 10)}`;
-  let g = `<defs><clipPath id="${id}"><path d="M${L} ${B} H${R} L100 78 H0Z"/></clipPath></defs><path d="M${L} ${B} H${R} L100 78 H0Z" fill="${F.fill}"/><g clip-path="url(#${id})">`;
+  const id = `svf${H}_${sx}_${Math.round(B * 10)}`;
+  let g = `<defs><clipPath id="${id}"><path d="M${L} ${B} H${R} L100 ${H} H0Z"/></clipPath></defs><path d="M${L} ${B} H${R} L100 ${H} H0Z" fill="${F.fill}"/><g clip-path="url(#${id})">`;
   if (F.check) {
     for (let j = 0; j < ROWS; j++) for (let i = 0; i < N; i++) if ((i + j) % 2) {
       const y0 = rowY(j); const y1 = rowY(j + 1);
       g += `<path d="M${f(colX(i, y0))} ${f(y0)} L${f(colX(i + 1, y0))} ${f(y0)} L${f(colX(i + 1, y1))} ${f(y1)} L${f(colX(i, y1))} ${f(y1)}Z" fill="${F.line}"/>`;
     }
   } else if (F.soft) {
-    for (let j = 0; j < 14; j++) { const t = ((j * 37) % 100) / 100; const u = ((j * 61) % 100) / 100; const y = B + 2 + (78 - B - 4) * u; const x = colX(0, y) + (colX(N, y) - colX(0, y)) * t; g += F.stars ? `<path d="${starPath(x, y, 1.1 + u)}" fill="#ffe08a" opacity=".85"/>` : `<path d="M${f(x - 1.5)} ${f(y)} q1.5 -1.2 3 0" stroke="${F.line}" stroke-width=".8" fill="none"/>`; }
+    for (let j = 0; j < 14; j++) { const t = ((j * 37) % 100) / 100; const u = ((j * 61) % 100) / 100; const y = B + 2 + (H - B - 4) * u; const x = colX(0, y) + (colX(N, y) - colX(0, y)) * t; g += F.stars ? `<path d="${starPath(x, y, 1.1 + u)}" fill="#ffe08a" opacity=".85"/>` : `<path d="M${f(x - 1.5)} ${f(y)} q1.5 -1.2 3 0" stroke="${F.line}" stroke-width=".8" fill="none"/>`; }
   } else {
-    for (let i = 1; i < N; i++) g += `<path d="M${f(colX(i, B))} ${f(B)} L${f(colX(i, 78))} 78" stroke="${F.line}" stroke-width=".9"/>`;
+    for (let i = 1; i < N; i++) g += `<path d="M${f(colX(i, B))} ${f(B)} L${f(colX(i, H))} ${H}" stroke="${F.line}" stroke-width=".9"/>`;
     if (F.grid) for (let j = 1; j < ROWS; j++) { const y = rowY(j); g += `<path d="M${f(colX(0, y))} ${f(y)} H${f(colX(N, y))}" stroke="${F.line}" stroke-width=".8"/>`; }
   }
   g += '</g>';
@@ -491,10 +510,10 @@ export function staffRoomArt(o) {
 // Furniture you can place in a room is drawn in hoteldecor.js.
 // Room lighting: a tint across the room, and fairy lights for the last one.
 const LIGHTS = {
-  warm: () => `<rect width="100" height="78" fill="#ffd36e" opacity=".12"/>`,
-  rose: () => `<rect width="100" height="78" fill="#ff8fb1" opacity=".12"/>`,
-  ocean: () => `<rect width="100" height="78" fill="#7fc6ee" opacity=".13"/>`,
-  fairy: (L, R, Tp) => `<rect width="100" height="78" fill="#c6a8f0" opacity=".08"/>${[0, 1].map((k) => `<path d="M${L} ${Tp + 2 + k * 6} Q50 ${Tp + 10 + k * 6} ${R} ${Tp + 2 + k * 6}" fill="none" stroke="${O}" stroke-width=".4"/>`).join('')}${Array.from({ length: 16 }, (_, i) => { const k = i % 2; const t = (Math.floor(i / 2) + 0.5) / 8; const x = L + t * (R - L); const y = Tp + 2 + k * 6 + Math.sin(t * Math.PI) * 8; return `<circle class="sv-twinkle" style="animation-delay:${(i % 4) * .3}s" cx="${x.toFixed(1)}" cy="${(y + 1).toFixed(1)}" r="1" fill="#fff3b0"/>`; }).join('')}`,
+  warm: (L, R, Tp, H) => `<rect width="100" height="${H}" fill="#ffd36e" opacity=".12"/>`,
+  rose: (L, R, Tp, H) => `<rect width="100" height="${H}" fill="#ff8fb1" opacity=".12"/>`,
+  ocean: (L, R, Tp, H) => `<rect width="100" height="${H}" fill="#7fc6ee" opacity=".13"/>`,
+  fairy: (L, R, Tp, H) => `<rect width="100" height="${H}" fill="#c6a8f0" opacity=".08"/>${[0, 1].map((k) => `<path d="M${L} ${Tp + 2 + k * 6} Q50 ${Tp + 10 + k * 6} ${R} ${Tp + 2 + k * 6}" fill="none" stroke="${O}" stroke-width=".4"/>`).join('')}${Array.from({ length: 16 }, (_, i) => { const k = i % 2; const t = (Math.floor(i / 2) + 0.5) / 8; const x = L + t * (R - L); const y = Tp + 2 + k * 6 + Math.sin(t * Math.PI) * 8; return `<circle class="sv-twinkle" style="animation-delay:${(i % 4) * .3}s" cx="${x.toFixed(1)}" cy="${(y + 1).toFixed(1)}" r="1" fill="#fff3b0"/>`; }).join('')}`,
 };
 // Marmalade, the hotel cat (x/y = bottom middle).
 export function catArt(x, y, k = 1) {

@@ -1,9 +1,9 @@
 // The Seaview room designer's catalogue: furniture (hand-drawn, many in several colours), floors, bed
 // frames and bedding, curtains, lighting, ready-made sets, and the style score that rates a room.
 // Pieces are drawn on the room's back wall grid (100 x 62, the floor line at y 62; the floor in front
-// runs down to about y 72), with x/y the bottom middle of the piece.
+// runs down to y 114, see floorSpot in hotelart.js), with x/y the bottom middle of the piece.
 
-import { SWEET_ITEMS, SWEET_THEME_STYLE } from './sweetprizes.js?v=202612270552';
+import { SWEET_ITEMS, SWEET_THEME_STYLE } from './sweetprizes.js?v=202612270741';
 
 const O = '#6b4a3f';
 const st = (w = 1) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -76,7 +76,7 @@ export const ITEMS = [
   { id: 'globe', name: 'Globe', cat: 'fun', style: 'cosy', cost: 140000, colors: [P.sky, P.butter], art: (x, y, c) => `<path d="M${x - 4} ${y} h8 l-2 -3 h-4Z" fill="${P.wood}" ${st(.8)}/><path d="M${x} ${y - 3} v-3" ${st(1)}/><circle cx="${x}" cy="${y - 11}" r="6" fill="${c}" ${st(1)}/><path d="M${x - 4} ${y - 13} q3 -1 4 2 q2 2 4 0 M${x - 3} ${y - 8} q2 1 3 -1" stroke="#8fd16f" stroke-width="1.6" fill="none"/>` },
   { id: 'surfboard', name: 'Surfboard', cat: 'fun', style: 'beach', cost: 150000, colors: [P.coral, P.sky, P.butter], art: (x, y, c) => `<path d="M${x} ${y} q-6 -16 0 -32 q6 16 0 32Z" fill="${c}" ${st(1)}/><path d="M${x} ${y - 2} V${y - 30}" stroke="#fff" stroke-width="1.2"/>` },
   { id: 'aquarium', name: 'Fish tank', cat: 'fun', style: 'beach', cost: 320000, colors: [P.wood, P.white], art: (x, y, c) => `<rect x="${x - 12}" y="${y - 9}" width="24" height="9" fill="${c}" ${st(1)}/><rect x="${x - 11}" y="${y - 23}" width="22" height="14" rx="1" fill="#bfe9f7" ${st(1)}/><path d="M${x - 11} ${y - 20} h22" stroke="#8fd0f0" stroke-width=".8"/><path d="M${x - 6} ${y - 15} q2 -2 4 0 q-2 2 -4 0Z M${x - 2} ${y - 15} l2 -1.4 v2.8Z" fill="#ff9f40"/><path d="M${x + 3} ${y - 13} q2 -2 4 0 q-2 2 -4 0Z" fill="${P.pink}"/><path d="M${x + 8} ${y - 9} q-2 -4 0 -8 M${x - 9} ${y - 9} q2 -3 0 -6" stroke="#6fbf6a" stroke-width="1.2" fill="none"/>` },
-  { id: 'easel', name: 'Painting easel', cat: 'fun', style: 'garden', cost: 170000, colors: [P.wood, P.white], art: (x, y, c) => `<path d="M${x - 6} ${y} L${x} ${y - 26} L${x + 6} ${y} M${x} ${y - 26} V${y}" stroke="${c}" stroke-width="1.6"/><rect x="${x - 8}" y="${y - 24}" width="16" height="12" fill="#fff" ${st(.8)}/><circle cx="${x - 3}" cy="${y - 19}" r="2.4" fill="${P.pink}"/><path d="M${x - 6} ${y - 14} q6 -5 12 0" stroke="#8fd16f" stroke-width="1.4" fill="none"/>` },
+  { id: 'easel', name: 'Painting easel', cat: 'fun', style: 'garden', cost: 170000, colors: [P.wood, P.white], art: (x, y, c) => `<path d="M${x - 6} ${y} L${x} ${y - 26} L${x + 6} ${y} M${x} ${y - 26} V${y}" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="${x - 8}" y="${y - 24}" width="16" height="12" fill="#fff" ${st(.8)}/><circle cx="${x - 3}" cy="${y - 19}" r="2.4" fill="${P.pink}"/><path d="M${x - 6} ${y - 14} q6 -5 12 0" stroke="#8fd16f" stroke-width="1.4" fill="none"/>` },
   // pets
   { id: 'petbed', name: 'Pet bed', cat: 'pets', style: 'cosy', cost: 150000, pet: true, colors: [P.pink, P.sky, P.mint, P.butter], art: (x, y, c) => `<ellipse cx="${x}" cy="${y - 3}" rx="10" ry="4" fill="${c}" ${st(1.1)}/><ellipse cx="${x}" cy="${y - 4}" rx="7" ry="2.4" fill="#fff" opacity=".8"/>` },
   { id: 'cattower', name: 'Cat tower', cat: 'pets', style: 'fun', cost: 200000, pet: true, colors: [P.lilac, P.mint, P.cream], art: (x, y, c) => `<rect x="${x - 8}" y="${y - 3}" width="16" height="3" rx="1" fill="${c}" ${st(.8)}/><rect x="${x - 2}" y="${y - 26}" width="4" height="23" fill="#e6c79a" ${st(.7)}/><path d="M${x - 2} ${y - 22} h4 M${x - 2} ${y - 17} h4 M${x - 2} ${y - 12} h4 M${x - 2} ${y - 7} h4" stroke="#c9a77a" stroke-width=".6"/><rect x="${x - 7}" y="${y - 16}" width="9" height="3" rx="1" fill="${c}" ${st(.7)}/><rect x="${x - 3}" y="${y - 29}" width="11" height="3" rx="1" fill="${c}" ${st(.7)}/><circle cx="${x + 6}" cy="${y - 12}" r="1.6" fill="${P.coral}"/><path d="M${x + 6} ${y - 16} v2.4" ${st(.4)}/>` },
@@ -85,7 +85,8 @@ export const ITEMS = [
   ...SWEET_ITEMS,
 ];
 export const itemOf = (id) => ITEMS.find((x) => x.id === (id === 'fishbowl' ? 'aquarium' : id));
-export const MAX_ITEMS = 8;
+export const MAX_ITEMS = 12;
+export const SCORED_ITEMS = 8; // the style score counts a room's best 8 pieces; any more are just for looks
 
 // Floors (bought once, use in any room): fill colour and a pattern drawn over it.
 export const FLOORS = [
@@ -150,7 +151,8 @@ export function roomStyle(r) {
   if (r.frame && r.frame !== 'wood') add((BED_FRAMES.find((f) => f.id === r.frame) || {}).style, 1);
   const style = Object.keys(pts).sort((a, b) => pts[b] - pts[a])[0] || 'cosy';
   let score = 0;
-  for (const it of r.items || []) { const x = itemOf(it.id); if (x) score += x.style === style ? 2 : 1; }
+  const each = (r.items || []).map((it) => itemOf(it.id)).filter(Boolean).map((x) => (x.style === style ? 2 : 1)).sort((a, b) => b - a);
+  for (const n of each.slice(0, SCORED_ITEMS)) score += n;
   if (THEME_STYLE[r.theme] === style) score += 2;
   if (r.floor && floorOf(r.floor).style === style) score += 2;
   if (r.frame && (BED_FRAMES.find((f) => f.id === r.frame) || {}).style === style) score += 2;
