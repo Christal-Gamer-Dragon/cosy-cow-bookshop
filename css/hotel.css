@@ -367,6 +367,7 @@
 .sv-dz-card:disabled { opacity: .45; }
 .sv-dz-card:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(107, 74, 63, .18); }
 .sv-dz-wp { font-size: 28px; width: 58px; height: 46px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--line); background: #fff8ef; }
+.sv-dz-wp svg { width: 34px; height: 34px; }
 .sv-dz-wall .sv-dz-wp { background: linear-gradient(var(--wall) 70%, var(--wall2) 70%); }
 .sv-dz-fl { width: 58px; height: 46px; border-radius: 10px; border: 2px solid var(--line); background: var(--f); }
 .sv-dz-fl[data-k="boards"] { background: repeating-linear-gradient(90deg, var(--f) 0 10px, var(--l) 10px 11px); }

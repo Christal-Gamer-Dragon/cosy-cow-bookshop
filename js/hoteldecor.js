@@ -3,6 +3,8 @@
 // Pieces are drawn on the room's back wall grid (100 x 62, the floor line at y 62; the floor in front
 // runs down to about y 72), with x/y the bottom middle of the piece.
 
+import { SWEET_ITEMS, SWEET_THEME_STYLE } from './sweetprizes.js?v=202612270552';
+
 const O = '#6b4a3f';
 const st = (w = 1) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('')}`; };
@@ -12,7 +14,7 @@ export const STYLES = {
   starry: { name: 'Starry', icon: '⭐' }, garden: { name: 'Garden', icon: '🌿' }, fun: { name: 'Fun', icon: '🎈' }, royal: { name: 'Royal', icon: '👑' },
 };
 // Each room decor (the wallpaper) leans towards a style.
-export const THEME_STYLE = { plain: 'cosy', beach: 'beach', rose: 'romantic', starry: 'starry', cottage: 'garden', candy: 'fun', mermaid: 'beach', jungle: 'garden', ginger: 'cosy', galaxy: 'starry', blossom: 'romantic', sunny: 'beach', maple: 'cosy', chalet: 'cosy' };
+export const THEME_STYLE = { plain: 'cosy', beach: 'beach', rose: 'romantic', starry: 'starry', cottage: 'garden', candy: 'fun', mermaid: 'beach', jungle: 'garden', ginger: 'cosy', galaxy: 'starry', blossom: 'romantic', sunny: 'beach', maple: 'cosy', chalet: 'cosy', ...SWEET_THEME_STYLE };
 
 const P = { pink: '#ffb3cf', mint: '#9fdcc4', butter: '#ffe08a', sky: '#a9d4f5', lilac: '#c6a8f0', coral: '#ff9f80', cream: '#fff3dc', navy: '#5b6aa8', red: '#e86a6a', sage: '#a9c98f', gold: '#f2c14e', white: '#fffdf9', wood: '#c98b5a', dark: '#8a5a3a', teal: '#6fc6c0' };
 const SOFT = [P.pink, P.mint, P.butter, P.sky, P.lilac];
@@ -79,6 +81,8 @@ export const ITEMS = [
   { id: 'petbed', name: 'Pet bed', cat: 'pets', style: 'cosy', cost: 150000, pet: true, colors: [P.pink, P.sky, P.mint, P.butter], art: (x, y, c) => `<ellipse cx="${x}" cy="${y - 3}" rx="10" ry="4" fill="${c}" ${st(1.1)}/><ellipse cx="${x}" cy="${y - 4}" rx="7" ry="2.4" fill="#fff" opacity=".8"/>` },
   { id: 'cattower', name: 'Cat tower', cat: 'pets', style: 'fun', cost: 200000, pet: true, colors: [P.lilac, P.mint, P.cream], art: (x, y, c) => `<rect x="${x - 8}" y="${y - 3}" width="16" height="3" rx="1" fill="${c}" ${st(.8)}/><rect x="${x - 2}" y="${y - 26}" width="4" height="23" fill="#e6c79a" ${st(.7)}/><path d="M${x - 2} ${y - 22} h4 M${x - 2} ${y - 17} h4 M${x - 2} ${y - 12} h4 M${x - 2} ${y - 7} h4" stroke="#c9a77a" stroke-width=".6"/><rect x="${x - 7}" y="${y - 16}" width="9" height="3" rx="1" fill="${c}" ${st(.7)}/><rect x="${x - 3}" y="${y - 29}" width="11" height="3" rx="1" fill="${c}" ${st(.7)}/><circle cx="${x + 6}" cy="${y - 12}" r="1.6" fill="${P.coral}"/><path d="M${x + 6} ${y - 16} v2.4" ${st(.4)}/>` },
   { id: 'doghouse', name: 'Dog house', cat: 'pets', style: 'garden', cost: 220000, pet: true, colors: [P.red, P.sky, P.wood], art: (x, y, c) => `<path d="M${x - 10} ${y} V${y - 12} L${x} ${y - 20} L${x + 10} ${y - 12} V${y}Z" fill="${P.cream}" ${st(1)}/><path d="M${x - 12} ${y - 11} L${x} ${y - 21} L${x + 12} ${y - 11}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M${x - 4} ${y} V${y - 7} q4 -4 8 0 V${y}Z" fill="${O}" opacity=".75"/>` },
+  // star prizes from Sprinkle & Stack
+  ...SWEET_ITEMS,
 ];
 export const itemOf = (id) => ITEMS.find((x) => x.id === (id === 'fishbowl' ? 'aquarium' : id));
 export const MAX_ITEMS = 8;

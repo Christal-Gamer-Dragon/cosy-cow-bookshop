@@ -1,6 +1,7 @@
 // Drawings for Sprinkle & Stack (sweetshop.js): plates, cake layers, scoops, sandwiches and toppings,
 // drawn so every piece sits on the one before it. Food stands on y = 0 and grows upwards (minus y).
-import { KINDS, piece, ofCat, idOf } from './sweetdata.js?v=202612270540';
+import { KINDS, piece, ofCat, idOf } from './sweetdata.js?v=202612270552';
+import { SEASON_TOPS, SEASON_SIDES, SEASON_SPRINKLES, SEASON_RIMS, SEASON_SHAPES } from './sweetseason.js?v=202612270552';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -41,6 +42,7 @@ export function plateArt(id, flat0 = false) {
     g += `<path d="${edge(thick + 1)}" fill="${c2}" ${st()}/><path d="${edge(0)}" fill="${c}" ${st()}/>${ring(14, 130, 36, (x, y) => `<path d="M${f1(x * 0.7)} ${f1(y * 0.7)} L${f1(x * 0.94)} ${f1(y * 0.94)}" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>`)}`;
   } else {
     g += `${ell(thick, 140, 38, dark ? '#393464' : c2 === '#fff' || c2 === '#7a5a4e' ? '#d9cdc4' : c2)}${ell(0, 140, 38, c)}`;
+    if (SEASON_RIMS[id]) g += ring(SEASON_RIMS[id].n, 118, 31.5, (x, y, i) => `${flat(x, y, 1)}${SEASON_RIMS[id].art(i)}</g>`);
     if (id === 'p-cream') g += ell(0, 131, 34.5, 'none', 0).replace('/>', ` stroke="${c2}" stroke-width="2.4"/>`);
     if (id === 'p-ging') g += ring(26, 118, 31.5, (x, y, i) => (i % 2 ? '' : `<ellipse cx="${x}" cy="${y}" rx="13" ry="5.6" fill="${c2}" opacity=".75"/>`));
     if (id === 'p-daisy') g += ring(12, 118, 31.5, (x, y) => `${flat(x, y, 1.05)}${daisy(0, 0, 7, '#fff', 1)}</g>`);
@@ -94,12 +96,14 @@ const S = {
   'x-guac': () => `<path d="M-21 -13 Q-18 3 0 3 Q18 3 21 -13Z" fill="#7a6a62" ${st()}/><path d="M-13 2 l-3 5 M13 2 l3 5" ${st(3)}/><ellipse cx="0" cy="-13" rx="21" ry="8" fill="#94847b" ${st()}/><path d="M-17 -13 Q-10 -23 0 -19 Q11 -24 17 -13 Q0 -5 -17 -13Z" fill="#b5d46a" ${st(1.5)}/><circle cx="-5" cy="-15" r="1.8" fill="#e8483c"/><circle cx="6" cy="-15" r="1.8" fill="#e8483c"/>`,
   'x-chilli': () => `<path d="M-14 -20 Q-16 0 16 0 Q6 -5 2 -21 Q-6 -27 -14 -20Z" fill="#e8483c" ${st(1.8)}/><path d="M-15 -19 Q-6 -29 3 -20 Q-5 -17 -15 -19Z" fill="#7cc576" ${st(1.5)}/><path d="M-7 -24 Q-8 -31 -3 -34" ${st(2.6)} fill="none"/><path d="M-9 -14 Q-6 -6 0 -4" stroke="#fff" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>`,
   'x-daisy': () => daisy(0, -11, 8, '#fff', 1.6),
+  ...SEASON_TOPS,
 };
-const SIDES = new Set(['x-dip', 'x-guac', 'x-lime', 'x-crisp', 'x-cherry', 'x-pickle', 'x-chips', 'x-soup']); // these start beside the food
+const SIDES = new Set(['x-dip', 'x-guac', 'x-lime', 'x-crisp', 'x-cherry', 'x-pickle', 'x-chips', 'x-soup', ...SEASON_SIDES]); // these start beside the food
 
 // ---------- sprinkles ----------
 function bit(id, x, y, i, r) {
   const a = Math.floor(r() * 180);
+  if (SEASON_SPRINKLES[id]) return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a - 90})">${SEASON_SPRINKLES[id](i)}</g>`;
   if (id === 'k-rain') return `<path d="M-3.4 0 H3.4" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})" stroke="${O}" stroke-width="4.6" stroke-linecap="round"/><path d="M-3.4 0 H3.4" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})" stroke="${RB[i % 6]}" stroke-width="3.2" stroke-linecap="round"/>`;
   if (id === 'k-choc') return `<path d="M-5 0 q2.5 -5 5 0 t5 0" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})" fill="none" stroke="${i % 3 ? '#5d3826' : '#a06a4c'}" stroke-width="2.6" stroke-linecap="round"/>`;
   if (id === 'k-pearl') return `<circle cx="${f1(x)}" cy="${f1(y)}" r="3.1" fill="${i % 3 ? '#fff' : '#ffd9e6'}" stroke="#b79a8c" stroke-width="1"/><circle cx="${f1(x - 1)}" cy="${f1(y - 1)}" r="1" fill="#fff"/>`;
@@ -110,6 +114,7 @@ function bit(id, x, y, i, r) {
 }
 // Scatter n bits over an oval, skipping spots the test turns down.
 function scatter(id, n, cx, cy, rx, ry, ok = () => true) {
+  if (SEASON_SPRINKLES[id]) n = Math.round(n * 0.62); // these are bigger, so fewer of them
   const r = seq(id.length * 7 + id.charCodeAt(2)); let g = ''; let i = 0; let tries = 0;
   while (i < n && tries++ < n * 6) { const q = Math.sqrt((i + 0.6) / n); const a = i * 2.39996 + r() * 0.5; const x = cx + rx * q * Math.cos(a); const y = cy + ry * q * Math.sin(a); if (ok(x, y)) g += bit(id, x, y, i, r); i++; }
   return g;
@@ -201,7 +206,7 @@ function scoopArt(p, x, y, r, drip) {
   const skirt = lobes(x + r * 1.02, x - r * 1.02, 6, () => y + r * 0.42, [r * 0.42, r * 0.3, r * 0.46]);
   const ball = `M${f1(x - r * 1.02)} ${f1(y + r * 0.42)} C${f1(x - r * 1.12)} ${f1(y - r * 0.4)} ${f1(x - r * 0.62)} ${f1(y - r)} ${f1(x)} ${f1(y - r)} C${f1(x + r * 0.62)} ${f1(y - r)} ${f1(x + r * 1.12)} ${f1(y - r * 0.4)} ${f1(x + r * 1.02)} ${f1(y + r * 0.42)} ${skirt}Z`;
   const rnd = seq(p.id.charCodeAt(2) * 31 + 5); let bits = '';
-  const chips = { 'i-van': ['#a8854e', 12, 1.1], 'i-straw': ['#e8728f', 9, 2.6], 'i-choc': ['#74482f', 7, 2], 'i-mint': ['#6f4632', 10, 2.4], 'i-cookie': ['#5d4a44', 11, 2.8], 'i-mango': ['#ffe0a0', 6, 2.6], 'i-pist': ['#7f9a4a', 9, 2] }[p.id];
+  const chips = { 'i-van': ['#a8854e', 12, 1.1], 'i-straw': ['#e8728f', 9, 2.6], 'i-choc': ['#74482f', 7, 2], 'i-mint': ['#6f4632', 10, 2.4], 'i-cookie': ['#5d4a44', 11, 2.8], 'i-mango': ['#ffe0a0', 6, 2.6], 'i-pist': ['#7f9a4a', 9, 2], 'i-cane': ['#e8506c', 11, 2.8], 'i-rhub': ['#f07f9b', 9, 3], 'i-sun': ['#ff9a3c', 7, 2.4], 'i-tapp': ['#c8483c', 9, 2.8] }[p.id];
   if (chips) for (let i = 0; i < chips[1]; i++) { const a = i * 2.4; const q = r * 0.86 * Math.sqrt((i + 0.5) / chips[1]); bits += `<ellipse cx="${f1(x + q * Math.cos(a))}" cy="${f1(y - r * 0.12 + q * 0.85 * Math.sin(a))}" rx="${f1(chips[2] * (0.8 + rnd() * 0.5))}" ry="${chips[2] * 0.8}" transform="rotate(${Math.floor(rnd() * 90)} ${f1(x + q * Math.cos(a))} ${f1(y - r * 0.12 + q * 0.85 * Math.sin(a))})" fill="${chips[0]}"/>`; }
   if (p.id === 'i-blue') bits = `<path d="M${x - r * 0.8} ${y} q${r * 0.4} ${-r * 0.5} ${r * 0.8} 0 t${r * 0.7} ${-r * 0.1} M${x - r * 0.5} ${y - r * 0.6} q${r * 0.4} ${r * 0.4} ${r} ${r * 0.05}" fill="none" stroke="${p.c2}" stroke-width="4" stroke-linecap="round"/>`;
   if (p.id === 'i-candy') bits = `<path d="M${x - r * 0.9} ${y + r * 0.1} Q${x} ${y - r * 0.5} ${x + r * 0.95} ${y + r * 0.1} Q${x + r * 0.5} ${y - r * 0.8} ${x} ${y - r * 0.8} Q${x - r * 0.6} ${y - r * 0.8} ${x - r * 0.9} ${y + r * 0.1}Z" fill="${p.c2}" opacity=".85"/>`;
@@ -290,6 +295,7 @@ const TAU = Math.PI * 2;
 const bump = (t, at, w) => { let q = Math.abs(t - at) % TAU; if (q > Math.PI) q = TAU - q; return Math.exp(-((q / w) ** 2)); };
 const polar = (fn) => Array.from({ length: 96 }, (_, i) => { const t = (i / 96) * TAU; const r = fn(t); return [r * Math.cos(t), r * Math.sin(t)]; });
 const OUT = {
+  ...SEASON_SHAPES,
   round: () => polar(() => 1),
   heart: () => Array.from({ length: 96 }, (_, i) => { const t = (i / 96) * TAU; return [(16 * Math.sin(t) ** 3) / 15.5, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 14.5]; }),
   star: () => polar((t) => 0.84 + 0.24 * Math.cos(5 * (t + Math.PI / 2)) + 0.03 * Math.cos(10 * (t + Math.PI / 2))),
@@ -490,6 +496,6 @@ export function pieceSVG(id) {
     case 'salsa': return box('-60 -46 120 92', `<path d="M-50 -8 C-54 -34 -20 -40 0 -36 C24 -42 54 -34 50 -8 ${lobes(50, -50, 6, (x) => -8 + 8 * (1 - (x / 50) ** 2), [26, 52, 30, 60, 24, 40])}Z" fill="${p.c}" ${st(2.4)}/><path d="M-36 -14 Q-30 -28 -8 -28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`);
     case 'dust': { const r = seq(9); return box('-34 -26 68 52', Array.from({ length: 20 }, (_, i) => { const q = Math.sqrt((i + 0.6) / 20); return dustBit(p, 27 * q * Math.cos(i * 2.4) + r() * 3, 19 * q * Math.sin(i * 2.4) + r() * 3, i); }).join('')); }
     case 'layer': case 'green': case 'spread': return box('-116 -50 232 100', layerArt(p, 0).g);
-    default: return box(id === 'e-bunt' ? '-40 -46 80 56' : '-28 -54 56 60', S[id]());
+    default: return box(id === 'e-bunt' ? '-40 -46 80 56' : p.season ? '-30 -59 60 66' : '-28 -54 56 60', S[id]());
   }
 }

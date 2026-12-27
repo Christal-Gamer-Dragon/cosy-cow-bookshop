@@ -4,12 +4,12 @@
 // instead: an old boot, a pretty shell, a soggy book, a message in a bottle or a gold coin.
 // A few casts a day, with 3 more on rainy days, and moonfish only bite after dark.
 // Needs the park's duck pond (a park feature bought with hearts).
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612270540';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270540';
-import { play } from './audio.js?v=202612270540';
-import { FISH, FINDS, fishOf, findOf, pondSVG } from './fishdata.js?v=202612270540';
-import { recipeOf, RECIPES } from './ovens.js?v=202612270540';
-import { isNight, isRainy } from './sky.js?v=202612270540';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612270552';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612270552';
+import { play } from './audio.js?v=202612270552';
+import { FISH, FINDS, fishOf, findOf, pondSVG } from './fishdata.js?v=202612270552';
+import { recipeOf, RECIPES } from './ovens.js?v=202612270552';
+import { isNight, isRainy } from './sky.js?v=202612270552';
 
 export const CASTS = 8;
 export const RAIN_CASTS = 3;
