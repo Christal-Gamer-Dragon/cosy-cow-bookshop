@@ -3,19 +3,20 @@
 // whole list on days in a row builds a streak.
 //
 // Only the goals for places you have open are listed, so the list grows as the town grows.
-import { G, save, changed, dayKey } from './game.js?v=202612272320';
-import { canClaim } from './calendar.js?v=202612272320';
-import { pondReady, castsLeft, castsToday } from './fish.js?v=202612272320';
-import { myPets, careCount } from './petlife.js?v=202612272320';
-import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612272320';
-import { teaOpen } from './teahouse.js?v=202612272320';
-import { knitOpen } from './knitshop.js?v=202612272320';
-import { marketOpen } from './market.js?v=202612272320';
-import { toyStoreOpen } from './toystore.js?v=202612272320';
-import { occState, OCC_PER_DAY } from './flowershop.js?v=202612272320';
-import { visitorsToday } from './cowfriends.js?v=202612272320';
-import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612272320';
-import { diary } from './hotel.js?v=202612272320';
+import { G, save, changed, dayKey } from './game.js?v=202612280034';
+import { canClaim } from './calendar.js?v=202612280034';
+import { pondReady, castsLeft, castsToday } from './fish.js?v=202612280034';
+import { myPets, careCount } from './petlife.js?v=202612280034';
+import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612280034';
+import { teaOpen } from './teahouse.js?v=202612280034';
+import { knitOpen } from './knitshop.js?v=202612280034';
+import { marketOpen } from './market.js?v=202612280034';
+import { toyStoreOpen } from './toystore.js?v=202612280034';
+import { occState, OCC_PER_DAY } from './flowershop.js?v=202612280034';
+import { visitorsToday } from './cowfriends.js?v=202612280034';
+import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612280034';
+import { seenToday, HOSP_GOAL } from './hospital.js?v=202612280034';
+import { diary } from './hotel.js?v=202612280034';
 
 export const HALF_HEARTS = 10;  // half the list done
 export const ALL_HEARTS = 25;   // the whole list done
@@ -43,6 +44,7 @@ export function dailyGoals(s = G.state) {
   if (bayOpen(s)) {
     const sp = todaysSpots(s).length; if (sp) add('sparkles', 'bay', '✨', 'Find the sparkles in Buttercup Bay', sp - findsLeft(s), sp, 'found');
     const lt = todaysLitter(s).length; if (lt) add('beach', 'bay', '🏖️', 'Tidy the beach', lt - litterLeft(s), lt, 'tidied');
+    if (lvlOf(s, 'hospital')) add('hospital', 'bay', '🩺', `Look after ${HOSP_GOAL} patients at the hospital`, seenToday(s), HOSP_GOAL, 'patients');
     if (lvlOf(s, 'hotel')) { const d = diary(s); add('diary', 'bay', '🏨', 'Finish the hotel diary', d.done.length, d.goals.length, 'goals'); }
   }
   return out;

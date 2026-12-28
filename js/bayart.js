@@ -68,6 +68,16 @@ export const BAY_ART = {
     g += `<path d="M42 112 V80 a13 13 0 0 1 26 0 V112Z" fill="#c0392b" ${st(1.8)}/><path d="M55 67 V112" stroke="#8e2a20" stroke-width="1.4"/>`;
     g += `<rect x="38" y="110" width="34" height="4" rx="1.5" fill="#ff8fb1" ${st(1.1)}/>`;
     return g; } },
+  // Buttercup Hospital: a cream cottage hospital with a pink roof, a heart sign and a little ambulance.
+  hospital: { w: 130, h: 112, draw: () => { let g = shadow(130, 112);
+    const heartP = (x, y, k) => `<path d="M${x} ${y + 8 * k} C${x - 14 * k} ${y - 2 * k} ${x - 7 * k} ${y - 12 * k} ${x} ${y - 4 * k} C${x + 7 * k} ${y - 12 * k} ${x + 14 * k} ${y - 2 * k} ${x} ${y + 8 * k}Z" fill="#ff7d9c" ${st(1.6)}/><path d="M${x} ${y - 3 * k} v${6 * k} M${x - 3 * k} ${y} h${6 * k}" stroke="#fff" stroke-width="${2.2 * k}" stroke-linecap="round"/>`;
+    g += `<rect x="6" y="56" width="118" height="56" rx="4" fill="#fff6ec" ${st()}/><path d="M0 60 L10 42 H120 L130 60Z" fill="#ff9fb8" ${st()}/>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<path d="M${10 + i * 12.2} 43 l${(i - 4.5) * 2.2} 16" stroke="#fff" stroke-width="1.4" opacity=".55"/>`).join('')}`;
+    g += `<rect x="38" y="24" width="54" height="88" rx="4" fill="#fffdf9" ${st()}/><path d="M32 28 L65 2 L98 28Z" fill="#ff8fae" ${st()}/>${heartP(65, 20, 0.8)}`;
+    g += sign(33, 34, 64, 'HOSPITAL', '#fffdf9', '#e0709a', 9);
+    g += pane(47, 54, 14, 16, '#cfe9f7') + pane(69, 54, 14, 16, '#cfe9f7') + pane(13, 68, 18, 18, '#fff3b0') + pane(99, 68, 18, 18, '#fff3b0') + flowerBox(11, 88, 22) + flowerBox(97, 88, 22);
+    g += awning(46, 76, 38, '#ff9fb8', 5) + `<path d="M52 112 V88 h26 V112Z" fill="#d9f1fb" ${st(1.7)}/><path d="M65 88 V112" ${st(1.3)}/><path d="M56 94 l4 -3 M69 94 l4 -3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+    g += `<g transform="translate(92 94)"><path d="M0 14 V2 q0 -2 2 -2 H22 L29 6 q3 1 3 4 V14Z" fill="#fff" ${st(1.4)}/><path d="M21 2 l6 5 h-6Z" fill="#cfe9f7" ${st(0.9)}/><path d="M0 9.5 H32" stroke="#ff9fb8" stroke-width="2.4"/><rect x="13" y="-2.6" width="6" height="3" rx="1.4" fill="#ff5c78" ${st(0.9)}/>${[7, 25].map((x) => `<circle cx="${x}" cy="14.6" r="3.4" fill="#5c4c55" ${st(1.1)}/>`).join('')}</g>`;
+    return g; } },
   // The Seaview hotel: three pastel storeys with balconies and a flag.
   hotel: { w: 112, h: 138, draw: () => { let g = shadow(112, 138);
     g += `<rect x="10" y="20" width="92" height="118" rx="4" fill="#ffe9d6" ${st()}/>`;

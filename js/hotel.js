@@ -19,22 +19,22 @@
 //  - It is drawn in 3D: every room is a little dollhouse box seen from the street (rooms up high show
 //    their ceilings, low rooms their floors), the tower has a side and the roof is a deck. Tap a room
 //    and drag over the picture to peek inside from any angle.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612272320';
-import { COWS, RARE_COWS } from './data.js?v=202612272320';
-import { cowSVG } from './art.js?v=202612272320';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612272320';
-import { play } from './audio.js?v=202612272320';
-import { lvlOf, bs } from './bay.js?v=202612272320';
-import { openBayGame, playsLeft } from './baygames.js?v=202612272320';
-import { dayPart } from './sky.js?v=202612272320';
-import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE, trophyArt, ballroomArt, staffRoomArt } from './hotelart.js?v=202612272320';
-import { sim, addXP, levelOf, hotelLevel, levelPay, ledgerAdd, priceOf, work, onDuty, hasRole, tickTeam, wageShare, regularGuest, regularStay, regOf, tickEvents, ballroomOpen, openBallroom, openOffice, openTurnDown, awardsReady, levelUpCard, simNews, setBallArt, eventPicks } from './hotelsim.js?v=202612272320';
-import { plus, restOpen, RECIPES, knownRecipes, recipeOf, openCook, newWish, wishOpen, wishOf, openWish, deskOpen, onTrip, tickTrips, openTrips, openSouvenirs, openCalendar, calToday, tonight, petSpaOpen, GUEST_PETS, patCat, tickCat, openPetSpa, openRestaurant, buildPlace, openPaper, autoDinner } from './hotelplus.js?v=202612272320';
-import { restaurantArt, petSpaArt, catArt } from './hotelart.js?v=202612272320';
-import { roomStyle, stylePay, STYLES } from './hoteldecor.js?v=202612272320';
-import { openDesigner, decoOf, petFriendly } from './hoteldesign.js?v=202612272320';
-import { SWEET_THEMES } from './sweetprizes.js?v=202612272320';
-import { HS, SEASONS, SEASON_THEMES, SEASON_TREATS, hotelSeason, hotelSeasonKey, SEASON_GUEST_CHANCE, SEASON_GUEST_MULT, TREAT_TIP, JOBS_PER_DAY, JOB_BONUS, POSTCARD, GARDEN_SPOTS, BEACH_SPOTS } from './hotelseason.js?v=202612272320';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612280034';
+import { COWS, RARE_COWS } from './data.js?v=202612280034';
+import { cowSVG } from './art.js?v=202612280034';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280034';
+import { play } from './audio.js?v=202612280034';
+import { lvlOf, bs } from './bay.js?v=202612280034';
+import { openBayGame, playsLeft } from './baygames.js?v=202612280034';
+import { dayPart } from './sky.js?v=202612280034';
+import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE, trophyArt, ballroomArt, staffRoomArt } from './hotelart.js?v=202612280034';
+import { sim, addXP, levelOf, hotelLevel, levelPay, ledgerAdd, priceOf, work, onDuty, hasRole, tickTeam, wageShare, regularGuest, regularStay, regOf, tickEvents, ballroomOpen, openBallroom, openOffice, openTurnDown, awardsReady, levelUpCard, simNews, setBallArt, eventPicks } from './hotelsim.js?v=202612280034';
+import { plus, restOpen, RECIPES, knownRecipes, recipeOf, openCook, newWish, wishOpen, wishOf, openWish, deskOpen, onTrip, tickTrips, openTrips, openSouvenirs, openCalendar, calToday, tonight, petSpaOpen, GUEST_PETS, patCat, tickCat, openPetSpa, openRestaurant, buildPlace, openPaper, autoDinner } from './hotelplus.js?v=202612280034';
+import { restaurantArt, petSpaArt, catArt } from './hotelart.js?v=202612280034';
+import { roomStyle, stylePay, STYLES } from './hoteldecor.js?v=202612280034';
+import { openDesigner, decoOf, petFriendly } from './hoteldesign.js?v=202612280034';
+import { SWEET_THEMES } from './sweetprizes.js?v=202612280034';
+import { HS, SEASONS, SEASON_THEMES, SEASON_TREATS, hotelSeason, hotelSeasonKey, SEASON_GUEST_CHANCE, SEASON_GUEST_MULT, TREAT_TIP, JOBS_PER_DAY, JOB_BONUS, POSTCARD, GARDEN_SPOTS, BEACH_SPOTS } from './hotelseason.js?v=202612280034';
 
 const MIN = 60000;
 const PER_FLOOR = 3;

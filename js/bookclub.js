@@ -5,13 +5,13 @@
 // sell for 1% more, for good. Pastries from the cart make it a cosier night: more hearts and a
 // chance of a second rare edition. With the Library annex built, the club meets there, with two
 // more seats around the rug.
-import { G, save, changed, E } from './game.js?v=202612272320';
-import { COWS, BOOKS } from './data.js?v=202612272320';
-import { cowSVG, bookCoverSVG } from './art.js?v=202612272320';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612272320';
-import { play } from './audio.js?v=202612272320';
-import { isRegular, friendClub, LEVELS } from './friends.js?v=202612272320';
-import { ovensOpen } from './ovens.js?v=202612272320';
+import { G, save, changed, E } from './game.js?v=202612280034';
+import { COWS, BOOKS } from './data.js?v=202612280034';
+import { cowSVG, bookCoverSVG } from './art.js?v=202612280034';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280034';
+import { play } from './audio.js?v=202612280034';
+import { isRegular, friendClub, LEVELS } from './friends.js?v=202612280034';
+import { ovensOpen } from './ovens.js?v=202612280034';
 
 export const CLUB_COST = 25000;
 export const CLUB_SHELVES = 4;     // shelves open before the club can start
