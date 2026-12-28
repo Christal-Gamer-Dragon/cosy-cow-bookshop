@@ -1,8 +1,8 @@
 // Milk Churn designs. Each has a little window on the front that fills with milk as the
 // churn collects away-earnings, and a happy face once it is full.
-import { heart } from './cowstyles.js?v=202612272320';
+import { heart } from './cowstyles.js?v=202612280431';
 
-import { bluify, BLUE } from './midnight.js?v=202612272320';
+import { bluify, BLUE } from './midnight.js?v=202612280431';
 const OUT = '#6b4a3f';
 const st = (w = 2.4) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"`;
 let uid = 0;

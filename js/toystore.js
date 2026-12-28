@@ -3,12 +3,12 @@
 // toys from the cubbies all day (even while you are away), paying into the piggy bank.
 // Cows also come to the counter wishing for a toy: tap that toy on the shelf to hand it over
 // for a tip, a heart (up to 10 a day) and friendship. Grant 5 wishes in a day for a bonus.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612272320';
-import { COWS } from './data.js?v=202612272320';
-import { cowSVG } from './art.js?v=202612272320';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612272320';
-import { play } from './audio.js?v=202612272320';
-import { friendPat, isRegular } from './friends.js?v=202612272320';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612280431';
+import { COWS } from './data.js?v=202612280431';
+import { cowSVG } from './art.js?v=202612280431';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280431';
+import { play } from './audio.js?v=202612280431';
+import { friendPat, isRegular } from './friends.js?v=202612280431';
 
 export const TINKER = { id: 'tinker', name: 'Tinker', base: '#fffaf3', spot: '#c9b2f0', snout: '#ffd0dc', acc: '' };
 const H = 3600000;

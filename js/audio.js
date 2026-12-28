@@ -41,6 +41,8 @@ function swish(start, dur, freq) {
   s.connect(f).connect(g).connect(c.destination); s.start(t);
 }
 
+// One plain note, for tunes and beeps.
+export function note(freq, dur = 0.3, vol = 0.07) { if (!sound.on) return; try { tone(freq, 0, dur, 'triangle', vol); } catch { /* sound is optional */ } }
 export function play(name) {
   if (!sound.on) return;
   try {

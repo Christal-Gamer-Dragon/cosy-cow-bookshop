@@ -2,11 +2,11 @@
 // Seaview hotel, pick a filter and a frame, pop your own cow into the corner, and the picture goes into
 // your photo album. Photos are kept on this device (in the browser's storage, not in the save file, so
 // they never make your save or cloud save heavy). Save any photo to your phone from the album.
-import { G, save, changed } from './game.js?v=202612272320';
-import { esc, openModal, closeModal, toast } from './ui.js?v=202612272320';
-import { play } from './audio.js?v=202612272320';
-import { festivalNow } from './festcal.js?v=202612272320';
-import { myCowSVG, giveWear } from './mycow.js?v=202612272320';
+import { G, save, changed } from './game.js?v=202612280431';
+import { esc, openModal, closeModal, toast } from './ui.js?v=202612280431';
+import { play } from './audio.js?v=202612280431';
+import { festivalNow } from './festcal.js?v=202612280431';
+import { myCowSVG, giveWear } from './mycow.js?v=202612280431';
 
 export const FILTERS = [
   { id: 'none', name: 'Natural', css: 'none' },
