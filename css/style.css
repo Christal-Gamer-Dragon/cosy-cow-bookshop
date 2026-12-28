@@ -1118,6 +1118,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pet-walker.hugged .pet-bob { animation: petHug .9s ease-in-out; }
 @keyframes petHug { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18, .88); } 60% { transform: scale(.94, 1.08); } }
 .pet-walker.patted .pet-bob { animation: petPat .8s ease-in-out; transform-origin: 50% 100%; }
+.pet-slot-art.patted svg { animation: petPat .8s ease-in-out; transform-origin: 50% 100%; }
+.pet-all { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 3px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, #ffd9e6, #ffeef4); text-align: left; color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation; }
+.pet-all:active { transform: translateY(2px); }
+.pet-all.done { background: #fff6fa; }
+.pet-all b { display: block; font: 800 18px var(--head); }
+.pet-all small { display: block; font-size: 13px; color: #7d6157; }
+.pet-all-hand { font-size: 28px; line-height: 1; }
+.pet-all-go { font: 800 16px var(--head); color: #c0567f; white-space: nowrap; }
+.pet-all-go .ico { width: 18px; height: 18px; vertical-align: -3px; }
+@media (prefers-reduced-motion: reduce) { .pet-slot-art.patted svg { animation: none; } }
 @keyframes petPat { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
 .ritem .scratch-marks { position: absolute; left: 35%; top: 14%; width: 30%; height: 62%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 .ritem .scratch-marks svg { pointer-events: none; width: 100%; height: 100%; }

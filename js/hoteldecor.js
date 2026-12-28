@@ -3,7 +3,7 @@
 // Pieces are drawn on the room's back wall grid (100 x 62, the floor line at y 62; the floor in front
 // runs down to y 114, see floorSpot in hotelart.js), with x/y the bottom middle of the piece.
 
-import { SWEET_ITEMS, SWEET_THEME_STYLE } from './sweetprizes.js?v=202612280518';
+import { SWEET_ITEMS, SWEET_THEME_STYLE } from './sweetprizes.js?v=202612281646';
 
 const O = '#6b4a3f';
 const st = (w = 1) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

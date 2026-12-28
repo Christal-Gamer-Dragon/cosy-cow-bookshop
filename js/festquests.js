@@ -4,12 +4,12 @@
 //    (fireworks or a lantern parade over town), bonus hearts and a festival outfit for your cow.
 //  - Festival decorations in every place: a garland and drifting snow, petals or bats in the shops, the
 //    apartment, the garden, the park, Buttercup Bay and on the town map.
-import { G, save, changed } from './game.js?v=202612280518';
-import { festivalNow, festKey, festivalDaysLeft, giveTokens, festState } from './festcal.js?v=202612280518';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280518';
-import { play } from './audio.js?v=202612280518';
-import { giveWear, wearOf, wearSVG, myCowSVG } from './mycow.js?v=202612280518';
-import { overBox } from './weather.js?v=202612280518';
+import { G, save, changed } from './game.js?v=202612281646';
+import { festivalNow, festKey, festivalDaysLeft, giveTokens, festState } from './festcal.js?v=202612281646';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281646';
+import { play } from './audio.js?v=202612281646';
+import { giveWear, wearOf, wearSVG, myCowSVG } from './mycow.js?v=202612281646';
+import { overBox } from './weather.js?v=202612281646';
 
 const O = '#6b4a3f';
 const tot = (s) => s.totals || {};
