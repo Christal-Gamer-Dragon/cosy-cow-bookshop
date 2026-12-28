@@ -1,14 +1,14 @@
 // The back patio: sixteen pot spots in two raised beds. Buy a pot, plant a seed, water it, and harvest the
 // blooms into the Flower Inventory.
-import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612280431';
-import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612280431';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612280431';
-import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612280431';
-import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612280431';
-import { marketPrice, marketOpen } from './market.js?v=202612280431';
-import { plantInfo } from './garden.js?v=202612280431';
-import { bs, beesOpen, settleBees, hiveCost, buyHive, collectHive, ready as hiveReady, readyAll, nextJarMins, flowerPots, boost, jarsPerHour, hiveSVG, beeSVG, MAX_HIVES, HIVE_JARS, HOURS_PER_JAR } from './bees.js?v=202612280431';
-import { RECIPES, pieSVG } from './ovens.js?v=202612280431';
+import { G, E, changed, swapSlots, unlockSlot, buyPot, repot, plantSeed, waterPlant, harvest, fertilize, buyGardenUp, buyFert, settleMutations, tend, buyPacket, openMystery, dustPlant, critterArrives, critterTap, rainWater } from './game.js?v=202612280518';
+import { addChore, choreTap, choreHTML, CHORES, CHORES_FOR_BONUS, CHORE_HEARTS, tidyBonus, tidy } from './chores.js?v=202612280518';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, stageOf, timeLeft, FERTILIZERS, slotSVG, potPreviewSVG, seedPreviewSVG, flowerSVG, seedUnlocked, unlockText, RARITY, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, WEATHER, weatherToday, canTend, tendCooldownMs, tendBoost, PACKETS, gardenWeather, seasonNow, nextSeason, SEASONS, seasonOK, colourChance, COLOURS, bookSeen, GH_FIRST, GH_POTS, GLASS_FIRST, GLASS_POTS, isGlass, isHouse, zoneOf, harvestMult, HOUSE_MULT, glasshouseBuilt, slotOpen, ensureGhSlots, isGh, spotOf, PATIO_SLOTS, offSeason, OFF_SLOW } from './garden.js?v=202612280518';
+import { $, esc, money, ico, duration, toast, openModal, closeModal, fillIcons, modalOpen } from './ui.js?v=202612280518';
+import { CROPS, cropOf, cropUnlocked, cropSeasonOK, cropSeasonText, cropLockText, cropWord, produceSVG } from './crops.js?v=202612280518';
+import { marketPrice, marketOpen } from './market.js?v=202612280518';
+import { plantInfo } from './garden.js?v=202612280518';
+import { bs, beesOpen, settleBees, hiveCost, buyHive, collectHive, ready as hiveReady, readyAll, nextJarMins, flowerPots, boost, jarsPerHour, hiveSVG, beeSVG, MAX_HIVES, HIVE_JARS, HOURS_PER_JAR } from './bees.js?v=202612280518';
+import { RECIPES, pieSVG } from './ovens.js?v=202612280518';
 
 // Four rows of four in two raised beds, with a stepping-stone path between them. Back rows sit a
 // little smaller and closer together, so the garden has some depth. Each entry is [x%, y%, size, slot].
@@ -26,6 +26,7 @@ let view = 'garden'; // 'garden', 'gh' (Glass greenhouse) or 'glass' (Botanical 
 export function setGardenView(v) { view = v; sel = v === 'gh' ? GH_FIRST : v === 'glass' ? GLASS_FIRST : 0; repotOpen = false; }
 let sel = 0; let repotOpen = false; let tab = null; let fertOpen = false;
 let seedCat = 'can'; let seedPicked = false; // which filter chip is on in the seeds list, and whether you picked it
+let plantAll = false; // seeds go into every empty pot you can see, instead of just one
 let offAsk = null; // a seed waiting on the first-time out-of-season note
 // Grow time for a seed card: 45m, 2h, 2h 12m or 1d 4h.
 const growTime = (secs) => { const m = Math.round(secs / 60); if (m < 60) return `${Math.max(1, m)}m`; const h = Math.floor(m / 60); if (h >= 24) { const dd = Math.floor(h / 24); return `${dd}d${h % 24 ? ` ${h % 24}h` : ''}`; } return `${h}h${m % 60 ? ` ${m % 60}m` : ''}`; };
@@ -152,8 +153,10 @@ export function renderPatioPanel() {
   const nReady = all.filter(([x]) => growth(x) >= 1).length;
   const nWater = all.filter(([x]) => !x.watered && growth(x) < 1).length;
   const nTend = all.filter(([x]) => canTend(s, x)).length;
+  const nEmpty = emptyPots(s).length; const nFeed = feedCount(s);
   const T = (id, label) => `<button class="pill" data-tab="${id}">${label}</button>`;
   let html = `<div class="g-dock"><button class="pill ${nReady ? 'go' : ''}" data-all="harvest" ${nReady ? '' : 'disabled'}>✂️ Harvest ${nReady || ''}</button><button class="pill" data-all="water" ${nWater ? '' : 'disabled'}>💧 Water ${nWater || ''}</button><button class="pill" data-all="tend" ${nTend ? '' : 'disabled'}>✋ Tend ${nTend || 'all'}</button></div>
+    <div class="g-dock two"><button class="pill" data-plantall="1" ${nEmpty ? '' : 'disabled'}>🌱 Plant all ${nEmpty || ''}</button><button class="pill" data-tab="feed" ${nFeed ? '' : 'disabled'}>🧪 Fertilize all ${nFeed || ''}</button></div>
     <div class="g-tabs">${T('seeds', '🌱 Seeds')}${T('ups', '⭐ Upgrades')}${T('more', '🌸 Flowers')}${beesOpen(s) ? T('bees', `🍯 Hives${readyAll(s) ? ` <i class="gh-ready">${readyAll(s)}</i>` : ''}`) : ''}</div>
     <p class="hint g-tip">Tap a pot to plant, feed or change it. Drag a pot onto another to swap them.</p>`;
   const pp = $('#patioPanel');
@@ -164,8 +167,8 @@ export function renderPatioPanel() {
 
 // Seeds, Upgrades, Flowers and each pot open in a popup so the garden stays in view.
 function sheetHTML(s) {
-  const head = { seeds: '🌱 Seeds', ups: '⭐ Garden upgrades', more: '🌸 Flowers', bees: '🍯 Beehives' }[tab];
-  const body = tab === 'seeds' && offAsk ? offNote(offAsk) : tab === 'seeds' ? seedsTab(s) + packetRows(s, 'mystery') : tab === 'ups' ? upsTab(s) : tab === 'more' ? moreTab(s) : tab === 'bees' ? beesTab(s) : potCard(s);
+  const head = { seeds: '🌱 Seeds', ups: '⭐ Garden upgrades', more: '🌸 Flowers', bees: '🍯 Beehives', feed: '🧪 Fertilize all' }[tab];
+  const body = tab === 'seeds' && offAsk ? offNote(offAsk) : tab === 'seeds' ? seedsTab(s) + packetRows(s, 'mystery') : tab === 'ups' ? upsTab(s) : tab === 'more' ? moreTab(s) : tab === 'bees' ? beesTab(s) : tab === 'feed' ? feedTab(s) : potCard(s);
   return `${head ? `<h2>${head}</h2>` : ''}${body}<div class="btns"><button class="pill" data-close="1">Close</button></div>`;
 }
 function syncSheet(s) {
@@ -232,12 +235,53 @@ function plantTarget(s) {
   for (const i of viewSlots(zoneOf(sel))) if (ok(i)) return i;
   return -1;
 }
+// Every empty pot in the place you are looking at (garden, Greenhouse or Glasshouse).
+const emptyPots = (s) => viewSlots(view).filter((i) => { const x = s.patio.slots[i]; return slotOpen(s, i) && x && x.pot && !x.seed; });
+// How many pots a seed can fill right now: saved seeds first, then as many as you can pay for.
+function plantPlan(s, free, cost) {
+  const pots = emptyPots(s).length;
+  const n = Math.min(pots, free + (cost > 0 ? Math.floor(s.money / cost) : pots));
+  return { n, pots, total: Math.max(0, n - free) * cost };
+}
+function plantEverywhere(id) {
+  const s = G.state; const pots = emptyPots(s);
+  const n = pots.filter((i) => plantSeed(i, id)).length;
+  if (!n) return;
+  tab = null;
+  const left = pots.length - n; const off = offSeason(SEEDS.find((x) => x.id === id));
+  toast(`🌱 Planted ${esc(plantInfo(id).name)} in ${n} pot${n === 1 ? '' : 's'}!${left ? ` ${left} still empty: not enough coins for more.` : ''}${off ? ' Out of season, so they may take a little longer.' : ''}`, left || off ? 4000 : undefined);
+}
+
+// Growing plants you can see that have not had this fertilizer yet. Crops only take Grow-fast and Bloom-boost.
+const feedPots = (s, id) => viewSlots(view).filter((i) => { const x = s.patio.slots[i];
+  return slotOpen(s, i) && x && x.seed && growth(x) < 1 && !x[fertKey(id)] && (!cropOf(x.seed) || id === 'speed' || id === 'boost'); });
+const feedCount = (s) => new Set(FERTILIZERS.flatMap((f) => feedPots(s, f.id))).size;
+// Uses your supply first, then buys the rest, as far as your coins go.
+function feedPlan(s, f) {
+  const pots = feedPots(s, f.id).length; const have = s.garden.supply[f.id] || 0;
+  const n = Math.min(pots, have + Math.floor(s.money / f.price));
+  return { n, pots, have, total: Math.max(0, n - have) * f.price };
+}
+function feedTab(s) {
+  const rows = FERTILIZERS.map((f) => { const { n, pots, have, total } = feedPlan(s, f);
+    const sub = !pots ? 'Nothing here needs it right now.' : n && n < pots ? `Enough for ${n} of ${pots} plants.` : `For ${pots} plant${pots === 1 ? '' : 's'}.`;
+    return `<div class="row"><div class="grow"><div class="name">${esc(f.name)} <small>x${have}</small></div><div class="sub">${esc(f.what)}. ${sub}</div></div><button class="buy pink" data-feedall="${f.id}" ${n ? '' : 'disabled'}>${!pots ? 'Done' : `Feed ${n || pots}<br>${n && !total ? 'Free' : money(total || f.price * pots)}`}</button></div>`; }).join('');
+  return `<p class="hint">Pick a fertilizer for every growing plant here. Your saved ones are used first, and the price covers the rest.</p>${rows}`;
+}
+function feedEverywhere(id) {
+  const s = G.state; const f = FERTILIZERS.find((x) => x.id === id); const pots = feedPots(s, id);
+  const n = pots.filter((i) => ((s.garden.supply[id] || 0) > 0 || buyFert(id)) && fertilize(i, id)).length;
+  if (!n) return;
+  if (!feedCount(s)) tab = null;
+  toast(`🧪 ${esc(f.name)} on ${n} plant${n === 1 ? '' : 's'}!${n < pots.length ? ` Not enough coins for the other ${pots.length - n}.` : ''}`);
+}
+
 // One seed row: a small picture, the name and tag, what it sells for, then price and time on the right.
 // The whole row is one big button, so a tap anywhere plants it.
-function seedCard({ id, tag, name, open, free, cost, secs, sell, note, lock, disabled, cls = '' }) {
+function seedCard({ id, tag, name, open, free, cost, secs, sell, note, lock, disabled, plan, cls = '' }) {
   return `<button class="seed-row ${cls} ${open ? '' : 'seed-locked'}" data-seed="${id}" ${open ? `data-cost="${free ? 0 : cost}"` : ''} ${disabled ? 'disabled' : ''}><span class="sr-art">${seedPreviewSVG(id)}</span><span class="sr-mid"><span class="sr-name">${esc(name)}</span><span class="sr-tags">${tag}${note || ''}</span>${open
     ? (sell ? `<small class="sells-for">${sell}</small>` : '')
-    : `<small class="seed-lock">${lock}</small>`}</span>${open ? `<span class="sr-side"><b class="seed-chip ${free ? 'free' : ''}">${free ? `Free x${free}` : money(cost)}</b><span class="seed-chip time">⏱ ${growTime(secs)}</span></span>` : '<span class="sr-side sr-lock">🔒</span>'}</button>`;
+    : `<small class="seed-lock">${lock}</small>`}</span>${open ? `<span class="sr-side"><b class="seed-chip ${free && !(plan && plan.total) ? 'free' : ''}">${plan ? `${plan.n || plan.pots} for ${plan.n && !plan.total ? 'free' : money(plan.total || cost * plan.pots)}` : free ? `Free x${free}` : money(cost)}</b><span class="seed-chip time">⏱ ${growTime(secs)}</span></span>` : '<span class="sr-side sr-lock">🔒</span>'}</button>`;
 }
 const OFF_CHIP = '<small class="seed-off">⏳ Out of season</small>';
 function offNote(id) {
@@ -275,8 +319,11 @@ function seedEntries(s, t, gs) {
 function seedsTab(s) {
   const t = plantTarget(s);
   const gs = 1 - 0.08 * gardenLvl(s, 'sunny');
-  const head = t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap a seed to plant it in <b>spot ${spotName(t)}</b>.${isHouse(t) ? ` Under glass, every harvest is <b>${HOUSE_MULT} times</b> bigger.` : ''}</p>`;
+  const pots = emptyPots(s).length; const multi = plantAll && pots > 1;
+  const toggle = pots > 1 ? `<div class="g-acts seed-mode"><button class="pill ${multi ? '' : 'on'}" data-plantmode="one" aria-pressed="${!multi}">🪴 One pot</button><button class="pill ${multi ? 'on' : ''}" data-plantmode="all" aria-pressed="${multi}">🌱 All ${pots} empty pots</button></div>` : '';
+  const head = toggle + (multi ? `<p class="hint">Tap a seed to plant it in <b>all ${pots} empty pots</b>. Prices are for the lot.${isHouse(t) ? ` Under glass, every harvest is <b>${HOUSE_MULT} times</b> bigger.` : ''}</p>` : t < 0 ? '<p class="hint">Every pot is busy. Harvest a bloom or buy a pot to plant more.</p>' : `<p class="hint">Tap a seed to plant it in <b>spot ${spotName(t)}</b>.${isHouse(t) ? ` Under glass, every harvest is <b>${HOUSE_MULT} times</b> bigger.` : ''}</p>`);
   const all = seedEntries(s, t, gs);
+  if (multi) for (const e of all) if (e.ok) e.card.plan = plantPlan(s, e.card.free, e.card.cost);
   const pick = (k) => (k === 'all' ? all : k === 'can' ? all.filter((e) => e.can) : all.filter((e) => e.groups.includes(k)));
   if (!SEED_CATS.some(([k]) => k === seedCat)) seedCat = 'can';
   // Until you pick a chip yourself, an empty Can plant list shows everything instead.
@@ -468,7 +515,10 @@ function onPanel(e) {
     const d = b.dataset;
     if (d.close) { closeModal(); return; }
     if (d.scat) { seedCat = d.scat; seedPicked = true; renderPatioPanel(); const l = document.querySelector('#gSheet .seed-cats'); if (l) l.scrollIntoView({ block: 'nearest' }); return; }
-    if (d.tab) { tab = d.tab; offAsk = null; renderPatioPanel(); $('#modal').scrollTop = 0; return; }
+    if (d.plantall) { plantAll = true; tab = 'seeds'; offAsk = null; renderPatioPanel(); return; }
+    if (d.plantmode) { plantAll = d.plantmode === 'all'; renderPatioPanel(); return; }
+    if (d.feedall) { feedEverywhere(d.feedall); renderPatio(); renderPatioPanel(); return; }
+    if (d.tab) { tab = d.tab; plantAll = false; offAsk = null; renderPatioPanel(); $('#modal').scrollTop = 0; return; }
     if (d.all) { allAction(d.all); renderPatio(); renderPatioPanel(); return; }
     if (d.fertopen) { fertOpen = !fertOpen; repotOpen = false; renderPatioPanel(); return; }
     if (d.plot || d.gup) { if (d.plot ? unlockSlot(G.state.patio.unlocked) : buyGardenUp(d.gup)) toast('Upgraded!'); renderPatio(); renderPatioPanel(); return; }
@@ -483,7 +533,9 @@ function onPanel(e) {
     else if (d.offno) { offAsk = null; }
     else if (d.seed || d.offok) {
       const id = d.seed || d.offok; if (d.offok) { G.state.garden.offNote = 1; offAsk = null; }
-      const t = plantTarget(G.state); if (t >= 0 && plantSeed(t, id)) { sel = t; tab = 'pot'; toast(offSeason(SEEDS.find((x) => x.id === id)) ? 'Planted out of season. It may take a little longer.' : 'Planted! Check back later to see it grow.'); }
+      const t = plantTarget(G.state);
+      if (plantAll && emptyPots(G.state).length > 1) plantEverywhere(id);
+      else if (t >= 0 && plantSeed(t, id)) { sel = t; tab = 'pot'; toast(offSeason(SEEDS.find((x) => x.id === id)) ? 'Planted out of season. It may take a little longer.' : 'Planted! Check back later to see it grow.'); }
     }
     else if (d.water) waterPlant(+d.water);
     else if (d.buyfert) { if (buyFert(d.buyfert) && fertilize(sel, d.buyfert)) { fertOpen = false; toast(`Bought and used ${FERTILIZERS.find((x) => x.id === d.buyfert).name}!`); } }
