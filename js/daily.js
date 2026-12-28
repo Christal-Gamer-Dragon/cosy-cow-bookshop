@@ -3,20 +3,20 @@
 // whole list on days in a row builds a streak.
 //
 // Only the goals for places you have open are listed, so the list grows as the town grows.
-import { G, save, changed, dayKey } from './game.js?v=202612280034';
-import { canClaim } from './calendar.js?v=202612280034';
-import { pondReady, castsLeft, castsToday } from './fish.js?v=202612280034';
-import { myPets, careCount } from './petlife.js?v=202612280034';
-import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612280034';
-import { teaOpen } from './teahouse.js?v=202612280034';
-import { knitOpen } from './knitshop.js?v=202612280034';
-import { marketOpen } from './market.js?v=202612280034';
-import { toyStoreOpen } from './toystore.js?v=202612280034';
-import { occState, OCC_PER_DAY } from './flowershop.js?v=202612280034';
-import { visitorsToday } from './cowfriends.js?v=202612280034';
-import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612280034';
-import { seenToday, HOSP_GOAL } from './hospital.js?v=202612280034';
-import { diary } from './hotel.js?v=202612280034';
+import { G, save, changed, dayKey } from './game.js?v=202612280205';
+import { canClaim } from './calendar.js?v=202612280205';
+import { pondReady, castsLeft, castsToday } from './fish.js?v=202612280205';
+import { myPets, careCount } from './petlife.js?v=202612280205';
+import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612280205';
+import { teaOpen } from './teahouse.js?v=202612280205';
+import { knitOpen } from './knitshop.js?v=202612280205';
+import { marketOpen } from './market.js?v=202612280205';
+import { toyStoreOpen } from './toystore.js?v=202612280205';
+import { occState, OCC_PER_DAY } from './flowershop.js?v=202612280205';
+import { visitorsToday } from './cowfriends.js?v=202612280205';
+import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612280205';
+import { seenToday, HOSP_GOAL } from './hospital.js?v=202612280205';
+import { diary } from './hotel.js?v=202612280205';
 
 export const HALF_HEARTS = 10;  // half the list done
 export const ALL_HEARTS = 25;   // the whole list done

@@ -8,19 +8,19 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612280034';
-import { COWS, FURNITURE } from './data.js?v=202612280034';
-import { cowSVG, furnitureSVG } from './art.js?v=202612280034';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280034';
-import { play } from './audio.js?v=202612280034';
-import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612280034';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612280034';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612280034';
-import { openSweet, ordersLeft } from './sweetshop.js?v=202612280034';
-import { openHospital, hospNeeds, paidLeft } from './hospital.js?v=202612280034';
-import { openHotel, hotelNeeds } from './hotel.js?v=202612280034';
-import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612280034';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612280034';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612280205';
+import { COWS, FURNITURE } from './data.js?v=202612280205';
+import { cowSVG, furnitureSVG } from './art.js?v=202612280205';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280205';
+import { play } from './audio.js?v=202612280205';
+import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612280205';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612280205';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612280205';
+import { openSweet, ordersLeft } from './sweetshop.js?v=202612280205';
+import { openHospital, hospNeeds, paidLeft } from './hospital.js?v=202612280205';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612280205';
+import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612280205';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612280205';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map

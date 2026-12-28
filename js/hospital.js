@@ -1,20 +1,22 @@
 // Buttercup Hospital: a cosy hospital to run in Buttercup Bay. Cows come in with silly ailments (trumpet
 // hiccups, glitter itch, a swallowed squeaker). You check them over with the doctor's tools, match what you
-// find against the notebook, then make them better with your own hooves: rubbing on cream, pulling prickles,
-// pouring syrup, winding bandages, decorating a cast. Then they are tucked up in the ward for a few minutes,
+// find against the notebook, then make them better with your own hooves. Every ailment has its own care plan of
+// four or five steps (mix the syrup, pour it, wind a bandage...), and a last check with the tools; the newer
+// steps live in hospitalcare.js. Then they are tucked up in the ward for a few minutes,
 // where they may ring for something, and they leave a thank-you card when they go home.
 // Rooms, beds and staff make it grow, and ten hospital levels bring new ailments. Nothing ever goes wrong for
 // a patient: a slip only costs a star. Everything is saved, and beds and staff carry on while you are away.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612280034';
-import { COWS } from './data.js?v=202612280034';
-import { cowSVG } from './art.js?v=202612280034';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612280034';
-import { play } from './audio.js?v=202612280034';
-import { friendClub, isRegular } from './friends.js?v=202612280034';
-import { bs, lvlOf, hospitalStarPay } from './bay.js?v=202612280034';
-import { hotelSeason, HS } from './hotelseason.js?v=202612280034';
-import { TOOLS, toolOf, FINDS, AILMENTS, ailOf, findingOf, STEPS, NEEDS, COMFORTS, BED_WISHES, CAST_COLORS, CAST_STICKERS, ROOMS, BED_COST, STAFF, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './hospitaldata.js?v=202612280034';
-import { toolSVG, findSVG, lookSVG, comfortSVG, stickerAt, stickerSVG, hospitalSVG, cowAt, badge, heart, star, flower } from './hospitalart.js?v=202612280034';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612280205';
+import { COWS } from './data.js?v=202612280205';
+import { cowSVG } from './art.js?v=202612280205';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612280205';
+import { play } from './audio.js?v=202612280205';
+import { friendClub, isRegular } from './friends.js?v=202612280205';
+import { bs, lvlOf, hospitalStarPay } from './bay.js?v=202612280205';
+import { hotelSeason, HS } from './hotelseason.js?v=202612280205';
+import { CARE, PLASTER_AT } from './hospitalcare.js?v=202612280205';
+import { TOOLS, toolOf, FINDS, AILMENTS, ailOf, findingOf, STEPS, WASHES, NEEDS, COMFORTS, BED_WISHES, CAST_COLORS, CAST_STICKERS, ROOMS, BED_COST, STAFF, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './hospitaldata.js?v=202612280205';
+import { plasterAt, toolSVG, findSVG, lookSVG, comfortSVG, stickerAt, stickerSVG, hospitalSVG, cowAt, badge, heart, star, flower } from './hospitalart.js?v=202612280205';
 
 export const HOSP_NAME = 'Buttercup Hospital';
 export const PATIENTS_A_DAY = 8;
@@ -130,7 +132,7 @@ function welcome() {
   const m = openModal(`<h2>Welcome, Doctor!</h2><div class="hsp-hello">${cowPic('strawberry', 'happy', lookSVG('hiccup'))}</div>
     <ol class="hsp-how"><li><i>${toolSVG('steth')}</i><span><b>Check her over.</b> Pick a tool and tap the glowing spot.</span></li>
     <li><i>${comfortSVG('book')}</i><span><b>Look in the notebook.</b> Pick the ailment that fits what you found.</span></li>
-    <li><i>${comfortSVG('bottle')}</i><span><b>Make her better.</b> Cream, syrup, bandages and plenty of tickles.</span></li>
+    <li><i>${comfortSVG('bottle')}</i><span><b>Make her better.</b> Follow the care plan: mix syrups, wind bandages, net butterflies.</span></li>
     <li><i>${comfortSVG('blanket')}</i><span><b>Tuck her in.</b> She naps in the ward, then goes home and leaves you a card.</span></li></ol>
     <p class="hint" style="text-align:center">Nobody ever gets worse here. Take all the time you like.</p>
     <div class="btns"><button class="pill go" id="hspOk">See my first patient</button></div>`);
@@ -268,15 +270,26 @@ function exam(p) {
 }
 
 // ---------- making her better ----------
-const RUB_AT = { daisy: [[24, 56], [76, 58], [40, 82], [62, 90], [50, 38], [36, 96]], prickle: [[32, 82], [30, 92], [68, 82], [70, 92]], glitter: [[22, 42], [78, 50], [38, 82], [64, 92], [50, 28], [70, 74], [30, 70]], knots: [[32, 26], [50, 18], [68, 26], [18, 76], [42, 34]], rainbow: [[24, 56], [77, 58], [38, 84], [63, 91], [50, 32]], pollen: [[22, 48], [78, 46], [50, 24], [36, 84], [66, 90], [50, 60]], sunny: [[43, 64], [57, 64], [50, 58], [26, 64], [74, 64]] };
+const RUB_AT = { frost: [[37, 104], [63, 104], [38, 94], [62, 94]], daisy: [[24, 56], [76, 58], [40, 82], [62, 90], [50, 38], [36, 96]], prickle: [[32, 82], [30, 92], [68, 82], [70, 92]], glitter: [[22, 42], [78, 50], [38, 82], [64, 92], [50, 28], [70, 74], [30, 70]], knots: [[32, 26], [50, 18], [68, 26], [18, 76], [42, 34]], rainbow: [[24, 56], [77, 58], [38, 84], [63, 91], [50, 32]], pollen: [[22, 48], [78, 46], [50, 24], [36, 84], [66, 90], [50, 60]], sunny: [[43, 64], [57, 64], [50, 58], [26, 64], [74, 64]] };
 const blotch = (id, x, y, i) => ({
   daisy: () => flower(x, y, 6), prickle: () => `<circle cx="${x}" cy="${y}" r="5.5" fill="#ff9a9a" opacity=".85"/><path d="M${x - 2} ${y} h4 M${x} ${y - 2} v4" stroke="#fff" stroke-width="1.4"/>`,
   glitter: () => star(x, y, 6, ['#ffd36e', '#ff9fc6', '#9fd8f0', '#c6a8f0'][i % 4], 1), knots: () => `<path d="M${x - 6} ${y + 4} c-6 -12 20 -12 10 0 s-16 -4 -4 -9 s14 6 8 9" fill="none" stroke="#a87448" stroke-width="2.4" stroke-linecap="round"/>`,
+  frost: () => `<path d="M${x - 8} ${y - 4} q8 -4 16 0 l-1 8 l-3 -3 l-3 5 l-3 -5 l-4 4Z" fill="#bfe6fb" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`,
   rainbow: () => ['#ff9f9f', '#ffd36e', '#9fdc9a', '#8fc9f0', '#c3a8f0'].map((c, k) => `<circle cx="${x}" cy="${y}" r="${7 - k * 1.4}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${O}" stroke-width="1.1"/>`,
   pollen: () => `<circle cx="${x}" cy="${y}" r="6.5" fill="#ffe57a" stroke="#d9a92e" stroke-width="1.5" stroke-dasharray="1.8 2"/>`, sunny: () => `<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="#ff6a5e" opacity=".6"/>`,
 }[id] || (() => ''))();
+// What is left on a spot after each round of cleaning up.
+const sore = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#ff9a9a" opacity=".75"/><circle cx="${x}" cy="${y}" r="2.6" fill="#ff7d86" opacity=".7"/>`;
+const suds = (x, y) => `<g fill="#fff" stroke="${O}" stroke-width="1"><circle cx="${x - 4}" cy="${y + 1}" r="4.4"/><circle cx="${x + 4}" cy="${y + 2}" r="5"/><circle cx="${x}" cy="${y - 3}" r="4.6" fill="#eafaff"/></g>`;
+const drops = (x, y) => [[-4, 0], [3, -3], [4, 5]].map(([a, b]) => `<path d="M${x + a} ${y + b - 5} q-4 6 0 8 q4 -2 0 -8Z" fill="#a9dcf5" stroke="${O}" stroke-width="1"/>`).join('');
+const dusty = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" fill="#c9b6a4" opacity=".65"/>`;
+const LEFT_ON = { soap: [null, suds, drops], cream: [null, sore], brush: [null, dusty], balm: [null, sore] };
 const HAND = { cream: `<g transform="rotate(-24)"><rect x="-6" y="-24" width="12" height="20" rx="3" fill="#bfe8d6" stroke="${O}" stroke-width="1.8"/><rect x="-4" y="-5" width="8" height="5" rx="1.6" fill="#fff" stroke="${O}" stroke-width="1.6"/></g><path d="M-6 3 q0 -5 5 -4 q3 -4 7 0 q4 3 0 6 q-6 4 -12 -2Z" fill="#fff" stroke="${O}" stroke-width="1.3"/>`,
   soap: `<rect x="-13" y="-9" width="26" height="16" rx="6" fill="#ffe08a" stroke="${O}" stroke-width="1.8"/><circle cx="-7" cy="8" r="4" fill="#fff" stroke="${O}" stroke-width="1"/><circle cx="2" cy="10" r="5" fill="#eafaff" stroke="${O}" stroke-width="1"/><circle cx="10" cy="7" r="3.6" fill="#fff" stroke="${O}" stroke-width="1"/>`,
+  shower: `<path d="M6 -10 Q22 -26 30 -40" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M6 -10 Q22 -26 30 -40" fill="none" stroke="#e9eef5" stroke-width="3.6" stroke-linecap="round"/><path d="M-12 -4 L4 -16 Q12 -8 8 2Z" fill="#a9d3f3" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-9 3 l-4 7 M-3 5 l-3 8 M3 6 l-1 8" stroke="#5fb0e8" stroke-width="2.2" stroke-linecap="round"/>`,
+  towel: `<path d="M-13 -11 Q0 -16 13 -10 L15 9 Q0 15 -14 10Z" fill="#ffd3df" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-13 3 Q0 8 14 2" stroke="#fff" stroke-width="3" fill="none"/>${heart(0, -5, 8, '#ff7d9c')}`,
+  cotton: `<g fill="#fff" stroke="${O}" stroke-width="1.6"><circle cx="-5" cy="2" r="6"/><circle cx="5" cy="3" r="6.4"/><circle cx="0" cy="-5" r="6.6"/></g><circle cx="0" cy="0" r="5" fill="#fff"/>`,
+  cloth: `<path d="M-12 -8 L2 -13 L14 -5 L10 10 L-6 12 L-14 4Z" fill="#ffe08a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-6 -3 L6 4 M2 -8 L9 -1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
   brush: `<path d="M8 -6 L26 -20" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M8 -6 L26 -20" stroke="#ff9fb8" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="13" ry="7" fill="#ff9fb8" stroke="${O}" stroke-width="1.8" transform="rotate(-24)"/><path d="M-8 6 v5 M-3 6 v6 M2 5 v6 M7 2 v6" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` };
 // Bandages by where they go: how many turns, and the shape of each.
 const WRAP = { crack: 'hoof', knots: 'tail', dizzy: 'head', snowed: 'head', acorn: 'head' };
@@ -292,28 +305,41 @@ const specs = (c) => `<g fill="#dff4ff" fill-opacity=".45" stroke="${c}" stroke-
 // What she is wearing so far from the steps already done.
 function worn(p, upto) {
   const a = ailOf(p.a); let g = '';
-  a.do.slice(0, upto).forEach((k) => { if (k === 'wrap' && !p.cast) g += bandage(WRAP[p.a], 6); if (k === 'cast' && p.cast) g += castSmall(p.cast); if (k === 'focus') g += specs(p.specs || '#ff7d9c'); });
+  a.do.slice(0, upto).forEach((k) => { if (k === 'wrap' && !p.cast) g += bandage(WRAP[p.a], 6); if (k === 'cast' && p.cast) g += castSmall(p.cast); if (k === 'plaster' && p.pl) g += p.pl.map((q, i) => plasterAt(q, ...PLASTER_AT[p.a][i], i)).join(''); if (k === 'focus') g += specs(p.specs || '#ff7d9c'); });
   return g;
 }
-// Is the look of the ailment still showing at this step? The step that cures it takes it away.
-const CURES = { hiccup: 1, sniffle: 1, frost: 1, lostmoo: 1, giggle: 0, love: 1, bubble: 1, flies: 1, crack: 1 };
-const showLook = (p, i) => i <= (CURES[p.a] || 0) && !(i > 0 && ['rub', 'pluck', 'focus', 'tickle'].includes(ailOf(p.a).do[0]));
+// The step that takes each ailment's look away. Until then she still shows it.
+const CURES = { hiccup: 'pour', daisy: 'pluck', prickle: 'pluck', sniffle: 'gauge', frost: 'rub', lostmoo: 'pour', glitter: 'rub', blur: 'focus', crack: 'set', toy: 'tickle', knots: 'rub', flies: 'catch', giggle: 'pour', dizzy: 'catch', rainbow: 'rub', love: 'catch', bubble: 'tickle', snowed: 'gauge', pollen: 'rub', sunny: 'rub', acorn: 'plaster' };
+const DRAWS_IT = ['rub', 'pluck', 'catch', 'plaster']; // these draw what they take away themselves
+const showLook = (p, i) => { const a = ailOf(p.a); const n = a.do.indexOf(CURES[p.a]); return i < n || (i === n && !DRAWS_IT.includes(a.do[i])); };
 
+// What she needs, before you start.
+function plan(p) {
+  const a = ailOf(p.a); mode = 'treat'; const body = frame('Care plan', '‹ Ward', toHome); body.className = 'hsp-body fit';
+  body.innerHTML = `${ticket(p, `Dr's orders for <b class="ink">${esc(a.name.replace(/^./, (x) => x.toLowerCase()))}</b>. Do each step with a gentle hoof for a bigger thank-you.`)}
+    <ol class="hsp-plan">${a.do.map((k, n) => `<li><i>${n + 1}</i><b>${esc(STEPS[k].name(a))}</b></li>`).join('')}<li><i>★</i><b>A sticker for being brave</b></li></ol>
+    <div class="hsp-btns"><button class="pill go hsp-big" id="hspGo">Let's begin</button></div>`;
+  $w('#hspGo').onclick = () => { p.plan = 1; save(); play('pop'); treat(p); };
+}
 function treat(p) {
-  const a = ailOf(p.a); mode = 'treat'; const i = p.step || 0; if (i >= a.do.length) { brave(p); return; }
+  const a = ailOf(p.a); mode = 'treat'; const i = p.step || 0; if (i >= a.do.length) { brave(p); return; } if (!p.plan) { plan(p); return; }
   const k = a.do[i]; const S = STEPS[k];
   const body = frame(a.name, '‹ Ward', toHome); body.className = 'hsp-body fit';
-  body.innerHTML = `<div class="hsp-steps">${a.do.map((x, n) => `<span class="${n < i ? 'done' : n === i ? 'on' : ''}">${n < i ? '✓' : n + 1} ${STEPS[x].name}</span>`).join('')}</div>
+  body.innerHTML = `<div class="hsp-steps">${a.do.map((x, n) => `<span class="${n < i ? 'done' : n === i ? 'on' : ''}">${n < i ? '✓' : n + 1}${n === i ? ` ${esc(S.name(a))}` : ''}</span>`).join('')}</div>
     <p class="hsp-ask">${esc(S.how(a))}</p><div class="hsp-stage tall" id="hspStage"></div><div class="hsp-panel" id="hspPanel"></div>`;
-  let over = false; const here = body.firstChild; const pat = p;
+  let over = false; const here = body.firstChild; const st = $w('#hspStage');
   const done = (score, say = pick(['Lovely!', 'So gentle!', 'Perfect!', 'That feels better!'])) => {
-    if (over || !here.isConnected) return; over = true; pat.sc.push(score); pat.step = i + 1; save(); play('chime'); burstAt($w('#hspStage'), 'heart', 9);
+    if (over || !here.isConnected) return; over = true; p.sc.push(score); p.step = i + 1; save(); play('chime'); burstAt(st, 'heart', 9);
     bubbleSay(say);
-    setTimeout(() => { if (here.isConnected) treat(pat); }, 1250);
+    setTimeout(() => { if (here.isConnected) treat(p); }, 1250);
   };
-  const look = showLook(p, i) && !['rub', 'pluck'].includes(k) ? lookSVG(p.a) : '';
+  const look = showLook(p, i) ? lookSVG(p.a) : '';
   const cow = (mood = 'normal', extra = '') => bigCow(p.cow, mood, look + worn(p, i) + extra);
-  DO[k]({ p, a, st: $w('#hspStage'), panel: $w('#hspPanel'), cow, done, here, live: () => here.isConnected && !over });
+  // For the newer steps: the finger's place on the stage, a place on the cow to burst from, and new words up top.
+  const svgPoint = (e) => { const q = cowPt(st.querySelector('.hsp-scene'), e); return [q[0] + CX, q[1] + CY]; };
+  const point = (x, y) => { const q = st.querySelector('.hsp-scene').getScreenCTM(); return { getBoundingClientRect: () => ({ left: (x + CX) * q.a + q.e, top: (y + CY) * q.d + q.f, width: 1, height: 1 }) }; };
+  const ask = (t) => { body.querySelector('.hsp-ask').textContent = t; };
+  (DO[k] || CARE[k])({ p, a, st, panel: $w('#hspPanel'), cow, done, here, live: () => here.isConnected && !over, stage, inside, strokes, meter, fill, svgPoint, point, ask });
 }
 // Follow a finger over the stage. fn(x, y, dx, dy) in the cow's box, while it is down.
 function strokes(st, fn, up = () => {}) {
@@ -326,31 +352,36 @@ const meter = (t) => `<div class="hsp-meter"><span>${t}</span><div class="hsp-ba
 const fill = (n) => { const el = wrap && $w('#hspFill'); if (el) el.style.width = `${Math.min(100, n * 100)}%`; };
 
 const DO = {
-  rub({ p, a, st, panel, cow, done, live }) {
-    const at = RUB_AT[p.a] || RUB_AT.daisy; const left = at.map(() => 1); const kind = a.rub[1];
-    st.innerHTML = stage(cow(), { front: inside(`<g id="hspSpots">${at.map(([x, y], i) => `<g>${blotch(p.a, x, y, i)}</g>`).join('')}</g><g id="hspFoam"></g><g id="hspHand" transform="translate(94 96)">${HAND[kind]}</g>`) });
-    panel.innerHTML = meter(a.id === 'knots' ? 'Brushed' : 'All clean'); fill(0); const spots = [...st.querySelectorAll('#hspSpots > g')]; let foam = 0;
+  // Cleaning up goes in rounds: each one takes off what the last left behind.
+  rub({ p, a, st, panel, cow, done, live, ask, point }) {
+    const at = RUB_AT[p.a]; const rounds = WASHES[a.rub[1]]; const marks = LEFT_ON[a.rub[1]]; let r = 0; let left = []; let spots = []; let foam = 0; let wait = false;
+    st.innerHTML = stage(cow(), { front: inside('<g id="hspSpots"></g><g id="hspFoam"></g><g id="hspHand"></g>') });
+    const mark = (n, i) => { const [x, y] = at[i]; return n >= rounds.length ? '' : marks[n] ? marks[n](x, y) : CURES[p.a] === 'rub' ? blotch(p.a, x, y, i) : sore(x, y); };
+    const start = () => { const [hand, how, name] = rounds[r]; wait = false; left = at.map(() => 1); ask(how || `${a.rub[0]}: rub every spot.`); panel.innerHTML = `${meter(name)}<p class="hsp-small">Part ${r + 1} of ${rounds.length}</p>`; fill(0);
+      st.querySelector('#hspSpots').innerHTML = at.map((_, i) => `<g><g class="next" opacity="0">${mark(r + 1, i)}</g><g class="now">${mark(r, i)}</g></g>`).join(''); spots = [...st.querySelectorAll('#hspSpots > g')]; const h = st.querySelector('#hspHand'); h.innerHTML = HAND[hand]; h.setAttribute('transform', 'translate(94 96)'); };
     strokes(st, (x, y, dx, dy) => {
-      if (!live()) return; st.querySelector('#hspHand').setAttribute('transform', `translate(${x} ${y})`); const go = Math.hypot(dx, dy); if (!go) return;
+      if (!live()) return; st.querySelector('#hspHand').setAttribute('transform', `translate(${x} ${y})`); const go = Math.hypot(dx, dy); if (!go || wait) return;
       at.forEach(([sx, sy], i) => {
-        if (left[i] <= 0 || Math.hypot(x - sx, y - sy) > 14) return; left[i] = Math.max(0, left[i] - go * 0.028); spots[i].style.opacity = left[i] ? 0.25 + left[i] * 0.75 : 0;
-        if (!left[i]) { play('pop'); const q = st.querySelector('.hsp-scene').getScreenCTM(); burstAt({ getBoundingClientRect: () => ({ left: (sx + CX) * q.a + q.e, top: (sy + CY) * q.d + q.f, width: 1, height: 1 }) }, 'sparkle', 5); }
+        if (left[i] <= 0 || Math.hypot(x - sx, y - sy) > 14) return; left[i] = Math.max(0, left[i] - go * 0.04); spots[i].querySelector('.now').setAttribute('opacity', left[i] ? 0.25 + left[i] * 0.75 : 0); spots[i].querySelector('.next').setAttribute('opacity', 1 - left[i]);
+        if (!left[i]) { play('pop'); burstAt(point(sx, sy), 'sparkle', 5); }
       });
-      if (kind !== 'brush' && (foam += go) > 9) { foam = 0; const f = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); f.setAttribute('cx', x + rnd(9) - 4); f.setAttribute('cy', y + rnd(9) - 4); f.setAttribute('r', 2 + rnd(3)); f.setAttribute('class', 'hsp-foam'); st.querySelector('#hspFoam').appendChild(f); setTimeout(() => f.remove(), 900); }
-      const n = left.reduce((t, v) => t + v, 0) / left.length; fill(1 - n); if (n <= 0) done(1);
-    });
+      if (['soap', 'cream'].includes(rounds[r][0]) && (foam += go) > 9) { foam = 0; const f = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); f.setAttribute('cx', x + rnd(9) - 4); f.setAttribute('cy', y + rnd(9) - 4); f.setAttribute('r', 2 + rnd(3)); f.setAttribute('class', 'hsp-foam'); st.querySelector('#hspFoam').appendChild(f); setTimeout(() => f.remove(), 900); }
+      const n = left.reduce((t, v) => t + v, 0) / left.length; fill(1 - n); if (n > 0) return;
+      r += 1; if (r >= rounds.length) { done(1); return; } wait = true; play('chime'); setTimeout(() => { if (live()) start(); }, 500);
+    }); start();
   },
-  pluck({ st, panel, cow, done, live }) {
-    const at = [[30, 80, -55], [26, 88, -75], [32, 96, -100], [70, 80, 55], [74, 88, 75], [68, 97, 105]]; let left = at.length; let held = null;
-    const thorn = '<path d="M-2.4 5 L0 -14 L2.4 5Z" fill="#a9825e" stroke="#6b4a3f" stroke-width="1.4" stroke-linejoin="round"/><circle r="11" cy="-4" fill="transparent"/>';
-    const put = (el, x, y, r) => el.setAttribute('transform', `translate(${x} ${y}) rotate(${r})`);
-    st.innerHTML = stage(cow(), { front: inside(at.map(([x, y, r], i) => `<g class="hsp-thorn" data-i="${i}" transform="translate(${x} ${y}) rotate(${r})">${thorn}</g>`).join('')) });
-    panel.innerHTML = meter('Prickles out'); fill(0);
+  pluck({ p, st, panel, cow, done, live }) {
+    const thorns = [[30, 80, -55], [26, 88, -75], [32, 96, -100], [70, 80, 55], [74, 88, 75], [68, 97, 105]];
+    const at = { prickle: thorns, daisy: RUB_AT.daisy.map(([x, y]) => [x, y, 0]), knots: [[30, 24, -40], [52, 14, 10], [72, 26, 50], [18, 74, -70], [66, 92, 60]] }[p.a] || thorns; let left = at.length; let held = null;
+    const thing = { daisy: () => `${flower(0, 0, 7)}<circle r="12" fill="transparent"/>`, knots: () => `<path d="M0 6 Q-7 -6 0 -18 Q7 -6 0 6Z" fill="#fff" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 10 V-12 M0 -2 l-3 -4 M0 2 l3 -4" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/><circle r="12" cy="-6" fill="transparent"/>` }[p.a] || (() => '<path d="M-2.4 5 L0 -14 L2.4 5Z" fill="#a9825e" stroke="#6b4a3f" stroke-width="1.4" stroke-linejoin="round"/><circle r="11" cy="-4" fill="transparent"/>');
+    const put = (el, x, y, r) => el.setAttribute('transform', `translate(${x} ${y}) rotate(${r})`); const mid = p.a === 'daisy' ? 0 : 6;
+    st.innerHTML = stage(cow(), { front: inside(at.map(([x, y, r], i) => `<g class="hsp-thorn" data-i="${i}" transform="translate(${x} ${y}) rotate(${r})">${thing()}</g>`).join('')) });
+    panel.innerHTML = meter({ daisy: 'Daisies picked', knots: 'Feathers out' }[p.a] || 'Prickles out'); fill(0);
     strokes(st, (x, y, dx, dy, down) => {
       if (!live()) return;
-      if (down) { let best = 15; at.forEach(([tx, ty, r], i) => { const el = st.querySelector(`[data-i="${i}"]`); if (!el) return; const t = r * Math.PI / 180; const d = Math.hypot(x - tx - Math.sin(t) * 6, y - ty + Math.cos(t) * 6); if (d < best) { best = d; held = { el, i, x, y }; } }); return; }
+      if (down) { let best = 15; at.forEach(([tx, ty, r], i) => { const el = st.querySelector(`[data-i="${i}"]`); if (!el) return; const t = r * Math.PI / 180; const d = Math.hypot(x - tx - Math.sin(t) * mid, y - ty + Math.cos(t) * mid); if (d < best) { best = d; held = { el, i, x, y }; } }); return; }
       if (!held) return; const [tx, ty, r] = at[held.i]; put(held.el, tx + x - held.x, ty + y - held.y, r);
-      if (Math.hypot(x - held.x, y - held.y) > 24) { const el = held.el; held = null; el.removeAttribute('data-i'); el.classList.add('out'); setTimeout(() => el.remove(), 350); play('pop'); left -= 1; fill(1 - left / at.length); if (!left) done(1, 'Ahh! Much better.'); }
+      if (Math.hypot(x - held.x, y - held.y) > 24) { const el = held.el; held = null; el.removeAttribute('data-i'); el.classList.add('out'); setTimeout(() => el.remove(), 350); play('pop'); left -= 1; fill(1 - left / at.length); if (!left) done(1, p.a === 'daisy' ? 'What a pretty posy!' : 'Ahh! Much better.'); }
     }, () => { if (held) { const [x, y, r] = at[held.i]; put(held.el, x, y, r); held = null; } });
   },
   pour({ a, st, panel, cow, done, live }) {
@@ -448,20 +479,22 @@ function brave(p) {
 function finish(p) {
   const s = G.state; const h = ho(s); const a = ailOf(p.a); if (h.amb !== p && !h.wait.includes(p)) { home(); return; }
   tickHosp(s); const avg = p.sc.reduce((x, y) => x + y, 0) / Math.max(1, p.sc.length);
-  const stars = Math.max(1, 3 - (p.no.length ? 1 : 0) - (avg < 0.72 ? 1 : 0)); const paid = paidLeft(s) > 0;
-  const coins = Math.round((starPay(s) * stars * (paid ? 1 : 0.05) * (p.em ? 2 : 1)) / 100) * 100; let hearts = paid ? 1 + stars + (h.rooms.play ? 1 : 0) + (p.em ? 2 : 0) : 0;
+  const stars = Math.max(1, 3 - (p.no.length ? 1 : 0) - (avg < 0.8 ? 1 : 0)); const paid = paidLeft(s) > 0;
+  // Every step done perfectly adds to the thank-you, up to half as much again.
+  const neat = p.sc.filter((x) => x === 1).length; const tip = 1 + 0.5 * (neat / Math.max(1, p.sc.length));
+  const coins = Math.round((starPay(s) * stars * tip * (paid ? 1 : 0.05) * (p.em ? 2 : 1)) / 100) * 100; let hearts = paid ? 1 + stars + (h.rooms.play ? 1 : 0) + (p.em ? 2 : 0) : 0;
   const first = !h.book[a.id]; const bk = h.book[a.id] || (h.book[a.id] = { n: 0, s3: 0 }); bk.n += 1; if (stars === 3) { bk.s3 += 1; h.stars3 += 1; } if (first) hearts += NEW_AILMENT;
   const full = !h.bookFull && AILMENTS.every((x) => x.season || h.book[x.id]); if (full) { h.bookFull = Date.now(); hearts += BOOK_HEARTS; }
   earn(coins); s.hearts += hearts; h.healed += 1; h.day.seen += 1; if (paid) { h.day.n += 1; if (isRegular(p.cow)) friendClub(p.cow, 2 + stars * 2); }
   if (h.amb === p) h.amb = null; else h.wait = h.wait.filter((x) => x !== p);
-  const up = addXP(s, 8 + stars * 6 + (p.em ? 10 : 0)); const i = h.beds.findIndex((b) => !b); const bed = i >= 0;
+  const up = addXP(s, 8 + stars * 6 + neat + (p.em ? 10 : 0)); const i = h.beds.findIndex((b) => !b); const bed = i >= 0;
   const b = { cow: p.cow, a: p.a, k: p.k, paid: paid ? 1 : 0, t: Date.now(), end: Date.now() + (BED_MINS / (h.rooms.roof ? 2 : 1)) * 60000, wish: Math.random() < 0.7 ? pick(Object.keys(BED_WISHES)) : '' };
   if (bed) h.beds[i] = b; else addCard(h, b);
   fillSeats(h); save(); changed('money'); changed('hearts'); mode = 'result';
   const body = frame('All patched up!', '‹ Ward', toHome); body.className = 'hsp-body'; const nx = h.amb || h.wait[0];
   body.innerHTML = `<div class="hsp-stage res ${stars === 3 ? 'gold' : ''}" id="hspStage">${stage(bigCow(p.cow, 'happy', worn(p, 9) + stickerAt(p.k, 50, 90, 9)))}</div>
     <p class="hsp-stars" aria-label="${stars} out of 3 stars">${[0, 1, 2].map((n) => `<b class="${n < stars ? 'got' : ''}" style="animation-delay:${0.2 + n * 0.28}s">${ico('star')}</b>`).join('')}</p>
-    <p class="hsp-ask"><b>${stars === 3 ? 'Perfect care, Doctor!' : stars === 2 ? 'Lovely work, Doctor!' : 'She feels better already.'}</b><br>${stars < 3 ? (p.no.length ? 'Pick the right ailment first time for another star.' : 'A steadier hoof earns another star.') : `${esc(a.name)}: all gone.`}</p>
+    <p class="hsp-ask"><b>${stars === 3 ? 'Perfect care, Doctor!' : stars === 2 ? 'Lovely work, Doctor!' : 'She feels better already.'}</b><br>${stars < 3 ? (p.no.length ? 'Pick the right ailment first time for another star.' : 'A steadier hoof earns another star.') : `${esc(a.name)}: all gone.`}<br>${neat} of ${p.sc.length} steps done perfectly: <b>${Math.round((tip - 1) * 100)}% extra</b></p>
     <div class="van-haul"><span>${ico('coin')} <b>+${money(coins)}</b></span>${hearts ? `<span>${ico('heart')} <b>+${hearts}</b></span>` : ''}</div>
     ${first ? `<div class="hsp-news">New in your notebook: <b>${esc(a.name)}</b> (+${NEW_AILMENT} hearts)</div>` : ''}${full ? `<div class="hsp-news">Your notebook is full! <b>+${BOOK_HEARTS} hearts</b></div>` : ''}
     ${up ? `<div class="hsp-news gold"><b>Hospital level ${up.l}!</b> +${LEVEL_UP_HEARTS} hearts${up.fresh.length ? `<br>${up.fresh.map((x) => `${esc(x.name)}${x.room && !h.rooms[x.room] ? ' (needs the X-ray room)' : ''}`).join(' and ')} may turn up now.` : ''}</div>` : ''}

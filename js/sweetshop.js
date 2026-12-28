@@ -7,18 +7,18 @@
 // building earn a bit more. Everything is saved as you go, even a half-built cake.
 // Each season brings its own pieces, every dish earns stars towards prizes for the apartment and the
 // hotel (sweetprizes.js), and any dish can have its photo taken (sweetphoto.js).
-import { G, save, changed, earn, dayKey } from './game.js?v=202612280034';
-import { COWS } from './data.js?v=202612280034';
-import { cowSVG } from './art.js?v=202612280034';
-import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612280034';
-import { play } from './audio.js?v=202612280034';
-import { friendClub, isRegular } from './friends.js?v=202612280034';
-import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612280034';
-import { openDishPhoto } from './sweetphoto.js?v=202612280034';
-import { SWEET_PRIZES, SWEET_ART, SWEET_ITEMS, SWEET_THEMES, SWEET_MOTIFS, giveSweetPrizes, sweetStars } from './sweetprizes.js?v=202612280034';
-import { hotelSeason, HS } from './hotelseason.js?v=202612280034';
-import { KINDS, CATS, PIECES, inSeason, outOfSeason, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612280034';
-import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612280034';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612280205';
+import { COWS } from './data.js?v=202612280205';
+import { cowSVG } from './art.js?v=202612280205';
+import { esc, money, ico, toast, confetti, burstAt } from './ui.js?v=202612280205';
+import { play } from './audio.js?v=202612280205';
+import { friendClub, isRegular } from './friends.js?v=202612280205';
+import { bs, tickBay, sweetOrderPay, SWEET_CASE, SWEET_BONUS, lvlOf } from './bay.js?v=202612280205';
+import { openDishPhoto } from './sweetphoto.js?v=202612280205';
+import { SWEET_PRIZES, SWEET_ART, SWEET_ITEMS, SWEET_THEMES, SWEET_MOTIFS, giveSweetPrizes, sweetStars } from './sweetprizes.js?v=202612280205';
+import { hotelSeason, HS } from './hotelseason.js?v=202612280205';
+import { KINDS, CATS, PIECES, inSeason, outOfSeason, piece, inCat, idOf, ofCat, costOf, newDish, whyNot, ready, missing, addPiece, undo, dropAt, wishText, wishMet, makeWishes, dishName } from './sweetdata.js?v=202612280205';
+import { SWEET_DEFS, dishSVG, pieceSVG, spotFor, foodArt, toFood } from './sweetart.js?v=202612280205';
 
 export const SWEET_NAME = 'Sprinkle & Stack';
 export const ORDERS_A_DAY = 6;

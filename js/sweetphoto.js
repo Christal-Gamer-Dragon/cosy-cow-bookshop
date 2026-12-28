@@ -1,15 +1,15 @@
 // Photos of your dishes at Sprinkle & Stack: pick a backdrop and a frame, choose who peeks in from
 // behind the plate, and the picture goes into the photo album with all your others (snaps.js).
-import { G } from './game.js?v=202612280034';
-import { openModal, closeModal, toast, confetti, esc } from './ui.js?v=202612280034';
-import { play } from './audio.js?v=202612280034';
-import { cowSVG } from './art.js?v=202612280034';
-import { myCowSVG } from './mycow.js?v=202612280034';
-import { festivalNow } from './festcal.js?v=202612280034';
-import { FILTERS, FRAMES, finishPhoto, frameUp, loadImg, viewPhoto } from './snaps.js?v=202612280034';
-import { hotelSeason, HS } from './hotelseason.js?v=202612280034';
-import { dishSVG, SWEET_DEFS } from './sweetart.js?v=202612280034';
-import { SEASON_SPRINKLES } from './sweetseason.js?v=202612280034';
+import { G } from './game.js?v=202612280205';
+import { openModal, closeModal, toast, confetti, esc } from './ui.js?v=202612280205';
+import { play } from './audio.js?v=202612280205';
+import { cowSVG } from './art.js?v=202612280205';
+import { myCowSVG } from './mycow.js?v=202612280205';
+import { festivalNow } from './festcal.js?v=202612280205';
+import { FILTERS, FRAMES, finishPhoto, frameUp, loadImg, viewPhoto } from './snaps.js?v=202612280205';
+import { hotelSeason, HS } from './hotelseason.js?v=202612280205';
+import { dishSVG, SWEET_DEFS } from './sweetart.js?v=202612280205';
+import { SEASON_SPRINKLES } from './sweetseason.js?v=202612280205';
 
 const W = 360; const H = 370;
 const O = '#6b4a3f';

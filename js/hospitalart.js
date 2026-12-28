@@ -1,6 +1,6 @@
 // Drawings for Buttercup Hospital: the building seen from the front with its walls off, the doctor's tools,
 // what each tool finds, how each ailment looks on a cow, and the comforts.
-import { heart } from './cowstyles.js?v=202612280034';
+import { heart } from './cowstyles.js?v=202612280205';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -98,6 +98,36 @@ const COMFORT = {
 export const comfortSVG = (id) => svg(COMFORT[id]);
 // A comfort drawn inside another drawing.
 const comfortAt = (id, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 48 48">${COMFORT[id]}</svg>`;
+
+// ---------- medicine ingredients ----------
+const INGREDIENT = {
+  honey: `<path d="M10 16 H38 L36 40 Q24 45 12 40Z" fill="#ffc04d" ${st()}/><rect x="8" y="8" width="32" height="9" rx="4" fill="#fff" ${st()}/><path d="M15 22 q4 6 0 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><path d="M26 25 l5 3 v6 l-5 3 l-5 -3 v-6Z" fill="#ffe08a" ${st(1.4)}/>`,
+  lemon: `<path d="M6 26 Q8 11 25 10 Q36 10 40 18 L45 19 L42 25 Q41 39 25 40 Q9 40 6 26Z" fill="#ffe25e" ${st()}/><path d="M14 22 q4 -6 11 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 10 q2 -7 11 -6 q-1 7 -11 6Z" fill="#8fcf98" ${st(1.5)}/>`,
+  mint: `<path d="M24 44 V22" ${st(2.4)}/><path d="M24 26 C8 26 4 14 7 7 C20 7 25 15 24 26Z" fill="#7fd0a6" ${st()}/><path d="M24 32 C40 32 45 20 41 12 C29 13 24 21 24 32Z" fill="#a5e3c0" ${st()}/><path d="M12 12 L22 23 M37 17 L27 28" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`,
+  cherry: `<path d="M15 29 Q17 13 31 6 Q32 20 34 28" fill="none" ${st(2.4)}/><path d="M31 6 q9 -3 13 4 q-9 4 -13 -4Z" fill="#8fcf98" ${st(1.5)}/><circle cx="14" cy="34" r="9" fill="#ff5c78" ${st()}/><circle cx="34" cy="34" r="9" fill="#ff5c78" ${st()}/><path d="M10 31 q1 -3 4 -3 M30 31 q1 -3 4 -3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+  clover: `<path d="M24 26 Q25 38 32 44" fill="none" ${st(2.6)}/>${[[24, 13, 0], [13, 26, -110], [35, 26, 110]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${heart(0, 0, 18, '#7cc97a', O)}</g>`).join('')}`,
+  berry: `<circle cx="16" cy="31" r="10" fill="#7d8fe0" ${st()}/><circle cx="32" cy="32" r="10" fill="#6a7ad0" ${st()}/><circle cx="24" cy="18" r="10" fill="#8fa0ec" ${st()}/>${[[16, 31], [32, 32], [24, 18]].map(([x, y]) => star(x, y - 2, 4, '#4f5da8', 0.8)).join('')}`,
+  milk: `<path d="M17 5 H31 V13 L36 21 V40 Q36 43 33 43 H15 Q12 43 12 40 V21 L17 13Z" fill="#fff" ${st()}/><path d="M12 26 q6 -4 12 0 t12 0 V40 Q36 43 33 43 H15 Q12 43 12 40Z" fill="#d6ecfb" ${st(1.3)}/><rect x="16" y="3" width="16" height="6" rx="2" fill="#ff9fb8" ${st(1.6)}/>`,
+  blossom: flower(24, 24, 19, '#ffc4d8', '#ffd36e', 2),
+};
+export const ingredientSVG = (k) => svg(INGREDIENT[k]);
+export const ingredientAt = (k, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 48 48">${INGREDIENT[k]}</svg>`;
+
+// ---------- plasters, runaways, bones and the eye chart ----------
+const PLASTER = { hearts: ['#ffd3df', heart(0, 0, 7, '#ff5c86')], stars: ['#cfe6fb', star(0, 0, 4, '#ffd36e', 0.7)], stripes: ['#fff', '<path d="M-3 -4 V4 M0 -4 V4 M3 -4 V4" stroke="#ff9fb8" stroke-width="1.4"/>'], spots: ['#fff6e8', '<circle cx="-2" cy="-1.4" r="1.9" fill="#a5714f"/><circle cx="2" cy="1.6" r="1.6" fill="#a5714f"/>'], plain: ['#f6cfa8', '<rect x="-3.4" y="-3" width="6.8" height="6" rx="1.4" fill="#ffe9d2"/>'] };
+export const plasterAt = (k, x, y, i = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${[-24, 18, 26, -14][i % 4]}) scale(${s})"><rect x="-10" y="-4.6" width="20" height="9.2" rx="4.6" fill="${PLASTER[k][0]}" ${st(1.4)}/>${PLASTER[k][1]}<path d="M-7 -1.4 h.1 M-7 1.4 h.1 M7 -1.4 h.1 M7 1.4 h.1" stroke="${O}" stroke-width="1" stroke-linecap="round" opacity=".5"/></g>`;
+export const plasterSVG = (k) => svg(plasterAt(k, 0, 0, 0), '-12 -9 24 18');
+const HUES = ['#ff9fc6', '#9fd8f0', '#ffd36e', '#c6a8f0', '#9fdcc4'];
+// Things to catch, drawn round (0, 0).
+export const runawayAt = (k, i = 0) => {
+  const c = HUES[i % 5];
+  return { notes: `<path d="M-2 5 V-7 l7 -2 V3" fill="none" ${st(2)}/><ellipse cx="-4.4" cy="5" rx="3.4" ry="2.7" fill="${c}" ${st(1.4)}/><ellipse cx="2.6" cy="3" rx="3.4" ry="2.7" fill="${c}" ${st(1.4)}/>`, glitter: star(0, 0, 7.5, c, 1.3), stars: star(0, 0, 8.5, i % 2 ? '#ffd36e' : c, 1.4), hearts: heart(0, 0, 15, i % 2 ? '#ff5c86' : '#ff9fb8', O), bubbles: `<circle r="7.5" fill="#d9f4fb" fill-opacity=".85" ${st(1.4)}/><path d="M-4 -2 q1 -3 4 -3.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`, pollen: `<circle r="7" fill="#ffe57a" stroke="#d9a92e" stroke-width="1.8" stroke-dasharray="2 2.4"/>`, flies: `<g ${st(1.2)}><path d="M0 0 C-10 -10 -11 3 0 2 C11 3 10 -10 0 0Z" fill="${c}"/><path d="M0 2 C-7 2 -7 10 0 4 C7 10 7 2 0 2Z" fill="${c}"/><path d="M0 -3 V6"/></g>` }[k];
+};
+// The pieces of a hoof bone for the X-ray jigsaw. `line` leaves the fill off for the outlines.
+const BONE = { top: 'M-10 -26 q-9 -2 -4 9 q3 6 4 12 V16 l5 -6 l5 7 l5 -8 l4 6 V-5 q1 -6 4 -12 q5 -11 -4 -9 q-9 6 -19 0Z', low: 'M-9 -14 l5 -6 l5 7 l5 -8 l4 6 V6 q1 5 3 9 q-13 7 -25 0 q2 -4 3 -9Z', knob: 'M-13 0 q0 -8 13 -8 q13 0 13 8 q0 8 -13 8 q-13 0 -13 -8Z', toe: 'M-14 -10 q14 5 28 0 q6 8 6 18 q-20 8 -40 0 q0 -10 6 -18Z' };
+export const boneAt = (k, x, y, r = 0, line = false) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="${BONE[k]}" ${line ? '' : `fill="#e2f4ff" ${st(2)}`}/>${line ? '' : { top: heart(0, -10, 8, '#ffb3c7'), low: '<path d="M-3 3 h.1 M3 3 h.1" stroke="#6b4a3f" stroke-width="2.6" stroke-linecap="round"/><path d="M-3 8 q3 3 6 0" stroke="#6b4a3f" stroke-width="1.4" fill="none" stroke-linecap="round"/>', knob: star(0, 0.4, 4.6, '#ffd36e', 0.8), toe: '<path d="M-8 -1 q8 3 16 0" stroke="#a9cfe6" stroke-width="2" fill="none" stroke-linecap="round"/>' }[k]}</g>`;
+const CHART = { heart: heart(24, 25, 38, '#ff7d9c', O), star: star(24, 25, 20, '#ffd36e', 2), moon: `<path d="M31 6 A19 19 0 1 0 41 33 A16 16 0 0 1 31 6Z" fill="#ffe08a" ${st()}/>`, flower: flower(24, 24, 19, '#ffc4d8', '#ffd36e', 2), apple: `<path d="M24 15 Q12 8 7 20 Q5 36 17 42 Q24 39 31 42 Q43 36 41 20 Q36 8 24 15Z" fill="#ff6f7d" ${st()}/><path d="M24 15 V7 q6 -4 9 -2 q-2 5 -9 4" fill="#8fcf98" ${st(1.8)}/>`, fish: `<path d="M5 25 Q16 9 32 21 L43 12 V37 L32 28 Q16 41 5 25Z" fill="#8fc9f0" ${st()}/><circle cx="14" cy="23" r="2.4" fill="${O}"/><path d="M21 18 q4 7 0 13" fill="none" ${st(1.6)}/>` };
+export const chartSVG = (k, bare = false) => (bare ? CHART[k] : svg(CHART[k]));
 
 export const stickerAt = (k, x, y, s = 7) => (k === 'heart' ? heart(x, y, s * 1.3, '#ff5c86', O) : k === 'star' ? star(x, y, s * 0.8) : k === 'flower' ? flower(x, y, s * 0.8, '#fff') : `<g transform="translate(${x} ${y}) scale(${s / 14})"><circle r="9" fill="#fff" ${st(2)}/><path d="M-9 -6 l-4 -3 l1 6 M9 -6 l4 -3 l-1 6" fill="#ffd3df" ${st(1.8)}/><circle cx="-3.4" cy="-2" r="1.5" fill="${O}"/><circle cx="3.4" cy="-2" r="1.5" fill="${O}"/><ellipse cy="4" rx="5" ry="3" fill="#ffb3c7" ${st(1.4)}/></g>`);
 export const stickerSVG = (k) => svg(stickerAt(k, 12, 12, 11), '0 0 24 24');
