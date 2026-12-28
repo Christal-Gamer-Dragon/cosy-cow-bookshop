@@ -2,10 +2,10 @@
 // hats, glasses, scarves and things to hold. Pieces come from the Moo-tique (for hearts), from story
 // chapters, festival quests and the Collection book. She stands behind the bookshop counter, stars in
 // the story, and pops into your photos.
-import { G, save, changed } from './game.js?v=202612281838';
-import { cowSVG } from './art.js?v=202612281838';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281838';
-import { play } from './audio.js?v=202612281838';
+import { G, save, changed } from './game.js?v=202612281921';
+import { cowSVG } from './art.js?v=202612281921';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
+import { play } from './audio.js?v=202612281921';
 
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -36,6 +36,7 @@ export const WEAR = [
   { id: 'chef', name: 'Chef\'s hat', slot: 'head', how: { shop: 120 } },
   { id: 'flowercrown', name: 'Daisy crown', slot: 'head', how: { story: 'c3' } },
   { id: 'gradcap', name: 'Bookworm cap', slot: 'head', how: { story: 'c10' } },
+  { id: 'towel', name: 'Spa towel turban', slot: 'head', how: { story: 'c12' } },
   { id: 'crown', name: 'Golden crown', slot: 'head', how: { col: 'all' } },
   { id: 'earmuffs', name: 'Snowflake earmuffs', slot: 'head', how: { fest: 'winter' } },
   { id: 'witch', name: 'Starry witch hat', slot: 'head', how: { fest: 'spooky' } },
@@ -50,6 +51,7 @@ export const WEAR = [
   { id: 'hearts', name: 'Heart sunglasses', slot: 'face', how: { shop: 90 } },
   { id: 'starry', name: 'Star stickers', slot: 'face', how: { shop: 40 } },
   { id: 'monocle', name: 'Detective monocle', slot: 'face', how: { story: 'c6' } },
+  { id: 'snorkel', name: 'Snorkel and mask', slot: 'face', how: { story: 'c13' } },
   // neck
   { id: 'ribbon', name: 'Ribbon bow tie', slot: 'neck', how: { start: true } },
   { id: 'scarf', name: 'Stripy scarf', slot: 'neck', how: { shop: 70 } },
@@ -57,6 +59,7 @@ export const WEAR = [
   { id: 'pearls', name: 'Pearl necklace', slot: 'neck', how: { shop: 150 } },
   { id: 'apron', name: 'Bookshop apron', slot: 'neck', how: { story: 'c2' } },
   { id: 'cape', name: 'Story cape', slot: 'neck', how: { story: 'c8' } },
+  { id: 'stethoscope', name: 'Little stethoscope', slot: 'neck', how: { story: 'c11' } },
   { id: 'lei', name: 'Flower lei', slot: 'neck', how: { col: 5 } },
   // to hold
   { id: 'book', name: 'Favourite book', slot: 'held', how: { start: true } },
@@ -65,6 +68,8 @@ export const WEAR = [
   { id: 'bouquet', name: 'Little bouquet', slot: 'held', how: { shop: 70 } },
   { id: 'teacup', name: 'Teacup', slot: 'held', how: { shop: 60 } },
   { id: 'lantern', name: 'Paper lantern', slot: 'held', how: { story: 'c5' } },
+  { id: 'popcorn', name: 'Box of popcorn', slot: 'held', how: { story: 'c14' } },
+  { id: 'quill', name: 'Granny\'s golden pen', slot: 'held', how: { story: 'c18' } },
   { id: 'camera', name: 'Little camera', slot: 'held', how: { col: 10 } },
   { id: 'balloon', name: 'Heart balloon', slot: 'held', how: { col: 15 } },
 ];
@@ -129,6 +134,11 @@ export function pieceArt(id) {
     case 'round': return `<circle cx="-15" cy="0" r="8" fill="rgba(255,255,255,.35)" ${st(2.2)}/><circle cx="15" cy="0" r="8" fill="rgba(255,255,255,.35)" ${st(2.2)}/><path d="M-7 -1 Q0 -4 7 -1" ${st(2)} fill="none"/>`;
     case 'hearts': return `${hrt(-15, 0, 18, '#ff5c7a')}${hrt(15, 0, 18, '#ff5c7a')}<path d="M-7 -2 Q0 -5 7 -2" ${st(2)} fill="none"/><path d="M-19 -3 q2 -2 4 -1 M11 -3 q2 -2 4 -1" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
     case 'starry': return `${star(-22, 10, 4, '#ffd86b', 1)}${star(23, 9, 3.4, '#ff8fb1', 1)}${star(-27, 3, 2, '#a9c8f5', 0.8)}`;
+    case 'towel': return `<path d="M-20 4 Q-26 -20 -4 -25 Q14 -32 20 -16 Q24 -4 20 4 Q0 -5 -20 4Z" fill="#fff" ${st()}/><path d="M-20 4 Q0 -6 20 4 L19 -3 Q0 -12 -19 -3Z" fill="#ffc9dc" ${st(1.4)}/><path d="M-12 -7 Q-8 -20 6 -26 M2 -9 Q10 -14 15 -23" stroke="#e3d5dc" stroke-width="1.8" fill="none"/><path d="M8 -27 q10 -6 13 1 q1 7 -8 7" fill="#fff" ${st(1.6)}/>`;
+    case 'snorkel': return `<path d="M-25 -9 H25 Q28 -9 28 -5 V3 Q28 10 20 10 H7 Q3 10 0 6 Q-3 10 -7 10 H-20 Q-28 10 -28 3 V-5 Q-28 -9 -25 -9Z" fill="#ff9f6b" ${st()}/><path d="M-22 -5 H22 Q24 -5 24 -2 V2 Q24 6 19 6 H8 Q4 6 0 2 Q-4 6 -8 6 H-19 Q-24 6 -24 2 V-2 Q-24 -5 -22 -5Z" fill="#bfeaf8" fill-opacity=".55" ${st(1.3)}/><path d="M-19 -2 h7 M10 -2 h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M28 0 Q35 0 34 -12 V-26" stroke="${O}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 0 Q35 0 34 -12 V-26" stroke="#ffd36e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    case 'stethoscope': return `<path d="M-13 -5 Q-12 10 0 11 Q12 10 13 -5 M0 11 V18" stroke="${O}" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M-13 -5 Q-12 10 0 11 Q12 10 13 -5 M0 11 V18" stroke="#8fc9f0" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="0" cy="22" r="6" fill="#e8edf5" ${st(1.6)}/><path d="M0 25.5 c-5 -3.5 -3 -7 0 -4.5 c3 -2.5 5 1 0 4.5Z" fill="#ff7d9c"/>`;
+    case 'popcorn': return `${[[-7, -10], [0, -13], [7, -10], [-3, -7], [4, -7]].map(([x, y]) => `<path d="M${x - 5} ${y} q0 -5 4 -4 q3 -4 5 0 q4 1 2 5 q-2 4 -6 2 q-5 1 -5 -3Z" fill="#fff3c4" ${st(1.2)}/>`).join('')}<path d="M-11 -5 L-8 15 H8 L11 -5Z" fill="#fff" ${st(1.8)}/><path d="M-6.5 -4 L-5 14 H-1.5 L-2 -4Z M6.5 -4 L5 14 H1.5 L2 -4Z" fill="#ff8f9f"/>`;
+    case 'quill': return `<path d="M-5 16 Q-1 6 2 -2" ${st(2)}/><path d="M-2 5 Q-8 -14 4 -28 Q12 -34 12 -26 Q14 -8 2 4 Q-1 8 -2 5Z" fill="#ffd36e" ${st()}/><path d="M0 3 Q4 -12 9 -25 M1 -4 L-3 -10 M4 -11 L0 -17 M4 -8 L10 -13" fill="none" ${st(1.1)}/>`;
     case 'monocle': return `<circle cx="15" cy="0" r="8" fill="rgba(255,255,255,.35)" stroke="#d9a63a" stroke-width="2.4"/><circle cx="15" cy="0" r="8" fill="none" ${st(1)}/><path d="M22 4 Q26 14 22 24" stroke="#d9a63a" stroke-width="1.2" fill="none"/>`;
     // ---- neck (centred on the neck) ----
     case 'ribbon': return `<path d="M0 0 L-11 -6 Q-13 0 -11 6Z M0 0 L11 -6 Q13 0 11 6Z" fill="#ff8fb1" ${st()}/><rect x="-3.2" y="-3.4" width="6.4" height="6.8" rx="2" fill="#e8739a" ${st(1.3)}/>`;

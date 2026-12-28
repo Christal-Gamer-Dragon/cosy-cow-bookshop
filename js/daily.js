@@ -3,21 +3,24 @@
 // whole list on days in a row builds a streak.
 //
 // Only the goals for places you have open are listed, so the list grows as the town grows.
-import { G, save, changed, dayKey } from './game.js?v=202612281838';
-import { canClaim } from './calendar.js?v=202612281838';
-import { pondReady, castsLeft, castsToday } from './fish.js?v=202612281838';
-import { myPets, careCount } from './petlife.js?v=202612281838';
-import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612281838';
-import { teaOpen } from './teahouse.js?v=202612281838';
-import { knitOpen } from './knitshop.js?v=202612281838';
-import { marketOpen } from './market.js?v=202612281838';
-import { toyStoreOpen } from './toystore.js?v=202612281838';
-import { occState, OCC_PER_DAY } from './flowershop.js?v=202612281838';
-import { visitorsToday } from './cowfriends.js?v=202612281838';
-import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612281838';
-import { spaSeen, SPA_GOAL } from './spa.js?v=202612281838';
-import { seenToday, HOSP_GOAL } from './hospital.js?v=202612281838';
-import { diary } from './hotel.js?v=202612281838';
+import { canTour, toursToday, TOUR_GOAL } from './museum.js?v=202612281921';
+import { otterFed } from './aqua.js?v=202612281921';
+import { snacksToday } from './cine.js?v=202612281921';
+import { G, save, changed, dayKey } from './game.js?v=202612281921';
+import { canClaim } from './calendar.js?v=202612281921';
+import { pondReady, castsLeft, castsToday } from './fish.js?v=202612281921';
+import { myPets, careCount } from './petlife.js?v=202612281921';
+import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612281921';
+import { teaOpen } from './teahouse.js?v=202612281921';
+import { knitOpen } from './knitshop.js?v=202612281921';
+import { marketOpen } from './market.js?v=202612281921';
+import { toyStoreOpen } from './toystore.js?v=202612281921';
+import { occState, OCC_PER_DAY } from './flowershop.js?v=202612281921';
+import { visitorsToday } from './cowfriends.js?v=202612281921';
+import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612281921';
+import { spaSeen, SPA_GOAL } from './spa.js?v=202612281921';
+import { seenToday, HOSP_GOAL } from './hospital.js?v=202612281921';
+import { diary } from './hotel.js?v=202612281921';
 
 export const HALF_HEARTS = 10;  // half the list done
 export const ALL_HEARTS = 25;   // the whole list done
@@ -41,12 +44,15 @@ export function dailyGoals(s = G.state) {
   if (knitOpen(s)) add('knit', 'yarn', '🧶', 'Knit 5 orders at the Woolly Nook', today(s.yarn.day), 5, 'knitted');
   if (marketOpen(s)) add('market', 'market', '🧺', 'Pack 5 baskets at the market', today(s.market.day), 5, 'packed');
   if (toyStoreOpen(s)) add('toys', 'toys', '🧸', 'Grant 5 toy wishes', today(s.toys && s.toys.day), 5, 'wishes');
+  if (canTour(s)) add('tour', 'museum', '🏛️', 'Give a tour of the museum', toursToday(s), TOUR_GOAL, 'tours');
   if (restoOpen(s)) add('diner', 'resto', '🍽️', `Serve ${GOAL_COWS} dishes at the diner`, today(s.resto && s.resto.today), GOAL_COWS, 'served');
   if (bayOpen(s)) {
     const sp = todaysSpots(s).length; if (sp) add('sparkles', 'bay', '✨', 'Find the sparkles in Buttercup Bay', sp - findsLeft(s), sp, 'found');
     const lt = todaysLitter(s).length; if (lt) add('beach', 'bay', '🏖️', 'Tidy the beach', lt - litterLeft(s), lt, 'tidied');
     if (lvlOf(s, 'hospital')) add('hospital', 'bay', '🩺', `Look after ${HOSP_GOAL} patients at the hospital`, seenToday(s), HOSP_GOAL, 'patients');
     if (lvlOf(s, 'spa')) add('spa', 'bay', '🧖', `Pamper ${SPA_GOAL} guests at the Clover spa`, spaSeen(s), SPA_GOAL, 'guests');
+    if (lvlOf(s, 'aquarium')) add('otters', 'bay', '🦦', 'Toss snacks to the otters', otterFed(s), 1, 'snack times');
+    if (lvlOf(s, 'cinema')) add('snacks', 'bay', '🍿', 'Make 3 snack orders at the cinema', snacksToday(s), 3, 'orders');
     if (lvlOf(s, 'hotel')) { const d = diary(s); add('diary', 'bay', '🏨', 'Finish the hotel diary', d.done.length, d.goals.length, 'goals'); }
   }
   return out;

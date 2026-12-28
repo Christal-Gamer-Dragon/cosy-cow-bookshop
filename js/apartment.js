@@ -1,20 +1,20 @@
 // The upstairs studio apartment: buy fruity furniture with hearts and arrange it by dragging.
-import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, dayKey, E } from './game.js?v=202612281838';
-import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612281838';
-import { furnitureSVG } from './art.js?v=202612281838';
-import { prizeLock, prizeHint } from './rarecows.js?v=202612281838';
-import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money, burstAt } from './ui.js?v=202612281838';
-import { showHelp, helpOnce } from './gamehelp.js?v=202612281838';
-import { play } from './audio.js?v=202612281838';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612281838';
-import { floralOpen } from './floral.js?v=202612281838';
-import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612281838';
-import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612281838';
-import { fromApartment, toApartment, park, patParkPets, PAT_HEARTS } from './park.js?v=202612281838';
-import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612281838';
-import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612281838';
-import { openSewing, dressPet, sewButtonArt, sewingNote } from './sewing.js?v=202612281838';
-import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS, CARE_HEARTS, patHomePets, pattedToday } from './petlife.js?v=202612281838';
+import { G, buyFurniture, placeItem, storeItem, storageCount, buySurface, save, changed, dayKey, E } from './game.js?v=202612281921';
+import { FURNITURE, SETS, WALLPAPERS, FLOORS, COWS } from './data.js?v=202612281921';
+import { furnitureSVG } from './art.js?v=202612281921';
+import { prizeLock, prizeHint } from './rarecows.js?v=202612281921';
+import { $, $$, esc, ico, toast, openModal, closeModal, fillIcons, money, burstAt } from './ui.js?v=202612281921';
+import { showHelp, helpOnce } from './gamehelp.js?v=202612281921';
+import { play } from './audio.js?v=202612281921';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612281921';
+import { floralOpen } from './floral.js?v=202612281921';
+import { TOWN_LOOKS, townLookOpen } from './townlooks.js?v=202612281921';
+import { SPIRITS, spiritSVG, SPIRIT_VIEW, SPIRIT_RENAMES, LORE, RARITY, SPIRIT_GOALS, spiritReady, giveSpiritGifts, SPIRIT_WALLS } from './spirits.js?v=202612281921';
+import { fromApartment, toApartment, park, patParkPets, PAT_HEARTS } from './park.js?v=202612281921';
+import { aptWidth, homeLookHTML, homesPanelHTML, buyHome, moveHome, packHome, needsChoice, tapFx, homeHotHTML, homeNightHTML, FX_SAY, HOMES, homeOf } from './homes.js?v=202612281921';
+import { friendsCardHTML, openCowFriends, renderVisitors } from './cowfriends.js?v=202612281921';
+import { openSewing, dressPet, sewButtonArt, sewingNote } from './sewing.js?v=202612281921';
+import { KINDS, openKinds, an, openPetMenu, renderPet, myPet, myPets, buyTreat, openAdopt, feedsLeft, fedToday, FEEDS_PER_DAY, renamePet, checkScratches, setScratchable, fixScratch, SCRATCH_FIX_HEARTS, CARE_HEARTS, patHomePets, pattedToday } from './petlife.js?v=202612281921';
 
 let mode = 'storage';
 let decorKind = 'wall';

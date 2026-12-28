@@ -1,11 +1,11 @@
 // Photo mode: hide the buttons so a shop, the apartment, the garden, the park, the bay or the hotel can be
 // snapped into the photo album (snaps.js). The town map can also be saved straight to a picture file.
-import { toast } from './ui.js?v=202612281838';
-import { play } from './audio.js?v=202612281838';
-import { closeModal } from './ui.js?v=202612281838';
-import { festivalNow } from './festcal.js?v=202612281838';
-import { myCowSVG } from './mycow.js?v=202612281838';
-import { FILTERS, FRAMES, takePhoto, viewPhoto, openPhotoAlbum } from './snaps.js?v=202612281838';
+import { toast } from './ui.js?v=202612281921';
+import { play } from './audio.js?v=202612281921';
+import { closeModal } from './ui.js?v=202612281921';
+import { festivalNow } from './festcal.js?v=202612281921';
+import { myCowSVG } from './mycow.js?v=202612281921';
+import { FILTERS, FRAMES, takePhoto, viewPhoto, openPhotoAlbum } from './snaps.js?v=202612281921';
 
 let leave = null;
 // Which place a scene is, for the photo's caption.

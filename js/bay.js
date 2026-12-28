@@ -8,20 +8,22 @@
 //    (hearts for coins), Sweet Scoops (ice creams that speed up the bay), Bay Souvenirs (decor for
 //    the town, each piece a lasting bonus) and Petal & Post (gift boxes for your cow friends);
 //  - sparkles hidden around town every day, with little finds for the explorer's journal.
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612281838';
-import { COWS, FURNITURE } from './data.js?v=202612281838';
-import { cowSVG, furnitureSVG } from './art.js?v=202612281838';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281838';
-import { play } from './audio.js?v=202612281838';
-import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612281838';
-import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612281838';
-import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612281838';
-import { openSweet, ordersLeft } from './sweetshop.js?v=202612281838';
-import { openHospital, hospNeeds, paidLeft } from './hospital.js?v=202612281838';
-import { openSpa, spaNeeds, spaPaidLeft } from './spa.js?v=202612281838';
-import { openHotel, hotelNeeds } from './hotel.js?v=202612281838';
-import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612281838';
-import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612281838';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612281921';
+import { COWS, FURNITURE } from './data.js?v=202612281921';
+import { cowSVG, furnitureSVG } from './art.js?v=202612281921';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
+import { play } from './audio.js?v=202612281921';
+import { TREATS as PET_TREATS, treatSVG as petTreatSVG } from './pets.js?v=202612281921';
+import { friendClub, isRegular, levelFor, LEVELS } from './friends.js?v=202612281921';
+import { BAY_GAMES, openBayGame, playsLeft, anyPlaysLeft } from './baygames.js?v=202612281921';
+import { openSweet, ordersLeft } from './sweetshop.js?v=202612281921';
+import { openHospital, hospNeeds, paidLeft } from './hospital.js?v=202612281921';
+import { openSpa, spaNeeds, spaPaidLeft } from './spa.js?v=202612281921';
+import { openAqua, aquaNeeds } from './aqua.js?v=202612281921';
+import { openCine, cineNeeds } from './cine.js?v=202612281921';
+import { openHotel, hotelNeeds } from './hotel.js?v=202612281921';
+import { TREASURES, CABINET_BONUS, treasureCount, cabinetFull, curioBayBonus } from './curiodata.js?v=202612281921';
+import { BAY_ART, TRAIN, MALL_FRONTS, DECOR_ART, FIND_ART, findSVG, buildingSVG, starPath } from './bayart.js?v=202612281921';
 
 export const BAY_COST = 15000000;
 export const BAY_SHOWS_AT = 5000000; // lifetime coins earned before the bay shows on the town map
@@ -43,11 +45,11 @@ export const BUILDINGS = [
   { id: 'carousel', name: 'Pier carousel', area: 'harbour', cost: 1500000, base: 650, x: 252, y: 448, what: 'Painted horses going round to music. Calves queue all day.' },
   { id: 'cafe', name: 'Sprinkle & Stack', area: 'harbour', cost: 750000, base: 350, x: 382, y: 410, what: 'A decorating café by the sea. Pick a plate, then build cakes, cupcakes, ice creams, sandwiches, pizzas, cookies and tacos for the cows, or make anything you like.' },
   { id: 'mall', name: 'Mini mall', area: 'mallsq', cost: 0, base: 500, x: 50, y: 150, what: 'Five little shops under one glass roof. The shops pay rent, and you can shop there too.' },
-  { id: 'cinema', name: 'Starlight cinema', area: 'mallsq', cost: 3000000, base: 1200, x: 330, y: 150, what: 'Cow movies every evening, with popcorn and comfy red seats.' },
+  { id: 'cinema', name: 'Starlight cinema', area: 'mallsq', cost: 3000000, base: 1200, x: 330, y: 150, what: 'Cow movies every evening. Go inside to run it: pick the films, make the popcorn, decorate the screens and hold premieres.' },
   { id: 'hospital', name: 'Buttercup Hospital', area: 'mallsq', cost: 3500000, base: 1500, x: 206, y: 18, what: 'A cosy little hospital for silly ailments. Check the cows over, find out what is wrong, make them better and tuck them in.' },
   { id: 'hotel', name: 'Seaview hotel', area: 'hill', cost: 5000000, base: 1900, x: 586, y: 96, what: 'Holiday cows stay here and visit every shop in the bay.' },
   { id: 'spa', name: 'Clover spa', area: 'hill', cost: 6000000, base: 2300, x: 830, y: 150, what: 'Warm pools, cucumber slices and very relaxed cows. Go inside to run it: listen to your guests, set the mood, and pamper them yourself.' },
-  { id: 'aquarium', name: 'Aquarium', area: 'cove', cost: 8000000, base: 3000, x: 600, y: 450, what: 'A glass dome full of fish, with a tunnel you can walk through.' },
+  { id: 'aquarium', name: 'Aquarium', area: 'cove', cost: 8000000, base: 3000, x: 600, y: 450, what: 'A glass dome full of sea life. Go inside to run it: raise fish from eggs, feed the otters and send rescued turtles home.' },
   { id: 'arcade', name: 'Seashell arcade', area: 'cove', cost: 9000000, base: 3400, x: 840, y: 456, what: 'Claw machines, skee-ball and a prize counter full of plushies.' },
 ];
 const LVL_NAMES = ['For sale', 'Just opened', 'Bigger sign', 'Flower boxes', 'New wing', 'Famous'];
@@ -117,6 +119,9 @@ export const sweetOrderPay = (s) => Math.max(5000, rateAt(BUILDINGS.find((b) => 
 export const hospitalStarPay = (s) => rateAt(BUILDINGS.find((b) => b.id === 'hospital'), Math.max(1, lvlOf(s, 'hospital'))) * bayMult(s) * 10;
 // Coins per star for a paid guest at the Clover spa (spa.js): ten minutes of what it earns.
 export const spaStarPay = (s) => rateAt(BUILDINGS.find((b) => b.id === 'spa'), Math.max(1, lvlOf(s, 'spa'))) * bayMult(s) * 10;
+// Coins a minute, and coins per star of hands-on work (ten minutes' worth), for the aquarium and the cinema.
+export const bldRate = (s, id) => rateAt(BUILDINGS.find((b) => b.id === id), Math.max(1, lvlOf(s, id))) * bayMult(s);
+export const bldStarPay = (s, id) => bldRate(s, id) * 10;
 export const bayRate = (s = G.state) => (bayOpen(s) ? baseRate(s) * bayMult(s) : 0);
 export const tillCap = (s = G.state) => bayRate(s) * TILL_MINS;
 export const boostOn = (s = G.state, now = Date.now()) => bs(s).boost.until > now;
@@ -362,7 +367,7 @@ function buildingOnMap(s, bd) {
   if (l >= 4) bling += `<path d="M-10 ${a.h * 0.25} L${a.w + 10} ${a.h * 0.25}" fill="none" stroke="${O}" stroke-width="1"/>` + Array.from({ length: 9 }, (_, i) => `<circle class="bay-blink" style="animation-delay:${i * 0.15}s" cx="${-10 + (i + 0.5) * ((a.w + 20) / 9)}" cy="${a.h * 0.25 + 2}" r="2.2" fill="${['#fff3b0', '#ffc9dc', '#bfe8d6'][i % 3]}" stroke="${O}" stroke-width=".7"/>`).join('');
   if (l >= 5) bling += `<g class="bay-glint"><path d="${starPath(-10, a.h * 0.2 - 10, 9)}" fill="#ffd36e" ${st(1.4)}/></g>`;
   const cx = bd.x + a.w / 2;
-  return `<g class="bay-spot" data-b="${bd.id}" role="button" tabindex="0" aria-label="${esc(bd.name)}"><g transform="translate(${bd.x + a.w * (1 - sc) / 2} ${bd.y + a.h * (1 - sc)}) scale(${sc})">${art}${bling}</g>${label(cx, bd.y + a.h + 16, bd.name.replace('Bay branch bookshop', 'Bay branch'), !!(l && (bd.id === 'hotel' ? hotelNeeds(s) : bd.id === 'hospital' ? hospNeeds(s) : BAY_GAMES[bd.id] && playsLeft(bd.id, s))), l ? stars(l) : money(bd.cost))}${l && BAY_GAMES[bd.id] ? `<g transform="translate(${bd.x + a.w - 4} ${bd.y + a.h * 0.42})" pointer-events="none"><circle r="12" fill="#fffdf9" ${st(1.8)}/><text y="4.5" font-size="13" text-anchor="middle">${BAY_GAMES[bd.id].icon}</text></g>` : ''}</g>`;
+  return `<g class="bay-spot" data-b="${bd.id}" role="button" tabindex="0" aria-label="${esc(bd.name)}"><g transform="translate(${bd.x + a.w * (1 - sc) / 2} ${bd.y + a.h * (1 - sc)}) scale(${sc})">${art}${bling}</g>${label(cx, bd.y + a.h + 16, bd.name.replace('Bay branch bookshop', 'Bay branch'), !!(l && (bd.id === 'hotel' ? hotelNeeds(s) : bd.id === 'hospital' ? hospNeeds(s) : bd.id === 'aquarium' ? aquaNeeds(s) || playsLeft(bd.id, s) : bd.id === 'cinema' ? cineNeeds(s) || playsLeft(bd.id, s) : BAY_GAMES[bd.id] && playsLeft(bd.id, s))), l ? stars(l) : money(bd.cost))}${l && BAY_GAMES[bd.id] ? `<g transform="translate(${bd.x + a.w - 4} ${bd.y + a.h * 0.42})" pointer-events="none"><circle r="12" fill="#fffdf9" ${st(1.8)}/><text y="4.5" font-size="13" text-anchor="middle">${BAY_GAMES[bd.id].icon}</text></g>` : ''}</g>`;
 }
 function areaCover(a) {
   // Clouds over a district you have not reached yet, with a signpost to clear the path.
@@ -532,13 +537,15 @@ export function openBuilding(id) {
     <div class="bay-hero ${l ? '' : 'dim'}">${buildingSVG(id)}</div>
     <p style="text-align:center">${esc(bd.what)}</p>
     ${l ? `<p class="bay-stars">${stars(l)} <small>${LVL_NAMES[l]}</small></p><div class="van-haul"><span>Earns <b>${money(now)}/min</b></span>${l < MAX_LVL ? `<span>Next level: <b>${money(next)}/min</b></span>` : '<span>Fully expanded!</span>'}</div>` : `<div class="van-haul"><span>Will earn <b>${money(next)}/min</b></span></div>`}
-    <div class="btns bay-btns">${id === 'hotel' && l ? `<button class="pill pink" id="bdHotel">🏨 Go inside and run the hotel${hotelNeeds(s) ? ` <small>(${hotelNeeds(s)} waiting)</small>` : ''}</button>` : ''}${id === 'cafe' && l ? `<button class="pill pink" id="bdSweet">🧁 Go inside and decorate <small>(${ordersLeft(s) ? `${ordersLeft(s)} paid orders left` : 'for fun'})</small></button>` : ''}${id === 'hospital' && l ? `<button class="pill pink" id="bdHosp">Go inside and see patients <small>(${hospNeeds(s) ? `${hospNeeds(s)} waiting for you` : paidLeft(s) ? `${paidLeft(s)} paid patients left` : 'for fun'})</small></button>` : ''}${id === 'spa' && l ? `<button class="pill pink" id="bdSpa">Go inside and run the spa <small>(${spaNeeds(s) ? `${spaNeeds(s)} waiting for you` : spaPaidLeft(s) ? `${spaPaidLeft(s)} paid guests left` : 'for fun'})</small></button>` : ''}${l && BAY_GAMES[id] && id !== 'hotel' ? `<button class="pill pink" id="bdGame">${BAY_GAMES[id].icon} Play ${esc(BAY_GAMES[id].name)} <small>(${playsLeft(id) ? `${playsLeft(id)} left today` : 'for fun'})</small></button>` : ''}${id === 'mall' && l ? '<button class="pill pink" id="bdMall">🛍️ Go inside</button>' : ''}${l < MAX_LVL ? `<button class="pill go" id="bdBuy" ${s.money < c ? 'disabled' : ''}>${l ? `Expand to ${LVL_NAMES[l + 1].toLowerCase()}` : 'Buy it'} for ${ico('coin')} ${money(c)}</button>` : ''}<button class="pill" id="bdClose">Close</button></div>`);
+    <div class="btns bay-btns">${id === 'hotel' && l ? `<button class="pill pink" id="bdHotel">🏨 Go inside and run the hotel${hotelNeeds(s) ? ` <small>(${hotelNeeds(s)} waiting)</small>` : ''}</button>` : ''}${id === 'cafe' && l ? `<button class="pill pink" id="bdSweet">🧁 Go inside and decorate <small>(${ordersLeft(s) ? `${ordersLeft(s)} paid orders left` : 'for fun'})</small></button>` : ''}${id === 'hospital' && l ? `<button class="pill pink" id="bdHosp">Go inside and see patients <small>(${hospNeeds(s) ? `${hospNeeds(s)} waiting for you` : paidLeft(s) ? `${paidLeft(s)} paid patients left` : 'for fun'})</small></button>` : ''}${id === 'spa' && l ? `<button class="pill pink" id="bdSpa">Go inside and run the spa <small>(${spaNeeds(s) ? `${spaNeeds(s)} waiting for you` : spaPaidLeft(s) ? `${spaPaidLeft(s)} paid guests left` : 'for fun'})</small></button>` : ''}${id === 'aquarium' && l ? `<button class="pill pink" id="bdAqua">Go inside and run it${aquaNeeds(s) ? ` <small>(${aquaNeeds(s)} waiting)</small>` : ''}</button>` : ''}${id === 'cinema' && l ? `<button class="pill pink" id="bdCine">Go inside and run it${cineNeeds(s) ? ` <small>(${cineNeeds(s)} waiting)</small>` : ''}</button>` : ''}${l && BAY_GAMES[id] && id !== 'hotel' ? `<button class="pill pink" id="bdGame">${BAY_GAMES[id].icon} Play ${esc(BAY_GAMES[id].name)} <small>(${playsLeft(id) ? `${playsLeft(id)} left today` : 'for fun'})</small></button>` : ''}${id === 'mall' && l ? '<button class="pill pink" id="bdMall">🛍️ Go inside</button>' : ''}${l < MAX_LVL ? `<button class="pill go" id="bdBuy" ${s.money < c ? 'disabled' : ''}>${l ? `Expand to ${LVL_NAMES[l + 1].toLowerCase()}` : 'Buy it'} for ${ico('coin')} ${money(c)}</button>` : ''}<button class="pill" id="bdClose">Close</button></div>`);
   m.querySelector('#bdClose').onclick = closeModal;
   const mb = m.querySelector('#bdMall'); if (mb) mb.onclick = () => openMall();
   const gb = m.querySelector('#bdGame'); if (gb) gb.onclick = () => openBayGame(id);
   const wb = m.querySelector('#bdSweet'); if (wb) wb.onclick = () => { closeModal(); openSweet(() => { if (wrap) drawMap(); }); };
   const pb = m.querySelector('#bdHosp'); if (pb) pb.onclick = () => { closeModal(); openHospital(() => { if (wrap) drawMap(); }); };
   const sb = m.querySelector('#bdSpa'); if (sb) sb.onclick = () => { closeModal(); openSpa(() => { if (wrap) drawMap(); }); };
+  const ab = m.querySelector('#bdAqua'); if (ab) ab.onclick = () => { closeModal(); openAqua(() => { if (wrap) drawMap(); }); };
+  const cb = m.querySelector('#bdCine'); if (cb) cb.onclick = () => { closeModal(); openCine(() => { if (wrap) drawMap(); }); };
   const hb = m.querySelector('#bdHotel'); if (hb) hb.onclick = () => { closeModal(); openHotel(); };
   const b = m.querySelector('#bdBuy');
   if (b) b.onclick = () => {
@@ -744,5 +751,5 @@ export function bayPlace(s = G.state) {
   if (!bayOpen(s)) return { id: 'bay', icon: '🚂', name: 'Buttercup Bay', ready: s.money >= BAY_COST, text: s.money >= BAY_COST ? 'Ready to open a new branch!' : `Open a new branch for ${money(BAY_COST)}` };
   tickBay(s);
   const left = findsLeft(s); const games = anyPlaysLeft(s); const guests = hotelNeeds(s);
-  return { id: 'bay', icon: '🚂', name: 'Buttercup Bay', ready: tillFull(s), text: tillFull(s) ? 'The bay\'s till is full' : `${money(bs(s).till)} in the till${left ? ` · ${left} sparkle${left === 1 ? '' : 's'} to find` : ''}${guests ? ` · the hotel needs you` : ''}${hospNeeds(s) ? ' · the hospital needs you' : ''}${spaNeeds(s) ? ' · the spa needs you' : ''}${games ? ` · ${games} game${games === 1 ? '' : 's'} to play` : ''}` };
+  return { id: 'bay', icon: '🚂', name: 'Buttercup Bay', ready: tillFull(s), text: tillFull(s) ? 'The bay\'s till is full' : `${money(bs(s).till)} in the till${left ? ` · ${left} sparkle${left === 1 ? '' : 's'} to find` : ''}${guests ? ` · the hotel needs you` : ''}${hospNeeds(s) ? ' · the hospital needs you' : ''}${spaNeeds(s) ? ' · the spa needs you' : ''}${aquaNeeds(s) ? ' · the aquarium needs you' : ''}${cineNeeds(s) ? ' · the cinema needs you' : ''}${games ? ` · ${games} game${games === 1 ? '' : 's'} to play` : ''}` };
 }

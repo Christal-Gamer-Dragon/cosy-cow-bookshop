@@ -2,21 +2,26 @@
 // as the town grows, plus little storylines for the townsfolk (Butterbun, Tinker, Purl, Bramble, Dot and
 // Strawberry Cow). Each chapter is a few illustrated pages; reading one gives hearts, and some give
 // your cow something new to wear.
-import { G, save, changed, E } from './game.js?v=202612281838';
-import { COWS } from './data.js?v=202612281838';
-import { cowSVG } from './art.js?v=202612281838';
-import { BAKER } from './bakery.js?v=202612281838';
-import { PURL } from './knitshop.js?v=202612281838';
-import { BRAMBLE } from './market.js?v=202612281838';
-import { TINKER } from './toystore.js?v=202612281838';
-import { DRIVER } from './van.js?v=202612281838';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281838';
-import { play } from './audio.js?v=202612281838';
-import { me, myCowSVG, giveWear, wearOf, wearSVG, openMyCow } from './mycow.js?v=202612281838';
+import { G, save, changed, E } from './game.js?v=202612281921';
+import { COWS } from './data.js?v=202612281921';
+import { cowSVG } from './art.js?v=202612281921';
+import { BAKER } from './bakery.js?v=202612281921';
+import { PURL } from './knitshop.js?v=202612281921';
+import { BRAMBLE } from './market.js?v=202612281921';
+import { TINKER } from './toystore.js?v=202612281921';
+import { DRIVER } from './van.js?v=202612281921';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
+import { play } from './audio.js?v=202612281921';
+import { CURATOR } from './museumdata.js?v=202612281921';
+import { TEAM as AQUA_TEAM } from './aquadata.js?v=202612281921';
+import { TEAM as CINE_TEAM } from './cinedata.js?v=202612281921';
+import { ART as MUSEUM_THINGS, place } from './museumart.js?v=202612281921';
+import { me, myCowSVG, giveWear, wearOf, wearSVG, openMyCow } from './mycow.js?v=202612281921';
 
 const O = '#6b4a3f';
 const cow = (id) => COWS.find((c) => c.id === id);
-const PEOPLE = { baker: BAKER, purl: PURL, bramble: BRAMBLE, tinker: TINKER, dot: DRIVER,
+const PEOPLE = { baker: BAKER, purl: PURL, bramble: BRAMBLE, tinker: TINKER, dot: DRIVER, thimble: CURATOR,
+  coral: { ...AQUA_TEAM[0], id: 'st-coral' }, reel: { ...CINE_TEAM[0], id: 'st-reel' },
   granny: { id: 'granny', name: 'Granny Moo', base: '#fffaf3', spot: '#c9b8a8', snout: '#ffd0c8', acc: 'glasses' } };
 const who = (k) => PEOPLE[k] || cow(k);
 const shelvesOpen = (s) => E.unlockedShelves(s).length;
@@ -24,8 +29,15 @@ const built = (s) => Object.keys((s.town && s.town.built) || {}).length;
 const hotelStays = (s) => (s.bay && s.bay.hotel && s.bay.hotel.stays) || 0;
 const lvl = (s, id) => ((s.friends || {})[id] || {}).lvl || 0;
 
+const bayLvl = (s, id) => ((s.bay && s.bay.bld) || {})[id] || 0;
+const turtles = (s) => ((s.bay && s.bay.aqua) || {}).freed || 0;
+const showings = (s) => ((s.bay && s.bay.cine) || {}).shows || 0;
+const goldens = (s) => Object.keys(((s.bay && s.bay.cine) || {}).prem || {}).length;
+const onShow = (s) => Object.keys((s.museum && s.museum.on) || {}).length;
+
 // ---------- the main story ----------
 // Each page: [speaker, text]. 'me' is your cow, 'narr' is the storyteller. {me} becomes her name.
+// A mystery page has a third part: { find, items } hides things in the picture to tap, { ask, right } is a question.
 export const CHAPTERS = [
   { id: 'c1', title: 'A cow comes to town', scene: 'station', open: () => true, hint: '', hearts: 10,
     pages: [['narr', 'The little train puffed into town on a rainy spring morning. Out stepped a cow with one suitcase, one umbrella and a very big dream.'],
@@ -78,6 +90,67 @@ export const CHAPTERS = [
       ['blueberry', 'Is there a reading lamp? And maybe a dragon book? I believe in dragons, quietly and firmly.'],
       ['me', 'There is always a book waiting by every bed. That is the Dairy Tale promise.'],
       ['granny', 'A bookshop, a town, a seaside hotel… You have earned your bookworm cap, my dear. The story goes on.']] },
+  { id: 'c11', title: 'A hospital with a happy ending', scene: 'hospital', open: (s) => bayLvl(s, 'hospital') >= 1, hint: 'Open the hospital in Buttercup Bay.', hearts: 80, wear: 'stethoscope',
+    pages: [['narr', 'The first patient at Buttercup Hospital was Banana Cow. She had laughed so hard at a joke book that she got the hiccups.'],
+      ['banana', 'It was a really, hic, good joke. Do you want to, hic, hear it?'],
+      ['me', 'After your medicine. One glass of water, one blanket, and one very boring book about gravel.'],
+      ['banana', 'Gravel comes in many siz… oh. They are gone! You are a genius!'],
+      ['granny', 'Every waiting room needs a bookshelf, dear. Stories have been fixing cows for years. Here, a stethoscope of your own.']] },
+  { id: 'c12', title: 'Cucumbers and quiet', scene: 'spa', open: (s) => bayLvl(s, 'spa') >= 1, hint: 'Open the Clover spa in Buttercup Bay.', hearts: 80, wear: 'towel',
+    pages: [['narr', 'The Clover spa had one rule: no worrying past this point. Even the clock ticked in a whisper.'],
+      ['matcha', 'I have not moved for two hours. I may never move again. Could someone turn my page?'],
+      ['me', 'Bath-proof books! That is what we need. Stories you can drop in the bubbles.'],
+      ['granny', 'I used to read in the bath too. I lost eleven books and one very good pencil that way.'],
+      ['me', 'A pencil, Granny? What were you writing in the bath?'],
+      ['granny', 'Hm? Oh, shopping lists. Only shopping lists. My, look at the time. Do take a towel, dear.']] },
+  { id: 'c13', title: 'The turtle who came back', scene: 'aquarium', open: (s) => turtles(s) >= 1, hint: 'Look after a turtle at the aquarium and walk her back to the sea.', hearts: 100, wear: 'snorkel',
+    pages: [['coral', 'Come quick! There is a turtle at the glass. On the outside!'],
+      ['me', 'It is the one we patched up. She came all the way back?'],
+      ['narr', 'The turtle looked at the tanks. She looked at the otters. Then she put something small on the sand, and swam away.'],
+      ['coral', 'A button! A shiny green one, shaped like a clover. Whose is that?'],
+      ['me', 'I have seen that button before. I just cannot think where…'],
+      ['coral', 'Keep it safe. And take this snorkel. If she comes back, you can go and say hello properly.']] },
+  { id: 'c14', title: 'Opening night at the Starlight', scene: 'cinema', open: (s) => goldens(s) >= 1, hint: 'Win a Golden Moo at a Starlight cinema premiere.', hearts: 100, wear: 'popcorn',
+    pages: [['reel', 'Lights down. Popcorn ready. And tonight, for one night only, a film nobody has seen in fifty years!'],
+      ['me', 'Fifty years? Where did you find it?'],
+      ['reel', 'Behind the projector, in a tin with no name on it. Only a little clover, scratched into the lid.'],
+      ['narr', 'The screen flickered. A young cow sat on the step of a bookshop, writing. She looked up at the camera, laughed, and hid the page.'],
+      ['me', 'That is our step! That is The Dairy Tale! Who is she?'],
+      ['reel', 'No idea. But that is a very happy cow. Popcorn? You have gone quite still.']] },
+  { id: 'c15', title: 'The letter in green ink', scene: 'museum', open: (s) => !!(s.museum && s.museum.open), hint: 'Open the town museum on the town map.', hearts: 120,
+    pages: [['thimble', 'Shopkeeper! While I was dusting the old hall I found a letter. It has no name on it, and I do love a mystery.'],
+      ['narr', 'The ink was green. "Dear reader," it said. "If you have found this, look for the stars. They were always in the shop. Love, a friend."'],
+      ['find', 'Thimble has put down the letter somewhere on this very tidy desk. Can you find it?', { find: 'granny:letter', items: [['treas:globe', 30, 62], ['souv:postcard', 78, 76], ['treas:clock', 122, 54], ['granny:letter', 168, 80], ['treas:firstbook', 206, 66], ['souv:map', 246, 76]] }],
+      ['me', 'No name. But there is a clover at the bottom, just like the button, and the film tin.'],
+      ['thimble', 'Three clovers! Then somebody has been leaving a trail. Somebody who loves stories.'],
+      ['ask', 'Who in town has been acting a little bit mysterious lately?', { ask: ['Butterbun, about her buns', 'Granny Moo, about a pencil', 'The ducks, about everything'], right: 1, yes: 'Shopping lists in the bath. Hm!', no: 'Maybe. But think about the spa, and somebody losing a pencil…' }],
+      ['narr', 'That evening, a pair of reading glasses arrived at the museum in an envelope. "For the collection," said the note. In green ink.']] },
+  { id: 'c16', title: 'The drawer that would not open', scene: 'shop', open: (s) => onShow(s) >= 8, hint: 'Put 8 things on show in the museum.', hearts: 120,
+    pages: [['cocoa', 'Detective {me}! I heard there is a case, and nobody told me. I brought my own magnifying glass and a sandwich.'],
+      ['me', 'The letter says the stars were always in the shop. We have looked everywhere, except the old counter drawer. It has been stuck for years.'],
+      ['cocoa', 'Stuck, or locked? There is a great difference. One needs butter. The other needs a key.'],
+      ['find', 'There must be a key somewhere on these shelves. Tap it when you see it!', { find: 'granny:key', items: [['treas:teaset', 34, 58], ['souv:boat', 84, 82], ['treas:bell', 120, 56], ['souv:seal', 166, 80], ['granny:key', 206, 54], ['treas:musicbox', 244, 80]] }],
+      ['narr', 'Click. The drawer slid open as if it had been waiting. Inside was one green notebook, soft with age, with a clover on the front.'],
+      ['cocoa', 'Bedtime stories. Dozens! Here is one about a moon who was afraid of the dark. And look, this one has the ending missing.'],
+      ['me', '"The Calf Who Read the Stars." Cocoa, that is the most famous storybook in the world. Nobody ever found out who wrote it.'],
+      ['cocoa', 'I already know who did it. And this time, I think I really do.']] },
+  { id: 'c17', title: 'The cow on the step', scene: 'attic', open: (s) => onShow(s) >= 16, hint: 'Put 16 things on show in the museum.', hearts: 140,
+    pages: [['narr', 'Rain tapped on the attic window. Under a dust sheet, behind the Christmas lights, there was an old hat box.'],
+      ['find', 'Something in this attic shows who the writer is. What will you look at?', { find: 'granny:photo', items: [['souv:globe', 36, 78], ['treas:tiara', 80, 60], ['souv:binoculars', 120, 82], ['treas:telescope', 164, 56], ['granny:photo', 206, 80], ['souv:star', 248, 62]] }],
+      ['me', 'It is the cow from the film! She is on our step, holding up a pen like a prize. And she is wearing a coat with green buttons. One is missing.'],
+      ['thimble', 'I dusted the back. It says: "The day I finished it. Do not tell anyone, they will make a fuss."'],
+      ['ask', 'The spots, the smile, and the glasses on her head. Who is the cow on the step?', { ask: ['Katrina, in a costume', 'A film star nobody remembers', 'Granny Moo, when she was young'], right: 2, yes: 'It was Granny. All along, it was Granny!', no: 'Look at the glasses. Who is always looking for glasses that are on her own head?' }],
+      ['me', 'She wrote the most loved story in the world, and she never said a word. She only told me the bell sticks.'],
+      ['thimble', 'Then I think, shopkeeper, that you had better put the kettle on.']] },
+  { id: 'c18', title: 'The calf who read the stars', scene: 'stars', open: (s) => onShow(s) >= 24, hint: 'Put 24 things on show in the museum.', hearts: 200, wear: 'quill',
+    pages: [['granny', 'So. You found the drawer. I did wonder if you would. You always were a clever calf.'],
+      ['me', 'Granny, why did you never tell anyone? Every calf in the world knows that story by heart!'],
+      ['granny', 'Because then they would have looked at me, dear, and I wanted them to look at the book. And then at the sky.'],
+      ['granny', 'I wrote it at that counter, one winter, for a very small calf who could not sleep. She liked it best when I said the stars were letters.'],
+      ['me', 'I remember that. I remember the stars. Granny… was that me?'],
+      ['granny', 'It was always you, {me}. The page with the ending is yours. I was only waiting until you had a shop full of stories to put it in.'],
+      ['narr', 'They read it together on the hill, by lantern light. "And the calf looked up," it said, "and found that somebody had written her name."'],
+      ['granny', 'There. Now take my pen, please. I believe it is your turn to write one.']] },
 ];
 
 // ---------- townsfolk storylines: three parts each ----------
@@ -106,6 +179,18 @@ export const FOLK = [
     parts: [[['strawberry', 'I have a pen pal in a faraway town. She sends me drawings of her bookshop.'], ['me', 'Another bookshop? Is it nice?'], ['strawberry', 'Not as nice as this one. Shh, do not tell her.']],
       [['strawberry', 'My pen pal wants to visit! But she is shy. What if she does not like it here?'], ['me', 'We will make it so cosy she never wants to leave.'], ['strawberry', 'Fairy lights. We need more fairy lights.']],
       [['strawberry', 'She came! She loved it! She bought six picture books and cried at the last page of every one.'], ['me', 'That is the best review we have ever had.'], ['strawberry', 'She wants to be pen pals with you too now. I said only if she writes in pink.']]] },
+  { id: 'thimble', name: 'Thimble and the empty case', who: 'thimble', scene: 'museum', stat: (s) => onShow(s), at: [5, 20, 45], unit: 'things on show in the museum',
+    parts: [[['thimble', 'Every museum has one empty case. Ours is number seven. I have never found the right thing for it.'], ['me', 'What does it need?'], ['thimble', 'Something the whole town made. I shall know it when I see it.']],
+      [['thimble', 'I tried a teapot in case seven. Then a boot. Then, for one afternoon, a duck.'], ['me', 'What did the duck think?'], ['thimble', 'She enjoyed the attention. The visitors enjoyed the duck. It was not right, though.']],
+      [['thimble', 'I have done it! Case seven is a visitors\' book. Every cow who comes in writes one line.'], ['me', 'So the whole town made it.'], ['thimble', 'Page one says: "Nice duck." I am very proud.']]] },
+  { id: 'coral', name: 'Coral\'s night shift', who: 'coral', scene: 'aquarium', stat: (s) => turtles(s), at: [1, 4, 10], unit: 'turtles walked back to the sea',
+    parts: [[['coral', 'Somebody is rearranging the pebbles in the otter cove. Every single night.'], ['me', 'A burglar?'], ['coral', 'A very tidy burglar. Tonight I am staying up to see.']],
+      [['coral', 'I fell asleep. But this morning the pebbles spelled the letter H.'], ['me', 'H for what?'], ['coral', 'Pip was sitting next to it, looking extremely innocent.']],
+      [['coral', 'It is finished! The otters wrote HELLO. It took them a month. The O is a sea urchin.'], ['me', 'Did you write back?'], ['coral', 'Of course. I wrote FISH? and they all clapped.']]] },
+  { id: 'reel', name: 'Reel\'s missing ending', who: 'reel', scene: 'cinema', stat: (s) => showings(s), at: [5, 40, 150], unit: 'films shown at the Starlight',
+    parts: [[['reel', 'I have a film with no last minute. The hero opens the door, and then it just stops.'], ['me', 'What was behind the door?'], ['reel', 'I have wondered for nine years. I think about it on buses.']],
+      [['reel', 'I asked the audience to draw what was behind the door. I got a cake, a dragon, and forty-one geese.'], ['me', 'Forty-one?'], ['reel', 'One calf drew very fast.']],
+      [['reel', 'We filmed our own ending. The door opens, and it is the whole audience, waving.'], ['me', 'Reel, that is perfect.'], ['reel', 'There is one goose. He insisted.']]] },
 ];
 
 // ---------- state ----------
@@ -155,6 +240,13 @@ const BG = {
   toys: ['#eef0ff', '#fff6ea', () => `<rect x="0" y="100" width="300" height="50" fill="#e8d5c5"/>${[0, 1, 2].map((r) => `<path d="M30 ${36 + r * 26} H270" stroke="${O}" stroke-width="2.4"/>`).join('')}${[[50, 30, '#ff8fb1'], [100, 30, '#a9c8f5'], [160, 56, '#ffd86b'], [220, 56, '#9fd8c4'], [80, 82, '#c6a8f0'], [200, 82, '#ff8fb1']].map(([x, y, c]) => `<rect x="${x - 10}" y="${y - 16}" width="20" height="16" rx="3" fill="${c}" stroke="${O}" stroke-width="1.6"/>`).join('')}`],
   yarn: ['#f4ecff', '#fff8f4', () => `<rect x="0" y="100" width="300" height="50" fill="#e8d5c5"/>${[40, 90, 140, 190, 240].map((x, i) => `<circle cx="${x}" cy="88" r="13" fill="${['#ff8fb1', '#c6a8f0', '#9fd8c4', '#ffd86b', '#a9c8f5'][i]}" stroke="${O}" stroke-width="1.8"/><path d="M${x - 10} 84 Q${x} 78 ${x + 10} 86 M${x - 11} 92 Q${x} 86 ${x + 11} 94" stroke="${O}" stroke-width="1" fill="none" opacity=".5"/>`).join('')}<path d="M0 30 Q150 60 300 30" stroke="#ff8fb1" stroke-width="3" fill="none"/>`],
   road: ['#d9eefc', '#f3fbff', () => `<path d="M0 150 L120 70 H180 L300 150Z" fill="#c9b8a8"/><path d="M150 76 V150" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/><path d="M0 90 Q60 50 120 72 Q160 40 220 70 Q260 56 300 80 V100 H0Z" fill="#a8d68c" stroke="${O}" stroke-width="1.6"/>${[40, 250].map((x) => `<circle cx="${x}" cy="66" r="14" fill="#8fc46c" stroke="${O}" stroke-width="1.6"/>`).join('')}<path d="M190 40 q20 -10 40 0" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`],
+  hospital: ['#ffe8ee', '#fffaf5', () => `<rect y="100" width="300" height="50" fill="#e8dfe6"/><path d="M0 100 H300" stroke="${O}" stroke-width="2"/><rect x="104" y="14" width="92" height="50" rx="6" fill="#dff1fb" stroke="${O}" stroke-width="2.4"/><path d="M150 14 V64 M104 38 H196" stroke="#fff" stroke-width="3"/><path d="M98 10 h16 q2 30 -14 56Z M202 10 h-16 q-2 30 14 56Z" fill="#ffb3c7" stroke="${O}" stroke-width="2"/><rect x="100" y="76" width="100" height="26" rx="6" fill="#fff" stroke="${O}" stroke-width="2.4"/><rect x="100" y="84" width="100" height="18" rx="5" fill="#bfe6d6" stroke="${O}" stroke-width="2"/><rect x="104" y="70" width="28" height="14" rx="6" fill="#fff" stroke="${O}" stroke-width="2"/><circle cx="40" cy="36" r="17" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M40 26 v20 M30 36 h20" stroke="#ff7d9c" stroke-width="7" stroke-linecap="round"/><path d="M262 100 V30 M250 30 h24" stroke="${O}" stroke-width="3"/><path d="M252 32 h12 v20 q-6 5 -12 0Z" fill="#cdeefb" stroke="${O}" stroke-width="2"/>`],
+  spa: ['#e3f5ea', '#fdfaf2', () => `<rect y="100" width="300" height="50" fill="#d8c8ae"/><path d="M0 100 H300" stroke="${O}" stroke-width="2"/>${[14, 30, 268, 284].map((x, i) => `<path d="M${x} 100 V${12 + (i % 2) * 12}" stroke="${O}" stroke-width="9"/><path d="M${x} 100 V${12 + (i % 2) * 12}" stroke="#9ccf93" stroke-width="5.5"/><path d="M${x - 3} 44 h6 M${x - 3} 72 h6" stroke="${O}" stroke-width="1.5"/>`).join('')}<path d="M98 72 H202 Q200 106 176 106 H124 Q100 106 98 72Z" fill="#fff" stroke="${O}" stroke-width="2.6"/>${[104, 120, 138, 154, 170, 188, 198].map((x, i) => `<circle cx="${x}" cy="${68 - (i % 3) * 5}" r="${9 + (i % 2) * 3}" fill="#fff" stroke="${O}" stroke-width="1.6"/>`).join('')}<path d="M130 40 q-6 -8 0 -15 M150 36 q-6 -8 0 -15 M170 40 q-6 -8 0 -15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(236 88)"><rect x="-12" y="-6" width="24" height="18" rx="3" fill="#ffc9dc" stroke="${O}" stroke-width="2"/><path d="M0 -6 V-14" stroke="${O}" stroke-width="2"/><path d="M0 -14 q-6 -5 0 -13 q6 8 0 13Z" fill="#ffd36e" stroke="${O}" stroke-width="1.6"/></g>`],
+  aquarium: ['#8fd0ec', '#c9effa', () => `<path d="M30 0 L60 104 H96 L80 0Z M150 0 L166 104 H200 L200 0Z" fill="#fff" opacity=".25"/><path d="M0 100 q38 -10 75 0 t75 0 t75 0 t75 0 V150 H0Z" fill="#ffe9bd" stroke="${O}" stroke-width="2"/>${[[112, 32, '#ffb86b', 1], [176, 52, '#ff9fb8', -1], [146, 80, '#ffe08a', 1], [212, 24, '#c6a8f0', -1]].map(([x, y, c, d]) => `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M12 0 l11 -8 v16Z" fill="${c}" stroke="${O}" stroke-width="2"/><ellipse rx="15" ry="10" fill="${c}" stroke="${O}" stroke-width="2"/><circle cx="-7" cy="-2" r="1.8" fill="${O}"/></g>`).join('')}${[[20, 60], [276, 54], [262, 74]].map(([x, h]) => `<path d="M${x} 104 q-9 -${h / 4} 0 -${h / 2} t0 -${h / 2}" stroke="${O}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M${x} 104 q-9 -${h / 4} 0 -${h / 2} t0 -${h / 2}" stroke="#7fc98a" stroke-width="4.5" fill="none" stroke-linecap="round"/>`).join('')}${[[128, 60], [134, 46], [196, 74], [90, 20], [232, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" opacity=".7"/>`).join('')}`],
+  cinema: ['#5a4a7a', '#a585b9', () => `<path d="M150 -20 L62 22 V84 H238 V22Z" fill="#fff" opacity=".14"/><rect x="72" y="14" width="156" height="72" rx="4" fill="#fdf6e4" stroke="${O}" stroke-width="3"/><path d="M72 66 q40 -12 80 0 t76 -2 V86 H72Z" fill="#e6dcc4"/><rect x="118" y="40" width="50" height="34" fill="#f3e8cf" stroke="#a5907c" stroke-width="2"/><path d="M112 42 L143 24 L174 42Z" fill="#d9c8ac" stroke="#a5907c" stroke-width="2"/><circle cx="192" cy="56" r="9" fill="#fffaf0" stroke="#a5907c" stroke-width="2"/><path d="M183 74 q0 -11 9 -11 q9 0 9 11Z" fill="#fffaf0" stroke="#a5907c" stroke-width="2"/><path d="M0 0 H58 Q52 60 34 104 H0Z M300 0 H242 Q248 60 266 104 H300Z" fill="#e8737f" stroke="${O}" stroke-width="2.6"/><path d="M16 0 V100 M36 0 Q34 50 24 98 M284 0 V100 M264 0 Q266 50 276 98" stroke="${O}" stroke-opacity=".3" stroke-width="2"/><rect y="104" width="300" height="46" fill="#8a5a68"/>${[96, 132, 168, 204].map((x) => `<path d="M${x - 14} 130 V108 q0 -10 14 -10 q14 0 14 10 V130Z" fill="#ff9fb8" stroke="${O}" stroke-width="2"/>`).join('')}`],
+  museum: ['#f3eafb', '#fff6ea', () => `<rect y="104" width="300" height="46" fill="#e0cdea"/><path d="M0 104 H300" stroke="${O}" stroke-width="2"/>${[6, 270].map((x) => `<rect x="${x}" y="0" width="24" height="104" fill="#fffaf3" stroke="${O}" stroke-width="2.2"/><path d="M${x + 8} 6 V98 M${x + 16} 6 V98" stroke="#e6d8c8" stroke-width="2"/><rect x="${x - 4}" y="96" width="32" height="9" fill="#efe3d2" stroke="${O}" stroke-width="2"/>`).join('')}${[[88, '#ffe08a'], [136, '#ff9fb8'], [184, '#9fdcc4']].map(([x, c], i) => `<path d="M${x} 74 h32 v28 h-32Z M${x - 4} 68 h40 v7 h-40Z" fill="#fffaf0" stroke="${O}" stroke-width="2"/><path d="M${x + 2} 68 V40 q0 -14 14 -14 q14 0 14 14 V68Z" fill="#e6f5fb" fill-opacity=".8" stroke="${O}" stroke-width="2"/>${[`<path d="M${x + 16} 40 l3.5 8 8.5 1 -6.5 5.5 2 8.5 -7.5 -4.5 -7.5 4.5 2 -8.5 -6.5 -5.5 8.5 -1Z"`, `<path d="M${x + 16} 62 c-14 -9 -9 -20 0 -13 c9 -7 14 4 0 13Z"`, `<path d="M${x + 7} 64 q-2 -16 9 -22 q11 6 9 22Z"`][i]} fill="${c}" stroke="${O}" stroke-width="1.8"/>`).join('')}<path d="M60 0 q90 34 180 0" fill="none" stroke="#c6a8f0" stroke-width="7"/>`],
+  attic: ['#8f7f8f', '#d9bfa5', () => `<path d="M0 0 H300 V104 H0Z" fill="#c9a88a"/><path d="M150 -8 L-10 90 V-8Z M150 -8 L310 90 V-8Z" fill="#a5846a" stroke="${O}" stroke-width="2.6"/><circle cx="150" cy="38" r="21" fill="#a9c4dc" stroke="${O}" stroke-width="3"/><path d="M150 17 V59 M129 38 H171" stroke="${O}" stroke-width="2.2"/><path d="M137 28 l-3 8 M160 30 l-3 8 M143 46 l-2 6 M164 48 l-2 6" stroke="#fff" stroke-width="2"/><rect y="104" width="300" height="46" fill="#a5795a"/><path d="M0 104 H300 M0 120 H300 M0 136 H300" stroke="${O}" stroke-width="1.6" opacity=".6"/><path d="M58 84 q46 14 92 0 t92 0" fill="none" stroke="${O}" stroke-width="1.5"/>${[74, 98, 122, 172, 196, 222].map((x, i) => `<circle cx="${x}" cy="${91 - (i % 2) * 3}" r="4" fill="${['#ffd36e', '#ff9fb8', '#9fdcc4'][i % 3]}" stroke="${O}" stroke-width="1.3"/>`).join('')}`],
+  stars: ['#2c3570', '#8a78bf', () => `${Array.from({ length: 34 }, (_, i) => { const x = (i * 71 + 13) % 300; const y = (i * 37 + 9) % 84; return i % 4 ? `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff8d6"/>` : `<path class="hsp-tw" style="animation-delay:-${i * 0.2}s" d="M${x} ${y - 5} l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5Z" fill="#fff3b0"/>`; }).join('')}<path d="M118 28 L134 20 L150 30 L166 18 L184 28 L176 46 L150 52 L126 44Z" fill="none" stroke="#fff3b0" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/><circle cx="252" cy="26" r="14" fill="#fff3c4"/><path d="M0 104 Q80 74 160 96 T300 92 V150 H0Z" fill="#5f8a78" stroke="${O}" stroke-width="2"/><g transform="translate(150 104)"><path d="M0 -14 V-22" stroke="${O}" stroke-width="2"/><rect x="-8" y="-14" width="16" height="20" rx="3" fill="#ffe08a" stroke="${O}" stroke-width="2"/><circle r="26" cy="-4" fill="#ffe08a" opacity=".25"/></g>`],
 };
 function backdrop(scene) {
   const [a, b, draw] = BG[scene] || BG.shop;
@@ -170,18 +262,26 @@ function portrait(k, talking) {
   const c = who(k); if (!c) return '';
   return `<div class="st-cow st-them ${talking ? 'talk' : ''}">${cowSVG(c, talking ? 'happy' : 'normal')}</div>`;
 }
+// The things hidden in a mystery picture (the size of the backdrop).
+const hidden = (q) => `<svg class="st-find" viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">${q.items.map(([k, x, y]) => `<g data-thing="${k}" role="button" tabindex="0"><rect x="${x - 4}" y="${y - 4}" width="42" height="42" fill="transparent"/>${place(`<svg viewBox="0 0 40 40">${MUSEUM_THINGS[k]}</svg>`, x, y, 34)}</g>`).join('')}</svg>`;
 // Read a set of pages. done() runs after the last page.
 function readPages({ title, scene, pages }, done, back) {
-  let i = 0;
-  const other = (pages.find(([k]) => k !== 'me' && k !== 'narr') || [])[0];
+  let i = 0; const solved = {};
+  const cowPage = ([k]) => !['me', 'narr', 'find', 'ask'].includes(k);
   const show = () => {
-    const [k, text] = pages[i];
-    const md = openModal(`<div class="st-book"><div class="st-stage">${backdrop(scene)}${other ? portrait(other, k === other || k === 'narr') : ''}${portrait('me', k === 'me')}</div>
-      <div class="st-text ${k === 'narr' ? 'narr' : ''}">${nameOf(k) ? `<b class="st-who">${esc(nameOf(k))}</b>` : ''}<p>${esc(fill(text))}</p></div>
+    const [k, text, q] = pages[i]; const quiz = k === 'find' || k === 'ask'; const open = !quiz || solved[i];
+    const other = (pages.slice(0, i + 1).reverse().find(cowPage) || pages.find(cowPage) || [])[0]; // whoever spoke last stays in the picture
+    const md = openModal(`<div class="st-book"><div class="st-stage">${backdrop(scene)}${k === 'find' ? hidden(q) : (other ? portrait(other, k === other || k === 'narr') : '') + portrait('me', k === 'me')}</div>
+      <div class="st-text ${k === 'narr' || quiz ? 'narr' : ''}">${nameOf(k) ? `<b class="st-who">${esc(nameOf(k))}</b>` : ''}<p>${esc(fill(text))}</p></div>
+      ${k === 'ask' ? `<div class="st-ask">${q.ask.map((x, j) => `<button data-ans="${j}" class="${solved[i] && j === q.right ? 'yes' : ''}">${esc(x)}</button>`).join('')}</div>` : ''}
       <div class="st-foot"><span class="st-title">${esc(title)}</span><span class="st-dots">${pages.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span></div>
-      <div class="btns"><button class="pill" id="stBack">${i ? '‹ Back' : 'Close'}</button><button class="pill go" id="stNext">${i < pages.length - 1 ? 'Next ›' : 'The end ✨'}</button></div></div>`);
+      <div class="btns"><button class="pill" id="stBack">${i ? '‹ Back' : 'Close'}</button><button class="pill go" id="stNext" ${open ? '' : 'disabled'}>${i < pages.length - 1 ? 'Next ›' : 'The end ✨'}</button></div></div>`);
+    const say = md.querySelector('.st-text p'); const next = md.querySelector('#stNext');
+    const solve = (el, line) => { solved[i] = 1; el.classList.add('yes'); next.disabled = false; play('chime'); confetti(20); say.textContent = line; };
+    md.querySelectorAll('[data-thing]').forEach((g) => { g.onclick = () => { if (solved[i]) return; if (g.dataset.thing === q.find) solve(g, 'There it is! Well spotted.'); else { g.classList.remove('no'); void g.getBoundingClientRect(); g.classList.add('no'); play('tap'); } }; });
+    md.querySelectorAll('[data-ans]').forEach((b) => { b.onclick = () => { if (solved[i]) return; if (+b.dataset.ans === q.right) solve(b, q.yes); else { b.classList.add('no'); play('tap'); say.textContent = q.no; } }; });
     md.querySelector('#stBack').onclick = () => { if (i) { i--; play('page'); show(); } else back(); };
-    md.querySelector('#stNext').onclick = () => { if (i < pages.length - 1) { i++; play('page'); show(); } else done(); };
+    next.onclick = () => { if (i < pages.length - 1) { i++; play('page'); show(); } else done(); };
   };
   play('page'); show();
 }

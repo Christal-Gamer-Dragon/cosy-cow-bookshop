@@ -1,7 +1,7 @@
 // Drawings for the Clover spa: herbs, treats, the light in each room, a cow's back on the massage table, the
 // bath from above, big hooves, hairdos and robes. Everything is drawn round the same soft brown outline.
-import { O, st, heart, flower, star, cowAt } from './hospitalart.js?v=202612281838';
-import { MASKS, BOMBS, POLISH, STREAKS } from './spadata.js?v=202612281838';
+import { O, st, heart, flower, star, cowAt } from './hospitalart.js?v=202612281921';
+import { MASKS, BOMBS, POLISH, STREAKS } from './spadata.js?v=202612281921';
 
 export { O, st, heart, flower, star, cowAt };
 export const svg = (inner, vb = '0 0 48 48') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
