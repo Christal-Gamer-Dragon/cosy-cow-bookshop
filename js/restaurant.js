@@ -12,16 +12,16 @@
 // Diner simulator: decor of every kind (walls, floor, booths, counter, lamps, art, plants, awning; see dinerdecor.js)
 // adds cosiness, and each cosiness heart brings cows in a little faster and makes them tip a little more.
 // Two extra tables can be bought with coins, and a daily goal pays hearts for serving enough cows.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612280518';
-import { COWS } from './data.js?v=202612280518';
-import { cowSVG } from './art.js?v=202612280518';
-import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612280518';
-import { play } from './audio.js?v=202612280518';
-import { cropOf, produceSVG } from './crops.js?v=202612280518';
-import { marketOpen } from './market.js?v=202612280518';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612280518';
-import { dinerFriend, pickDish } from './cowfriends.js?v=202612280518';
-import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612280518';
+import { G, save, changed, earn, E, dayKey } from './game.js?v=202612280637';
+import { COWS } from './data.js?v=202612280637';
+import { cowSVG } from './art.js?v=202612280637';
+import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612280637';
+import { play } from './audio.js?v=202612280637';
+import { cropOf, produceSVG } from './crops.js?v=202612280637';
+import { marketOpen } from './market.js?v=202612280637';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612280637';
+import { dinerFriend, pickDish } from './cowfriends.js?v=202612280637';
+import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612280637';
 
 export { CLOTHS, LAMPS };
 
