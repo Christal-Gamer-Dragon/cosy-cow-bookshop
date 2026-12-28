@@ -4,20 +4,20 @@
 //  - Your cow behind the bookshop counter and at home in the apartment.
 //  - Every second: which place you are in, for the music and the cosy sounds; weather, night and
 //    festival decorations in every place; snow-day cocoa in the bookshop; 📷 in more places.
-import { G, save } from './game.js?v=202612280637';
-import { $, esc, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612280637';
-import { play } from './audio.js?v=202612280637';
-import { music, ambience } from './music.js?v=202612280637';
-import { skyNow, openSkyCard, isNight } from './sky.js?v=202612280637';
-import { forecastHTML, weatherEverywhere, tickCocoa, isSnowDay } from './weather.js?v=202612280637';
-import { festivalNow } from './festcal.js?v=202612280637';
-import { curPlace } from './looks.js?v=202612280637';
-import { me, myCowSVG, openMyCow, waveHello } from './mycow.js?v=202612280637';
-import { openStory, storyWaiting, checkStory, startStory, story, nextChapter } from './story.js?v=202612280637';
-import { openQuests, questsReady, checkQuests, festDecor } from './festquests.js?v=202612280637';
-import { openCollections, collectReady } from './collections.js?v=202612280637';
-import { openPhotoAlbum } from './snaps.js?v=202612280637';
-import { startPhoto } from './photo.js?v=202612280637';
+import { G, save } from './game.js?v=202612281838';
+import { $, esc, ico, openModal, closeModal, toast, modalOpen } from './ui.js?v=202612281838';
+import { play } from './audio.js?v=202612281838';
+import { music, ambience } from './music.js?v=202612281838';
+import { skyNow, openSkyCard, isNight } from './sky.js?v=202612281838';
+import { forecastHTML, weatherEverywhere, tickCocoa, isSnowDay } from './weather.js?v=202612281838';
+import { festivalNow } from './festcal.js?v=202612281838';
+import { curPlace } from './looks.js?v=202612281838';
+import { me, myCowSVG, openMyCow, waveHello } from './mycow.js?v=202612281838';
+import { openStory, storyWaiting, checkStory, startStory, story, nextChapter } from './story.js?v=202612281838';
+import { openQuests, questsReady, checkQuests, festDecor } from './festquests.js?v=202612281838';
+import { openCollections, collectReady } from './collections.js?v=202612281838';
+import { openPhotoAlbum } from './snaps.js?v=202612281838';
+import { startPhoto } from './photo.js?v=202612281838';
 
 // ---------- where are we? ----------
 const CAFE = new Set(['tea', 'bookwing', 'bakery', 'cart']);
@@ -125,7 +125,7 @@ function openSounds(back) {
       if (id === 'music') { st.music = !st.music; music.setOn(st.music); }
       else if (id === 'follow') { st.musicFollow = !st.musicFollow; music.setFollow(st.musicFollow); }
       else if (id === 'ambience') { st.ambience = !st.ambience; ambience.setOn(st.ambience); }
-      else if (id === 'sound') { st.sound = !st.sound; import('./audio.js?v=202612280637').then((a) => { a.sound.on = st.sound; a.play('pat'); }); }
+      else if (id === 'sound') { st.sound = !st.sound; import('./audio.js?v=202612281838').then((a) => { a.sound.on = st.sound; a.play('pat'); }); }
       save(); place = ''; tickPlace(); openSounds(back);
     };
   });

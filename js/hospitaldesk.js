@@ -1,12 +1,12 @@
 // The cards you run Buttercup Hospital from: the waiting room with its triage tags, rooms and beds, the team and
 // their shifts, supplies, the star rating, the nursery, and the records (patients' files, the notebook, cards).
-import { G, save, changed } from './game.js?v=202612280637';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612280637';
-import { play } from './audio.js?v=202612280637';
-import { hotelSeason, HS } from './hotelseason.js?v=202612280637';
-import { FINDS, AILMENTS, ailOf, COMFORTS, ROOMS, HALLS, BED_COST, STAFF, SHIFTS, SKILL_AT, TRAIN, SUPPLIES, CRATE, VAN_MINS, LOOKS, TAGS, CALF_CARES, CALF_GAP } from './hospitaldata.js?v=202612280637';
-import { toolSVG, lookSVG, comfortSVG, plasterSVG, stickerSVG, flower, heart, star, badge } from './hospitalart.js?v=202612280637';
-import * as sim from './hospitalsim.js?v=202612280637';
+import { G, save, changed } from './game.js?v=202612281838';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612281838';
+import { play } from './audio.js?v=202612281838';
+import { hotelSeason, HS } from './hotelseason.js?v=202612281838';
+import { FINDS, AILMENTS, ailOf, COMFORTS, ROOMS, HALLS, BED_COST, STAFF, SHIFTS, SKILL_AT, TRAIN, SUPPLIES, CRATE, VAN_MINS, LOOKS, TAGS, CALF_CARES, CALF_GAP } from './hospitaldata.js?v=202612281838';
+import { toolSVG, lookSVG, comfortSVG, plasterSVG, stickerSVG, flower, heart, star, badge } from './hospitalart.js?v=202612281838';
+import * as sim from './hospitalsim.js?v=202612281838';
 
 let K = null; // what hospital.js lends us
 export const setDesk = (k) => { K = k; };

@@ -3,16 +3,16 @@
 // time gives its sticker. New stickers wait in a little tray on their page until you tap them to stick
 // them in. When every spot on a page is filled, claim the page's reward: hearts and coins.
 // (The older Sticker Book in Settings is for achievements. This album is about collecting.)
-import { G, save, changed, earn, E } from './game.js?v=202612280637';
-import { COWS } from './data.js?v=202612280637';
-import { cowSVG } from './art.js?v=202612280637';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612280637';
-import { play } from './audio.js?v=202612280637';
-import { CROPS, HONEY, produceSVG } from './crops.js?v=202612280637';
-import { SEEDS, flowerSVG } from './garden.js?v=202612280637';
-import { FISH } from './fishdata.js?v=202612280637';
-import { RECIPES, pieSVG } from './ovens.js?v=202612280637';
-import { OCCASIONS } from './flowershop.js?v=202612280637';
+import { G, save, changed, earn, E } from './game.js?v=202612281838';
+import { COWS } from './data.js?v=202612281838';
+import { cowSVG } from './art.js?v=202612281838';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281838';
+import { play } from './audio.js?v=202612281838';
+import { CROPS, HONEY, produceSVG } from './crops.js?v=202612281838';
+import { SEEDS, flowerSVG } from './garden.js?v=202612281838';
+import { FISH } from './fishdata.js?v=202612281838';
+import { RECIPES, pieSVG } from './ovens.js?v=202612281838';
+import { OCCASIONS } from './flowershop.js?v=202612281838';
 
 export const PAGE_MAX = 12;
 const has = (o, id) => !!(o && o[id]);

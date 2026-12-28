@@ -2,10 +2,10 @@
 // spa.js (see treat() there) and calls done(score, what she says) when it is finished, where score runs from 0
 // to 1. Nothing can go wrong for the guest: being hurried or wobbly only lowers the score.
 // w is what has been done to her so far (her mask, bath, polish, hairdo...), which is saved with the guest.
-import { burstAt, toast } from './ui.js?v=202612280637';
-import { play, note } from './audio.js?v=202612280637';
-import { HERBS, MASKS, BOMBS, BATHS, POLISH, POLISH_NAMES, GEMS, HAIR, HAT_NAMES, STREAKS } from './spadata.js?v=202612280637';
-import { O, st, flower, star, clover, lotus, duck, flame, scene, onCow, FX, FY, FS, wrapTowel, headband, FACE_HOLES, slice, maskSVG, bombSVG, bombAt, cowBack, knotAt, stoneAt, bathTop, hoovesBig, toePath, POLISHED, TOES, TOE_Y, gemAt, gemSVG, polishSVG, hairSVG, hatSVG, herbSVG, herbAt } from './spaart.js?v=202612280637';
+import { burstAt, toast } from './ui.js?v=202612281838';
+import { play, note } from './audio.js?v=202612281838';
+import { HERBS, MASKS, BOMBS, BATHS, POLISH, POLISH_NAMES, GEMS, HAIR, HAT_NAMES, STREAKS } from './spadata.js?v=202612281838';
+import { O, st, flower, star, clover, lotus, duck, flame, scene, onCow, FX, FY, FS, wrapTowel, headband, FACE_HOLES, slice, maskSVG, bombSVG, bombAt, cowBack, knotAt, stoneAt, bathTop, hoovesBig, toePath, POLISHED, TOES, TOE_Y, gemAt, gemSVG, polishSVG, hairSVG, hatSVG, herbSVG, herbAt } from './spaart.js?v=202612281838';
 
 const rnd = (n) => Math.floor(Math.random() * n);
 const shuffle = (l) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };

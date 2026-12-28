@@ -1,10 +1,10 @@
 // The apartment pet: adopt one, it wanders the room, naps in its bed, and eats treats up to 3 times a day.
-import { G, save, changed, dayKey, earn, E } from './game.js?v=202612280637';
-import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612280637';
-import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612280637';
-import { aptWidth } from './homes.js?v=202612280637';
-import { play } from './audio.js?v=202612280637';
-import { dressPet } from './sewing.js?v=202612280637';
+import { G, save, changed, dayKey, earn, E } from './game.js?v=202612281838';
+import { PETS, PET_FALLBACK, petSVG, TREATS, treatSVG, PET_BEDS } from './pets.js?v=202612281838';
+import { $, esc, ico, toast, openModal, closeModal, fillIcons, money } from './ui.js?v=202612281838';
+import { aptWidth } from './homes.js?v=202612281838';
+import { play } from './audio.js?v=202612281838';
+import { dressPet } from './sewing.js?v=202612281838';
 
 export const FEEDS_PER_DAY = 3;
 // Daily love: a hug, a pat or a treat each day keeps a pet happy. A pet that was missed yesterday
@@ -101,26 +101,45 @@ function markLoved(kind) {
   const need = document.querySelector(`.pet-walker[data-kind="${kind}"] .pet-need`);
   if (need) need.remove();
 }
-// how: 'hug' or 'pat'. Each gives a couple of hearts once a day.
-export function careFor(kind, how) {
+// A hug or a pat: marks the day and wiggles the pet in the room. True if it is the first one today.
+function giveLove(kind, how) {
   const pt = petSlots()[kind];
-  if (!pt.id) return false;
   const key = how === 'hug' ? 'hugDay' : 'patDay';
   const first = pt[key] !== dayKey();
   pt[key] = dayKey();
   markLoved(kind);
-  if (first) { G.state.hearts += CARE_HEARTS; changed('hearts'); }
-  play('pat');
-  save();
   const w = walkers.find((x) => x.kind === kind);
-  const name = esc(pt.name);
   if (w && w.el.isConnected) {
     w.el.classList.remove('happy', 'hugged', 'patted'); void w.el.offsetWidth;
     w.el.classList.add(how === 'hug' ? 'hugged' : 'patted', 'happy');
   }
+  return first;
+}
+// how: 'hug' or 'pat'. Each gives a couple of hearts once a day.
+export function careFor(kind, how) {
+  const pt = petSlots()[kind];
+  if (!pt.id) return false;
+  const first = giveLove(kind, how);
+  if (first) { G.state.hearts += CARE_HEARTS; changed('hearts'); }
+  play('pat');
+  save();
+  const name = esc(pt.name);
   celebrate(kind, first ? CARE_HEARTS : 0, how === 'hug' ? `${name} loves your hug!` : `${name} loves being petted!`);
   checkGift(kind);
   return true;
+}
+export const pattedToday = (kind) => petSlots()[kind].patDay === dayKey();
+// Pats every pet in the apartment. Returns the hearts earned; the caller adds them and saves, so the
+// Pet all button can count the park pets in the same go.
+export function patHomePets() {
+  let hearts = 0;
+  for (const { kind } of myPets()) {
+    const n = giveLove(kind, 'pat') ? CARE_HEARTS : 0;
+    hearts += n;
+    floatHearts(kind, n);
+    checkGift(kind);
+  }
+  return hearts;
 }
 // Once a day: any pet nobody loved yesterday scratches one piece of furniture (one scratch per pet at a time).
 export function checkScratches() {
@@ -335,9 +354,12 @@ function wander(w) {
 }
 
 function celebrate(kind, n, msg) {
-  const w = walkers.find((x) => x.kind === kind);
   const name = G.state.pets[kind].name;
   setTimeout(() => toast(`${msg || `${esc(name)} loved it!`}${n ? ` +${n} hearts` : ''}`), 200);
+  floatHearts(kind, n);
+}
+function floatHearts(kind, n) {
+  const w = walkers.find((x) => x.kind === kind);
   const el = w && w.el;
   if (!el || !el.isConnected) return;
   el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy');

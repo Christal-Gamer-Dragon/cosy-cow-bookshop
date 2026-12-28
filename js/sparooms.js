@@ -1,7 +1,7 @@
 // The Clover spa seen from the front with its walls off: herbs under the glass dome, the treatment rooms, the
 // lounge, the laundry, and the hot spring garden at the bottom. Rooms stand wherever the player has put them.
-import { O, st, heart, flower, star, cowAt, clover, lotus, herbAt, treatAt, duck, flame, stoneAt, polishSVG } from './spaart.js?v=202612280637';
-import { PAINTS, ROOMS, POOLS } from './spadata.js?v=202612280637';
+import { O, st, heart, flower, star, cowAt, clover, lotus, herbAt, treatAt, duck, flame, stoneAt, polishSVG } from './spaart.js?v=202612281838';
+import { PAINTS, ROOMS, POOLS } from './spadata.js?v=202612281838';
 
 export const W = 360; const CW = 96; const CH = 116; const GAP = 6; const LX = 30; const DOME = 196; const LOUNGE = 132; const YARD = 262;
 const word = (x, y, t, s = 9, c = O) => `<text x="${x}" y="${y}" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="${s}" fill="${c}" text-anchor="middle">${t}</text>`;

@@ -15,6 +15,7 @@ Play: https://christal-gamer-dragon.github.io/cosy-cow-bookshop/
 - Every business you open and every town building you finish sends a matching wallpaper and floor to your apartment (Walls & floors, under From around town): croissants for the Bakery, velvet curtains for the Grand theatre, and more.
 - Three fancier heart sets: the Diamond sparkle set (8 pieces, 100 hearts each), the pink Rose princess set and the dark-wood Walnut cottage set.
 - Two room sets for hearts: the Bubble bath set (clawfoot tub, pedestal sink, rubber duck and more) and the Sweet kitchen set (mint stove, butter fridge, gingham table and more).
+- **Pet all**: one button in your apartment's Pets tab pats every pet at home and out at the park. Each gives its usual hearts for the first pat of the day.
 - Pet care: brush your pets and play with them (little tap games). Give a pet a treat, a hug or pat, a brush and a play in one day and it brings you a present.
 - **Plant all and Fertilize all**: in the garden, Greenhouse or Glasshouse, Plant all puts one kind of seed in every empty pot there, and Fertilize all feeds every growing plant there. Saved seeds and fertilizer are used first, and the button shows the price of the rest. If coins run short, it does as many as you can pay for.
 - Garden chores: bugs, weeds and drifting petals pop up on growing pots while you are in the garden. Each one gives a heart and a little growth, and two chores on one pot make a tidy pot with +1 at harvest.

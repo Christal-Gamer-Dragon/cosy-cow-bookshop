@@ -5,20 +5,20 @@
 // Around that: herbs to grow under the dome, towels to wash, rooms and pools to add, a team that carries on while
 // you are away, a lotus rating, and your own ritual for the menu. The rules are in spasim.js, the cards in
 // spadesk.js and the building in sparooms.js. Nothing ever goes wrong for a guest: a slip only costs a star.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612280637';
-import { COWS } from './data.js?v=202612280637';
-import { cowSVG } from './art.js?v=202612280637';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612280637';
-import { play, note } from './audio.js?v=202612280637';
-import { friendClub, isRegular } from './friends.js?v=202612280637';
-import { bs, lvlOf, spaStarPay } from './bay.js?v=202612280637';
-import { hotelSeason } from './hotelseason.js?v=202612280637';
-import { HERBS, SCENTS, SOUNDS, LIGHTS, STEPS, RITUALS, ritualOf, LOTUS_NAMES, SIG_PAY, ROBES, LOUNGE_WISHES, POOL_WISHES, SOAK_MINS, ROOMS, PAINTS, STAFF, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './spadata.js?v=202612280637';
-import { svg, st, cowAt, roomBack, scene, onCow, robe, wrapTowel, worn, herbSVG, treatSVG, moodSVG, clover } from './spaart.js?v=202612280637';
-import { spaSVG } from './sparooms.js?v=202612280637';
-import { CARE } from './spacare.js?v=202612280637';
-import * as sim from './spasim.js?v=202612280637';
-import { setDesk, loungeCard, wishCard, roomsCard, poolCard, gardenCard, laundryCard, teamCard, ratingCard, bookCard, lotusRow } from './spadesk.js?v=202612280637';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612281838';
+import { COWS } from './data.js?v=202612281838';
+import { cowSVG } from './art.js?v=202612281838';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612281838';
+import { play, note } from './audio.js?v=202612281838';
+import { friendClub, isRegular } from './friends.js?v=202612281838';
+import { bs, lvlOf, spaStarPay } from './bay.js?v=202612281838';
+import { hotelSeason } from './hotelseason.js?v=202612281838';
+import { HERBS, SCENTS, SOUNDS, LIGHTS, STEPS, RITUALS, ritualOf, LOTUS_NAMES, SIG_PAY, ROBES, LOUNGE_WISHES, POOL_WISHES, SOAK_MINS, ROOMS, PAINTS, STAFF, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './spadata.js?v=202612281838';
+import { svg, st, cowAt, roomBack, scene, onCow, robe, wrapTowel, worn, herbSVG, treatSVG, moodSVG, clover } from './spaart.js?v=202612281838';
+import { spaSVG } from './sparooms.js?v=202612281838';
+import { CARE } from './spacare.js?v=202612281838';
+import * as sim from './spasim.js?v=202612281838';
+import { setDesk, loungeCard, wishCard, roomsCard, poolCard, gardenCard, laundryCard, teamCard, ratingCard, bookCard, lotusRow } from './spadesk.js?v=202612281838';
 
 export const SPA_NAME = 'Clover Spa';
 const GUESTS_A_DAY = 8; const SEATS = 4; const WISH_AT = 0.4; const NEW_RITUAL = 5; const SURPRISE = 0.18;
