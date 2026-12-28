@@ -3,10 +3,10 @@
 // firefly, lining up a bone on the X-ray, finding a squeak, and the last check that all is well.
 // Each one gets the exam room's helpers from hospital.js and calls done(score) when it is finished, where score
 // runs from 0 to 1. Nothing can go wrong for the patient: being wobbly only lowers the score.
-import { burstAt, toast } from './ui.js?v=202612280205';
-import { play, note } from './audio.js?v=202612280205';
-import { FINDS, INGREDIENTS, PLASTERS, GAUGES, CATCHES, toolOf } from './hospitaldata.js?v=202612280205';
-import { toolSVG, findSVG, ingredientSVG, ingredientAt, plasterAt, plasterSVG, runawayAt, boneAt, chartSVG, heart } from './hospitalart.js?v=202612280205';
+import { burstAt, toast } from './ui.js?v=202612280431';
+import { play, note } from './audio.js?v=202612280431';
+import { CALF_NAMES, FINDS, INGREDIENTS, PLASTERS, GAUGES, CATCHES, toolOf } from './hospitaldata.js?v=202612280431';
+import { toolSVG, findSVG, ingredientSVG, ingredientAt, plasterAt, plasterSVG, runawayAt, BUCKET, blanketSVG, star, boneAt, chartSVG, heart } from './hospitalart.js?v=202612280431';
 
 const O = '#6b4a3f';
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -16,7 +16,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function frames(live, fn) { let last = 0; const go = (t) => { if (!live()) return; const dt = last ? Math.min(50, t - last) : 0; last = t; fn(dt, t); requestAnimationFrame(go); }; requestAnimationFrame(go); }
 
 // Where the plasters go, in the cow's box.
-export const PLASTER_AT = { prickle: [[36, 82], [34, 93], [64, 82], [66, 93]], sunny: [[50, 55], [25, 65], [75, 65]], acorn: [[58, 14], [42, 20]] };
+export const PLASTER_AT = { bees: [[24, 58], [76, 60], [42, 84]], prickle: [[36, 82], [34, 93], [64, 82], [66, 93]], sunny: [[50, 55], [25, 65], [75, 65]], acorn: [[58, 14], [42, 20]] };
 
 // How she has to be tilted and turned: the bones, with where they go and where they start.
 const BONES = [{ k: 'top', x: 100, y: 48, at: [48, 128], r: 1 }, { k: 'low', x: 100, y: 88, at: [152, 44], r: 2 }, { k: 'knob', x: 100, y: 113, at: [44, 62], r: 0 }, { k: 'toe', x: 100, y: 135, at: [152, 112], r: 3 }];
@@ -132,7 +132,7 @@ export const CARE = {
   },
   // Slide the stethoscope about: the closer it is, the louder it gets. Hold still to be sure.
   find({ a, st, panel, cow, done, live, stage, inside, strokes, meter, fill, point }) {
-    const [gx, gy] = [36 + rnd(29), 78 + rnd(17)]; let f = null; let sure = 0; let beat = 0; const loud = a.id === 'flies' ? 'Flutter' : 'Squeak';
+    const [gx, gy] = [36 + rnd(29), 78 + rnd(17)]; let f = null; let sure = 0; let beat = 0; const loud = { flies: 'Flutter', calf: 'Heartbeat' }[a.id] || 'Squeak';
     st.innerHTML = stage(cow(), { front: inside(`<g id="hspSt" transform="translate(88 40)"><path d="M0 0 Q24 -20 30 -80" fill="none" stroke="${O}" stroke-width="6"/><path d="M0 0 Q24 -20 30 -80" fill="none" stroke="#a9a0f0" stroke-width="3"/><g id="hspWaves" fill="none" stroke="#ff7d9c" stroke-width="2"></g><circle r="8.5" fill="#e9eef5" stroke="${O}" stroke-width="2.2"/><circle r="4" fill="#ff9fb8" stroke="${O}" stroke-width="1.4"/></g>`) });
     panel.innerHTML = `${meter(`${loud} loudness`)}<p class="hsp-small" id="hspPn">Slide the stethoscope over her tummy</p>`; fill(0);
     strokes(st, (x, y) => { f = [x, y]; st.querySelector('#hspSt').setAttribute('transform', `translate(${x} ${y})`); }, () => { f = null; });
@@ -144,11 +144,87 @@ export const CARE = {
   },
   // Try the tools again: everything should be back to normal.
   recheck({ a, st, panel, cow, done, live, stage, inside }) {
-    const list = Object.keys(a.find); let i = 0; let busy = false; const tick = () => { panel.innerHTML = `<div class="hsp-check">${list.map((t, n) => `<span class="${n < i ? 'ok' : ''}">${toolSVG(t)}<b>${n < i ? `${FINDS[t].ok} ✓` : toolOf(t).name}</b></span>`).join('')}</div>`; };
+    const list = Object.keys(a.find).length ? Object.keys(a.find) : ['temp', 'steth']; let i = 0; let busy = false; const tick = () => { panel.innerHTML = `<div class="hsp-check">${list.map((t, n) => `<span class="${n < i ? 'ok' : ''}">${toolSVG(t)}<b>${n < i ? `${FINDS[t].ok} ✓` : toolOf(t).name}</b></span>`).join('')}</div>`; };
     const ring = () => { const [x, y] = toolOf(list[i]).at; st.innerHTML = stage(cow('happy'), { front: inside(`<g data-hit="1" class="hsp-ring"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle cx="${x}" cy="${y}" r="11" fill="#fff6a8" fill-opacity=".5" stroke="#f2a93c" stroke-width="2.6" stroke-dasharray="5 4"/></g><svg x="${x - 10}" y="${y - 10}" width="20" height="20" viewBox="0 0 48 48" pointer-events="none">${toolSVG(list[i]).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`) }); tick(); };
     st.onclick = (e) => {
       if (busy || !live() || !e.target.closest('[data-hit]')) return; busy = true; const t = list[i]; const el = document.createElement('div'); el.className = `hsp-window ${t === 'lens' ? 'round' : ''}`; el.innerHTML = `${findSVG(t, 'ok')}<b>${FINDS[t].ok}</b>`; st.appendChild(el); play('chime');
       setTimeout(() => { if (!live()) return; el.remove(); busy = false; i += 1; if (i < list.length) ring(); else { tick(); st.querySelector('.hsp-front').innerHTML = ''; done(1, 'All better!'); } }, 1100);
     }; ring();
+  },
+  // A few good tugs, and off it comes: a bucket, or a very wobbly tooth.
+  pull({ a, st, panel, cow, done, live, stage, inside, strokes, meter, fill }) {
+    const big = a.id === 'bucket'; const N = 5; let n = 0; let up = 0; let got = false;
+    const tooth = (d) => `<path d="M34 73 Q50 90 66 73Z" fill="#8a3d52" stroke="${O}" stroke-width="2"/><g transform="translate(50 ${76 + d}) rotate(${d})"><path d="M-7 -4 h14 v11 q-7 6 -14 0Z" fill="#fffbe6" stroke="${O}" stroke-width="1.8"/><path d="M-3 1 h.1 M3 1 h.1" stroke="${O}" stroke-width="2" stroke-linecap="round"/></g>`;
+    st.innerHTML = stage(cow(), { front: inside('<g id="hspPull"></g>') }); panel.innerHTML = meter(big ? 'Nearly off' : 'Nearly out'); fill(0); const body = st.querySelector('.hsp-cow');
+    const draw = () => { st.querySelector('#hspPull').innerHTML = big ? BUCKET(n * 2 + up * 0.5) : tooth(n + up * 0.4); body.style.transform = big ? `scaleY(${1 + up * 0.0016})` : `rotate(${(up * 0.12).toFixed(1)}deg)`; }; draw(); let x0 = 0; let y0 = 0;
+    strokes(st, (x, y, dx, dy, down) => {
+      if (!live() || got) return; if (down) { x0 = x; y0 = y; return; } up = clamp(big ? y0 - y : Math.hypot(x - x0, y - y0), 0, 34);
+      if (up > 28) { n += 1; up = 0; x0 = x; y0 = y; fill(n / N); play('pop'); if (n >= N) { got = true; body.style.transform = ''; st.querySelector('#hspPull').innerHTML = `<g class="hsp-off">${big ? BUCKET(30) : tooth(8)}</g>`; play('yay'); done(1, big ? 'POP! Daylight!' : 'Out it comes! Look!'); return; } } draw();
+    }, () => { up = 0; if (!got && live()) draw(); });
+  },
+  // Close up: brush every tooth, top and bottom.
+  teeth({ p, st, panel, done, live, strokes, meter, fill, cowCols }) {
+    const T = [...[-52, -26, 0, 26, 52].map((x) => ({ x: 100 + x, y: 62 + Math.abs(x) * 0.06, h: 30 })), ...[-39, -13, 13, 39].map((x) => ({ x: 100 + x, y: 112 - Math.abs(x) * 0.12, h: 26 }))].map((t) => ({ ...t, left: 1 })); const [base, spot] = cowCols(p);
+    st.innerHTML = `<svg class="hsp-scene" viewBox="16 4 168 160" preserveAspectRatio="xMidYMid meet"><rect x="-300" y="-200" width="800" height="600" fill="${base}"/><path d="M-60 -90 H52 Q66 -40 30 -24 Q8 -14 -60 -30Z M260 176 Q190 150 160 178 Q146 200 160 260 H260Z" fill="${spot}" stroke="${O}" stroke-width="2"/><ellipse cx="100" cy="6" rx="66" ry="30" fill="#ffd0dc" stroke="${O}" stroke-width="3"/><ellipse cx="76" cy="8" rx="8" ry="11" fill="#e0709a"/><ellipse cx="124" cy="8" rx="8" ry="11" fill="#e0709a"/>
+      <path d="M26 54 Q100 34 174 54 Q178 150 100 154 Q22 150 26 54Z" fill="#8a3d52" stroke="${O}" stroke-width="3.4"/><ellipse cx="100" cy="138" rx="42" ry="14" fill="#ff9fb8"/><g>${T.map((t, i) => `<g data-tooth="${i}"><rect x="${t.x - 12}" y="${t.y - 15}" width="24" height="${t.h}" rx="8" fill="#fff" stroke="${O}" stroke-width="2.2"/><g class="goo"><path d="M${t.x - 9} ${t.y - 9} q9 -6 18 0 v8 q-5 6 -9 0 q-4 7 -9 1Z" fill="#ffe08a"/><circle cx="${t.x + 4}" cy="${t.y + 7}" r="3" fill="#ffd36e"/></g></g>`).join('')}</g>
+      <g id="hspFoam"></g><g id="hspBrush" transform="translate(150 130)"><path d="M6 4 L48 44" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M6 4 L48 44" stroke="#8fd3c0" stroke-width="6.6" stroke-linecap="round"/><g transform="rotate(44)"><rect x="-15" y="-6" width="28" height="9" rx="3" fill="#8fd3c0" stroke="${O}" stroke-width="2"/><path d="M-12 -6 v-8 M-6 -6 v-8 M0 -6 v-8 M6 -6 v-8" stroke="#fff" stroke-width="4"/><path d="M-14 -7 v-8 h23 v8" fill="none" stroke="${O}" stroke-width="1.5"/></g></g></svg>`;
+    panel.innerHTML = meter('Sparkly teeth'); fill(0); const sc = st.querySelector('.hsp-scene'); let foam = 0;
+    strokes(st, (cx, cy, dx, dy) => {
+      if (!live()) return; const x = cx + 50; const y = cy + 30; st.querySelector('#hspBrush').setAttribute('transform', `translate(${x} ${y})`); const go = Math.hypot(dx, dy); if (!go) return;
+      T.forEach((t, i) => { if (t.left <= 0 || Math.abs(x - t.x) > 17 || Math.abs(y - t.y) > 21) return; t.left = Math.max(0, t.left - go * 0.026); const el = st.querySelector(`[data-tooth="${i}"]`); el.querySelector('.goo').style.opacity = t.left; if (!t.left) { play('pop'); el.insertAdjacentHTML('beforeend', star(t.x + 5, t.y - 7, 5, '#ffd36e', 1)); } });
+      if ((foam += go) > 12) { foam = 0; const f = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); f.setAttribute('cx', x + rnd(16) - 8); f.setAttribute('cy', y + rnd(16) - 8); f.setAttribute('r', 3 + rnd(4)); f.setAttribute('class', 'hsp-foam'); sc.querySelector('#hspFoam').appendChild(f); setTimeout(() => f.remove(), 900); }
+      const n = T.reduce((q, t) => q + t.left, 0) / T.length; fill(1 - n); if (n <= 0) done(1, 'What a smile!');
+    });
+  },
+  // The dropper slides from side to side. Four drops, two for each eye.
+  drops({ st, panel, cow, done, live, stage, inside }) {
+    const N = 4; const got = [0, 0]; const scores = []; let x = 50; let t0 = 0; let fall = null;
+    st.innerHTML = stage(cow(), { front: inside(`<g id="hspEyes"></g><g id="hspDrop" opacity="0"><path d="M0 -6 q-6 8 0 11 q6 -3 0 -11Z" fill="#9fd8f0" stroke="${O}" stroke-width="1.3"/></g><g id="hspPip"><path d="M-6 -30 q0 -10 6 -10 q6 0 6 10 v4 h-12Z" fill="#ff7d9c" stroke="${O}" stroke-width="1.8"/><path d="M-4 -26 h8 v16 l-4 9 l-4 -9Z" fill="#dff4ff" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-3 -17 h6 v7 l-3 7 l-3 -7Z" fill="#9fd8f0"/></g>`) });
+    panel.innerHTML = `<button class="pill go hsp-big" id="hspNow">Drop!</button><div class="hsp-dots">${'<i></i>'.repeat(N)}</div>`;
+    const eyes = () => { st.querySelector('#hspEyes').innerHTML = [35, 65].map((ex, i) => (got[i] < 2 ? `<circle cx="${ex}" cy="53" r="13" fill="none" stroke="#f2a93c" stroke-width="2" stroke-dasharray="4 4"/>` : star(ex + 9, 43, 4.4))).join(''); }; eyes();
+    frames(live, (dt) => { if (fall) { fall.y += dt * 0.11; st.querySelector('#hspDrop').setAttribute('transform', `translate(${fall.x} ${fall.y})`); if (fall.y >= 50) { st.querySelector('#hspDrop').setAttribute('opacity', 0); land(); } return; } t0 += dt; x = 50 + Math.sin(t0 / 850) * 36; st.querySelector('#hspPip').setAttribute('transform', `translate(${x.toFixed(1)} 22)`); });
+    const land = () => { const i = fall.x < 50 ? 0 : 1; const off = Math.abs(fall.x - (i ? 65 : 35)); fall = null; if (off > 13 || got[i] >= 2) { play('tap'); toast(off > 13 ? 'Drip! Missed. She giggles.' : 'That eye has had its two drops.', 1200); scores.push(0.4); return; } got[i] += 1; const sc = off < 7 ? 1 : 0.8; scores.push(sc); panel.querySelectorAll('.hsp-dots i')[got[0] + got[1] - 1].className = sc === 1 ? 'a' : 'b'; play('chime'); eyes(); if (got[0] + got[1] === N) done(scores.reduce((q, v) => q + v, 0) / scores.length > 0.9 ? 1 : 0.7, 'Blink, blink. Lovely!'); };
+    panel.querySelector('#hspNow').onpointerdown = (e) => { e.preventDefault(); if (fall || !live()) return; fall = { x, y: 24 }; st.querySelector('#hspDrop').setAttribute('opacity', 1); play('tap'); };
+  },
+  // A new calf! Tap the blanket until she peeps out, then choose her name.
+  bundle({ p, st, panel, done, live, cow, stage, calfPic, ask, svgPoint }) {
+    let n = 0; const names = shuffle(CALF_NAMES).slice(0, 4); st.innerHTML = stage(cow('happy'), { front: `<g id="hspWrap" transform="translate(100 124)">${blanketSVG()}</g>` });
+    panel.innerHTML = '<div class="hsp-dots"><i></i><i></i><i></i><i></i></div><p class="hsp-small">Tap the blanket</p>'; const w = st.querySelector('#hspWrap');
+    st.onclick = (e) => {
+      if (!live() || n >= 4) return; const [x, y] = svgPoint(e); if (Math.hypot(x - 100, y - 124) > 42) return; panel.querySelectorAll('.hsp-dots i')[n].className = 'a'; n += 1; play('pat'); w.innerHTML = `<g class="hsp-wig">${n >= 2 ? `<g transform="translate(0 ${-10 - n * 4})">${calfPic(p.cow, -20, -30, 40)}</g>` : ''}${blanketSVG()}</g>`; if (n < 4) return;
+      play('yay'); burstAt(st, 'heart', 14); w.innerHTML = `<g class="hsp-popout2">${calfPic(p.cow, -29, -46, 58)}</g>`; ask('A brand new calf! What shall we call this little one?');
+      panel.innerHTML = `<div class="hsp-names">${names.map((k) => `<button data-c="${k}">${k}</button>`).join('')}</div>`;
+      panel.onclick = (ev) => { const b = ev.target.closest('[data-c]'); if (!b || !live()) return; p.calf = b.dataset.c; done(1, `Hello, ${p.calf}!`); };
+    };
+  },
+  // Hold to feed, but let go when a burp is coming and pat it out.
+  bottle({ p, st, panel, done, live, stage, calfPic, meter, fill }) {
+    let on = false; let ml = 0; let slip = 0; let burp = 0; let pats = 0; const at = [0.28, 0.62]; let grace = 0;
+    st.innerHTML = stage('', { front: `<g id="hspCalf">${calfPic(p.cow, 56, 46, 84)}</g><g id="hspBottle" transform="translate(150 96)"></g><g id="hspOh"></g>` });
+    panel.innerHTML = `${meter(`${p.calf || 'Baby'}'s bottle`)}<button class="pill go hsp-big" id="hspFeed">Hold to feed</button>`; fill(0); const b = panel.querySelector('#hspFeed'); const calf = st.querySelector('#hspCalf');
+    const bottle = (u, near) => { st.querySelector('#hspBottle').setAttribute('transform', near ? 'translate(118 104) rotate(-62)' : 'translate(156 104) rotate(-24)'); st.querySelector('#hspBottle').innerHTML = `<path d="M-5 -18 q0 -9 5 -9 q5 0 5 9Z" fill="#ffc98a" stroke="${O}" stroke-width="2"/><rect x="-9" y="-19" width="18" height="6" rx="2.4" fill="#ff9fb8" stroke="${O}" stroke-width="2"/><rect x="-10" y="-13" width="20" height="36" rx="7" fill="#eef9ff" stroke="${O}" stroke-width="2.2"/><rect x="-7.4" y="${-8 + u * 28}" width="14.8" height="${Math.max(0, 28 - u * 28)}" rx="4" fill="#fff" stroke="#d9c7bb" stroke-width="1"/>${heart(0, 8, 8, '#ff7d9c')}`; }; bottle(0, false);
+    b.onpointerdown = (e) => { e.preventDefault(); if (!live()) return; if (burp) { pats += 1; play('pat'); calf.classList.remove('hsp-wig'); void calf.getBoundingClientRect(); calf.classList.add('hsp-wig'); if (pats >= 3) { burp = 0; pats = 0; at.shift(); play('pop'); toast('"Burp!" Excuse me.', 1100); st.querySelector('#hspOh').innerHTML = ''; b.textContent = 'Hold to feed'; b.classList.remove('inzone'); } return; } on = true; try { b.setPointerCapture(e.pointerId); } catch { /* fine without */ } };
+    b.onpointerup = b.onpointercancel = () => { on = false; }; b.oncontextmenu = (e) => e.preventDefault();
+    frames(live, (dt) => {
+      if (burp) { grace += dt; if (on && grace > 900) slip += dt; } else if (on) { ml += dt / 6500; if (at.length && ml >= at[0]) { burp = 1; grace = 0; pats = 0; st.querySelector('#hspOh').innerHTML = `<g class="hsp-ring"><circle cx="134" cy="44" r="13" fill="#fff" stroke="${O}" stroke-width="2.4"/><path d="M134 37 v9 M134 51 v.1" stroke="#e0475a" stroke-width="4" stroke-linecap="round"/></g>`; b.textContent = 'Let go, then tap to pat'; b.classList.add('inzone'); } }
+      bottle(ml, on && !burp); fill(ml); if (ml >= 1) done(slip < 600 ? 1 : 0.75, 'All full and sleepy.');
+    });
+  },
+  // From the ambulance to the exam room: steer the trolley round the things in the hallway.
+  trolley({ p, st, panel, done, live, smallCow, strokes, meter, fill }) {
+    const X = [58, 100, 142]; let lane = 1; let x = 100; let far = 0; let bumps = 0; let hearts = 0; let soft = 0; const LONG = 15; // rows of things to pass
+    const rows = Array.from({ length: LONG }, (_, i) => { const l = shuffle([0, 1, 2]); return { y: 260 + i * 74, bad: i % 4 === 3 ? [l[0], l[1]] : [l[0]], good: l[2], k: rnd(4), hit: false, got: false }; }); const END = 260 + LONG * 74;
+    const thing = (k) => [`<path d="M-11 -4 H11 L8 14 H-8Z" fill="#ffb48a" stroke="${O}" stroke-width="2"/><circle cx="-6" cy="-10" r="8" fill="#8fcf98" stroke="${O}" stroke-width="1.8"/><circle cx="7" cy="-11" r="9" fill="#a5dcae" stroke="${O}" stroke-width="1.8"/>`, `<path d="M-12 -6 H12 L9 13 H-9Z" fill="#8fc9f0" stroke="${O}" stroke-width="2"/><ellipse cy="-6" rx="12" ry="4" fill="#dff4ff" stroke="${O}" stroke-width="1.8"/><path d="M4 -6 L16 -26" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`, `<ellipse cy="4" rx="13" ry="9" fill="#ffe08a" stroke="${O}" stroke-width="2"/><circle cx="8" cy="-7" r="7.6" fill="#ffe08a" stroke="${O}" stroke-width="2"/><path d="M15 -7 l7 2 l-7 3Z" fill="#ff9a5e" stroke="${O}" stroke-width="1.4"/><circle cx="9" cy="-9" r="1.4" fill="${O}"/>`, `<rect x="-13" y="-12" width="26" height="24" rx="3" fill="#e3b47c" stroke="${O}" stroke-width="2"/><path d="M-13 -3 H13 M0 -12 V-3" stroke="${O}" stroke-width="1.6"/>`][k];
+    st.innerHTML = `<svg class="hsp-scene" viewBox="16 4 168 160" preserveAspectRatio="xMidYMid meet"><rect x="-300" y="-300" width="800" height="800" fill="#cdebdc"/><rect x="34" y="-300" width="132" height="800" fill="#fdf3e6" stroke="${O}" stroke-width="3"/><g id="hspTiles"></g><g id="hspRows"></g><g id="hspTrol"><rect x="-17" y="-25" width="34" height="52" rx="8" fill="#e9eef5" stroke="${O}" stroke-width="2.4"/><rect x="-14" y="-22" width="28" height="46" rx="6" fill="#fff"/>${smallCow(p.cow, -15, -29, 30)}<path d="M-14 -1 h28 v19 q0 6 -6 6 h-16 q-6 0 -6 -6Z" fill="#ff9fb8" stroke="${O}" stroke-width="1.8"/>${heart(0, 12, 10, '#fff')}</g></svg>`;
+    panel.innerHTML = `${meter('To the exam room')}<div class="hsp-lr"><button class="pill" data-d="-1" aria-label="Left">◀ Left</button><button class="pill" data-d="1" aria-label="Right">Right ▶</button></div>`; fill(0); const go = (d) => { lane = clamp(lane + d, 0, 2); play('tap'); };
+    panel.onpointerdown = (e) => { const b = e.target.closest('[data-d]'); if (b && live()) { e.preventDefault(); go(+b.dataset.d); } }; strokes(st, (cx) => { if (!live()) return; let best = 99; X.forEach((q, i) => { const d = Math.abs(cx + 50 - q); if (d < best) { best = d; lane = i; } }); });
+    const TY = 118; const trol = st.querySelector('#hspTrol'); const rowsEl = st.querySelector('#hspRows'); const tiles = st.querySelector('#hspTiles');
+    rowsEl.innerHTML = rows.map((r) => `<g>${r.bad.map((l, i) => `<g transform="translate(${X[l]} 0)">${thing((r.k + i) % 4)}</g>`).join('')}<g class="good" transform="translate(${X[r.good]} 0)">${heart(0, 0, 14, '#ff7d9c', O)}</g></g>`).join(''); const els = [...rowsEl.children];
+    frames(live, (dt, t) => {
+      soft = Math.max(0, soft - dt); far += dt * (soft ? 0.05 : 0.115); x += (X[lane] - x) * Math.min(1, dt / 70); trol.setAttribute('transform', `translate(${x.toFixed(1)} ${TY + Math.sin(t / 90) * 0.8}) rotate(${((X[lane] - x) * 0.35 + (soft ? Math.sin(t / 40) * 6 : 0)).toFixed(1)})`);
+      tiles.innerHTML = Array.from({ length: 9 }, (_, i) => `<path d="M36 ${((far + i * 40) % 360) - 100} H164" stroke="#ecd9c0" stroke-width="2"/>`).join('');
+      rows.forEach((r, i) => { const y = TY - r.y + far; els[i].setAttribute('transform', `translate(0 ${y.toFixed(1)})`); if (Math.abs(y - TY) < 27) { r.bad.forEach((l) => { if (!r.hit && Math.abs(x - X[l]) < 22) { r.hit = true; bumps += 1; soft = 700; play('moo'); } }); if (!r.got && Math.abs(x - X[r.good]) < 20) { r.got = true; hearts += 1; els[i].querySelector('.good').innerHTML = ''; play('pop'); } } });
+      fill(far / END); if (far >= END) done(bumps <= 1 ? 1 : bumps <= 4 ? 0.75 : 0.5, bumps ? 'Made it! Phew.' : 'The smoothest ride ever!', { hearts });
+    });
   },
 };

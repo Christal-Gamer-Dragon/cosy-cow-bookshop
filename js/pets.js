@@ -1,10 +1,10 @@
 // Apartment pets: one dog, one cat and one axolotl can be adopted and wander the apartment.
-import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612280205';
-import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612280205';
-import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612280205';
-import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612280205';
-import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612280205';
-import { RABBITS, HAMSTERS, BIRDS, RARES, rabbitSVG, hamsterSVG, birdSVG, rareSVG } from './petshopart.js?v=202612280205';
+import { DOGS, DOG_FALLBACK, dogSVG } from './dogs.js?v=202612280431';
+import { AXOLOTLS, axolotlSVG } from './axolotl.js?v=202612280431';
+import { AMBULANCES, ambulanceSVG } from './rescue.js?v=202612280431';
+import { PIGS, pigPetSVG, HAY_BED, HAY_BED_ART } from './ultra.js?v=202612280431';
+import { FLOWER_PETS, flowerPetSVG, FL_PET_BED } from './floral.js?v=202612280431';
+import { RABBITS, HAMSTERS, BIRDS, RARES, rabbitSVG, hamsterSVG, birdSVG, rareSVG } from './petshopart.js?v=202612280431';
 const OUT = '#5a3d33';
 const st = (w = 2) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 

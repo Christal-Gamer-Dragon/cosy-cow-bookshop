@@ -4,26 +4,30 @@
 // four or five steps (mix the syrup, pour it, wind a bandage...), and a last check with the tools; the newer
 // steps live in hospitalcare.js. Then they are tucked up in the ward for a few minutes,
 // where they may ring for something, and they leave a thank-you card when they go home.
+// The running of it (shifts, tidying, supplies, the rating, files) is in hospitalsim.js, the cards for all that in
+// hospitaldesk.js and the building in hospitalrooms.js.
 // Rooms, beds and staff make it grow, and ten hospital levels bring new ailments. Nothing ever goes wrong for
 // a patient: a slip only costs a star. Everything is saved, and beds and staff carry on while you are away.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612280205';
-import { COWS } from './data.js?v=202612280205';
-import { cowSVG } from './art.js?v=202612280205';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612280205';
-import { play } from './audio.js?v=202612280205';
-import { friendClub, isRegular } from './friends.js?v=202612280205';
-import { bs, lvlOf, hospitalStarPay } from './bay.js?v=202612280205';
-import { hotelSeason, HS } from './hotelseason.js?v=202612280205';
-import { CARE, PLASTER_AT } from './hospitalcare.js?v=202612280205';
-import { TOOLS, toolOf, FINDS, AILMENTS, ailOf, findingOf, STEPS, WASHES, NEEDS, COMFORTS, BED_WISHES, CAST_COLORS, CAST_STICKERS, ROOMS, BED_COST, STAFF, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './hospitaldata.js?v=202612280205';
-import { plasterAt, toolSVG, findSVG, lookSVG, comfortSVG, stickerAt, stickerSVG, hospitalSVG, cowAt, badge, heart, star, flower } from './hospitalart.js?v=202612280205';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612280431';
+import { COWS } from './data.js?v=202612280431';
+import { cowSVG } from './art.js?v=202612280431';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612280431';
+import { play } from './audio.js?v=202612280431';
+import { friendClub, isRegular } from './friends.js?v=202612280431';
+import { bs, lvlOf, hospitalStarPay } from './bay.js?v=202612280431';
+import { hotelSeason, HS } from './hotelseason.js?v=202612280431';
+import { hospitalSVG } from './hospitalrooms.js?v=202612280431';
+import * as sim from './hospitalsim.js?v=202612280431';
+import { setDesk, triageCard, roomsCard, teamCard, suppliesCard, ratingCard, recordsCard, nurseryCard, fileCard, cardHTML, CARD_COLS } from './hospitaldesk.js?v=202612280431';
+import { CARE, PLASTER_AT } from './hospitalcare.js?v=202612280431';
+import { TOOLS, toolOf, FINDS, AILMENTS, ailOf, findingOf, STEPS, WASHES, NEEDS, SUPPLIES, USES, PAINTS, COMFORTS, BED_WISHES, CAST_COLORS, CAST_STICKERS, ROOMS, STAFF, CALF_GAP, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './hospitaldata.js?v=202612280431';
+import { plasterAt, toolSVG, findSVG, lookSVG, comfortSVG, stickerAt, stickerSVG, cowAt, badge, heart, star, flower } from './hospitalart.js?v=202612280431';
 
 export const HOSP_NAME = 'Buttercup Hospital';
 export const PATIENTS_A_DAY = 8;
 const SEATS = 4;
 const BED_MINS = 10;
 const WISH_AT = 0.4; // how far through her nap a patient may ring the bell
-const DOC_MINS = 30; const DOC_MAX = 24;
 const NEW_AILMENT = 5; // hearts for the first time you cure something
 const BOOK_HEARTS = 100;
 const O = '#6b4a3f';
@@ -38,63 +42,69 @@ export function ho(s = G.state) {
   h.book = h.book || {}; h.cards = h.cards || []; h.healed = h.healed || 0; h.stars3 = h.stars3 || 0; h.jar = h.jar || 0; h.jarN = h.jarN || 0;
   h.day = h.day || { key: '', n: 0, em: 0, seen: 0 };
   if (h.day.key !== dayKey()) h.day = { key: dayKey(), n: 0, em: 0, seen: 0 };
-  return h;
+  return sim.simState(h);
 }
 export function levelInfo(xp) { let l = 1; let left = xp; while (l < MAX_LEVEL && left >= xpFor(l)) { left -= xpFor(l); l++; } return { l, have: left, need: l < MAX_LEVEL ? xpFor(l) : 0 }; }
 const level = (h) => levelInfo(h.xp).l;
-const perDay = (h) => PATIENTS_A_DAY + (h.staff.fern ? 4 : 0);
+const perDay = (h) => PATIENTS_A_DAY + (h.staff.fern ? 3 + sim.skillOf(h, 'fern') : 0) + sim.ratingPatients(h);
 export const paidLeft = (s = G.state) => { const h = ho(s); return Math.max(0, perDay(h) - h.day.n); };
 export const HOSP_GOAL = 3;
 export const seenToday = (s = G.state) => ho(s).day.seen;
-const canMeet = (h, a) => a.lvl <= level(h) && (!a.room || h.rooms[a.room]) && (!a.season || a.season === hotelSeason());
-const starPay = (s) => hospitalStarPay(s) * (ho(s).rooms.pharm ? 1.2 : 1);
+const canMeet = (h, a) => a.lvl <= level(h) && (!a.room || h.rooms[a.room]) && (!a.season || a.season === hotelSeason()) && !a.back && (a.id !== 'calf' || h.calves.length + [...h.wait, ...(h.amb ? [h.amb] : [])].filter((p) => p.a === 'calf').length < 3);
+const starPay = (s) => hospitalStarPay(s) * (ho(s).rooms.pharm ? 1.2 : 1) * sim.ratingPay(ho(s));
 const cowOf = (id) => COWS.find((c) => c.id === id) || COWS[0];
 const cowPic = (id, mood = 'normal', extra = '') => `<svg viewBox="-4 -6 108 120" class="hsp-cowpic">${cowAt(cowSVG(cowOf(id), mood), 0, 0, 100, extra)}</svg>`;
 
+const emPay = (h) => (h.rooms.er ? 3 : 2);
+const emDay = (h) => (h.rooms.er ? 4 : 2);
 function newPatient(h, em = 0) {
-  const list = AILMENTS.filter((a) => canMeet(h, a)); const busy = h.wait.map((p) => p.a);
-  // New ailments and this season's come up more often, and the waiting room rarely has two the same.
+  let list = AILMENTS.filter((a) => canMeet(h, a)); const busy = h.wait.map((p) => p.a); if (em) { const l = list.filter((a) => a.room === 'er'); if (l.length && Math.random() < 0.6) list = l; else list = list.filter((a) => a.id !== 'calf'); }
+  // New ailments, this season's and the departments' come up more often, and the waiting room rarely has two the same.
   const pool = list.filter((a) => !busy.includes(a.id)); const from = pool.length ? pool : list;
-  const w = from.map((a) => (h.book[a.id] ? 1 : 2.5) + (a.season ? 0.8 : 0)); let x = Math.random() * w.reduce((a, b) => a + b, 0);
-  const a = from.find((_, i) => (x -= w[i]) < 0) || from[0];
+  const w = from.map((a) => (h.book[a.id] ? 1 : 2.5) + (a.season ? 0.8 : 0) + (ROOMS.some((r) => r.id === a.room && r.dept) ? 0.6 : 0)); let x = Math.random() * w.reduce((a, b) => a + b, 0);
+  let a = from.find((_, i) => (x -= w[i]) < 0) || from[0];
+  // Some cows have been before, and now and then one of them is only here to be looked over.
+  const inside = [...h.wait, ...h.beds.filter(Boolean), ...(h.amb ? [h.amb] : [])].map((p) => p.cow); const cows = COWS.filter((c) => !c.rare && !inside.includes(c.id)); const known = cows.filter((c) => h.files[c.id]);
+  const back = !em && known.length > 2 && Math.random() < 0.4; const cow = pick(back ? known : cows.length ? cows : COWS); if (back && Math.random() < 0.4 && !busy.includes('well')) a = ailOf('well');
   // The notebook page to choose from: the right answer and up to three others, lookalikes first.
   const like = (b) => TOOLS.reduce((n, t) => n + (b.find[t.id] && b.find[t.id] === a.find[t.id] ? 1 : 0), 0);
-  const others = shuffle(list.filter((b) => b !== a)).sort((b, c) => like(c) - like(b)).slice(0, 3);
-  const inside = [...h.wait, ...h.beds.filter(Boolean)].map((p) => p.cow);
-  const cows = COWS.filter((c) => !c.rare && !inside.includes(c.id)); const cow = pick(cows.length ? cows : COWS);
-  return { id: h.next++, cow: cow.id, a: a.id, say: rnd(a.say.length), em, f: {}, no: [], c: shuffle([a, ...others]).map((b) => b.id) };
+  const others = shuffle(AILMENTS.filter((b) => canMeet(h, b) && b !== a)).sort((b, c) => like(c) - like(b)).slice(0, 3); if (h.files[cow.id] && a.id !== 'well') others[2] = ailOf('well');
+  // Three quick looks for triage: how sore, how warm and how lively. The worst one says how soon to see her.
+  const v = a.id === 'well' ? [0, 0, 0] : [rnd(3), a.find.temp === 'hot' ? 1 + rnd(2) : 0, rnd(3)]; if (a.id !== 'well' && Math.random() < 0.3) { v[0] = Math.min(v[0], 1); v[2] = Math.min(v[2], 1); }
+  return { id: h.next++, cow: cow.id, a: a.id, say: rnd(a.say.length), em, v, f: {}, no: [], c: shuffle([a, ...others]).map((b) => b.id) };
 }
+export const urgency = (p) => Math.max(...(p.v || [0]));
 function fillSeats(h) {
-  while (h.wait.length < SEATS - 1) h.wait.push(newPatient(h));
+  while (h.wait.length < SEATS) h.wait.push(newPatient(h));
   // The ambulance calls twice a day, once you have found your feet.
-  if (!h.amb && h.day.em < 2 && level(h) >= 2 && Date.now() - (h.emT || 0) > 20 * 60000) { h.day.em += 1; h.emT = Date.now(); h.amb = newPatient(h, 1); }
+  if (!h.amb && h.day.em < emDay(h) && level(h) >= 2 && Date.now() - (h.emT || 0) > (h.rooms.er ? 12 : 20) * 60000) { h.day.em += 1; h.emT = Date.now(); h.amb = newPatient(h, 1); }
 }
 // Beds, bells and the staff, caught up to now.
 export function tickHosp(s = G.state, now = Date.now()) {
   if (!lvlOf(s, 'hospital')) return;
   const h = ho(s);
-  h.beds.forEach((b, i) => {
-    if (!b) return;
-    if (h.staff.poppy) { if (b.wish && !b.got && now >= bellAt(b)) giveWish(s, b, true); if (now >= b.end) sendHome(s, i, true); }
-  });
-  if (h.staff.barley) {
-    if (!h.docT) h.docT = now;
-    const n = Math.floor((now - h.docT) / (DOC_MINS * 60000));
-    if (n > 0) { h.docT += n * DOC_MINS * 60000; const add = Math.max(0, Math.min(n, DOC_MAX - h.jarN)); h.jarN += add; h.jar += add * starPay(s); h.docSeen = (h.docSeen || 0) + add; }
-  }
+  const came = sim.simulate(h, now, { nurse: (t) => nurseRound(s, h, t), pay: (n) => { h.jarN += n; h.jar += n * starPay(s); h.docSeen = (h.docSeen || 0) + n; } });
+  if (sim.working(h, 'poppy', now)) nurseRound(s, h, now);
+  // Fern orders what is running low, if you have asked her to.
+  if (h.auto && sim.working(h, 'fern', now)) for (const k of sim.low(h)) { const c = crateCost(s); if (s.money >= c) { s.money -= c; sim.order(h, k); } }
+  return came;
 }
+function nurseRound(s, h, t) { h.beds.forEach((b, i) => { if (!b) return; if (b.wish && !b.got && t >= bellAt(b)) giveWish(s, b, true); if (t >= b.end) sendHome(s, i, true); }); }
+// A crate of six costs a little over half a star's pay.
+export const crateCost = (s = G.state) => Math.max(1000, Math.round((hospitalStarPay(s) * 0.6) / 1000) * 1000);
 const bellAt = (b) => b.t + (b.end - b.t) * WISH_AT;
 const ringing = (b, now = Date.now()) => !!(b && b.wish && !b.got && now >= bellAt(b) && now < b.end);
 const rested = (b, now = Date.now()) => !!(b && now >= b.end);
 // How many things are waiting for you, for the dot on the bay map.
 export function hospNeeds(s = G.state) {
   if (!lvlOf(s, 'hospital')) return 0; tickHosp(s); const h = ho(s);
-  return h.beds.filter((b) => rested(b) || ringing(b)).length + (h.jarN >= DOC_MAX ? 1 : 0) + (h.amb ? 1 : 0);
+  return h.beds.filter((b) => rested(b) || ringing(b)).length + (h.jarN >= sim.DOC_MAX ? 1 : 0) + (h.amb ? 1 : 0) + h.calves.filter((c) => calfReady(c)).length;
 }
+export const calfReady = (c, now = Date.now()) => now - c.last >= CALF_GAP * 60000;
 function giveWish(s, b, byNurse) { b.got = 1; s.hearts += 1; if (!byNurse) b.love = 1; }
 function sendHome(s, i, byNurse) {
   const h = ho(s); const b = h.beds[i]; if (!b) return null;
-  const coins = Math.round((starPay(s) * (b.paid ? 0.5 : 0.05) * (b.love ? 1.5 : 1)) / 100) * 100;
+  const coins = Math.round((starPay(s) * (b.paid ? 0.5 : 0.05) * (b.love ? 1.5 : 1) * (byNurse ? 1 + 0.1 * (sim.skillOf(h, 'poppy') - 1) : 1)) / 100) * 100;
   if (byNurse) h.jar += coins; else earn(coins);
   if (b.paid) s.hearts += 1;
   h.beds[i] = null; addCard(h, b);
@@ -120,7 +130,7 @@ export function openHospital(leave) {
   wrap = document.createElement('div'); wrap.className = 'hsp-wrap';
   wrap.innerHTML = '<div class="hsp-top"><button class="pill small" id="hspBack"></button><div class="hsp-title"></div><div class="hsp-money"></div></div><div class="hsp-body" id="hspBody"></div>';
   document.body.appendChild(wrap); save(); home();
-  timer = setInterval(() => { if (mode === 'home' && !modalOpen()) { tickHosp(); fillSeats(ho()); drawHouse(); } }, 1000);
+  timer = setInterval(() => { if (mode === 'home' && !modalOpen()) { if (tickHosp()) toast('📦 The supply van has been. The shelves are fuller!', 2400); fillSeats(ho()); drawHouse(); } }, 1000);
   if (!h.seen) { h.seen = 1; save(); welcome(); } else if (h.staff.poppy && h.cards[0] && h.cards[0].t !== home0) toast('💌 Poppy waved some patients home while you were out. Their cards are on the board.', 3600);
 }
 function frame(title, back, onBack) {
@@ -130,62 +140,77 @@ function frame(title, back, onBack) {
 function purse() { $w('.hsp-money').innerHTML = `${ico('coin')} ${money(G.state.money)}`; }
 function welcome() {
   const m = openModal(`<h2>Welcome, Doctor!</h2><div class="hsp-hello">${cowPic('strawberry', 'happy', lookSVG('hiccup'))}</div>
-    <ol class="hsp-how"><li><i>${toolSVG('steth')}</i><span><b>Check her over.</b> Pick a tool and tap the glowing spot.</span></li>
+    <ol class="hsp-how"><li><i>${toolSVG('steth')}</i><span><b>See who needs you first.</b> Tag the cows in the waiting room, then check one over.</span></li>
+    <li><i>${toolSVG('lens')}</i><span><b>Use your tools.</b> Pick a tool and tap the glowing spot.</span></li>
     <li><i>${comfortSVG('book')}</i><span><b>Look in the notebook.</b> Pick the ailment that fits what you found.</span></li>
     <li><i>${comfortSVG('bottle')}</i><span><b>Make her better.</b> Follow the care plan: mix syrups, wind bandages, net butterflies.</span></li>
     <li><i>${comfortSVG('blanket')}</i><span><b>Tuck her in.</b> She naps in the ward, then goes home and leaves you a card.</span></li></ol>
     <p class="hint" style="text-align:center">Nobody ever gets worse here. Take all the time you like.</p>
     <div class="btns"><button class="pill go" id="hspOk">See my first patient</button></div>`);
-  m.querySelector('#hspOk').onclick = () => { closeModal(); if (wrap) exam(ho().wait[0]); };
+  m.querySelector('#hspOk').onclick = () => { closeModal(); if (wrap) triageCard(); };
 }
 
+let held = '';
 function home() {
-  mode = 'home'; sig = '';
+  mode = 'home'; sig = ''; held = '';
   const body = frame(HOSP_NAME, '‹ Bay', closeHospital); body.className = 'hsp-body';
-  body.innerHTML = `<div class="hsp-stat"><button class="hsp-lvl" id="hspLvl"></button><button class="hsp-jar" id="hspJar"></button></div><div class="hsp-house" id="hspHouse"></div>
-    <nav class="hsp-nav"><button data-tab="rooms"><i>${roomIcon}</i>Rooms</button><button data-tab="team"><i>${nurseIcon}</i>Team</button><button data-tab="book"><i>${comfortSVG('book')}</i>Notebook</button><button data-tab="cards"><i>${cardIcon}</i>Cards</button></nav>`;
-  $w('.hsp-nav').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; play('tap'); ({ rooms: roomsCard, team: teamCard, book: bookCard, cards: cardsCard })[b.dataset.tab](); };
-  $w('#hspLvl').onclick = () => { play('tap'); bookCard(); };
+  body.innerHTML = `<div class="hsp-stat"><button class="hsp-lvl" id="hspLvl"></button><button class="hsp-jar" id="hspJar"></button></div><div class="hsp-house" id="hspHouse"></div><nav class="hsp-nav five" id="hspNav"></nav>`;
+  $w('#hspNav').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; play('tap'); ({ triage: triageCard, rooms: roomsCard, team: teamCard, stock: suppliesCard, book: recordsCard, flip: () => { const h = ho(); h.flip = h.flip ? 0 : 1; held = ''; save(); sig = ''; drawHouse(); }, up: () => shiftWard(1), down: () => shiftWard(-1), paint: paintHeld, done: () => { mode = 'home'; held = ''; sig = ''; drawHouse(); } })[b.dataset.tab](); };
+  $w('#hspLvl').onclick = () => { play('tap'); ratingCard(); };
   $w('#hspJar').onclick = () => {
     const s = G.state; const h = ho(s); const n = Math.floor(h.jar); if (n < 1) { toast(h.staff.barley || h.staff.poppy ? 'The thank-you jar is empty for now.' : 'Hire Dr Barley or Nurse Poppy, and they will fill this jar while you are away.', 2800); return; }
     earn(n); h.jar = 0; h.jarN = 0; play('coin'); burstAt($w('#hspJar'), 'star', 8); save(); changed('money'); purse(); sig = ''; drawHouse(); toast(`${ico('coin')} <b>${money(n)}</b> from the thank-you jar!`);
   };
   $w('#hspHouse').onclick = (e) => {
-    const el = e.target.closest('[data-wait], [data-bed], [data-buybed], [data-room], [data-amb], [data-go], [data-cards]'); if (!el) return; const d = el.dataset; const h = ho();
-    if (d.wait) { play('pop'); exam(h.wait[+d.wait]); } else if (d.amb) { play('bell'); exam(h.amb); } else if (d.go) { play('pop'); exam(h.amb || h.wait[0]); } else if (d.bed) tapBed(+d.bed); else if (d.cards) cardsCard(); else roomsCard();
+    if (mode === 'move') { arrange(e); return; }
+    const el = e.target.closest('[data-mess], [data-wait], [data-bed], [data-buybed], [data-room], [data-amb], [data-go], [data-cards], [data-add]'); if (!el) return; const d = el.dataset; const h = ho();
+    if (d.mess) { const i = h.mess.findIndex((m) => m.id === +d.mess); if (i < 0) return; h.mess.splice(i, 1); burstAt(el, 'sparkle', 9); play('pop'); save(); sig = ''; drawHouse(); if (!h.mess.length) { play('chime'); toast('✨ Spotless! The whole hospital is gleaming.', 1800); } } else if (d.wait) { play('pop'); const p = h.wait[+d.wait]; if (p.ok || p.tag !== undefined) exam(p); else triageCard(); } else if (d.amb) { play('bell'); rush(h.amb); } else if (d.go) { play('pop'); triageCard(); } else if (d.bed) tapBed(h.slots.indexOf(+d.bed)); else if (d.cards) recordsCard('cards'); else if (d.add) roomsCard(+d.add); else if (d.room === 'mat') { play('pop'); nurseryCard(); } else if (d.room === 'rest') teamCard(); else if (d.room === 'pharm') suppliesCard(); else roomsCard();
   };
   drawHouse();
 }
+// ---------- arranging the rooms ----------
+function startMove() { closeModal(); mode = 'move'; held = ''; sig = ''; drawHouse(); toast('Tap a room or a bed, then tap where it should go.', 2600); }
+function arrange(e) {
+  const el = e.target.closest('[data-cell], [data-spot]'); if (!el) return; const h = ho(); const key = el.dataset.cell !== undefined ? `c${el.dataset.cell}` : `b${el.dataset.spot}`; const n = +key.slice(1);
+  if (!held || held[0] !== key[0]) { if (key[0] === 'c' ? !h.grid[n] : !h.slots.includes(n)) { play('tap'); return; } held = key; play('pop'); } else if (held === key) { held = ''; play('tap'); } else {
+    const m = +held.slice(1); held = ''; if (key[0] === 'c') { [h.grid[m], h.grid[n]] = [h.grid[n], h.grid[m]]; } else { h.slots = h.slots.map((x) => (x === m ? n : x === n ? m : x)); } play('chime'); save();
+  }
+  sig = ''; drawHouse();
+}
+function shiftWard(d) { const h = ho(); h.wardF = Math.max(0, Math.min(sim.floorsOf(h), (h.wardF || 0) - d)); held = ''; save(); sig = ''; drawHouse(); }
+function paintHeld() { const h = ho(); if (!held || held[0] === 'b') { const k = held ? 'ward' : 'waiting'; h.paint[k] = ((h.paint[k] || 0) + 1) % PAINTS.length; if (!held) toast('Painting the waiting room. Tap a room first to paint that one, or a bed for the ward.', 2400); } else { const id = h.grid[+held.slice(1)]; h.paint[id] = ((h.paint[id] || 0) + 1) % PAINTS.length; } save(); sig = ''; drawHouse(); }
 const roomIcon = `<svg viewBox="0 0 48 48"><path d="M7 22 L24 8 L41 22 V41 H7Z" fill="#ffe3ec" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 24 L24 7 L44 24" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>${badge(24, 28, 18)}</svg>`;
 const nurseIcon = `<svg viewBox="0 0 48 48"><path d="M7 30 Q10 12 24 12 Q38 12 41 30 Q24 24 7 30Z" fill="#fff" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>${badge(24, 21, 14)}<path d="M9 33 Q24 27 39 33" fill="none" stroke="#ff9fb8" stroke-width="4" stroke-linecap="round"/></svg>`;
-const cardIcon = `<svg viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="30" rx="4" fill="#fffaf0" stroke="${O}" stroke-width="2.4" transform="rotate(-6 24 24)"/>${heart(24, 24, 18, '#ff7d9c', O)}</svg>`;
-const CARD_COLS = ['#ffd3df', '#d6ecfb', '#fff0b8', '#d8f3e4', '#e8daf9', '#ffe1cc'];
-const SHORT = (n) => (n >= 1e6 ? `$${n / 1e6}M` : `$${n / 1000}K`);
+const boxIcon = `<svg viewBox="0 0 48 48"><path d="M6 16 L24 8 L42 16 V38 L24 45 L6 38Z" fill="#e3b47c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 16 L24 23 L42 16 M24 23 V45" fill="none" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>${heart(33, 32, 9, '#ff7d9c')}</svg>`;
+const chairIcon = `<svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="22" rx="6" fill="#a9d3f3" stroke="${O}" stroke-width="2.4"/><rect x="8" y="26" width="32" height="9" rx="4" fill="#c4e2f8" stroke="${O}" stroke-width="2.4"/><path d="M13 35 V43 M35 35 V43" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 // The staff wear little nurse caps, and the doctor his head mirror.
 const cap = `<path d="M33 19 Q35 5 50 5 Q65 5 67 19 Q50 13 33 19Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>${heart(50, 12, 9, '#ff7d9c')}`;
 const coat = `<path d="M31 78 Q26 96 30 102 H44 L50 84 L56 102 H70 Q74 96 69 78 Q50 86 31 78Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 80 Q42 92 50 92 Q58 92 60 80" fill="none" stroke="#a9a0f0" stroke-width="2.6"/><circle cx="50" cy="93" r="3.4" fill="#e9eef5" stroke="${O}" stroke-width="1.4"/><path d="M26 27 Q50 17 74 27" fill="none" stroke="#8d8a94" stroke-width="3"/><circle cx="50" cy="21" r="6" fill="#e9eef5" stroke="${O}" stroke-width="1.8"/>`;
-const staffSVG = (id, mood = 'happy') => { const m = STAFF.find((x) => x.id === id); return cowSVG({ ...m, id: `hsp-${id}` }, mood).replace(/<\/svg>\s*$/, `${id === 'barley' ? coat : cap}</svg>`); };
+const scarf = `<path d="M22 30 Q26 6 50 6 Q74 6 78 30 Q50 16 22 30Z" fill="#8fd3c0" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M36 16 h.1 M50 12 h.1 M64 16 h.1" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+const staffSVG = (id, mood = 'happy') => { const m = STAFF.find((x) => x.id === id); return cowSVG({ ...m, id: `hsp-${id}` }, mood).replace(/<\/svg>\s*$/, `${id === 'barley' ? coat : id === 'bramble' ? scarf : cap}</svg>`); };
 
+const starRow = (n) => `<span class="hsp-rate" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map((i) => `<svg viewBox="0 0 24 24"><defs><linearGradient id="hs${i}"><stop offset="${n >= i ? 1 : n >= i - 0.5 ? 0.5 : 0}" stop-color="#ffd36e"/><stop offset="0" stop-color="#fff"/></linearGradient></defs>${star(12, 12.6, 10.4, `url(#hs${i})`, 2)}</svg>`).join('')}</span>`;
 function drawHouse() {
-  if (!wrap || mode !== 'home') return; const s = G.state; const h = ho(s); const now = Date.now(); const L = levelInfo(h.xp); const left = paidLeft(s);
-  const hour = new Date().getHours(); const night = hour >= 20 || hour < 6;
+  if (!wrap || (mode !== 'home' && mode !== 'move')) return; const s = G.state; const h = ho(s); const now = Date.now(); const L = levelInfo(h.xp); const left = paidLeft(s); const move = mode === 'move';
+  const hour = new Date().getHours(); const night = hour >= 20 || hour < 6; const on = STAFF.filter((m) => sim.working(h, m.id, now)).map((m) => m.id); const off = STAFF.filter((m) => h.staff[m.id] && !on.includes(m.id)).map((m) => m.id); const rate = sim.rating(h).stars; const low = sim.low(h).length; const untagged = h.wait.filter((p) => p.tag === undefined).length;
   const v = {
-    night, season: hotelSeason(), amb: !!h.amb, rooms: h.rooms, cards: h.cards.slice(0, 6).map((c, i) => CARD_COLS[(c.a.length + i) % 6]),
-    wait: h.wait.map((p) => ({ ...p, label: `${cowOf(p.cow).name}, waiting` })),
-    beds: Array.from({ length: 6 }, (_, i) => { const b = h.beds[i]; const own = i < h.beds.length; return { own, ...(b ? { id: b.cow, p: Math.min(1, Math.round(((now - b.t) / (b.end - b.t)) * 15) / 15), bub: rested(b, now) ? 'home' : ringing(b, now) ? 'bell' : '', label: `${cowOf(b.cow).name} in bed` } : {}) }; }),
-    sale: Object.fromEntries(ROOMS.map((r) => [r.id, { id: r.id, name: r.name, price: SHORT(r.cost) }])), staff: {},
+    night, season: hotelSeason(), amb: !!h.amb, van: h.orders.length > 0, roof: !!h.rooms.roof, grid: h.grid, wardF: h.wardF, flip: h.flip, paint: h.paint, mess: h.mess, move, held, cards: h.cards.slice(0, 6).map((c, i) => CARD_COLS[(c.a.length + i) % 6]),
+    wait: h.wait.map((p) => ({ ...p, label: `${cowOf(p.cow).name}, waiting` })), calves: h.calves.map((c) => ({ mum: c.mum, ready: calfReady(c, now) })),
+    beds: Array.from({ length: 6 }, (_, spot) => { const i = h.slots.indexOf(spot); const own = i >= 0 && i < h.beds.length; const b = own ? h.beds[i] : null; return { own, ...(b ? { id: b.cow, p: Math.min(1, Math.round(((now - b.t) / (b.end - b.t)) * 15) / 15), bub: rested(b, now) ? 'home' : ringing(b, now) ? 'bell' : '', label: `${cowOf(b.cow).name} in bed` } : {}) }; }), staff: {},
   };
-  const k = JSON.stringify([v.night, v.season, v.amb, h.rooms, h.cards.length, h.wait.map((p) => p.id), v.beds, Object.keys(h.staff), L, left, Math.floor(h.jar)]);
-  if (k === sig) return; sig = k;
+  const k = JSON.stringify([v, h.grid, on, off, L, left, Math.floor(h.jar), rate, low, untagged]); if (k === sig) return; sig = k;
   v.wait = v.wait.map((p) => ({ ...p, cow: cowSVG(cowOf(p.cow), 'normal'), look: lookSVG(p.a) }));
-  v.beds = v.beds.map((b) => (b.id ? { ...b, cow: cowSVG(cowOf(b.id), b.bub ? 'happy' : 'sleepy') } : b));
+  v.beds = v.beds.map((b) => (b.id ? { ...b, cow: cowSVG(cowOf(b.id), b.bub ? 'happy' : 'sleepy') } : b)); v.calves = v.calves.map((c) => ({ ...c, cow: calfSVG(c.mum, c.ready ? 'happy' : 'sleepy') }));
   v.staff.temp = cowSVG({ id: 'hsp-temp', base: '#fffaf3', spot: '#c9b3e8', snout: '#ffd0dc', acc: 'bow' }, 'happy');
-  for (const m of STAFF) if (h.staff[m.id]) v.staff[m.id] = staffSVG(m.id);
+  for (const id of on) v.staff[id] = staffSVG(id, h.crew[id].e < sim.TIRED ? 'sleepy' : 'happy'); v.resting = off.map((id) => staffSVG(id, 'sleepy'));
   $w('#hspHouse').innerHTML = hospitalSVG(v);
-  $w('#hspLvl').innerHTML = `<b>Level ${L.l}</b><span class="hsp-bar"><i style="width:${L.need ? (L.have / L.need) * 100 : 100}%"></i></span><small>${left ? `${left} paid patient${left === 1 ? '' : 's'} left today` : 'All paid visits done today'}</small>`;
+  $w('#hspLvl').innerHTML = `<b>Level ${L.l}</b><span class="hsp-bar"><i style="width:${L.need ? (L.have / L.need) * 100 : 100}%"></i></span><small>${starRow(rate)} ${left ? `${left} paid left` : 'Paid visits done'}</small>`;
   $w('#hspJar').innerHTML = `${ico('coin')}<span><b>${money(h.jar)}</b><small>Thank-you jar</small></span>`; $w('#hspJar').classList.toggle('full', h.jar >= 1);
+  const tab = (id, icon, name, n = 0) => `<button data-tab="${id}"><i>${icon}</i>${name}${n ? `<em>${n}</em>` : ''}</button>`; const nav = $w('#hspNav');
+  nav.innerHTML = move ? `${tab('up', '<b>▲</b>', 'Ward up')}${tab('down', '<b>▼</b>', 'Ward down')}${tab('flip', '<b>⇄</b>', 'Flip')}${tab('paint', '<b>🎨</b>', 'Paint')}${tab('done', '<b>✓</b>', 'Done')}` : `${tab('triage', chairIcon, 'Waiting', untagged)}${tab('rooms', roomIcon, 'Rooms')}${tab('team', nurseIcon, 'Team')}${tab('stock', boxIcon, 'Supplies', low)}${tab('book', comfortSVG('book'), 'Records')}`;
   purse();
 }
+const calfSVG = (mum, mood = 'happy') => cowSVG({ ...cowOf(mum), id: `hsp-calf-${mum}`, acc: 'bow' }, mood);
 
 // ---------- the ward ----------
 function tapBed(i) {
@@ -225,12 +250,15 @@ const bigCow = (id, mood, extra = '') => cowAt(cowSVG(cowOf(id), mood), CX, CY, 
 // Where a finger is, in the cow's box.
 const cowPt = (svg, e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [q.x - CX, q.y - CY]; };
 
-function ticket(p, text, cls = '') { return `<div class="hsp-ticket ${cls}"><div class="hsp-face">${cowPic(p.cow, 'normal')}</div><p><b>${esc(cowOf(p.cow).name)}</b>${p.em ? '<em>Ambulance</em>' : ''}<br>${text}</p></div>`; }
+function ticket(p, text, cls = '') { return `<div class="hsp-ticket ${cls}"><div class="hsp-face">${cowPic(p.cow, 'normal')}</div><p><b>${esc(cowOf(p.cow).name)}</b>${p.em ? '<em>Ambulance</em>' : ''}<br>${text}</p>${ho().files[p.cow] ? '<button class="pill small" data-file="1">Her file</button>' : ''}</div>`; }
+const fileBtn = (p) => { const b = wrap.querySelector('[data-file]'); if (b) b.onclick = () => { play('tap'); fileCard(p.cow); }; };
 const bubbleSay = (t) => { const el = document.createElement('div'); el.className = 'hsp-say'; el.textContent = t; $w('#hspStage').appendChild(el); };
 const toHome = () => { play('tap'); save(); home(); };
 
 function exam(p) {
   if (!p) return; const s = G.state; const h = ho(s); const a = ailOf(p.a); mode = 'exam'; let tool = ''; let busy = false;
+  // Seeing the cow who needs you most is good triage.
+  if (p.ord === undefined) { const u = urgency(p); p.ord = p.em || h.wait.every((q) => q === p || urgency(q) <= u) ? 1 : 0; save(); }
   if (p.ok) { treat(p); return; }
   const tools = TOOLS.filter((t) => !t.room || h.rooms[t.room]);
   const body = frame('Check-up', '‹ Ward', toHome); body.className = 'hsp-body fit';
@@ -238,13 +266,13 @@ function exam(p) {
     <div class="hsp-stage" id="hspStage">${stage(bigCow(p.cow, 'normal', lookSVG(p.a)))}<div class="hsp-found" id="hspFound"></div><div class="hsp-tip" id="hspTip"></div></div>
     <div class="hsp-tools n${tools.length}" id="hspTools">${tools.map((t) => `<button data-t="${t.id}">${toolSVG(t.id)}<b>${t.short}</b></button>`).join('')}</div>
     <h3 class="hsp-h">Doctor's notebook <small>Which one fits?</small></h3><div class="hsp-notes" id="hspNotes"></div>`;
-  const used = () => Object.keys(p.f);
+  fileBtn(p); const used = () => Object.keys(p.f);
   const tip = () => { $w('#hspTip').textContent = tool ? `${toolOf(tool).tip}: tap the glowing spot` : used().length ? 'Use another tool, or pick from the notebook' : 'Pick a tool to start'; };
   const ring = () => { const [x, y] = toolOf(tool).at; $w('.hsp-front').innerHTML = inside(`<g data-hit="1" class="hsp-ring"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle cx="${x}" cy="${y}" r="11" fill="#fff6a8" fill-opacity=".5" stroke="#f2a93c" stroke-width="2.6" stroke-dasharray="5 4"/></g>`); };
   const draw = () => {
     $w('#hspFound').innerHTML = used().map((t) => { const f = findingOf(a, t); return `<span class="${f === 'ok' ? '' : 'odd'}">${findSVG(t, f)}<b>${esc(FINDS[t][f])}</b></span>`; }).join('');
     wrap.querySelectorAll('[data-t]').forEach((b) => { b.classList.toggle('on', b.dataset.t === tool); b.classList.toggle('used', !!p.f[b.dataset.t]); });
-    $w('#hspNotes').innerHTML = p.c.map((id) => { const x = ailOf(id); return `<button data-a="${id}" class="${p.no.includes(id) ? 'no' : ''}"><b>${esc(x.name)}</b><span>${Object.entries(x.find).map(([t, f]) => { const hit = p.f[t] ? (findingOf(a, t) === f ? 'yes' : 'not') : ''; return `<i class="${hit}">${toolSVG(t)}${hit === 'yes' ? '✓ ' : hit === 'not' ? '✕ ' : ''}${esc(FINDS[t][f])}</i>`; }).join('')}</span></button>`; }).join('');
+    $w('#hspNotes').innerHTML = p.c.map((id) => { const x = ailOf(id); return `<button data-a="${id}" class="${p.no.includes(id) ? 'no' : ''}"><b>${esc(x.name)}</b><span>${Object.entries(x.find).map(([t, f]) => { const hit = p.f[t] ? (findingOf(a, t) === f ? 'yes' : 'not') : ''; return `<i class="${hit}">${toolSVG(t)}${hit === 'yes' ? '✓ ' : hit === 'not' ? '✕ ' : ''}${esc(FINDS[t][f])}</i>`; }).join('') || '<i>Everything just as it should be</i>'}</span></button>`; }).join('');
     tip();
   };
   const useTool = () => {
@@ -262,7 +290,8 @@ function exam(p) {
     if (!used().length) { play('tap'); toast('Have a look with a tool first, Doctor!', 1800); return; }
     if (p.no.includes(id)) return;
     if (id !== p.a) { p.no.push(id); save(); play('moo'); draw(); const x = ailOf(id); const odd = Object.entries(x.find).find(([t, f]) => findingOf(a, t) !== f); const extra = Object.entries(a.find).find(([t, f]) => findingOf(x, t) !== f && p.f[t]);
-      toast(`Hmm, not that one. ${odd ? `${esc(x.name)} would show <b>${esc(FINDS[odd[0]][odd[1]].toLowerCase())}</b>` : `It wouldn't explain <b>${esc(FINDS[(extra || Object.entries(a.find)[0])[0]][(extra || Object.entries(a.find)[0])[1]].toLowerCase())}</b>`}.`, 3000); return; }
+const clue = odd || extra || Object.entries(a.find).find(([t]) => p.f[t]);
+      toast(`Hmm, not that one. ${odd ? `${esc(x.name)} would show <b>${esc(FINDS[odd[0]][odd[1]].toLowerCase())}</b>` : clue ? `It wouldn't explain <b>${esc(FINDS[clue[0]][clue[1]].toLowerCase())}</b>` : 'Try another tool first'}.`, 3000); return; }
     busy = true; p.ok = 1; p.step = 0; p.sc = []; save(); play('yay'); b.classList.add('win'); burstAt(b, 'star', 10); bubbleSay(`That's it! ${a.name}!`);
     const here = body.firstChild; setTimeout(() => { if (here.isConnected) treat(p); }, 1000);
   };
@@ -270,11 +299,12 @@ function exam(p) {
 }
 
 // ---------- making her better ----------
-const RUB_AT = { frost: [[37, 104], [63, 104], [38, 94], [62, 94]], daisy: [[24, 56], [76, 58], [40, 82], [62, 90], [50, 38], [36, 96]], prickle: [[32, 82], [30, 92], [68, 82], [70, 92]], glitter: [[22, 42], [78, 50], [38, 82], [64, 92], [50, 28], [70, 74], [30, 70]], knots: [[32, 26], [50, 18], [68, 26], [18, 76], [42, 34]], rainbow: [[24, 56], [77, 58], [38, 84], [63, 91], [50, 32]], pollen: [[22, 48], [78, 46], [50, 24], [36, 84], [66, 90], [50, 60]], sunny: [[43, 64], [57, 64], [50, 58], [26, 64], [74, 64]] };
+const RUB_AT = { bucket: [[34, 30], [50, 24], [66, 30], [50, 42]], bees: [[24, 58], [76, 60], [42, 82], [60, 90], [52, 40]], sand: [[27, 62], [40, 64], [60, 64], [73, 62], [40, 44], [60, 44]], frost: [[37, 104], [63, 104], [38, 94], [62, 94]], daisy: [[24, 56], [76, 58], [40, 82], [62, 90], [50, 38], [36, 96]], prickle: [[32, 82], [30, 92], [68, 82], [70, 92]], glitter: [[22, 42], [78, 50], [38, 82], [64, 92], [50, 28], [70, 74], [30, 70]], knots: [[32, 26], [50, 18], [68, 26], [18, 76], [42, 34]], rainbow: [[24, 56], [77, 58], [38, 84], [63, 91], [50, 32]], pollen: [[22, 48], [78, 46], [50, 24], [36, 84], [66, 90], [50, 60]], sunny: [[43, 64], [57, 64], [50, 58], [26, 64], [74, 64]] };
 const blotch = (id, x, y, i) => ({
   daisy: () => flower(x, y, 6), prickle: () => `<circle cx="${x}" cy="${y}" r="5.5" fill="#ff9a9a" opacity=".85"/><path d="M${x - 2} ${y} h4 M${x} ${y - 2} v4" stroke="#fff" stroke-width="1.4"/>`,
   glitter: () => star(x, y, 6, ['#ffd36e', '#ff9fc6', '#9fd8f0', '#c6a8f0'][i % 4], 1), knots: () => `<path d="M${x - 6} ${y + 4} c-6 -12 20 -12 10 0 s-16 -4 -4 -9 s14 6 8 9" fill="none" stroke="#a87448" stroke-width="2.4" stroke-linecap="round"/>`,
   frost: () => `<path d="M${x - 8} ${y - 4} q8 -4 16 0 l-1 8 l-3 -3 l-3 5 l-3 -5 l-4 4Z" fill="#bfe6fb" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`,
+  bees: () => sore(x, y), sand: () => [[-4, -2], [2, -4], [5, 1], [-2, 3], [3, 5]].map(([q, w]) => `<circle cx="${x + q}" cy="${y + w}" r="2.4" fill="#f0c878" stroke="#b98a4a" stroke-width=".9"/>`).join(''),
   rainbow: () => ['#ff9f9f', '#ffd36e', '#9fdc9a', '#8fc9f0', '#c3a8f0'].map((c, k) => `<circle cx="${x}" cy="${y}" r="${7 - k * 1.4}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${O}" stroke-width="1.1"/>`,
   pollen: () => `<circle cx="${x}" cy="${y}" r="6.5" fill="#ffe57a" stroke="#d9a92e" stroke-width="1.5" stroke-dasharray="1.8 2"/>`, sunny: () => `<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="#ff6a5e" opacity=".6"/>`,
 }[id] || (() => ''))();
@@ -283,7 +313,7 @@ const sore = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#ff9a9a" opacity
 const suds = (x, y) => `<g fill="#fff" stroke="${O}" stroke-width="1"><circle cx="${x - 4}" cy="${y + 1}" r="4.4"/><circle cx="${x + 4}" cy="${y + 2}" r="5"/><circle cx="${x}" cy="${y - 3}" r="4.6" fill="#eafaff"/></g>`;
 const drops = (x, y) => [[-4, 0], [3, -3], [4, 5]].map(([a, b]) => `<path d="M${x + a} ${y + b - 5} q-4 6 0 8 q4 -2 0 -8Z" fill="#a9dcf5" stroke="${O}" stroke-width="1"/>`).join('');
 const dusty = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" fill="#c9b6a4" opacity=".65"/>`;
-const LEFT_ON = { soap: [null, suds, drops], cream: [null, sore], brush: [null, dusty], balm: [null, sore] };
+const LEFT_ON = { soap: [null, suds, drops], cream: [null, sore], brush: [null, dusty], balm: [null, sore], wipe: [null, drops] };
 const HAND = { cream: `<g transform="rotate(-24)"><rect x="-6" y="-24" width="12" height="20" rx="3" fill="#bfe8d6" stroke="${O}" stroke-width="1.8"/><rect x="-4" y="-5" width="8" height="5" rx="1.6" fill="#fff" stroke="${O}" stroke-width="1.6"/></g><path d="M-6 3 q0 -5 5 -4 q3 -4 7 0 q4 3 0 6 q-6 4 -12 -2Z" fill="#fff" stroke="${O}" stroke-width="1.3"/>`,
   soap: `<rect x="-13" y="-9" width="26" height="16" rx="6" fill="#ffe08a" stroke="${O}" stroke-width="1.8"/><circle cx="-7" cy="8" r="4" fill="#fff" stroke="${O}" stroke-width="1"/><circle cx="2" cy="10" r="5" fill="#eafaff" stroke="${O}" stroke-width="1"/><circle cx="10" cy="7" r="3.6" fill="#fff" stroke="${O}" stroke-width="1"/>`,
   shower: `<path d="M6 -10 Q22 -26 30 -40" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M6 -10 Q22 -26 30 -40" fill="none" stroke="#e9eef5" stroke-width="3.6" stroke-linecap="round"/><path d="M-12 -4 L4 -16 Q12 -8 8 2Z" fill="#a9d3f3" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-9 3 l-4 7 M-3 5 l-3 8 M3 6 l-1 8" stroke="#5fb0e8" stroke-width="2.2" stroke-linecap="round"/>`,
@@ -292,7 +322,7 @@ const HAND = { cream: `<g transform="rotate(-24)"><rect x="-6" y="-24" width="12
   cloth: `<path d="M-12 -8 L2 -13 L14 -5 L10 10 L-6 12 L-14 4Z" fill="#ffe08a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-6 -3 L6 4 M2 -8 L9 -1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
   brush: `<path d="M8 -6 L26 -20" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M8 -6 L26 -20" stroke="#ff9fb8" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="13" ry="7" fill="#ff9fb8" stroke="${O}" stroke-width="1.8" transform="rotate(-24)"/><path d="M-8 6 v5 M-3 6 v6 M2 5 v6 M7 2 v6" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` };
 // Bandages by where they go: how many turns, and the shape of each.
-const WRAP = { crack: 'hoof', knots: 'tail', dizzy: 'head', snowed: 'head', acorn: 'head' };
+const WRAP = { crack: 'hoof', knots: 'tail', kite: 'hoof', dizzy: 'head', snowed: 'head', acorn: 'head' };
 function bandage(where, n) {
   const w = `stroke="${O}" stroke-width="1.5" stroke-linejoin="round"`; let g = '';
   if (where === 'head') for (let i = 0; i < n; i++) g += `<path d="M${22 + i * 0.6} ${34 - i * 3.2} Q50 ${23 - i * 3.2} ${78 - i * 0.6} ${34 - i * 3.2} l-1 -6 Q50 ${16 - i * 3.2} ${23 + i * 0.6} ${28 - i * 3.2}Z" fill="${i % 2 ? '#fff' : '#fbf1e6'}" ${w}/>`;
@@ -309,17 +339,30 @@ function worn(p, upto) {
   return g;
 }
 // The step that takes each ailment's look away. Until then she still shows it.
-const CURES = { hiccup: 'pour', daisy: 'pluck', prickle: 'pluck', sniffle: 'gauge', frost: 'rub', lostmoo: 'pour', glitter: 'rub', blur: 'focus', crack: 'set', toy: 'tickle', knots: 'rub', flies: 'catch', giggle: 'pour', dizzy: 'catch', rainbow: 'rub', love: 'catch', bubble: 'tickle', snowed: 'gauge', pollen: 'rub', sunny: 'rub', acorn: 'plaster' };
-const DRAWS_IT = ['rub', 'pluck', 'catch', 'plaster']; // these draw what they take away themselves
+const CURES = { hiccup: 'pour', daisy: 'pluck', prickle: 'pluck', sniffle: 'gauge', frost: 'rub', lostmoo: 'pour', glitter: 'rub', blur: 'focus', crack: 'set', toy: 'tickle', knots: 'rub', flies: 'catch', giggle: 'pour', dizzy: 'catch', rainbow: 'rub', love: 'catch', bubble: 'tickle', snowed: 'gauge', pollen: 'rub', sunny: 'rub', acorn: 'plaster', bucket: 'pull', bees: 'catch', kite: 'pluck', bugs: 'catch', spinach: 'pluck', wobbly: 'pull', sleepy: 'drops', sand: 'rub', calf: 'bundle' };
+const DRAWS_IT = ['pull', 'bundle', 'rub', 'pluck', 'catch', 'plaster']; // these draw what they take away themselves
 const showLook = (p, i) => { const a = ailOf(p.a); const n = a.do.indexOf(CURES[p.a]); return i < n || (i === n && !DRAWS_IT.includes(a.do[i])); };
 
-// What she needs, before you start.
+// What she needs, before you start. A paid patient takes her supplies off the shelf here; if something has run
+// out, somebody pops next door to borrow it, which costs a little of her thank-you.
+const needsOf = (a) => [...new Set(a.do.map((k) => USES[k]).filter(Boolean))];
+const FAV_SAY = 'My favourite!';
 function plan(p) {
-  const a = ailOf(p.a); mode = 'treat'; const body = frame('Care plan', '‹ Ward', toHome); body.className = 'hsp-body fit';
-  body.innerHTML = `${ticket(p, `Dr's orders for <b class="ink">${esc(a.name.replace(/^./, (x) => x.toLowerCase()))}</b>. Do each step with a gentle hoof for a bigger thank-you.`)}
+  const s = G.state; const h = ho(s); const a = ailOf(p.a); const paid = paidLeft(s) > 0; const need = needsOf(a); mode = 'treat'; const body = frame('Care plan', '‹ Ward', toHome); body.className = 'hsp-body fit';
+  body.innerHTML = `${ticket(p, `Dr's orders for <b class="ink">${esc(a.name.replace(/^./, (x) => x.toLowerCase()))}</b>.`)}
     <ol class="hsp-plan">${a.do.map((k, n) => `<li><i>${n + 1}</i><b>${esc(STEPS[k].name(a))}</b></li>`).join('')}<li><i>★</i><b>A sticker for being brave</b></li></ol>
-    <div class="hsp-btns"><button class="pill go hsp-big" id="hspGo">Let's begin</button></div>`;
-  $w('#hspGo').onclick = () => { p.plan = 1; save(); play('pop'); treat(p); };
+    <p class="hsp-ask hsp-need">${need.map((k) => `<span class="${h.sup[k] ? '' : 'out'}">${SUPPLIES[k]} <b>${h.sup[k] ? `${h.sup[k]} left` : 'none left'}</b></span>`).join('')}</p>${paid && need.some((k) => !h.sup[k]) ? '<p class="hsp-small">We can borrow what is missing from next door. It costs 10% of the thank-you.</p>' : ''}
+    <div class="hsp-btns"><button class="pill go hsp-big" id="hspGo">Let's begin</button></div>`; fileBtn(p);
+  $w('#hspGo').onclick = () => { p.plan = 1; p.short = 0; if (paid) for (const k of need) { if (h.sup[k] > 0) h.sup[k] -= 1; else p.short += 1; } save(); play('pop'); treat(p); };
+}
+const calfPic = (mum, x, y, w) => cowAt(calfSVG(mum), x, y, w);
+const cowCols = (p) => { const c = cowOf(p.cow); return [c.base || '#fff', c.spot || '#ffd0dc']; };
+// The ambulance is here: a quick trolley ride down the hallway, then a check-up like any other.
+function rush(p) {
+  if (!p) return; if (p.ride !== undefined) { exam(p); return; } mode = 'treat'; const body = frame('Ambulance!', '‹ Ward', toHome); body.className = 'hsp-body fit'; let over = false;
+  body.innerHTML = `${ticket(p, `Quick, down the hallway! Steer round the clutter${ho().rooms.er ? ' to the emergency room' : ''}.`)}<div class="hsp-stage tall" id="hspStage"></div><div class="hsp-panel" id="hspPanel"></div>`; const here = body.firstChild; play('bell');
+  const done = (score, say, { hearts }) => { if (over || !here.isConnected) return; over = true; p.ride = score; p.got = hearts; G.state.hearts += Math.floor(hearts / 5); save(); changed('hearts'); play('yay'); burstAt($w('#hspStage'), 'heart', 10); bubbleSay(say); setTimeout(() => { if (here.isConnected) exam(p); }, 1300); };
+  CARE.trolley({ p, st: $w('#hspStage'), panel: $w('#hspPanel'), done, live: () => here.isConnected && !over, smallCow: (id, x, y, w) => cowAt(cowSVG(cowOf(id), 'normal'), x, y, w), strokes, meter, fill });
 }
 function treat(p) {
   const a = ailOf(p.a); mode = 'treat'; const i = p.step || 0; if (i >= a.do.length) { brave(p); return; } if (!p.plan) { plan(p); return; }
@@ -339,7 +382,7 @@ function treat(p) {
   const svgPoint = (e) => { const q = cowPt(st.querySelector('.hsp-scene'), e); return [q[0] + CX, q[1] + CY]; };
   const point = (x, y) => { const q = st.querySelector('.hsp-scene').getScreenCTM(); return { getBoundingClientRect: () => ({ left: (x + CX) * q.a + q.e, top: (y + CY) * q.d + q.f, width: 1, height: 1 }) }; };
   const ask = (t) => { body.querySelector('.hsp-ask').textContent = t; };
-  (DO[k] || CARE[k])({ p, a, st, panel: $w('#hspPanel'), cow, done, here, live: () => here.isConnected && !over, stage, inside, strokes, meter, fill, svgPoint, point, ask });
+  (DO[k] || CARE[k])({ p, a, st, panel: $w('#hspPanel'), cow, done, here, live: () => here.isConnected && !over, fav: sim.favOf(p.cow), calfPic, cowCols, stage, inside, strokes, meter, fill, svgPoint, point, ask });
 }
 // Follow a finger over the stage. fn(x, y, dx, dy) in the cow's box, while it is down.
 function strokes(st, fn, up = () => {}) {
@@ -372,11 +415,11 @@ const DO = {
   },
   pluck({ p, st, panel, cow, done, live }) {
     const thorns = [[30, 80, -55], [26, 88, -75], [32, 96, -100], [70, 80, 55], [74, 88, 75], [68, 97, 105]];
-    const at = { prickle: thorns, daisy: RUB_AT.daisy.map(([x, y]) => [x, y, 0]), knots: [[30, 24, -40], [52, 14, 10], [72, 26, 50], [18, 74, -70], [66, 92, 60]] }[p.a] || thorns; let left = at.length; let held = null;
-    const thing = { daisy: () => `${flower(0, 0, 7)}<circle r="12" fill="transparent"/>`, knots: () => `<path d="M0 6 Q-7 -6 0 -18 Q7 -6 0 6Z" fill="#fff" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 10 V-12 M0 -2 l-3 -4 M0 2 l3 -4" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/><circle r="12" cy="-6" fill="transparent"/>` }[p.a] || (() => '<path d="M-2.4 5 L0 -14 L2.4 5Z" fill="#a9825e" stroke="#6b4a3f" stroke-width="1.4" stroke-linejoin="round"/><circle r="11" cy="-4" fill="transparent"/>');
-    const put = (el, x, y, r) => el.setAttribute('transform', `translate(${x} ${y}) rotate(${r})`); const mid = p.a === 'daisy' ? 0 : 6;
+    const at = { prickle: thorns, daisy: RUB_AT.daisy.map(([x, y]) => [x, y, 0]), kite: [[24, 40, 20], [70, 34, -30], [36, 66, 10], [66, 78, 40], [32, 92, -20], [56, 94, 0]], spinach: [[43, 76, 0], [50, 79, 40], [57, 76, -30]], knots: [[30, 24, -40], [52, 14, 10], [72, 26, 50], [18, 74, -70], [66, 92, 60]] }[p.a] || thorns; let left = at.length; let held = null;
+    const thing = { daisy: () => `${flower(0, 0, 7)}<circle r="12" fill="transparent"/>`, kite: () => `<path d="M-12 0 q4 -9 8 0 t8 0 t8 0" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M-12 0 q4 -9 8 0 t8 0 t8 0" fill="none" stroke="#7fc2f0" stroke-width="2.6" stroke-linecap="round"/><circle r="12" fill="transparent"/>`, spinach: () => `<path d="M-7 2 q0 -8 9 -8 q7 4 3 10 q-7 5 -12 -2Z M-4 2 q5 -3 8 -5" fill="#6cbf5c" stroke="${O}" stroke-width="1.3"/><circle r="9" fill="transparent"/>`, knots: () => `<path d="M0 6 Q-7 -6 0 -18 Q7 -6 0 6Z" fill="#fff" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 10 V-12 M0 -2 l-3 -4 M0 2 l3 -4" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/><circle r="12" cy="-6" fill="transparent"/>` }[p.a] || (() => '<path d="M-2.4 5 L0 -14 L2.4 5Z" fill="#a9825e" stroke="#6b4a3f" stroke-width="1.4" stroke-linejoin="round"/><circle r="11" cy="-4" fill="transparent"/>');
+    const put = (el, x, y, r) => el.setAttribute('transform', `translate(${x} ${y}) rotate(${r})`); const mid = ['daisy', 'kite', 'spinach'].includes(p.a) ? 0 : 6;
     st.innerHTML = stage(cow(), { front: inside(at.map(([x, y, r], i) => `<g class="hsp-thorn" data-i="${i}" transform="translate(${x} ${y}) rotate(${r})">${thing()}</g>`).join('')) });
-    panel.innerHTML = meter({ daisy: 'Daisies picked', knots: 'Feathers out' }[p.a] || 'Prickles out'); fill(0);
+    panel.innerHTML = meter({ daisy: 'Daisies picked', knots: 'Feathers out', kite: 'String off', spinach: 'Leaves out' }[p.a] || 'Prickles out'); fill(0);
     strokes(st, (x, y, dx, dy, down) => {
       if (!live()) return;
       if (down) { let best = 15; at.forEach(([tx, ty, r], i) => { const el = st.querySelector(`[data-i="${i}"]`); if (!el) return; const t = r * Math.PI / 180; const d = Math.hypot(x - tx - Math.sin(t) * mid, y - ty + Math.cos(t) * mid); if (d < best) { best = d; held = { el, i, x, y }; } }); return; }
@@ -456,14 +499,15 @@ const DO = {
       panel.onclick = (e) => { const b = e.target.closest('button'); if (!b || !live()) return; if (b.dataset.c) { p.specs = b.dataset.c; play('tap'); show(); } else if (b.id === 'hspDone') { save(); done(sc, 'Oh! You have a face!'); } }; show();
     };
   },
-  treat({ a, st, panel, cow, done, live }) {
-    const good = shuffle(NEEDS[a.need].good).slice(0, 3); const bad = shuffle(Object.keys(COMFORTS).filter((k) => !NEEDS[a.need].good.includes(k) && !(a.need === 'calm' && ['teddy', 'music', 'bottle', 'cocoa', 'socks'].includes(k)) && !(a.need === 'snack' && k === 'water'))).slice(0, 3);
+  treat({ p, a, st, panel, cow, done, live, fav }) {
+    // What she likes best is in her file, and it is always there if it would help.
+    const all = shuffle(NEEDS[a.need].good); const good = (all.includes(fav) ? [fav, ...all.filter((k) => k !== fav)] : all).slice(0, 3); const bad = shuffle(Object.keys(COMFORTS).filter((k) => !NEEDS[a.need].good.includes(k) && !(a.need === 'calm' && ['teddy', 'music', 'bottle', 'cocoa', 'socks'].includes(k)) && !(a.need === 'snack' && k === 'water'))).slice(0, 3);
     let sc = 1; const got = []; st.innerHTML = stage(cow());
     panel.innerHTML = `<div class="hsp-picks">${shuffle([...good, ...bad]).map((k) => `<button data-w="${k}">${comfortSVG(k)}<b>${COMFORTS[k]}</b></button>`).join('')}</div>`;
     panel.onclick = (e) => {
       const b = e.target.closest('[data-w]'); if (!b || !live() || b.classList.contains('yes') || b.classList.contains('no')) return; const k = b.dataset.w;
       if (!good.includes(k)) { b.classList.add('no'); sc = Math.max(0.3, sc - 0.35); play('moo'); toast(pick(['She shakes her head.', '"Not that one, please."', '"Maybe later…"']), 1300); return; }
-      b.classList.add('yes'); got.push(k); play('pat'); st.querySelector('.hsp-front').innerHTML = got.map((g, i) => `<g class="${i === got.length - 1 ? 'hsp-drop' : ''}"><svg x="${[22, 142, 82][i]}" y="${[98, 98, 118][i]}" width="36" height="36" viewBox="0 0 48 48">${comfortSVG(g).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`).join('');
+      b.classList.add('yes'); got.push(k); play('pat'); if (k === fav && !p.fav) { p.fav = 1; b.insertAdjacentHTML('beforeend', `<em>${FAV_SAY}</em>`); burstAt(b, 'heart', 6); } st.querySelector('.hsp-front').innerHTML = got.map((g, i) => `<g class="${i === got.length - 1 ? 'hsp-drop' : ''}"><svg x="${[22, 142, 82][i]}" y="${[98, 98, 118][i]}" width="36" height="36" viewBox="0 0 48 48">${comfortSVG(g).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`).join('');
       if (got.length === 3) done(sc, { cool: 'Ooh, nice and cool.', warm: 'Toasty!', calm: 'I feel so peaceful.', snack: 'Nom nom nom!' }[a.need]);
     };
   },
@@ -482,61 +526,37 @@ function finish(p) {
   const stars = Math.max(1, 3 - (p.no.length ? 1 : 0) - (avg < 0.8 ? 1 : 0)); const paid = paidLeft(s) > 0;
   // Every step done perfectly adds to the thank-you, up to half as much again.
   const neat = p.sc.filter((x) => x === 1).length; const tip = 1 + 0.5 * (neat / Math.max(1, p.sc.length));
-  const coins = Math.round((starPay(s) * stars * tip * (paid ? 1 : 0.05) * (p.em ? 2 : 1)) / 100) * 100; let hearts = paid ? 1 + stars + (h.rooms.play ? 1 : 0) + (p.em ? 2 : 0) : 0;
+  const triage = !p.em && p.ord && p.tag !== undefined && p.tag === urgency(p); const dept = ROOMS.some((r) => r.id === a.room && r.dept);
+  const more = (triage ? 1.1 : 1) * (dept ? 1.25 : 1) * (p.ride === 1 ? 1.1 : 1) * (1 - Math.min(0.3, 0.1 * (p.short || 0)));
+  const coins = Math.round((starPay(s) * stars * tip * more * (paid ? 1 : 0.05) * (p.em ? emPay(h) : 1)) / 100) * 100; let hearts = paid ? 1 + stars + (h.rooms.play ? 1 : 0) + (p.em ? 2 : 0) + (p.fav ? 1 : 0) : 0;
   const first = !h.book[a.id]; const bk = h.book[a.id] || (h.book[a.id] = { n: 0, s3: 0 }); bk.n += 1; if (stars === 3) { bk.s3 += 1; h.stars3 += 1; } if (first) hearts += NEW_AILMENT;
-  const full = !h.bookFull && AILMENTS.every((x) => x.season || h.book[x.id]); if (full) { h.bookFull = Date.now(); hearts += BOOK_HEARTS; }
+  const full = !h.bookFull && AILMENTS.every((x) => x.season || x.back || h.book[x.id]); if (full) { h.bookFull = Date.now(); hearts += BOOK_HEARTS; }
   earn(coins); s.hearts += hearts; h.healed += 1; h.day.seen += 1; if (paid) { h.day.n += 1; if (isRegular(p.cow)) friendClub(p.cow, 2 + stars * 2); }
+  // Her file, her review, a new calf for the nursery, and often a bit of a mess.
+  sim.writeFile(h, p, stars); h.rev.unshift(Math.round((stars / 3) * 80 + (p.em || p.ord ? 20 : 5))); h.rev.length = Math.min(12, h.rev.length); if (Math.random() < 0.55) sim.spill(h);
+  if (p.calf) { h.born += 1; h.calves.push({ n: p.calf, mum: p.cow, t: Date.now(), last: Date.now(), c: 0 }); }
   if (h.amb === p) h.amb = null; else h.wait = h.wait.filter((x) => x !== p);
   const up = addXP(s, 8 + stars * 6 + neat + (p.em ? 10 : 0)); const i = h.beds.findIndex((b) => !b); const bed = i >= 0;
-  const b = { cow: p.cow, a: p.a, k: p.k, paid: paid ? 1 : 0, t: Date.now(), end: Date.now() + (BED_MINS / (h.rooms.roof ? 2 : 1)) * 60000, wish: Math.random() < 0.7 ? pick(Object.keys(BED_WISHES)) : '' };
+  const b = { cow: p.cow, a: p.a, k: p.k, paid: paid ? 1 : 0, t: Date.now(), end: Date.now() + (BED_MINS / (h.rooms.roof ? 2 : 1)) * 60000, wish: Math.random() < 0.7 ? (BED_WISHES[sim.favOf(p.cow)] ? sim.favOf(p.cow) : pick(Object.keys(BED_WISHES))) : '' };
   if (bed) h.beds[i] = b; else addCard(h, b);
   fillSeats(h); save(); changed('money'); changed('hearts'); mode = 'result';
-  const body = frame('All patched up!', '‹ Ward', toHome); body.className = 'hsp-body'; const nx = h.amb || h.wait[0];
+  const body = frame('All patched up!', '‹ Ward', toHome); body.className = 'hsp-body'; 
   body.innerHTML = `<div class="hsp-stage res ${stars === 3 ? 'gold' : ''}" id="hspStage">${stage(bigCow(p.cow, 'happy', worn(p, 9) + stickerAt(p.k, 50, 90, 9)))}</div>
     <p class="hsp-stars" aria-label="${stars} out of 3 stars">${[0, 1, 2].map((n) => `<b class="${n < stars ? 'got' : ''}" style="animation-delay:${0.2 + n * 0.28}s">${ico('star')}</b>`).join('')}</p>
     <p class="hsp-ask"><b>${stars === 3 ? 'Perfect care, Doctor!' : stars === 2 ? 'Lovely work, Doctor!' : 'She feels better already.'}</b><br>${stars < 3 ? (p.no.length ? 'Pick the right ailment first time for another star.' : 'A steadier hoof earns another star.') : `${esc(a.name)}: all gone.`}<br>${neat} of ${p.sc.length} steps done perfectly: <b>${Math.round((tip - 1) * 100)}% extra</b></p>
+    <p class="hsp-why">${[triage && 'Good triage +10%', dept && `${ROOMS.find((r) => r.id === a.room).name} +25%`, p.em && `Ambulance ×${emPay(h)}`, p.ride === 1 && 'Smooth ride +10%', p.fav && 'Her favourite +1 heart', p.short && `Borrowed supplies −${Math.min(30, p.short * 10)}%`].filter(Boolean).map((x) => `<span>${x}</span>`).join('')}</p>
     <div class="van-haul"><span>${ico('coin')} <b>+${money(coins)}</b></span>${hearts ? `<span>${ico('heart')} <b>+${hearts}</b></span>` : ''}</div>
-    ${first ? `<div class="hsp-news">New in your notebook: <b>${esc(a.name)}</b> (+${NEW_AILMENT} hearts)</div>` : ''}${full ? `<div class="hsp-news">Your notebook is full! <b>+${BOOK_HEARTS} hearts</b></div>` : ''}
+    ${first ? `<div class="hsp-news">New in your notebook: <b>${esc(a.name)}</b> (+${NEW_AILMENT} hearts)</div>` : ''}${p.calf ? `<div class="hsp-news"><b>${esc(p.calf)}</b> is in the nursery. Three visits and the little one can go home.</div>` : ''}${full ? `<div class="hsp-news">Your notebook is full! <b>+${BOOK_HEARTS} hearts</b></div>` : ''}
     ${up ? `<div class="hsp-news gold"><b>Hospital level ${up.l}!</b> +${LEVEL_UP_HEARTS} hearts${up.fresh.length ? `<br>${up.fresh.map((x) => `${esc(x.name)}${x.room && !h.rooms[x.room] ? ' (needs the X-ray room)' : ''}`).join(' and ')} may turn up now.` : ''}</div>` : ''}
     <p class="hsp-small">${bed ? `She is tucked up in the ward. She'll be ready to go home in ${BED_MINS / (h.rooms.roof ? 2 : 1)} minutes.` : 'The ward is full, so she went home to her own bed and left a card.'} ${paid ? (paidLeft(s) ? `${paidLeft(s)} paid patient${paidLeft(s) === 1 ? '' : 's'} left today.` : 'That was the last paid patient today.') : 'Paid visits are done for today, so this one just tipped.'}</p>
     <div class="hsp-btns"><button class="pill go" id="hspNext">Next patient</button><button class="pill" id="hspWard">See the ward</button></div>`;
-  $w('#hspNext').onclick = () => { play('pop'); exam(nx); }; $w('#hspWard').onclick = toHome;
+  $w('#hspNext').onclick = () => { play('pop'); if (ho().amb) rush(ho().amb); else { toHome(); triageCard(); } }; $w('#hspWard').onclick = toHome;
   const here = body.firstChild; for (let n = 0; n < stars; n++) setTimeout(() => { if (here.isConnected) { play('coin'); burstAt(body.querySelectorAll('.hsp-stars b')[n], 'star', 5); } }, 300 + n * 280);
   if (stars === 3 || up) setTimeout(() => { if (here.isConnected) { play('yay'); confetti(up ? 100 : 60); } }, 1200);
 }
 
-// ---------- rooms, team, notebook and cards ----------
-const buyBtn = (key, c, s) => `<button class="buy" data-buy="${key}" ${s.money < c ? 'disabled' : ''}>${ico('coin')} ${money(c)}</button>`;
-function buying(m, again) {
-  m.querySelectorAll('[data-buy]').forEach((el) => { el.onclick = () => {
-    const s = G.state; const h = ho(s); const [t, id] = el.dataset.buy.split(':'); let c; let say; tickHosp(s);
-    if (t === 'room') { const r = ROOMS.find((x) => x.id === id); if (h.rooms[id] || s.money < r.cost) return; c = r.cost; h.rooms[id] = Date.now(); say = `The <b>${esc(r.name)}</b> is open!`; } else if (t === 'bed') { c = BED_COST[h.beds.length]; if (!c || s.money < c) return; h.beds.push(null); say = 'A cosy new bed is in the ward!'; } else { const x = STAFF.find((y) => y.id === id); if (h.staff[id] || s.money < x.cost) return; c = x.cost; h.staff[id] = Date.now(); if (id === 'barley') h.docT = Date.now(); say = `<b>${esc(x.name)}</b> has joined the team!`; }
-    s.money -= c; play('yay'); confetti(50); save(); changed('money'); sig = ''; if (mode === 'home') drawHouse(); again(); toast(say, 2600);
-  }; });
-  m.querySelector('#hspX').onclick = closeModal;
-}
-const X = '<div class="btns"><button class="pill" id="hspX">Close</button></div>';
-const owned = '<span class="secret-tag">Yours ✓</span>';
-function roomsCard() {
-  const s = G.state; const h = ho(s); const bc = BED_COST[h.beds.length];
-  buying(openModal(`<h2>Rooms and beds</h2>
-    <div class="row"><div class="hsp-rowpic">${comfortSVG('blanket')}</div><div class="grow"><div class="name">Ward beds <small>${h.beds.length}/6</small></div><div class="sub">One more patient tucked in at a time, each with a thank-you.</div></div>${bc ? buyBtn('bed:1', bc, s) : owned}</div>
-    ${ROOMS.map((r) => `<div class="row"><div class="hsp-rowpic">${{ xray: toolSVG('xray'), pharm: comfortSVG('bottle'), play: comfortSVG('teddy'), roof: `<svg viewBox="0 0 24 24">${flower(12, 12, 10, '#ff9fb8')}</svg>` }[r.id]}</div><div class="grow"><div class="name">${esc(r.name)}</div><div class="sub">${esc(h.rooms[r.id] ? r.short : r.what)}</div></div>${h.rooms[r.id] ? owned : buyBtn(`room:${r.id}`, r.cost, s)}</div>`).join('')}${X}`), roomsCard);
-}
-function teamCard() {
-  const s = G.state; const h = ho(s);
-  buying(openModal(`<h2>The team</h2>${STAFF.map((x) => `<div class="row"><div class="hsp-rowpic moo">${staffSVG(x.id)}</div><div class="grow"><div class="name">${esc(x.name)} <small>${esc(x.job)}</small></div><div class="sub">${esc(x.what)}</div></div>${h.staff[x.id] ? '<span class="secret-tag">On duty ✓</span>' : buyBtn(`staff:${x.id}`, x.cost, s)}</div>`).join('')}
-    ${h.staff.barley ? `<p class="hint" style="text-align:center">Dr Barley has seen ${h.docSeen || 0} patients on his own.</p>` : ''}${X}`), teamCard);
-}
-function bookCard() {
-  const h = ho(); const L = levelInfo(h.xp); const met = AILMENTS.filter((a) => h.book[a.id]).length;
-  const m = openModal(`<h2>Doctor's notebook</h2><p style="text-align:center"><b>Hospital level ${L.l}</b>${L.need ? ` · ${L.need - L.have} more points to level ${L.l + 1}` : ' · top level!'}<br>${h.healed} patient${h.healed === 1 ? '' : 's'} cured, ${h.stars3} with perfect care</p>
-    <div class="hsp-pages">${AILMENTS.map((a) => { const b = h.book[a.id]; const why = a.season && a.season !== hotelSeason() ? `${HS[a.season].name} only` : a.lvl > L.l ? `Level ${a.lvl}` : a.room && !h.rooms[a.room] ? 'X-ray room' : 'Could turn up any time'; return b ? `<div>${cowPic('strawberry', 'normal', lookSVG(a.id))}<b>${esc(a.name)}</b><small>${Object.entries(a.find).map(([t, f]) => esc(FINDS[t][f])).join(', ')}</small><em>Cured ${b.n}${b.s3 ? ` · ${b.s3} perfect` : ''}</em></div>` : `<div class="un"><span>?</span><b>Not met yet</b><small>${esc(why)}</small></div>`; }).join('')}</div>
-    <p class="hint" style="text-align:center">${met} of ${AILMENTS.length} ailments. Each new one gives ${NEW_AILMENT} hearts. Cure every all-year ailment for ${BOOK_HEARTS} more.</p>${X}`);
-  m.querySelector('#hspX').onclick = closeModal;
-}
-function cardHTML(c, big) { const a = ailOf(c.a); return `<div class="hsp-card ${big ? 'big' : ''}" style="background:${CARD_COLS[(c.a.length + c.cow.length) % 6]}"><i>${stickerSVG(c.k)}</i><p>Dear Doctor,<br>${esc(a.thanks)}</p><small>Love, ${esc(cowOf(c.cow).name)}</small></div>`; }
-function cardsCard() {
-  const h = ho(); const m = openModal(`<h2>Thank-you cards</h2>${h.cards.length ? `<div class="hsp-cards">${h.cards.map((c) => cardHTML(c)).join('')}</div>` : '<p style="text-align:center">No cards yet. Every patient leaves one when she goes home.</p>'}${X}`);
-  m.querySelector('#hspX').onclick = closeModal;
-}
+// ---------- the cards ----------
+setDesk({
+  ho, paidLeft, level, levelInfo, urgency, crateCost, calfReady, cowPic, cowOf, staffSVG, calfPic: (mum, mood) => `<svg viewBox="-4 -6 108 120" class="hsp-cowpic">${cowAt(calfSVG(mum, mood), 0, 0, 100)}</svg>`, starRow, startMove, exam: (p) => exam(p),
+  ambulance: () => rush(ho().amb), redraw: () => { sig = ''; if (mode === 'home' || mode === 'move') drawHouse(); else if (wrap) purse(); }, tick: () => tickHosp(),
+});

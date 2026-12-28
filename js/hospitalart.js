@@ -1,9 +1,9 @@
 // Drawings for Buttercup Hospital: the building seen from the front with its walls off, the doctor's tools,
 // what each tool finds, how each ailment looks on a cow, and the comforts.
-import { heart } from './cowstyles.js?v=202612280205';
+import { heart } from './cowstyles.js?v=202612280431';
 
-const O = '#6b4a3f';
-const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+export const O = '#6b4a3f';
+export const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const svg = (inner, vb = '0 0 48 48', cls = '') => `<svg viewBox="${vb}" class="${cls}" aria-hidden="true">${inner}</svg>`;
 const star = (x, y, r, c = '#ffd36e', w = 1.2) => `<path d="${Array.from({ length: 10 }, (_, i) => { const a = (Math.PI / 5) * i - Math.PI / 2; const q = i % 2 ? r * 0.45 : r; return `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join('')}Z" fill="${c}" ${st(w)}/>`;
 const flower = (x, y, r, c = '#fff', mid = '#ffd36e', w = 0.9) => `${[0, 72, 144, 216, 288].map((a) => { const t = (a - 90) * Math.PI / 180; return `<circle cx="${(x + r * 0.62 * Math.cos(t)).toFixed(1)}" cy="${(y + r * 0.62 * Math.sin(t)).toFixed(1)}" r="${r * 0.5}" fill="${c}" ${st(w)}/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${r * 0.4}" fill="${mid}" ${st(w * 0.8)}/>`;
@@ -27,6 +27,8 @@ const wave = (d, c, extra = '') => `<rect width="80" height="80" fill="#2f3a66"/
 const eyes = (l, extra = '') => `<rect width="80" height="80" fill="#fff6e8"/>${l}${extra}<path d="M27 58 Q40 ${50} 53 58 Q52 74 40 74 Q28 74 27 58Z" fill="#8a3d52" ${st()}/>`;
 const bigEye = (x) => `<ellipse cx="${x}" cy="28" rx="11" ry="14" fill="#4a2236"/><circle cx="${x + 4}" cy="22" r="4.4" fill="#fff"/><circle cx="${x - 4}" cy="35" r="2" fill="#fff"/>`;
 const bones = (extra) => `<rect width="80" height="80" fill="#2f3a66"/><path d="M40 6 V62 M24 18 q16 -9 32 0 M21 29 q19 -9 38 0 M22 40 q18 -8 36 0 M27 50 q13 -6 26 0 M30 64 q10 6 20 0" stroke="#bfe0f5" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>${extra}`;
+const grin = (extra) => `<rect width="80" height="80" fill="#ffd3df"/><path d="M8 18 Q40 6 72 18 Q74 66 40 70 Q6 66 8 18Z" fill="#8a3d52" ${st(2.4)}/><path d="M13 20 Q40 10 67 20 V36 Q40 44 13 36Z M18 52 Q40 58 62 52 Q58 64 40 66 Q22 64 18 52Z" fill="#fff" ${st(1.8)}/><path d="M26 16 V38 M40 14 V41 M54 16 V38" ${st(1.4)}/>${extra}`;
+const bugAt = (x, y, c) => `<g transform="translate(${x} ${y})" ${st(1.4)}><path d="M-9 4 l-4 3 M9 4 l4 3 M-9 -1 h-4 M9 -1 h4 M-3 -8 l-2 -5 M3 -8 l2 -5"/><ellipse rx="9" ry="8" fill="${c}"/><circle cx="-3" cy="-2" r="1.4" fill="${O}"/><circle cx="3" cy="-2" r="1.4" fill="${O}"/><path d="M-3 3 q3 3 6 0" fill="none"/></g>`;
 const FIND = {
   'temp.ok': thermo(34, '#8fd3a5'), 'temp.hot': thermo(14, '#ff6f7d'), 'temp.cold': thermo(52, '#7fc2f0') + `<path d="M14 16 v12 M8.8 19 l10.4 6 M8.8 25 l10.4 -6" stroke="#7fc2f0" stroke-width="2.4" stroke-linecap="round"/>`,
   'steth.ok': wave('M0 40 H18 L23 28 L30 54 L35 40 H50 L55 28 L62 54 L67 40 H80', '#9ff0b8'),
@@ -45,6 +47,14 @@ const FIND = {
   'light.throat': eyes(bigEye(24) + bigEye(56)) + '<ellipse cx="40" cy="67" rx="10" ry="6" fill="#ff4f6e"/><path d="M58 58 l8 -4 M59 65 h9 M58 71 l7 4" stroke="#ff4f6e" stroke-width="3" stroke-linecap="round"/>',
   'light.squint': eyes([24, 56].map((x) => `<path d="M${x - 11} 24 L${x + 9} 29 L${x - 11} 35" fill="none" ${st(4)} ${x > 40 ? `transform="translate(${2 * x} 0) scale(-1 1)"` : ''}/>`).join('')) + '<ellipse cx="40" cy="69" rx="8" ry="4.6" fill="#ffb3c4"/>',
   'light.stars': eyes(star(24, 28, 13) + star(56, 28, 13)) + '<ellipse cx="40" cy="69" rx="8" ry="4.6" fill="#ffb3c4"/>',
+  'light.dark': '<rect width="80" height="80" fill="#3a3346"/><path d="M14 58 Q40 70 66 58" stroke="#5a5068" stroke-width="4" fill="none"/><circle cx="28" cy="36" r="7" fill="#fff"/><circle cx="52" cy="36" r="7" fill="#fff"/><circle cx="29" cy="37" r="3.4" fill="#3a3346"/><circle cx="53" cy="37" r="3.4" fill="#3a3346"/>',
+  'light.bugs': grin(`${bugAt(24, 34, '#c6a8f0')}${bugAt(54, 48, '#8fd3a5')}`), 'light.green': grin('<path d="M22 30 q8 -6 13 2 q-6 8 -13 -2Z M46 46 q9 -5 13 4 q-8 6 -13 -4Z" fill="#6cbf5c" stroke="#6b4a3f" stroke-width="1.6"/>'),
+  'light.wobbly': grin('<g transform="rotate(16 40 34)"><path d="M33 26 h14 v13 q-7 6 -14 0Z" fill="#fff7d8" stroke="#6b4a3f" stroke-width="2"/></g><path d="M26 46 q-4 -4 0 -8 M55 46 q4 -4 0 -8" stroke="#ff7d9c" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+  'light.sleepy': eyes([24, 56].map((x) => `<ellipse cx="${x}" cy="30" rx="11" ry="13" fill="#4a2236"/><circle cx="${x + 3}" cy="36" r="3" fill="#fff"/><path d="M${x - 13} 14 h26 v16 q-13 6 -26 0Z" fill="#ffd8c4" ${st(2)}/>`).join('')),
+  'light.sandy': eyes(bigEye(24) + bigEye(56)) + [[14, 40], [20, 45], [28, 44], [35, 38], [46, 42], [53, 46], [62, 43], [67, 36], [40, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#f0c878" stroke="#b98a4a" stroke-width="1"/>`).join(''),
+  'lens.boops': coat('#fff7ef') + [[22, 26], [54, 22], [40, 48], [62, 60], [18, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#ff9a9a" opacity=".8"/><circle cx="${x}" cy="${y}" r="2.6" fill="#ff5c78"/>`).join(''),
+  'lens.string': coat('#fff7ef') + '<path d="M4 18 Q30 40 50 14 T76 36 M6 50 Q28 30 44 54 T78 60 M20 6 Q30 40 16 76" fill="none" stroke="#5fa8d8" stroke-width="3.4" stroke-linecap="round"/><path d="M44 30 l10 -7 v14Z M44 30 l-10 -7 v14Z" fill="#ff9fb8" stroke="#6b4a3f" stroke-width="1.6"/>',
+  'steth.two': wave('M0 30 H14 L19 18 L26 42 L31 30 H46 L51 18 L58 42 L63 30 H80', '#9ff0b8', '<path d="M0 60 H10 L13 53 L17 66 L20 60 H30 L33 53 L37 66 L40 60 H50 L53 53 L57 66 L60 60 H80" fill="none" stroke="#ff9fc0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
   'xray.ok': bones(''),
   'xray.crack': `<rect width="80" height="80" fill="#2f3a66"/><path d="M20 16 q-8 -8 -10 1 q-9 2 -1 9 L48 62 q-2 11 7 8 q9 2 5 -8 q7 -6 -4 -8 L26 14 q0 -9 -6 2Z" fill="#d6f0ff" ${st(1.6)}/><path d="M42 32 l-6 5 l3 4 l-8 6" fill="none" stroke="#ff7d9c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   'xray.toy': bones(`<g ${st(1.8)}><path d="M26 56 q0 -14 14 -14 q2 -12 12 -10 q8 2 5 11 q6 4 2 11 q-3 8 -17 8 q-14 0 -16 -6Z" fill="#ffd36e"/><path d="M57 39 l8 3 l-7 4Z" fill="#ff9e5e"/></g><circle cx="52" cy="38" r="2" fill="${O}"/>`),
@@ -54,6 +64,8 @@ const FIND = {
 export const findSVG = (tool, f) => svg(FIND[`${tool}.${f}`] || FIND['lens.ok'], '0 0 80 80', 'hsp-findsvg');
 
 // ---------- how an ailment looks on the cow (in the cow's 100 x 112 box) ----------
+export const BUCKET = (up) => `<g transform="translate(0 ${-up})"><path d="M24 20 H76 L82 62 Q50 72 18 62Z" fill="#a9d3f3" ${st(2.4)}/><path d="M26 20 q24 -9 48 0" fill="#c9e4f8" ${st(2)}/><path d="M22 36 Q50 44 78 36" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M18 62 Q-2 40 24 24" fill="none" ${st(2.2)}/>${heart(50, 50, 13, '#fff')}</g>`;
+const beeAt = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" ${st(1.3)}><ellipse cx="-2" cy="-6" rx="4" ry="5.4" fill="#e4f6ff" transform="rotate(-24)"/><ellipse cx="4" cy="-6" rx="4" ry="5.4" fill="#e4f6ff" transform="rotate(14)"/><ellipse rx="8" ry="6" fill="#ffd36e"/><path d="M-1 -6 V6 M3.4 -5 V5" stroke-width="2.4"/><circle cx="-5" cy="-1" r="1.1" fill="${O}"/></g>`;
 const LOOK = {
   hiccup: () => `<g class="hsp-pop"><path d="M62 74 l9 -4 l12 -7 v20 l-12 -7 l-9 -1Z" fill="#ffd36e" ${st(1.6)}/><path d="M87 66 l5 -3 M88 73 h6 M87 80 l5 3" stroke="#ff7d9c" stroke-width="2" stroke-linecap="round"/></g>`,
   daisy: () => [[24, 56, 5], [76, 58, 5], [40, 80, 4.6], [62, 90, 5], [50, 44, 4.4], [38, 97, 4]].map(([x, y, r]) => flower(x, y, r)).join(''),
@@ -75,6 +87,15 @@ const LOOK = {
   snowed: () => `<path d="M24 32 Q26 12 50 12 Q74 12 76 32 l-5 -4 l-3 8 l-6 -9 l-5 9 l-6 -9 l-6 9 l-5 -8 l-6 8 l-4 -7Z" fill="#cfeefc" ${st(1.5)}/><path d="M36 18 q8 -4 14 -2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="64" rx="7" ry="4" fill="#9fd0f5" opacity=".7"/><ellipse cx="75" cy="64" rx="7" ry="4" fill="#9fd0f5" opacity=".7"/>`,
   pollen: () => [[22, 48, 5], [78, 46, 6], [50, 24, 6], [36, 84, 5], [66, 90, 5], [50, 62, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe57a" stroke="#d9a92e" stroke-width="1.3" stroke-dasharray="1.6 2"/>`).join(''),
   sunny: () => `<ellipse cx="50" cy="64" rx="15" ry="9.5" fill="#ff6a5e" opacity=".55"/><path d="M50 50 v-4 M39 54 l-3 -3 M61 54 l3 -3" stroke="#ff9a5e" stroke-width="2.2" stroke-linecap="round"/>`,
+  bucket: () => BUCKET(0),
+  bees: () => `${[[24, 58], [76, 60], [42, 82], [60, 90], [52, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#ff9a9a" opacity=".85"/><circle cx="${x}" cy="${y}" r="1.8" fill="#ff5c78"/>`).join('')}<g class="hsp-flit">${beeAt(10, 26, 1)}${beeAt(90, 22, 0.9)}</g>`,
+  kite: () => `<path d="M8 40 Q30 20 52 34 T94 28 M12 70 Q36 88 60 74 T90 80 M30 98 Q44 82 72 98" fill="none" stroke="#5fa8d8" stroke-width="2.2" stroke-linecap="round"/><g transform="translate(86 14) rotate(24)" ${st(1.6)}><path d="M0 -14 L10 0 L0 16 L-10 0Z" fill="#ff9fb8"/><path d="M0 -14 V16 M-10 0 H10" fill="none"/><path d="M0 0 L10 0 L0 16Z" fill="#ffe08a"/></g>`,
+  bugs: () => `<g class="hsp-pop">${`<svg x="38" y="66" width="24" height="16" viewBox="-18 -14 36 26">${bugAt(-7, 0, '#c6a8f0')}${bugAt(9, 2, '#8fd3a5')}</svg>`}</g>`,
+  spinach: () => `<path d="M39 73 Q50 84 61 73Z" fill="#fff" ${st(1.8)}/><path d="M43 74 q4 -2 5 3 q-5 2 -5 -3Z M52 76 q4 -4 6 0 q-3 4 -6 0Z" fill="#6cbf5c" ${st(0.8)}/>`,
+  wobbly: () => `<path d="M40 73 Q50 81 60 73Z" fill="#8a3d52" ${st(1.8)}/><g class="hsp-pop"><path d="M47 74 h7 v7 q-3.5 3 -7 0Z" fill="#fffbe6" ${st(1.2)}/></g>`,
+  sleepy: () => `<path d="M23 40 h24 v13 q-12 5 -24 0Z M53 40 h24 v13 q-12 5 -24 0Z" fill="#ffd8c4" ${st(1.8)}/><g class="hsp-float"><text x="82" y="24" font-family="Cherry Bomb One, sans-serif" font-size="15" fill="#8a7bc0">z</text><text x="92" y="13" font-family="Cherry Bomb One, sans-serif" font-size="11" fill="#8a7bc0">z</text></g>`,
+  sand: () => [[24, 60], [29, 64], [36, 66], [43, 62], [57, 62], [64, 66], [71, 64], [76, 60], [40, 44], [60, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#f0c878" stroke="#b98a4a" stroke-width=".9"/>`).join(''),
+  calf: () => `<g class="hsp-pop"><ellipse cx="50" cy="91" rx="15" ry="12" fill="#ffd3df" ${st(1.8)}/>${heart(50, 91, 11, '#ff7d9c')}</g>`,
   acorn: () => `<ellipse cx="58" cy="14" rx="9" ry="8" fill="#ffb0a0" ${st(1.8)}/><path d="M54 11 q2 -3 5 -2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><g transform="translate(80 12) rotate(24)"><ellipse cx="0" cy="4" rx="5" ry="6.4" fill="#d99a55" ${st(1.4)}/><path d="M-6 0 q6 -7 12 0Z" fill="#8a6245" ${st(1.4)}/><path d="M0 -4 v-3" ${st(1.4)}/></g>`,
 };
 export const lookSVG = (id) => (LOOK[id] ? LOOK[id]() : '');
@@ -97,7 +118,7 @@ const COMFORT = {
 };
 export const comfortSVG = (id) => svg(COMFORT[id]);
 // A comfort drawn inside another drawing.
-const comfortAt = (id, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 48 48">${COMFORT[id]}</svg>`;
+export const comfortAt = (id, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 48 48">${COMFORT[id]}</svg>`;
 
 // ---------- medicine ingredients ----------
 const INGREDIENT = {
@@ -121,7 +142,7 @@ const HUES = ['#ff9fc6', '#9fd8f0', '#ffd36e', '#c6a8f0', '#9fdcc4'];
 // Things to catch, drawn round (0, 0).
 export const runawayAt = (k, i = 0) => {
   const c = HUES[i % 5];
-  return { notes: `<path d="M-2 5 V-7 l7 -2 V3" fill="none" ${st(2)}/><ellipse cx="-4.4" cy="5" rx="3.4" ry="2.7" fill="${c}" ${st(1.4)}/><ellipse cx="2.6" cy="3" rx="3.4" ry="2.7" fill="${c}" ${st(1.4)}/>`, glitter: star(0, 0, 7.5, c, 1.3), stars: star(0, 0, 8.5, i % 2 ? '#ffd36e' : c, 1.4), hearts: heart(0, 0, 15, i % 2 ? '#ff5c86' : '#ff9fb8', O), bubbles: `<circle r="7.5" fill="#d9f4fb" fill-opacity=".85" ${st(1.4)}/><path d="M-4 -2 q1 -3 4 -3.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`, pollen: `<circle r="7" fill="#ffe57a" stroke="#d9a92e" stroke-width="1.8" stroke-dasharray="2 2.4"/>`, flies: `<g ${st(1.2)}><path d="M0 0 C-10 -10 -11 3 0 2 C11 3 10 -10 0 0Z" fill="${c}"/><path d="M0 2 C-7 2 -7 10 0 4 C7 10 7 2 0 2Z" fill="${c}"/><path d="M0 -3 V6"/></g>` }[k];
+  return { bees: beeAt(0, 0, 1), bugs: `<g transform="scale(.8)">${bugAt(0, 0, c)}</g>`, notes: `<path d="M-2 5 V-7 l7 -2 V3" fill="none" ${st(2)}/><ellipse cx="-4.4" cy="5" rx="3.4" ry="2.7" fill="${c}" ${st(1.4)}/><ellipse cx="2.6" cy="3" rx="3.4" ry="2.7" fill="${c}" ${st(1.4)}/>`, glitter: star(0, 0, 7.5, c, 1.3), stars: star(0, 0, 8.5, i % 2 ? '#ffd36e' : c, 1.4), hearts: heart(0, 0, 15, i % 2 ? '#ff5c86' : '#ff9fb8', O), bubbles: `<circle r="7.5" fill="#d9f4fb" fill-opacity=".85" ${st(1.4)}/><path d="M-4 -2 q1 -3 4 -3.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`, pollen: `<circle r="7" fill="#ffe57a" stroke="#d9a92e" stroke-width="1.8" stroke-dasharray="2 2.4"/>`, flies: `<g ${st(1.2)}><path d="M0 0 C-10 -10 -11 3 0 2 C11 3 10 -10 0 0Z" fill="${c}"/><path d="M0 2 C-7 2 -7 10 0 4 C7 10 7 2 0 2Z" fill="${c}"/><path d="M0 -3 V6"/></g>` }[k];
 };
 // The pieces of a hoof bone for the X-ray jigsaw. `line` leaves the fill off for the outlines.
 const BONE = { top: 'M-10 -26 q-9 -2 -4 9 q3 6 4 12 V16 l5 -6 l5 7 l5 -8 l4 6 V-5 q1 -6 4 -12 q5 -11 -4 -9 q-9 6 -19 0Z', low: 'M-9 -14 l5 -6 l5 7 l5 -8 l4 6 V6 q1 5 3 9 q-13 7 -25 0 q2 -4 3 -9Z', knob: 'M-13 0 q0 -8 13 -8 q13 0 13 8 q0 8 -13 8 q-13 0 -13 -8Z', toe: 'M-14 -10 q14 5 28 0 q6 8 6 18 q-20 8 -40 0 q0 -10 6 -18Z' };
@@ -133,83 +154,9 @@ export const stickerAt = (k, x, y, s = 7) => (k === 'heart' ? heart(x, y, s * 1.
 export const stickerSVG = (k) => svg(stickerAt(k, 12, 12, 11), '0 0 24 24');
 export { heart, flower, star };
 
-// ---------- the building with its front off ----------
-export const HW = 360; export const HH = 588;
+// A cow drawn inside another drawing.
 const inner = (s) => s.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 export const cowAt = (cow, x, y, w, extra = '') => `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.12}" viewBox="0 0 100 112" overflow="visible">${inner(cow)}${extra}</svg>`;
-// One room as a little box: back wall, side walls, floor and ceiling, so it has some depth.
-function room(x, y, w, h, c, body, { motif = '' } = {}) {
-  const d = 11; const f = 20; const id = `hr${x}_${y}`; // d: how deep the sides look, f: the floor's height
-  return `<g><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/></clipPath><g clip-path="url(#${id})">
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.wall}"/>${motif}
-    <path d="M${x} ${y} L${x + d} ${y + 7} V${y + h - f} L${x} ${y + h}Z" fill="${c.side}"/><path d="M${x + w} ${y} L${x + w - d} ${y + 7} V${y + h - f} L${x + w} ${y + h}Z" fill="${c.side}"/>
-    <path d="M${x} ${y} H${x + w} L${x + w - d} ${y + 7} H${x + d}Z" fill="#fff" opacity=".75"/>
-    <path d="M${x} ${y + h} L${x + d} ${y + h - f} H${x + w - d} L${x + w} ${y + h}Z" fill="${c.floor}"/>
-    <path d="M${x + d} ${y + h - f - 5} H${x + w - d} V${y + h - f} H${x + d}Z" fill="#fff"/>
-    <path d="M${x + d} ${y + 7} V${y + h - f} M${x + w - d} ${y + 7} V${y + h - f} M${x + d} ${y + h - f} H${x + w - d}" stroke="${O}" stroke-width="1" opacity=".4"/>
-    ${Array.from({ length: Math.floor(w / 26) }, (_, i) => { const a = x + d + ((w - 2 * d) / Math.floor(w / 26)) * i; const b = x + (w / Math.floor(w / 26)) * i; return i ? `<path d="M${a} ${y + h - f} L${b} ${y + h}" stroke="${O}" stroke-width=".8" opacity=".25"/>` : ''; }).join('')}
-    ${body}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" ${st(2.4)}/></g>`;
-}
-const win = (x, y, w, h, sky) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${sky[0]}" ${st(1.8)}/><path d="M${x + 1} ${y + h * 0.66} h${w - 2} v${h * 0.34 - 2} h${-(w - 2)}Z" fill="${sky[1]}"/><path d="M${x + w / 2} ${y} v${h} M${x} ${y + h * 0.45} h${w}" stroke="#fff" stroke-width="2.4"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" ${st(1.8)}/><path d="M${x - 3} ${y + h + 1} h${w + 6}" ${st(3)}/>`;
-const plant = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -8 C-10 -12 -12 -22 -8 -26 C-2 -22 0 -14 0 -8 C0 -18 4 -28 10 -28 C12 -20 8 -12 0 -8Z" fill="#8fcf98" ${st(1.5)}/><path d="M-8 -10 H8 L6 2 H-6Z" fill="#ffb48a" ${st(1.6)}/></g>`;
-const plaque = (x, y, w, text, c = '#fffdf9', ink = O) => `<rect x="${x}" y="${y}" width="${w}" height="13" rx="6.5" fill="${c}" ${st(1.3)}/><text x="${x + w / 2}" y="${y + 9.6}" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="8.6" fill="${ink}" text-anchor="middle">${text}</text>`;
-// A bubble over a cow: `kind` picks what is in it.
-const bubble = (x, y, kind) => `<g class="hsp-bub"><path d="M${x - 11} ${y - 22} h22 q6 0 6 6 v8 q0 6 -6 6 h-8 l-3 6 l-3 -6 h-8 q-6 0 -6 -6 v-8 q0 -6 6 -6Z" fill="${kind === 'home' ? '#d5f2dc' : kind === 'em' ? '#ffe08a' : '#fff'}" ${st(1.6)}/>${kind === 'home' ? heart(x, y - 12, 12, '#ff7d9c', O) : kind === 'bell' ? `<path d="M${x - 6} ${y - 8} q1 -11 6 -11 q5 0 6 11Z" fill="#ffd36e" ${st(1.4)}/><path d="M${x - 7.5} ${y - 7.6} h15" ${st(1.8)}/>` : kind === 'em' ? `<path d="M${x} ${y - 18} v7 M${x} ${y - 7.2} v.1" stroke="#e0475a" stroke-width="3.6" stroke-linecap="round"/>` : `<path d="M${x - 5} ${y - 12} h.1 M${x} ${y - 12} h.1 M${x + 5} ${y - 12} h.1" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`}</g>`;
 
-function bedArt(x, y, b, i) {
-  if (!b.own) return `<g data-buybed="1" role="button" tabindex="0" aria-label="Add a bed"><rect x="${x}" y="${y - 24}" width="46" height="30" rx="7" fill="#fff" fill-opacity=".6" stroke="${O}" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M${x + 23} ${y - 15} v11 M${x + 17.5} ${y - 9.5} h11" ${st(2.4)}/></g>`;
-  const c = ['#ffb3c7', '#a9d3f3', '#ffe08a', '#bfe8d6', '#d3bdf5', '#ffc9a8'][i % 6];
-  return `<g ${b.cow ? `data-bed="${i}" role="button" tabindex="0" aria-label="${b.label}"` : ''}>
-    <path d="M${x} ${y - 30} q0 -5 5 -5 h1 V${y + 6}" fill="none" ${st(3.4)}/><path d="M${x + 45} ${y - 14} V${y + 6}" ${st(3.4)}/>
-    <rect x="${x + 1}" y="${y - 12}" width="44" height="12" rx="4" fill="#fffdf9" ${st(1.7)}/><rect x="${x + 3}" y="${y - 19}" width="15" height="10" rx="4.5" fill="#fff" ${st(1.5)}/>
-    ${b.cow ? cowAt(b.cow, x + 1, y - 44, 32) : ''}
-    <path d="M${x + (b.cow ? 5 : 18)} ${y - (b.cow ? 14 : 13)} q${b.cow ? 14 : 8} ${b.cow ? -7 : -3} ${b.cow ? 38 : 26} 0 q3 1 3 4 v9 q0 3 -3 3 h-${b.cow ? 38 : 26} q-3 0 -3 -3Z" fill="${c}" ${st(1.7)}/>${heart(x + 31, y - 6, 7, '#fff')}
-    ${b.cow ? (b.bub ? bubble(x + 22, y - 40, b.bub) : `<g class="hsp-zz"><text x="${x + 32}" y="${y - 36}" font-family="Cherry Bomb One, sans-serif" font-size="11" fill="#8a7bc0">z</text><text x="${x + 39}" y="${y - 44}" font-family="Cherry Bomb One, sans-serif" font-size="8" fill="#8a7bc0">z</text></g><rect x="${x + 7}" y="${y + 2.6}" width="32" height="6" rx="3" fill="#fff" ${st(1.2)}/><rect x="${x + 8}" y="${y + 3.6}" width="${(30 * b.p).toFixed(1)}" height="4" rx="2" fill="#8fd3a5"/>`) : ''}</g>`;
-}
-const cloth = (x, y, w, h, r) => `<g data-room="${r.id}" role="button" tabindex="0" aria-label="${r.name}, not open yet"><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="4" fill="#fff8ee" fill-opacity=".9"/><path d="M${x + 14} ${y + h - 10} q-2 -22 12 -26 q10 -14 24 -3 q16 -4 15 14 q8 4 6 15Z" fill="#fff" ${st(1.6)} opacity=".8"/>
-  ${plaque(x + w / 2 - 41, y + 14, 82, r.name)}<rect x="${x + w / 2 - 28}" y="${y + 33}" width="56" height="17" rx="8.5" fill="#bfe8d6" ${st(1.6)}/><text x="${x + w / 2}" y="${y + 45}" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="10" fill="${O}" text-anchor="middle">${r.price}</text></g>`;
-
-// v: { night, season, wait: [{cow, look, em}], beds, rooms: {id: true}, sale: {id: {id, name, price}}, staff: {id: cow svg}, amb, cards }
-export function hospitalSVG(v) {
-  const sky = v.night ? ['#4a5a9a', '#3b4a86'] : ['#cfeafa', '#9fd6f2'];
-  const grass = { winter: '#f1f7fb', spring: '#cdeebb', summer: '#bfe5a4', fall: '#ead9a0' }[v.season]; const leaf = { winter: '#dcebf3', spring: '#ffc4d8', summer: '#8fd16f', fall: '#f0a860' }[v.season];
-  let g = `<defs><linearGradient id="hspSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.night ? '#2f3a70' : '#bfe4fa'}"/><stop offset="1" stop-color="${v.night ? '#6b74b0' : '#fff3e6'}"/></linearGradient></defs><rect width="${HW}" height="${HH}" fill="url(#hspSky)"/>`;
-  g += v.night ? `<circle cx="318" cy="38" r="15" fill="#fff3c4"/><circle cx="311" cy="34" r="13" fill="#3a4580"/>${[[20, 30], [60, 14], [110, 34], [250, 16], [286, 60], [30, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')}` : `<g fill="#fff" opacity=".95"><path d="M8 52 q0 -11 12 -11 q4 -10 15 -7 q12 -1 11 10 q9 1 8 8Z"/><path d="M296 34 q0 -9 10 -9 q4 -8 13 -6 q10 0 9 9 q8 1 7 6Z"/></g>`;
-  g += `<path d="M0 540 H${HW} V${HH} H0Z" fill="${grass}"/><path d="M0 540 H${HW}" ${st(2)}/><path d="M0 560 H${HW} V${HH} H0Z" fill="#cfc6d6"/><path d="M0 560 H${HW}" ${st(1.4)}/><path d="M6 575 H${HW}" stroke="#fff" stroke-width="3" stroke-dasharray="16 13"/>`;
-  // The roof: a garden once it is bought, and the big sign.
-  g += `<path d="M22 118 L30 98 H330 L338 118Z" fill="#ff9fb8" ${st(2.4)}/>${Array.from({ length: 12 }, (_, i) => `<path d="M${30 + i * 25} 98 l-8 20" stroke="#fff" stroke-width="2" opacity=".5"/>`).join('')}`;
-  g += v.rooms.roof ? `<g data-room="roof">${[42, 268].map((x) => `<rect x="${x}" y="86" width="50" height="12" rx="3" fill="#d9a873" ${st(1.7)}/>${[0, 1, 2, 3, 4].map((i) => (v.season === 'winter' ? `<circle cx="${x + 6 + i * 9.5}" cy="83" r="6" fill="#fff" ${st(1.2)}/>` : `<path d="M${x + 6 + i * 9.5} 86 v-8" stroke="#6cbf5c" stroke-width="2.4"/>${flower(x + 6 + i * 9.5, 75, 6, ['#ff9fb8', '#fff', '#ffd36e', '#c6a8f0', '#9fd8f0'][i], '#ffd36e', 1)}`)).join('')}`).join('')}<path d="M20 98 V72 M108 98 V72" ${st(2)}/><path d="M20 74 Q64 90 108 74" fill="none" ${st(1.4)}/>${[34, 50, 64, 78, 94].map((x, i) => `<circle cx="${x}" cy="${78 + Math.sin((x - 20) / 88 * Math.PI) * 5}" r="3" fill="${['#fff3b0', '#ffc9dc', '#bfe8d6'][i % 3]}" ${st(0.9)}/>`).join('')}</g>`
-    : `<g data-room="roof" role="button" tabindex="0" aria-label="Rooftop garden, not open yet"><rect x="259" y="66" width="79" height="32" rx="8" fill="#fffdf9" fill-opacity=".92" stroke="${O}" stroke-width="1.5" stroke-dasharray="4 4"/><text x="298.5" y="79" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="8.4" fill="${O}" text-anchor="middle">${v.sale.roof.name}</text><text x="298.5" y="91.5" font-family="Sour Gummy, sans-serif" font-weight="800" font-size="10" fill="#3f8a62" text-anchor="middle">${v.sale.roof.price}</text></g>`;
-  g += `<path d="M134 98 V80 M226 98 V80" ${st(3)}/><rect x="106" y="44" width="148" height="38" rx="14" fill="#fffdf9" ${st(2.6)}/>${badge(127, 64, 24)}<text x="195" y="60" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="14" fill="#e0709a" text-anchor="middle">Buttercup</text><text x="195" y="75" font-family="Cherry Bomb One, Sour Gummy, sans-serif" font-size="14" fill="#e0709a" text-anchor="middle">Hospital</text>`;
-  g += `<rect x="22" y="118" width="316" height="422" fill="#fff1ea" ${st(2.6)}/>`;
-  // Top floor: the ward.
-  g += room(30, 126, 300, 144, { wall: '#eaf4ff', side: '#d3e6f8', floor: '#e9cfa6' }, `${win(66, 136, 34, 28, sky)}${win(163, 136, 34, 28, sky)}${win(260, 136, 34, 28, sky)}${plaque(107, 129, 48, 'The ward')}
-    ${v.staff.poppy ? cowAt(v.staff.poppy, 210, 137, 40) : ''}
-    <path d="M42 208 H318" stroke="#d3e6f8" stroke-width="2"/>${v.beds.map((b, i) => bedArt(56 + (i % 3) * 92, i < 3 ? 204 : 256, b, i)).join('')}`, { motif: Array.from({ length: 24 }, (_, i) => heart(48 + (i % 12) * 24, 176 + Math.floor(i / 12) * 20, 5, '#d6e7f9')).join('') });
-  // Middle floor: X-ray, exam room, potion pantry.
-  const M = 280; const MH = 112;
-  g += `<g data-go="exam" role="button" tabindex="0" aria-label="Exam room">${room(126, M, 108, MH, { wall: '#e6f7ee', side: '#cdebdc', floor: '#d9eef0' }, `${plaque(148, M + 10, 64, 'Exam room')}
-    <rect x="140" y="${M + 30}" width="22" height="28" rx="2" fill="#fff" ${st(1.4)}/><text x="151" y="${M + 40}" font-family="Sour Gummy" font-weight="800" font-size="9" fill="${O}" text-anchor="middle">M</text><text x="151" y="${M + 48}" font-family="Sour Gummy" font-weight="800" font-size="6.4" fill="${O}" text-anchor="middle">O O</text><text x="151" y="${M + 55}" font-family="Sour Gummy" font-weight="800" font-size="4.6" fill="${O}" text-anchor="middle">M O O</text>
-    <path d="M196 ${M + 88} V${M + 38} q0 -8 8 -8" fill="none" ${st(2)}/><path d="M199 ${M + 27} h12 l5 10 h-14Z" fill="#ffd36e" ${st(1.5)}/>
-    ${v.staff.barley ? cowAt(v.staff.barley, 148, M + 37, 46) : ''}
-    <rect x="156" y="${M + 78}" width="54" height="9" rx="4" fill="#ff9fb8" ${st(1.7)}/><path d="M161 ${M + 87} V${M + 102} M205 ${M + 87} V${M + 102}" ${st(3)}/><rect x="158" y="${M + 72}" width="16" height="7" rx="3.5" fill="#fff" ${st(1.4)}/>`)}</g>`;
-  g += v.rooms.xray ? `<g data-room="xray">${room(30, M, 90, MH, { wall: '#4d5a8c', side: '#3f4a78', floor: '#8c96bf' }, `${plaque(44, M + 10, 62, 'X-ray room')}<rect x="50" y="${M + 30}" width="50" height="46" rx="5" fill="#2a3358" ${st(1.8)}/><g class="hsp-glow"><path d="M75 ${M + 36} V${M + 68} M64 ${M + 43} q11 -6 22 0 M62 ${M + 51} q13 -6 26 0 M65 ${M + 59} q10 -5 20 0" stroke="#cfeeff" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M56 ${M + 104} V${M + 76} M94 ${M + 104} V${M + 76}" ${st(2.6)}/>${star(42, M + 34, 4)}`)}</g>` : cloth2(30, M, 90, MH, v.sale.xray);
-  g += v.rooms.pharm ? `<g data-room="pharm">${room(240, M, 90, MH, { wall: '#f6ecff', side: '#e6d5f8', floor: '#e3c9a0' }, `${plaque(252, M + 10, 66, 'Potion pantry')}${[0, 1].map((r) => `<path d="M252 ${M + 50 + r * 25} H318" ${st(3)}/>${['#ff7d94', '#ffc04d', '#8ed08a', '#8fb8e8', '#c3a0f0'].map((c, i) => { const x = 258 + i * 13; const y = M + 50 + r * 25; const cc = ['#ff7d94', '#ffc04d', '#8ed08a', '#8fb8e8', '#c3a0f0'][(i + r * 2) % 5]; return `<path d="M${x - 2} ${y - 15} h4 v4 q3 2 3 5 v4 h-10 v-4 q0 -3 3 -5Z" fill="${cc}" ${st(1.2)}/><rect x="${x - 2.6}" y="${y - 18}" width="5.2" height="3.4" rx="1" fill="#e3b47c" ${st(1)}/>`; }).join('')}`).join('')}<path d="M262 ${M + 90} h26 q-1 13 -13 13 q-12 0 -13 -13Z" fill="#fff" ${st(1.6)}/><path d="M280 ${M + 92} l9 -13" ${st(3)}/>${plant(310, M + 104, 0.7)}`)}</g>` : cloth2(240, M, 90, MH, v.sale.pharm);
-  // Ground floor: reception and the waiting room, with the calf corner beside it.
-  const R = 402; const RH = 130;
-  g += room(30, R, 210, RH, { wall: '#fff3d6', side: '#fbe3b4', floor: '#f3cfd8' }, `${win(96, R + 12, 36, 28, sky)}${win(186, R + 12, 36, 28, sky)}${plaque(138, R + 11, 42, 'Waiting')}
-    ${cowAt(v.staff.fern || v.staff.temp, 36, R + 30, 46)}<path d="M36 ${R + 76} h50 v36 q0 4 -4 4 h-42 q-4 0 -4 -4Z" fill="#ff9fb8" ${st(1.9)}/><rect x="32" y="${R + 71}" width="58" height="8" rx="4" fill="#fff" ${st(1.7)}/>${badge(61, R + 99, 17)}
-    <g transform="translate(78 ${R + 70})"><path d="M-6 0 q0 -7 6 -7 q6 0 6 7Z" fill="#ffd36e" ${st(1.3)}/></g>
-    <g data-cards="1" role="button" tabindex="0" aria-label="Thank-you cards"><rect x="42" y="${R + 9}" width="38" height="25" rx="3" fill="#e3b47c" ${st(1.7)}/>${v.cards.map((c, i) => `<rect x="${46 + (i % 3) * 11}" y="${R + 12.5 + Math.floor(i / 3) * 10}" width="8" height="8" rx="1.4" fill="${c}" ${st(0.9)}/>`).join('')}</g>
-    ${[0, 1, 2, 3].map((i) => { const x = 98 + i * 34; const p = v.wait[i]; return `<g ${p ? `data-wait="${i}" role="button" tabindex="0" aria-label="${p.label}"` : ''}><path d="M${x + 3} ${R + 116} v-9 M${x + 27} ${R + 116} v-9" ${st(2.6)}/><rect x="${x}" y="${R + 74}" width="30" height="24" rx="6" fill="${i % 2 ? '#a9d3f3' : '#bfe8d6'}" ${st(1.7)}/><rect x="${x - 1}" y="${R + 98}" width="32" height="10" rx="4.6" fill="${i % 2 ? '#c4e2f8' : '#d6f2e6'}" ${st(1.7)}/>${p ? cowAt(p.cow, x - 5, R + 62, 40, p.look) + bubble(x + 15, R + 60, p.em ? 'em' : 'talk') : ''}</g>`; }).join('')}`);
-  g += v.rooms.play ? `<g data-room="play">${room(246, R, 84, RH, { wall: '#e4f4ff', side: '#cbe6f8', floor: '#ffe3a8' }, `${plaque(258, R + 10, 60, 'Calf corner')}<path d="M262 ${R + 42} h50" ${st(3)}/>${['#ff9fb8', '#ffd36e', '#9fdcc4', '#c6a8f0', '#a9c8f5'].map((c, i) => `<rect x="${266 + i * 7}" y="${R + 28 - (i % 2) * 2}" width="6" height="${13 + (i % 2) * 2}" rx="1" fill="${c}" ${st(1)}/>`).join('')}${comfortAt('teddy', 296, R + 22, 20)}
-      <g transform="translate(284 ${R + 92})"><path d="M-22 18 Q0 32 22 18" fill="none" ${st(4)}/><path d="M-22 18 Q0 32 22 18" fill="none" stroke="#e3b47c" stroke-width="1.8"/><path d="M-12 20 V8 M12 20 V8" ${st(3)}/><ellipse cx="0" cy="2" rx="17" ry="10" fill="#fff" ${st(1.8)}/><circle cx="-7" cy="0" r="3.6" fill="#ffb3c7"/><circle cx="17" cy="-10" r="8.6" fill="#fff" ${st(1.8)}/><ellipse cx="21" cy="-7" rx="4.6" ry="3.4" fill="#ffc9d9" ${st(1.1)}/><circle cx="15" cy="-12" r="1.4" fill="${O}"/><path d="M11 -17 l-3 -4 M20 -18 l2 -4" ${st(1.8)}/></g>
-      <g font-family="Sour Gummy" font-weight="800" font-size="8" text-anchor="middle" fill="${O}"><rect x="252" y="${R + 111}" width="13" height="13" rx="2" fill="#ffd36e" ${st(1.3)}/><text x="258.5" y="${R + 120.6}">M</text><rect x="312" y="${R + 110}" width="13" height="13" rx="2" fill="#9fdcc4" ${st(1.3)}/><text x="318.5" y="${R + 119.6}">O</text></g>`)}</g>` : cloth2(246, R, 84, RH, v.sale.play);
-  // The garden and the ambulance.
-  g += [[10, 536], [350, 536]].map(([x, y]) => `<path d="M${x} ${y + 6} V${y - 14}" stroke="#b4835a" stroke-width="5"/><circle cx="${x}" cy="${y - 24}" r="15" fill="${leaf}" ${st(2)}/>`).join('');
-  if (v.amb) g += `<g data-amb="1" role="button" tabindex="0" aria-label="The ambulance is here"><g class="hsp-amb"><g transform="translate(206 532)"><path d="M0 34 V8 Q0 2 6 2 H62 L78 16 Q84 18 84 24 V34Z" fill="#fff" ${st(2.2)}/><path d="M60 6 L73 17 H60Z" fill="#cfe9f7" ${st(1.5)}/><path d="M0 22 H84" stroke="#ff9fb8" stroke-width="5"/>${badge(28, 14, 18)}<rect x="40" y="-4" width="13" height="7" rx="3" fill="#ff5c78" ${st(1.4)} class="hsp-siren"/><circle cx="17" cy="35" r="7.4" fill="#5c4c55" ${st(1.8)}/><circle cx="17" cy="35" r="2.6" fill="#e8e2dc"/><circle cx="65" cy="35" r="7.4" fill="#5c4c55" ${st(1.8)}/><circle cx="65" cy="35" r="2.6" fill="#e8e2dc"/></g>${bubble(290, 536, 'em')}</g></g>`;
-  return `<svg class="hsp-svg" viewBox="0 0 ${HW} ${HH}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
-}
-function cloth2(x, y, w, h, r) {
-  return room(x, y, w, h, { wall: '#efe6dd', side: '#e0d3c6', floor: '#d8c7b6' }, cloth(x, y, w, h, r));
-}
+// ---------- the blanket a new calf arrives in ----------
+export const blanketSVG = (c = '#ffd3df') => `<path d="M-30 8 Q-34 -22 0 -24 Q34 -22 30 8 Q28 28 0 28 Q-28 28 -30 8Z" fill="${c}" ${st(2.6)}/><path d="M-22 -14 Q0 6 24 -12 M-28 6 Q0 26 28 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>${heart(0, 8, 14, '#ff7d9c')}`;

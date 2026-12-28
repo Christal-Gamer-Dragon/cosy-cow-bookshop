@@ -4,14 +4,14 @@
 // in the room, with what it does for the style stars, and nothing is paid until you press Buy. Every
 // change can be undone. A room whose look goes together earns style stars, and every style star makes
 // stays there pay more (four or more also make reviews better).
-import { G, save, changed, dayKey } from './game.js?v=202612280205';
-import { esc, money, ico, toast, confetti } from './ui.js?v=202612280205';
-import { play } from './audio.js?v=202612280205';
-import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612280205';
-import { WIDE, DEEP, SPREAD, floorSpot, bedLayout, bedLayoutsFor, bedThumb, curtainThumb, wallThumb } from './hotelart.js?v=202612280205';
-import { sweetWon, sweetToStorage } from './sweetprizes.js?v=202612280205';
-import { hotelSeason } from './hotelseason.js?v=202612280205';
-import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612280205';
+import { G, save, changed, dayKey } from './game.js?v=202612280431';
+import { esc, money, ico, toast, confetti } from './ui.js?v=202612280431';
+import { play } from './audio.js?v=202612280431';
+import { hs, redrawHotel, roomInfo, ALL_THEMES, themeOf } from './hotel.js?v=202612280431';
+import { WIDE, DEEP, SPREAD, floorSpot, bedLayout, bedLayoutsFor, bedThumb, curtainThumb, wallThumb } from './hotelart.js?v=202612280431';
+import { sweetWon, sweetToStorage } from './sweetprizes.js?v=202612280431';
+import { hotelSeason } from './hotelseason.js?v=202612280431';
+import { STYLES, THEME_STYLE, CATS, ITEMS, itemOf, MAX_ITEMS, FLOORS, floorOf, BED_FRAMES, BEDDING, CURTAINS, CURTAIN_COLORS, LIGHTING, SETS, roomStyle, STYLE_PAY, itemThumb } from './hoteldecor.js?v=202612280431';
 
 // What the hotel owns for decorating, kept across all its rooms.
 export function dz(h) {
