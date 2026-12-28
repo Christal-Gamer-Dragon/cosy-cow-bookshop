@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612280431';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612280431';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612280431';
-import { cowSVG } from './art.js?v=202612280431';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612280431';
-import { play } from './audio.js?v=202612280431';
+import { giveTokens } from './festcal.js?v=202612280518';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612280518';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612280518';
+import { cowSVG } from './art.js?v=202612280518';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612280518';
+import { play } from './audio.js?v=202612280518';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -519,7 +519,13 @@ export function clearFlowerCows() {
 
 // ---------- panel ----------
 let tab = 'display';
-let bqPick = [];
+let bqPick = []; let bqN = 1; // the flowers picked, and how many of that bouquet to tie
+// How many of the picked bouquet you can tie: enough of every flower, and room to hold them.
+function bqMost(s) {
+  if (bqPick.length < 2) return 0;
+  const room = Math.max(0, BQ_MAX - s.fshop.bqInv.length);
+  return Math.min(room, ...bqPick.map((id) => Math.floor((s.garden.inv[id] || 0) / bqPick.filter((x) => x === id).length)));
+}
 const patioBtn = '<button class="pill go" data-gopatio="1">🌱 Go to the garden</button>';
 const emptyShopHTML = `<div class="fs-emptybox"><div class="fs-empty-emoji">🌷🐮🌼</div><b>The flower buckets are empty!</b><p>Grow flowers in the garden and harvest them. They will be waiting here for your customers.</p>${patioBtn}</div>`;
 
@@ -559,14 +565,17 @@ export function renderFlowerPanel() {
     html += `<div class="stats"><div>Clue Cow riddles: <b>${cl.right}</b></div><div>Clue points: <b>${cl.points}</b>${cl.points < 10 ? ' of 10 for Riddlebloom' : ''}</div><div>Flowers sold: <b>${f.sold.toLocaleString()}</b></div><div>Flower money: <b>${money(f.earned)}</b></div><div>Customers: <b>${f.served.toLocaleString()}</b></div><div>Favourites: <b>${f.favs.toLocaleString()}</b></div></div>`;
   } else if (tab === 'bouquets') {
     const inv = SEEDS.filter((sd) => s.garden.inv[sd.id] > 0);
-    const left = (id) => s.garden.inv[id] - bqPick.filter((x) => x === id).length;
+    const most = bqMost(s); bqN = Math.max(1, Math.min(bqN, most));
+    const left = (id) => s.garden.inv[id] - bqPick.filter((x) => x === id).length * bqN;
+    const canAdd = (id) => bqPick.length < 3 && s.garden.inv[id] > bqPick.filter((x) => x === id).length;
     const preview = bqPick.length >= 2 ? salePrice(s, { id: 'bouquet', parts: bqPick, t: Date.now() }, null).price : 0;
     const parts = bqPick.reduce((a, id) => a + salePrice(s, { id, t: Date.now() }, null).price, 0);
     html += `<p class="hint">Tie 2 or 3 flowers into a bouquet. It takes one display spot and sells for a little more than the flowers alone (+${BQ_BONUS[2] * 100}% for 2, +${BQ_BONUS[3] * 100}% for 3). You can hold ${BQ_MAX} bouquets.</p>
       <div class="bq-make"><div class="bq-prev">${bqPick.length === 1 ? flowerSVG(bqPick[0]) : bqPick.length ? bouquetSVG(bqPick) : '<span>Pick flowers below</span>'}</div>
       <div class="grow"><b>${bqPick.length}/3 flowers</b><br><small>${bqPick.map((id) => esc(seed(id).name)).join(', ') || '&nbsp;'}</small>${preview ? `<br><small>Sells for about <b>${money(preview)}</b> (flowers alone ${money(parts)})</small>` : ''}</div>
-      <div class="bq-btns"><button class="buy pink" data-tie="1" ${bqPick.length >= 2 && f.bqInv.length < BQ_MAX ? '' : 'disabled'}>Tie it!</button><button class="buy" data-clearbq="1" ${bqPick.length ? '' : 'disabled'}>Clear</button></div></div>`;
-    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-bqadd="${sd.id}" ${left(sd.id) > 0 && bqPick.length < 3 ? '' : 'disabled'}>${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${left(sd.id)}</b></button>`).join('')}</div>` : emptyShopHTML;
+      <div class="bq-btns"><button class="buy pink" data-tie="1" ${most ? '' : 'disabled'}>${bqN > 1 ? `Tie ${bqN}!` : 'Tie it!'}</button><button class="buy" data-clearbq="1" ${bqPick.length ? '' : 'disabled'}>Clear</button></div>
+      ${bqPick.length < 2 ? '' : most ? `<div class="bq-qty"><b>How many?</b><button class="buy" data-bqn="${bqN - 1}" aria-label="One fewer" ${bqN > 1 ? '' : 'disabled'}>−</button><span aria-live="polite">${bqN}</span><button class="buy" data-bqn="${bqN + 1}" aria-label="One more" ${bqN < most ? '' : 'disabled'}>+</button><button class="buy" data-bqn="${most}" ${bqN < most ? '' : 'disabled'}>Max ${most}</button></div>` : `<div class="bq-qty"><small>You are holding ${BQ_MAX} bouquets. Put some on display to tie more.</small></div>`}</div>`;
+    html += inv.length ? `<div class="cat-grid">${inv.map((sd) => `<button class="cat fs-inv" data-bqadd="${sd.id}" ${canAdd(sd.id) ? '' : 'disabled'}>${flowerSVG(sd.id)}${esc(sd.name)}<br><b>x${left(sd.id)}</b></button>`).join('')}</div>` : emptyShopHTML;
     if (f.bqInv.length) html += `<div class="swatch-head">Your bouquets (${f.bqInv.length}/${BQ_MAX})</div>${f.bqInv.map((p, k) => `<div class="row"><div class="thumb">${bouquetSVG(p)}</div><div class="grow"><div class="name">${p.map((id) => esc(seed(id).name)).join(' + ')}</div></div><button class="buy" data-untie="${k}">Untie</button></div>`).join('')}`;
   } else if (tab === 'seeds') {
     html += seedShopHTML(s);
@@ -622,8 +631,13 @@ export function bindFlowerShop() {
     if (d.place) placeFlower(d.place);
     else if (d.placebq) placeFlower(+d.placebq);
     else if (d.bqadd) { if (bqPick.length < 3) bqPick.push(d.bqadd); renderFlowerPanel(); }
-    else if (d.clearbq) { bqPick = []; renderFlowerPanel(); }
-    else if (d.tie) { if (makeBouquet(bqPick)) { bqPick = []; toast('Bouquet tied with a pink bow!'); } }
+    else if (d.bqn) { bqN = +d.bqn; renderFlowerPanel(); }
+    else if (d.clearbq) { bqPick = []; bqN = 1; renderFlowerPanel(); }
+    else if (d.tie) {
+      const want = Math.min(bqN, bqMost(G.state)); const parts = bqPick; let n = 0;
+      while (n < want && makeBouquet(parts)) n += 1;
+      if (n) { bqPick = []; bqN = 1; toast(n === 1 ? 'Bouquet tied with a pink bow!' : `${n} bouquets tied with pink bows!`); renderFlowerPanel(); }
+    }
     else if (d.untie) untieBouquet(+d.untie);
     else if (d.fsup) { if (buyFsUp(d.fsup)) toast('Upgraded!'); }
     else if (d.fstog) { const on = toggleFsUp(d.fstog); if (on != null) toast(`${esc(FS_UPS.find((x) => x.id === d.fstog).name)} is ${on ? 'back at work!' : 'taking a break. Switch it on any time.'}`); }

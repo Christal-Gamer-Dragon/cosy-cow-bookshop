@@ -1370,6 +1370,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .fs-emptybox .pill { min-height: 44px; margin-top: 6px; }
 .fs-today { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; font: 600 13px var(--body); background: #fff8ec; border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
 .bq-make { display: flex; align-items: center; gap: 8px; background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px; margin-bottom: 8px; }
+.bq-make { flex-wrap: wrap; } .bq-make .grow { flex: 1; min-width: 0; }
+.bq-qty { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 2px dashed #e7d7cc; padding-top: 6px; }
+.bq-qty .buy { min-height: 44px; min-width: 44px; } .bq-qty span { min-width: 26px; text-align: center; font: 800 18px var(--head); }
 .bq-prev { width: 64px; height: 72px; display: grid; place-items: center; font-size: 11px; text-align: center; opacity: .9; }
 .bq-prev svg { width: 100%; height: 100%; }
 .bq-btns { display: flex; flex-direction: column; gap: 6px; }
@@ -2116,6 +2119,8 @@ main, .view { flex: none; }
 .pslot.drop { outline: 3px dashed var(--pink-d); outline-offset: 2px; border-radius: 16px; }
 .g-dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
 .g-dock .pill { min-height: 46px; font-size: 14px; padding: 4px 6px; }
+.g-dock.two { grid-template-columns: 1fr 1fr; }
+.seed-mode { margin: 0 0 8px; }
 .g-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
 .g-tabs .pill { min-height: 44px; font-size: 13px; padding: 2px 4px; white-space: nowrap; }
 .g-tabs .pill.on, .g-acts .pill.on { background: #ffd6e2; }

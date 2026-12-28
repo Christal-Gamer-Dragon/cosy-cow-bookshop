@@ -1,20 +1,20 @@
 // Settings, saving tools, cloud save, the welcome tour and the welcome-back card.
-import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612280431';
-import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612280431';
-import { newState } from './state.js?v=202612280431';
-import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612280431';
-import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS, furnitureSVG } from './art.js?v=202612280431';
-import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612280431';
-import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612280431';
-import { sound, play } from './audio.js?v=202612280431';
-import { music, TRACKS, ambience } from './music.js?v=202612280431';
-import { CHURNS } from './churns.js?v=202612280431';
-import { COUNTERS } from './counters.js?v=202612280431';
-import { slotSVG } from './garden.js?v=202612280431';
-import { F2 } from './furniture2.js?v=202612280431';
-import { cakeSVG, CAKES } from './minigames.js?v=202612280431';
-import { petSVG, PETS } from './pets.js?v=202612280431';
-import { buildingSVG } from './townmap.js?v=202612280431';
+import { G, save, replaceState, collectChurn, changed, dayKey, E } from './game.js?v=202612280518';
+import { exportCode, importCode, listBackups, unwrap, safetyBackup } from './save.js?v=202612280518';
+import { newState } from './state.js?v=202612280518';
+import { cloudSave, cloudLoad, newCloudCode } from './cloud.js?v=202612280518';
+import { cowSVG, setCowStyle, COW_STYLE_CHOICES, ICONS, furnitureSVG } from './art.js?v=202612280518';
+import { COWS, CURIOUS, FURNITURE, SHELVES } from './data.js?v=202612280518';
+import { $, esc, money, ico, openModal, closeModal, toast, copyText, ago, duration, starsHTML, confetti } from './ui.js?v=202612280518';
+import { sound, play } from './audio.js?v=202612280518';
+import { music, TRACKS, ambience } from './music.js?v=202612280518';
+import { CHURNS } from './churns.js?v=202612280518';
+import { COUNTERS } from './counters.js?v=202612280518';
+import { slotSVG } from './garden.js?v=202612280518';
+import { F2 } from './furniture2.js?v=202612280518';
+import { cakeSVG, CAKES } from './minigames.js?v=202612280518';
+import { petSVG, PETS } from './pets.js?v=202612280518';
+import { buildingSVG } from './townmap.js?v=202612280518';
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -164,9 +164,9 @@ export function openSettings() {
   }; });
   $('#statsFromSettings').onclick = () => { closeModal(); openStats(); };
   $('#guideFromSettings').onclick = () => { closeModal(); startTour(); };
-  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612280431').then((m) => m.openStickerBook()); };
-  $('#albumFromSettings').onclick = () => { closeModal(); import('./album.js?v=202612280431').then((m) => m.openAlbum()); };
-  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612280431').then((m) => m.openCalendar()); };
+  $('#stickersFromSettings').onclick = () => { closeModal(); import('./stickers.js?v=202612280518').then((m) => m.openStickerBook()); };
+  $('#albumFromSettings').onclick = () => { closeModal(); import('./album.js?v=202612280518').then((m) => m.openAlbum()); };
+  $('#giftsFromSettings').onclick = () => { closeModal(); import('./calendar.js?v=202612280518').then((m) => m.openCalendar()); };
   $('#swSound').onclick = (e) => { st.sound = !st.sound; sound.on = st.sound; e.currentTarget.classList.toggle('on', st.sound); play('pat'); save(); };
   $('#swMusic').onclick = (e) => { st.music = !st.music; music.setOn(st.music); e.currentTarget.classList.toggle('on', st.music); save(); };
   $('#musicVol').oninput = (e) => { st.musicVol = e.target.value / 100; music.setVol(st.musicVol); };
@@ -265,7 +265,7 @@ export function startTour(after, only) {
     { bg: 'peach', art: `<div class="tour-duo">${furnitureSVG('star-bed')}${pet('dog-corgi')}</div>`, title: 'Make it home',
       tips: [tip(I('stairs'), 'Your apartment', 'Head upstairs and decorate with furniture sets bought with hearts.'), tip(pet('cat-calico'), 'Adopt pets', 'Have a dog, a cat and an axolotl! They wander, nap and eat treats 3 times a day.'), tip(I('flower'), 'The garden', 'Grow flowers out back to sell in the Flower Shop.')] },
     { bg: 'mint', art: I('flower'), title: 'Grow a patio garden',
-      tips: [tip('🪴', 'Plant and tend', 'Buy a pot and a seed. Water once, and tap the plant to tend it for faster growth.'), tip('🌦️', 'Weather and critters', 'Each day has its own weather. Visiting critters bring little gifts, so tap them!'), tip('🧬', 'Surprise blooms', 'Fertilizers and seed packets help flowers cross-pollinate into rare kinds. Collect them all in the Flower Collection Book.')] },
+      tips: [tip('🪴', 'Plant and tend', 'Buy a pot and a seed. Water once, and tap the plant to tend it for faster growth. Plant all fills every empty pot with one kind of seed, and Fertilize all feeds every plant.'), tip('🌦️', 'Weather and critters', 'Each day has its own weather. Visiting critters bring little gifts, so tap them!'), tip('🧬', 'Surprise blooms', 'Fertilizers and seed packets help flowers cross-pollinate into rare kinds. Collect them all in the Flower Collection Book.')] },
     { bg: 'pink', art: furnitureSVG('daisy-pot'), title: 'Run the Flower Shop',
       tips: [tip('💐', 'Fill the display', 'Put your flowers out to sell, and collect coins from the register.'), tip('🎀', 'Five tabs', 'Flowers is your display and bouquets, Orders has special requests, Seeds restocks the garden, Regulars are your flower friends, and Shop has upgrades and themes.'), tip('🔎', 'The Clue Cow', 'Solve the Clue Cow\'s riddle for a bonus.')] },
     { bg: 'peach', art: `<div class="tour-duo">${pet('cat-orange')}${pet('dog-corgi')}</div>`, title: 'Open the Pet Shop',
