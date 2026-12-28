@@ -1,6 +1,6 @@
 // A different look for each bookshelf: its own back panel and a little prop beside the books.
-import { shelfBooksSVG } from './art.js?v=202612270741';
-import { heart } from './cowstyles.js?v=202612270741';
+import { shelfBooksSVG } from './art.js?v=202612272320';
+import { heart } from './cowstyles.js?v=202612272320';
 
 const OUT = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
