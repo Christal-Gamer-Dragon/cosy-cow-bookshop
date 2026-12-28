@@ -1,6 +1,6 @@
 // Drawings for Buttercup Hospital: the building seen from the front with its walls off, the doctor's tools,
 // what each tool finds, how each ailment looks on a cow, and the comforts.
-import { heart } from './cowstyles.js?v=202612281646';
+import { heart } from './cowstyles.js?v=202612281838';
 
 export const O = '#6b4a3f';
 export const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
