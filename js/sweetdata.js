@@ -4,7 +4,7 @@
 // A dish is { k: kind, p: plate id, l: pieces in the order they went on }. A piece is an id, or
 // { i: id, x, y, b } for a topping you can drag (y counts from the top of the food, or from the
 // plate when b is 1).
-import { hotelSeason } from './hotelseason.js?v=202612280518';
+import { hotelSeason } from './hotelseason.js?v=202612281646';
 
 export const KINDS = {
   cake: { name: 'Cake', what: 'Stack sponges and fillings, then ice it', icon: '🎂', main: 'sponge', tabs: ['plate', 'sponge', 'fill', 'coat', 'drip', 'sprinkle', 'deco', 'extra'] },
