@@ -3,10 +3,10 @@
 // firefly, lining up a bone on the X-ray, finding a squeak, and the last check that all is well.
 // Each one gets the exam room's helpers from hospital.js and calls done(score) when it is finished, where score
 // runs from 0 to 1. Nothing can go wrong for the patient: being wobbly only lowers the score.
-import { burstAt, toast } from './ui.js?v=202612281921';
-import { play, note } from './audio.js?v=202612281921';
-import { CALF_NAMES, FINDS, INGREDIENTS, PLASTERS, GAUGES, CATCHES, toolOf } from './hospitaldata.js?v=202612281921';
-import { toolSVG, findSVG, ingredientSVG, ingredientAt, plasterAt, plasterSVG, runawayAt, BUCKET, blanketSVG, star, boneAt, chartSVG, heart } from './hospitalart.js?v=202612281921';
+import { burstAt, toast } from './ui.js?v=202612290040';
+import { play, note } from './audio.js?v=202612290040';
+import { CALF_NAMES, FINDS, INGREDIENTS, PLASTERS, GAUGES, CATCHES, toolOf } from './hospitaldata.js?v=202612290040';
+import { toolSVG, findSVG, ingredientSVG, ingredientAt, plasterAt, plasterSVG, runawayAt, BUCKET, blanketSVG, star, boneAt, chartSVG, heart } from './hospitalart.js?v=202612290040';
 
 const O = '#6b4a3f';
 const rnd = (n) => Math.floor(Math.random() * n);

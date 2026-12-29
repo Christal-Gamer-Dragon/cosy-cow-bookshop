@@ -3,24 +3,24 @@
 // whole list on days in a row builds a streak.
 //
 // Only the goals for places you have open are listed, so the list grows as the town grows.
-import { canTour, toursToday, TOUR_GOAL } from './museum.js?v=202612281921';
-import { otterFed } from './aqua.js?v=202612281921';
-import { snacksToday } from './cine.js?v=202612281921';
-import { G, save, changed, dayKey } from './game.js?v=202612281921';
-import { canClaim } from './calendar.js?v=202612281921';
-import { pondReady, castsLeft, castsToday } from './fish.js?v=202612281921';
-import { myPets, careCount } from './petlife.js?v=202612281921';
-import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612281921';
-import { teaOpen } from './teahouse.js?v=202612281921';
-import { knitOpen } from './knitshop.js?v=202612281921';
-import { marketOpen } from './market.js?v=202612281921';
-import { toyStoreOpen } from './toystore.js?v=202612281921';
-import { occState, OCC_PER_DAY } from './flowershop.js?v=202612281921';
-import { visitorsToday } from './cowfriends.js?v=202612281921';
-import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612281921';
-import { spaSeen, SPA_GOAL } from './spa.js?v=202612281921';
-import { seenToday, HOSP_GOAL } from './hospital.js?v=202612281921';
-import { diary } from './hotel.js?v=202612281921';
+import { canTour, toursToday, TOUR_GOAL } from './museum.js?v=202612290040';
+import { otterFed } from './aqua.js?v=202612290040';
+import { snacksToday } from './cine.js?v=202612290040';
+import { G, save, changed, dayKey } from './game.js?v=202612290040';
+import { canClaim } from './calendar.js?v=202612290040';
+import { pondReady, castsLeft, castsToday } from './fish.js?v=202612290040';
+import { myPets, careCount } from './petlife.js?v=202612290040';
+import { restoOpen, GOAL_COWS } from './restaurant.js?v=202612290040';
+import { teaOpen } from './teahouse.js?v=202612290040';
+import { knitOpen } from './knitshop.js?v=202612290040';
+import { marketOpen } from './market.js?v=202612290040';
+import { toyStoreOpen } from './toystore.js?v=202612290040';
+import { occState, OCC_PER_DAY } from './flowershop.js?v=202612290040';
+import { visitorsToday } from './cowfriends.js?v=202612290040';
+import { bayOpen, todaysSpots, findsLeft, todaysLitter, litterLeft, lvlOf } from './bay.js?v=202612290040';
+import { spaSeen, SPA_GOAL } from './spa.js?v=202612290040';
+import { seenToday, HOSP_GOAL } from './hospital.js?v=202612290040';
+import { diary } from './hotel.js?v=202612290040';
 
 export const HALF_HEARTS = 10;  // half the list done
 export const ALL_HEARTS = 25;   // the whole list done

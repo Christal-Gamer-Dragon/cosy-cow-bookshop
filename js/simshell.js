@@ -1,7 +1,7 @@
 // The frame shared by the aquarium, the cinema and the museum: a full-screen page with a title bar, a purse and
 // a body, plus the small helpers their hands-on steps use. (The hospital and spa came first and have their own.)
-import { G, save, changed } from './game.js?v=202612281921';
-import { money, ico, modalOpen } from './ui.js?v=202612281921';
+import { G, save, changed } from './game.js?v=202612290040';
+import { money, ico, modalOpen } from './ui.js?v=202612290040';
 
 export const O = '#6b4a3f';
 export const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

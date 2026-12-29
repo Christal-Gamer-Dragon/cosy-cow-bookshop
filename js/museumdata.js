@@ -1,8 +1,8 @@
 // What the town museum can show: seven wings, each filled with things found all over town. An exhibit counts as
 // found from what the save already holds, so treasures collected long ago can go on show straight away.
-import { FISH, FINDS as POND_FINDS } from './fishdata.js?v=202612281921';
-import { TREASURES } from './curiodata.js?v=202612281921';
-import { FILMS } from './cinedata.js?v=202612281921';
+import { FISH, FINDS as POND_FINDS } from './fishdata.js?v=202612290040';
+import { TREASURES } from './curiodata.js?v=202612290040';
+import { FILMS } from './cinedata.js?v=202612290040';
 
 const POND = {
   minnow: 'A whole shoal of these can fit in one teacup, if they are polite.', perch: 'Stripy and yellow, and always found in the sunniest patch of the pond.', catfish: 'It has whiskers, it comes out in the rain, and it does not purr.', trout: 'Every colour of the rainbow, and a very good jumper.', carp: 'A golden old fish. The ducks say it grants wishes.', moonfish: 'It only comes up at night, and it glows a little.',

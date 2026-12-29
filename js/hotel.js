@@ -19,22 +19,23 @@
 //  - It is drawn in 3D: every room is a little dollhouse box seen from the street (rooms up high show
 //    their ceilings, low rooms their floors), the tower has a side and the roof is a deck. Tap a room
 //    and drag over the picture to peek inside from any angle.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612281921';
-import { COWS, RARE_COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { lvlOf, bs } from './bay.js?v=202612281921';
-import { openBayGame, playsLeft } from './baygames.js?v=202612281921';
-import { dayPart } from './sky.js?v=202612281921';
-import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE, trophyArt, ballroomArt, staffRoomArt } from './hotelart.js?v=202612281921';
-import { sim, addXP, levelOf, hotelLevel, levelPay, ledgerAdd, priceOf, work, onDuty, hasRole, tickTeam, wageShare, regularGuest, regularStay, regOf, tickEvents, ballroomOpen, openBallroom, openOffice, openTurnDown, awardsReady, levelUpCard, simNews, setBallArt, eventPicks } from './hotelsim.js?v=202612281921';
-import { plus, restOpen, RECIPES, knownRecipes, recipeOf, openCook, newWish, wishOpen, wishOf, openWish, deskOpen, onTrip, tickTrips, openTrips, openSouvenirs, openCalendar, calToday, tonight, petSpaOpen, GUEST_PETS, patCat, tickCat, openPetSpa, openRestaurant, buildPlace, openPaper, autoDinner } from './hotelplus.js?v=202612281921';
-import { restaurantArt, petSpaArt, catArt } from './hotelart.js?v=202612281921';
-import { roomStyle, stylePay, STYLES } from './hoteldecor.js?v=202612281921';
-import { openDesigner, decoOf, petFriendly } from './hoteldesign.js?v=202612281921';
-import { SWEET_THEMES } from './sweetprizes.js?v=202612281921';
-import { HS, SEASONS, SEASON_THEMES, SEASON_TREATS, hotelSeason, hotelSeasonKey, SEASON_GUEST_CHANCE, SEASON_GUEST_MULT, TREAT_TIP, JOBS_PER_DAY, JOB_BONUS, POSTCARD, GARDEN_SPOTS, BEACH_SPOTS } from './hotelseason.js?v=202612281921';
+import { dressupOf, pickDressup, befriend, HOTEL_CHANCE } from './dressup.js?v=202612290040';
+import { G, save, changed, earn, meetCow, dayKey } from './game.js?v=202612290040';
+import { COWS, RARE_COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { lvlOf, bs } from './bay.js?v=202612290040';
+import { openBayGame, playsLeft } from './baygames.js?v=202612290040';
+import { dayPart } from './sky.js?v=202612290040';
+import { roomArt, amenArt, roofArt, lobbyArt, gardenArt, busArt, inner, KIND_BADGE, trophyArt, ballroomArt, staffRoomArt } from './hotelart.js?v=202612290040';
+import { sim, addXP, levelOf, hotelLevel, levelPay, ledgerAdd, priceOf, work, onDuty, hasRole, tickTeam, wageShare, regularGuest, regularStay, regOf, tickEvents, ballroomOpen, openBallroom, openOffice, openTurnDown, awardsReady, levelUpCard, simNews, setBallArt, eventPicks } from './hotelsim.js?v=202612290040';
+import { plus, restOpen, RECIPES, knownRecipes, recipeOf, openCook, newWish, wishOpen, wishOf, openWish, deskOpen, onTrip, tickTrips, openTrips, openSouvenirs, openCalendar, calToday, tonight, petSpaOpen, GUEST_PETS, patCat, tickCat, openPetSpa, openRestaurant, buildPlace, openPaper, autoDinner } from './hotelplus.js?v=202612290040';
+import { restaurantArt, petSpaArt, catArt } from './hotelart.js?v=202612290040';
+import { roomStyle, stylePay, STYLES } from './hoteldecor.js?v=202612290040';
+import { openDesigner, decoOf, petFriendly } from './hoteldesign.js?v=202612290040';
+import { SWEET_THEMES } from './sweetprizes.js?v=202612290040';
+import { HS, SEASONS, SEASON_THEMES, SEASON_TREATS, hotelSeason, hotelSeasonKey, SEASON_GUEST_CHANCE, SEASON_GUEST_MULT, TREAT_TIP, JOBS_PER_DAY, JOB_BONUS, POSTCARD, GARDEN_SPOTS, BEACH_SPOTS } from './hotelseason.js?v=202612290040';
 
 const MIN = 60000;
 const PER_FLOOR = 3;
@@ -105,7 +106,7 @@ const DIARY = [
   { id: 'five', text: 'Get a 5-star review', n: 1 },
   { id: 'match', text: 'Give 3 guests the room they wished for', n: 3 },
   { id: 'collect', text: 'Collect the front desk till twice', n: 2 },
-  { id: 'special', text: 'Host a special guest (VIP, family, honeymooners or a celebrity)', n: 1 },
+  { id: 'special', text: 'Host a special guest (VIP, family, honeymooners, a celebrity or a dress-up guest)', n: 1 },
 ];
 DIARY.push({ id: 'seasonal', text: 'Host a seasonal guest', n: 1 }, { id: 'job', text: 'Do 3 seasonal jobs', n: 3 });
 const DIARY_HEARTS = 8; const DIARY_BONUS = 20;
@@ -218,14 +219,14 @@ function bump(s, id, n = 1, quiet = false) {
 const rnd = (n) => Math.floor(Math.random() * n);
 const pick = (a) => a[rnd(a.length)];
 const ALL_COWS = [...COWS, ...RARE_COWS];
-const cowOf = (id) => ALL_COWS.find((c) => c.id === id) || COWS[0];
+const cowOf = (id) => dressupOf(id) || ALL_COWS.find((c) => c.id === id) || COWS[0];
 const cowSvgOf = (id, mood = 'happy') => cowSVG(cowOf(id), mood);
 const cowArt = (id, mood = 'happy') => `<svg viewBox="0 0 100 112">${inner(cowSvgOf(id, mood))}</svg>`;
 const builtTypes = (h) => [...new Set(h.rooms.map((r) => r.type))];
 const bestType = (h) => builtTypes(h).sort((a, b) => typeOf(b).pay - typeOf(a).pay)[0] || 'single';
-const KIND_MULT = { vip: 3, celeb: 4, honey: 1.3, family: 1, inspector: 1, season: SEASON_GUEST_MULT, regular: 1.5 };
-const KIND_NAME = { vip: 'VIP guest', celeb: 'Celebrity', honey: 'Honeymooners', family: 'Family', inspector: 'Hotel inspector', regular: 'Regular guest' };
-KIND_BADGE.regular = '💌';
+const KIND_MULT = { vip: 3, celeb: 4, honey: 1.3, family: 1, inspector: 1, season: SEASON_GUEST_MULT, regular: 1.5, dressup: 1.25 };
+const KIND_NAME = { vip: 'VIP guest', celeb: 'Celebrity', honey: 'Honeymooners', family: 'Family', inspector: 'Hotel inspector', regular: 'Regular guest', dressup: 'Dress-up guest' };
+KIND_BADGE.regular = '💌'; KIND_BADGE.dressup = '🎭';
 // A guest's name: regulars go by their own names.
 const guestName = (g) => (g.reg ? regOf(g.reg).name : cowOf(g.cow).name);
 function syncSeason() { const I = SI(); KIND_NAME.season = I.guest; KIND_BADGE.season = I.gIcon; }
@@ -244,6 +245,7 @@ function newGuest(s, now) {
   else if (h.grade >= 3 && roll < vipChance(s) + 0.06) kind = 'celeb';
   else if (built.includes('family') && Math.random() < (has(h, 'kids') ? 0.3 : 0.15)) kind = 'family';
   else if ((built.includes('honey') || built.includes('suite')) && Math.random() < 0.15) kind = 'honey';
+  else if (Math.random() < HOTEL_CHANCE) kind = 'dressup';
   else if (Math.random() < SEASON_GUEST_CHANCE) kind = 'season';
   if (kind === 'family') type = 'family';
   else if (kind === 'honey') type = built.includes('honey') ? 'honey' : 'suite';
@@ -253,9 +255,12 @@ function newGuest(s, now) {
     const pool = ROOM_TYPES.filter((t) => built.includes(t.id) || Math.random() < 0.15);
     type = pick(pool.length ? pool : ROOM_TYPES.slice(0, 1)).id;
   }
-  const cow = kind === 'vip' || kind === 'celeb' ? pick(RARE_COWS).id : pick(COWS).id;
+  // Dress-up guests come in costume and dream of a room to match (dressup.js).
+  const dg = kind === 'dressup' ? pickDressup([...h.lobby, ...h.rooms.map((r) => r.guest).filter(Boolean)].map((g) => g.cow)) : null;
+  if (kind === 'dressup' && !dg) kind = null;
+  const cow = dg ? dg.id : kind === 'vip' || kind === 'celeb' ? pick(RARE_COWS).id : pick(COWS).id;
   // Seasonal guests love the season's decor; everyone else might like it too while it is in season.
-  const fav = kind === 'season' ? SI().theme.id : pick([...THEMES.slice(1), SI().theme]).id;
+  const fav = dg ? dg.theme : kind === 'season' ? SI().theme.id : pick([...THEMES.slice(1), SI().theme]).id;
   const g = { cow, kind, vip: kind === 'vip' || kind === 'celeb', type, fav, at: now };
   if (kind === 'family' || kind === 'honey') g.cow2 = pick(COWS.filter((c) => c.id !== cow)).id;
   if (hotelLevel(h) >= 5 && Math.random() < 0.15) g.pet = pick(GUEST_PETS);
@@ -286,6 +291,7 @@ export function checkIn(gi, slot, s = G.state, now = Date.now()) {
   if (r.type === g.type) bump(s, 'match', 1, true);
   if (g.kind && g.kind !== 'inspector' && g.kind !== 'season') bump(s, 'special', 1, true);
   if (g.kind === 'season') bump(s, 'seasonal', 1, true);
+  if (g.kind === 'dressup') meetCow(g.cow);
   return true;
 }
 // The best free room for a guest: her wish first, then the room that pays most.
@@ -371,6 +377,7 @@ function checkOut(s, r, now) {
       news.push({ grade: h.grade, hearts });
     } else { h.inspAt = now + 30 * MIN; text = 'Official report: not quite ready. I shall return.'; }
   }
+  if (g.kind === 'dressup' && stars >= 4) befriend(g.cow, s);
   if (stars >= 5) bump(s, 'five', 1, true);
   if (g.kind === 'season') addPts(s, r.theme === SI().theme.id ? 2 : 1);
   // A really happy guest leaves a thank-you heart at the front desk (up to 10 a day).

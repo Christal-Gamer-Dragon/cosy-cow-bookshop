@@ -12,16 +12,17 @@
 // Diner simulator: decor of every kind (walls, floor, booths, counter, lamps, art, plants, awning; see dinerdecor.js)
 // adds cosiness, and each cosiness heart brings cows in a little faster and makes them tip a little more.
 // Two extra tables can be bought with coins, and a daily goal pays hearts for serving enough cows.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { cropOf, produceSVG } from './crops.js?v=202612281921';
-import { marketOpen } from './market.js?v=202612281921';
-import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612281921';
-import { dinerFriend, pickDish } from './cowfriends.js?v=202612281921';
-import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612281921';
+import { dressupOf, tableDressup, befriend } from './dressup.js?v=202612290040';
+import { G, save, changed, earn, meetCow, E, dayKey } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, money, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { cropOf, produceSVG } from './crops.js?v=202612290040';
+import { marketOpen } from './market.js?v=202612290040';
+import { RECIPES, recipeOf, recipeOpen, pieSVG, pastryPrice, haveCrop, takeCrop } from './ovens.js?v=202612290040';
+import { dinerFriend, pickDish } from './cowfriends.js?v=202612290040';
+import { CLOTHS, LAMPS, DECOR_KINDS, decorList, decorItem, cosyPoints, cosyLevel, COSY_STEPS, COSY_MAX, seatSVG, tableSVG, swatchArt, SCENE, sceneLayout, sceneSVG } from './dinerdecor.js?v=202612290040';
 
 export { CLOTHS, LAMPS };
 
@@ -145,7 +146,8 @@ function seatGuest(s, now, critic = false) {
   const bag = []; for (const x of menu) { const w = 1 + (onPass.has(x.id) ? 3 : 0) + (x.id === sp ? 2 : 0); for (let k = 0; k < w; k++) bag.push(x.id); }
   const seated = new Set(r.guests.map((g) => g.cow));
   const cows = COWS.filter((c) => !c.draw && !seated.has(c.id)).slice(0, 14);
-  const cow = critic ? 'critic' : pick(cows.length ? cows : COWS).id;
+  const cow = critic ? 'critic' : (tableDressup([...seated]) || pick(cows.length ? cows : COWS)).id;
+  if (dressupOf(cow)) meetCow(cow);
   const dish = critic ? pick(bag) : pickDish(cow, menu.map((x) => x.id), pick(bag));
   r.guests.push({ t: pick(free), cow, dish, at: now, wait: ORDER_WAIT, critic, ordered: false, latte: !critic && Math.random() < LATTE_CHANCE });
   return true;
@@ -232,6 +234,7 @@ export function serve(pi, t, now = Date.now()) {
     tip = Math.round(plateValue(s, p.id, p.stars) * (0.1 + 0.1 * pat) * (special ? 2 : 1) * (g.quick ? QUICK_TIP : 1) * (1 + COSY_TIP * cosyLevel(r.decor)));
     g.gotDish = true; r.served += 1; r.today.n += 1;
     friend = g.critic ? null : dinerFriend(g.cow, p.id);
+    befriend(g.cow);
   }
   r.pass.splice(pi, 1);
   const done = !wantsDish(g) && !wantsLatte(g);
@@ -304,8 +307,9 @@ export function setSign(name) {
 
 // ---------- art ----------
 const put = (svg, cls = '') => svg.replace('<svg ', `<svg class="${cls}" `);
-const cowArt = (id) => cowSVG(id === 'critic' ? CRITIC : COWS.find((c) => c.id === id) || COWS[0]);
-const cowName = (id) => (id === 'critic' ? 'The food critic' : (COWS.find((c) => c.id === id) || {}).name || 'A cow');
+const cowOfId = (id) => (id === 'critic' ? CRITIC : COWS.find((c) => c.id === id) || dressupOf(id) || COWS[0]);
+const cowArt = (id) => cowSVG(cowOfId(id));
+const cowName = (id) => (id === 'critic' ? 'The food critic' : cowOfId(id).name);
 const dishName = (id) => (id === 'latte' ? 'Latte' : (recipeOf(id) || {}).name || '');
 const starRow = (n, max = 3) => `<span class="rs-stars">${'★'.repeat(n)}<i>${'★'.repeat(max - n)}</i></span>`;
 const heartRow = (n) => `<span class="rs-pat">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}">♥</i>`).join('')}</span>`;
@@ -381,7 +385,7 @@ function slotHTML(s, r, t, now, box, show) {
   const seat = `<span class="dn-seat">${seatSVG(r.decor.seat)}</span>`;
   const table = `<span class="dn-tbl">${tableSVG(r.decor.cloth, r.decor.lamp === 'candles')}</span>`;
   const lv = leaving.find((x) => x.t === t && x.until > now);
-  const leave = lv ? `<span class="dn-leave">${put(cowSVG(lv.cow === 'critic' ? CRITIC : COWS.find((c) => c.id === lv.cow) || COWS[0], 'happy'))}<i>♥</i><i>♥</i></span>` : '';
+  const leave = lv ? `<span class="dn-leave">${put(cowSVG(cowOfId(lv.cow), 'happy'))}<i>♥</i><i>♥</i></span>` : '';
   if (!g && r.dirty.includes(t)) return `<${tag} class="dn-slot dirty" data-clear="${t}" ${pos} aria-label="Clear the plates off this table">${seat}${leave}${table}<span class="dn-dirty">${DIRTY}</span><small class="dn-label">✨ Tap to clear</small></${tag}>`;
   if (!g) return `<div class="dn-slot empty" ${pos}>${seat}${table}${leave}<small class="dn-label quiet">Free</small></div>`;
   const pat = patienceOf(g, now); const sp = g.dish === specialToday(s);

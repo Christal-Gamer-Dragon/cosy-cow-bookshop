@@ -2,21 +2,21 @@
 // as the town grows, plus little storylines for the townsfolk (Butterbun, Tinker, Purl, Bramble, Dot and
 // Strawberry Cow). Each chapter is a few illustrated pages; reading one gives hearts, and some give
 // your cow something new to wear.
-import { G, save, changed, E } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { BAKER } from './bakery.js?v=202612281921';
-import { PURL } from './knitshop.js?v=202612281921';
-import { BRAMBLE } from './market.js?v=202612281921';
-import { TINKER } from './toystore.js?v=202612281921';
-import { DRIVER } from './van.js?v=202612281921';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { CURATOR } from './museumdata.js?v=202612281921';
-import { TEAM as AQUA_TEAM } from './aquadata.js?v=202612281921';
-import { TEAM as CINE_TEAM } from './cinedata.js?v=202612281921';
-import { ART as MUSEUM_THINGS, place } from './museumart.js?v=202612281921';
-import { me, myCowSVG, giveWear, wearOf, wearSVG, openMyCow } from './mycow.js?v=202612281921';
+import { G, save, changed, E } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { BAKER } from './bakery.js?v=202612290040';
+import { PURL } from './knitshop.js?v=202612290040';
+import { BRAMBLE } from './market.js?v=202612290040';
+import { TINKER } from './toystore.js?v=202612290040';
+import { DRIVER } from './van.js?v=202612290040';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { CURATOR } from './museumdata.js?v=202612290040';
+import { TEAM as AQUA_TEAM } from './aquadata.js?v=202612290040';
+import { TEAM as CINE_TEAM } from './cinedata.js?v=202612290040';
+import { ART as MUSEUM_THINGS, place } from './museumart.js?v=202612290040';
+import { me, myCowSVG, giveWear, wearOf, wearSVG, openMyCow } from './mycow.js?v=202612290040';
 
 const O = '#6b4a3f';
 const cow = (id) => COWS.find((c) => c.id === id);

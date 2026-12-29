@@ -2,10 +2,11 @@
 // hats, glasses, scarves and things to hold. Pieces come from the Moo-tique (for hearts), from story
 // chapters, festival quests and the Collection book. She stands behind the bookshop counter, stars in
 // the story, and pops into your photos.
-import { G, save, changed } from './game.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
+import { G, save, changed } from './game.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { COSTUME_WEAR, costumePiece } from './costumes.js?v=202612290040';
 
 const O = '#6b4a3f';
 const st = (w = 1.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -25,7 +26,7 @@ export const SNOUTS = [{ id: 'pink', name: 'Pink', c: '#ffc9d9' }, { id: 'peach'
 const pick = (list, id) => list.find((x) => x.id === id) || list[0];
 
 // ---------- the wardrobe ----------
-// how: { shop: hearts } | { story: chapter id } | { fest: festival id } | { col: page milestone } | { start: true }
+// how: { shop: hearts } | { guest: dress-up guest id } | { story: chapter id } | { fest: festival id } | { col: page milestone } | { start: true }
 export const SLOTS = [['head', 'Hats'], ['face', 'Glasses'], ['neck', 'Neck'], ['held', 'To hold']];
 export const WEAR = [
   // hats
@@ -72,6 +73,8 @@ export const WEAR = [
   { id: 'quill', name: 'Granny\'s golden pen', slot: 'held', how: { story: 'c18' } },
   { id: 'camera', name: 'Little camera', slot: 'held', how: { col: 10 } },
   { id: 'balloon', name: 'Heart balloon', slot: 'held', how: { col: 15 } },
+  // gifts from the dress-up guests
+  ...COSTUME_WEAR,
 ];
 export const wearOf = (id) => WEAR.find((w) => w.id === id);
 
@@ -97,6 +100,7 @@ export function giveWear(id, s = G.state, quiet = false) {
 const howText = (w) => {
   const h = w.how;
   if (h.shop) return `${ico('heart')} ${h.shop}`;
+  if (h.guest) return '🎭 Dress-up guest';
   if (h.story) return '📖 Story';
   if (h.fest) return h.fest === 'fair' ? '🎪 Weekend fair quests' : '🎉 Festival quests';
   if (h.col) return h.col === 'all' ? '📖 Full Collection book' : `📖 ${h.col} collection pages`;
@@ -157,11 +161,12 @@ export function pieceArt(id) {
     case 'lantern': return `<path d="M0 -22 V-14" ${st(1.6)}/><rect x="-5" y="-15" width="10" height="3" rx="1" fill="#e0475a" ${st(1)}/><ellipse cx="0" cy="-2" rx="9" ry="11" fill="#ffd36e" ${st()}/><path d="M-9 -2 H9 M-8 -7 H8 M-8 3 H8" stroke="#e8a83a" stroke-width="1"/><rect x="-5" y="8" width="10" height="3" rx="1" fill="#e0475a" ${st(1)}/><circle cx="0" cy="-2" r="13" fill="#fff3b0" opacity=".35"/>`;
     case 'camera': return `<rect x="-11" y="-7" width="22" height="15" rx="3" fill="#ffc9d9" ${st()}/><rect x="-5" y="-10" width="8" height="4" rx="1" fill="#ff8fb1" ${st(1.2)}/><circle cx="0" cy="0.5" r="5" fill="#a9c8f5" ${st(1.4)}/><circle cx="-1.4" cy="-1" r="1.4" fill="#fff"/><circle cx="7" cy="-3.5" r="1.2" fill="#ffd86b"/>`;
     case 'balloon': return `<path d="M0 10 Q-4 -2 2 -12" stroke="${O}" stroke-width="1" fill="none"/><g transform="translate(4 -26)">${hrt(0, 0, 22, '#ff8fb1')}<path d="M-5 -6 q2 -2 4 -1" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
-    default: return '';
+    default: return costumePiece(id);
   }
 }
 const SLOT_VIEW = { head: '-30 -36 60 44', face: '-30 -14 60 30', neck: '-24 -10 48 44', held: '-24 -38 48 62' };
-export const wearSVG = (id, size = 46) => { const w = wearOf(id); return w ? `<svg viewBox="${SLOT_VIEW[w.slot]}" width="${size}" class="mc-piece" aria-hidden="true">${pieceArt(id)}</svg>` : ''; };
+const PIECE_VIEW = { 'dg-cape': '-30 -8 60 42', 'dg-phones': '-33 -18 66 48' };
+export const wearSVG = (id, size = 46) => { const w = wearOf(id); return w ? `<svg viewBox="${PIECE_VIEW[id] || SLOT_VIEW[w.slot]}" width="${size}" class="mc-piece" aria-hidden="true">${pieceArt(id)}</svg>` : ''; };
 
 // The cow object for the art, in your colours.
 export function myCowKind(m = me()) {
@@ -174,8 +179,9 @@ export function myCowSVG(mood = 'happy', { m = me(), on = null } = {}) {
   const layer = (slot) => (wear[slot] && wearOf(wear[slot]) ? `<g class="mc-on mc-${slot}" transform="translate(${at[slot][0]} ${at[slot][1]}) scale(${at[slot][2]})">${pieceArt(wear[slot])}</g>` : '');
   const svg = cowSVG(myCowKind(m), mood);
   // The cape goes behind her; everything else on top.
-  const back = wear.neck === 'cape' ? layer('neck') : '';
-  const front = (wear.neck === 'cape' ? '' : layer('neck')) + layer('face') + layer('head') + layer('held');
+  const caped = wear.neck === 'cape' || wear.neck === 'dg-cape';
+  const back = caped ? layer('neck') : '';
+  const front = (caped ? '' : layer('neck')) + layer('face') + layer('head') + layer('held');
   let out = svg.replace(/<\/svg>\s*$/, `${front}</svg>`);
   if (back) out = out.replace(/(<ellipse cx="50" cy="10[0-9]"[^>]*\/>)/, `$1${back}`);
   return out;
@@ -224,7 +230,7 @@ export function openMyCow(back = null) {
     <div class="mc-stage"><div class="mc-cow">${myCowSVG('happy')}</div><div class="mc-stage-note">${ownedN} of ${WEAR.length} pieces</div></div>
     <div class="mc-modes"><button class="pill small ${mode === 'wear' ? 'go' : ''}" data-mode="wear">👒 Wardrobe</button><button class="pill small ${mode === 'look' ? 'go' : ''}" data-mode="look">🎨 Name & colours</button></div>
     ${body}
-    <p class="hint" style="text-align:center">Buy pieces at the Moo-tique for hearts, or earn them from story chapters, festival quests and the Collection book. She wears her outfit behind the bookshop counter, in the story and in your photos.</p>
+    <p class="hint" style="text-align:center">Buy pieces at the Moo-tique for hearts, or earn them from story chapters, festival quests, dress-up guests and the Collection book. She wears her outfit behind the bookshop counter, in the story and in your photos.</p>
     <div class="btns"><button class="pill" id="mcBack">${back ? 'Back' : 'Done'}</button></div>`);
   md.querySelector('#mcBack').onclick = () => { if (!m.made) { m.made = true; save(); } back ? back() : closeModal(); };
   md.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; openMyCow(back); }; });
@@ -241,7 +247,7 @@ export function openMyCow(back = null) {
         if (buyWear(w.id)) { putOn(w.id); confetti(30); toast(`👗 You bought the <b>${esc(w.name)}</b>!`); openMyCow(back); }
         return;
       }
-      toast(`${esc(w.name)}: ${w.how.story ? 'read more of the story to earn it.' : w.how.fest ? 'finish the festival quests to earn it.' : 'fill more pages of the Collection book to earn it.'}`, 3200);
+      toast(`${esc(w.name)}: ${w.how.guest ? 'make friends with a dress-up guest to get it.' : w.how.story ? 'read more of the story to earn it.' : w.how.fest ? 'finish the festival quests to earn it.' : 'fill more pages of the Collection book to earn it.'}`, 3200);
     };
   });
 }

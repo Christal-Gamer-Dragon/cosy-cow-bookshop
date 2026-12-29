@@ -1,12 +1,13 @@
 // The tea house: a little café you build as a town project, then run.
 // Pick 3 drinks from the recipes you have unlocked in Coffee Rush. Cows come in all day (and while
 // you are away), and their money collects in the teapot until you tap it.
-import { G, save, changed, earn, E, dayKey } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612281921';
+import { dressupOf, tableDressup, befriend } from './dressup.js?v=202612290040';
+import { G, save, changed, earn, meetCow, E, dayKey } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { $, esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { DRINKS, REGULARS, cupSVG } from './minigames.js?v=202612290040';
 
 export const MENU_SIZE = 3;
 export const TEA_UPS = [
@@ -148,11 +149,12 @@ export const TEA_PAT_HEARTS = 15;
 let seats = null; let liveTimer = null;
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a);
-const cowById = (id) => COWS.find((c) => c.id === id);
+const cowById = (id) => COWS.find((c) => c.id === id) || dressupOf(id);
 
 function newCow(s, taken) {
   const regs = regularsHere(s).map((r) => r.cow).filter((id) => !taken.includes(id) && cowById(id));
   if (regs.length && Math.random() < 0.55) return regs[Math.floor(Math.random() * regs.length)];
+  const dg = tableDressup(taken); if (dg) { meetCow(dg.id); return dg.id; }
   const pool = COWS.filter((c) => !taken.includes(c.id));
   return (pool[Math.floor(Math.random() * pool.length)] || COWS[0]).id;
 }
@@ -224,7 +226,7 @@ function tapSeat(i) {
     const tip = drinkPrice(s, d) * SERVE_TIP * (fav ? 1.1 : 1);
     earn(tip); s.tea.earned = (s.tea.earned || 0) + tip; s.tea.handServed = (s.tea.handServed || 0) + 1;
     Object.assign(x, { phase: 'sip', until: now() + rnd(7000, 11000) });
-    play('coin'); floatAt(i, `+${money(tip)}`);
+    play('coin'); floatAt(i, `+${money(tip)}`); befriend(x.cow);
     const st = stampsToday(s); st.n += 1;
     if (st.n === STAMP_GOAL) {
       const bonus = hourlyTake(s); earn(bonus); s.tea.earned += bonus; s.hearts += 10;
@@ -241,7 +243,7 @@ function tapSeat(i) {
   const st = stampsToday(s); st.pats = st.pats || 0;
   let h = 0;
   if (!x.patted && st.pats < TEA_PAT_HEARTS) { h = 1; x.patted = true; st.pats += 1; s.hearts += 1; changed('hearts'); save(); }
-  play('pat');
+  play('pat'); befriend(x.cow);
   floatAt(i, h ? `+${h} ${ico('heart')}` : '♥', 'heart');
   if (x.phase === 'order') { x.happy = now() + 1200; }
   drawSeat(i);

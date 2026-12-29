@@ -1,15 +1,15 @@
 // The live game: current state plus the actions that change it.
-import { giveTokens } from './festcal.js?v=202612281921';
-import * as E from './economy.js?v=202612281921';
-import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612281921';
-import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612281921';
-import { saveNow, safetyBackup } from './save.js?v=202612281921';
-import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612281921';
-import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612281921';
-import { toast, confetti, money, burstAt } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { floralOpen } from './floral.js?v=202612281921';
-import { tidyBonus } from './chores.js?v=202612281921';
+import { giveTokens } from './festcal.js?v=202612290040';
+import * as E from './economy.js?v=202612290040';
+import { SHELVES, UPGRADES, FURNITURE, WALLPAPERS, FLOORS, SETS, RARE_COWS } from './data.js?v=202612290040';
+import { TIERS, RARE_PRIZES, KEEPSAKES } from './rarecows.js?v=202612290040';
+import { saveNow, safetyBackup } from './save.js?v=202612290040';
+import { POTS, SEEDS, SLOT_COSTS, BLOOM_REWARD, growth, FERTILIZERS, growMs, seedUnlocked, GARDEN_UPS, upCost, gardenLvl, fertKey, mutationChance, weatherToday, SUN_LOVERS, canTend, tendBoost, PACKETS, BOOK_SECTIONS, BOOK_CORE, bookSeen, colourChance, seasonOK, seasonNow, slotOpen, ensureGhSlots, GH_FIRST, isGh, zoneOf, harvestMult, offSeason, OFF_SLOW, OFF_WILT } from './garden.js?v=202612290040';
+import { cropOf, cropUnlocked, cropSeasonOK } from './crops.js?v=202612290040';
+import { toast, confetti, money, burstAt } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { floralOpen } from './floral.js?v=202612290040';
+import { tidyBonus } from './chores.js?v=202612290040';
 
 export const G = {
   state: null,
@@ -344,9 +344,9 @@ export function hostBookFair() {
   s.money = 0;
   s.shelves = { picture: 0 };
   s.upgrades = {};
-  // The everyday Cowlection starts over, so every cow is a new friend again. Rare cows stay found, and stickers stay.
+  // The everyday Cowlection starts over, so every cow is a new friend again. Rare cows and dress-up guests stay found, and stickers stay.
   const rareIds = new Set(RARE_COWS.map((r) => r.id));
-  s.cowsMet = Object.fromEntries(Object.entries(s.cowsMet || {}).filter(([id]) => rareIds.has(id)));
+  s.cowsMet = Object.fromEntries(Object.entries(s.cowsMet || {}).filter(([id]) => rareIds.has(id) || id.startsWith('dg-')));
   s.churn.money = 0; s.churn.books = 0;
   const hearts = 40 + 10 * s.fairs;
   s.hearts += hearts;
