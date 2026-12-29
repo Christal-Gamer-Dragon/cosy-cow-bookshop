@@ -1,11 +1,11 @@
 // The Flower Shop annex: a little room next to the bookshop. Put harvested flowers on display and
 // flower-loving cows come in to buy them. Sales go into the main money balance.
-import { giveTokens } from './festcal.js?v=202612290040';
-import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612290040';
-import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
+import { giveTokens } from './festcal.js?v=202612290234';
+import { G, save, changed, earn, addReview, dayKey, buyFert, buyPacket, E } from './game.js?v=202612290234';
+import { SEEDS, flowerSVG, RARITY, seedUnlocked, unlockText, plantableNow, seasonNow, nextSeason, SEASONS, peakNow, SEASONAL_BONUS, gardenLvl, FERTILIZERS, PACKETS, seasonOK, seedPreviewSVG } from './garden.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { $, esc, money, moneyExact, toast, openModal, closeModal, confetti, ico } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
 
 // ---------- data ----------
 // Flower-shop customers. favs: flowers that make them tip extra.
@@ -811,15 +811,6 @@ function openClue(c) {
   };
   ask();
 }
-
-// Flower customers for the Cowlection.
-export function flowerCowlectionHTML(s) {
-  const met = s.fshop.met;
-  return `<div class="swatch-head">Flower Shop customers</div><p class="hint">Put a customer's favourite flower on display and she tips extra.</p><div class="cow-grid">${FLOWER_COWS.map((c) => { const n = met[c.id] || 0;
-    const favs = c.favs.map((id) => esc(seed(id).name)).join(' or ');
-    return `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div><div class="sub">${n ? `${n} visits · ${FRIEND_NAMES[friendLvl(s, c.id)]}. Loves ${favs}. ${esc(c.blurb)}` : `Loves ${favs}`}</div></div>`; }).join('')}</div>`;
-}
-
 
 // ---------- bouquet orders ----------
 // Cows leave orders for a mix of flowers, like the bookshop's book requests: a flower, a colour or

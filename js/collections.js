@@ -2,29 +2,29 @@
 // homes lived in, festival pieces and cow friends). Fill a page to claim its hearts; fill every
 // page for a bonus. Everything here is counted from what the save already holds, so existing
 // progress counts straight away.
-import { G, save, changed } from './game.js?v=202612290040';
-import { COWS, FURNITURE } from './data.js?v=202612290040';
-import { SEEDS, flowerSVG } from './garden.js?v=202612290040';
-import { HOMES } from './homes.js?v=202612290040';
-import { LOOKS, PLACE_NAMES } from './looks.js?v=202612290040';
-import { LETTERS, GIFT_LVL } from './friends.js?v=202612290040';
-import { cowSVG, furnitureSVG } from './art.js?v=202612290040';
-import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { STICKERS } from './stickers.js?v=202612290040';
-import { FISH, FINDS } from './fishdata.js?v=202612290040';
-import { DECOR } from './bay.js?v=202612290040';
-import { PLUSHIES, PLUSH_ART } from './spirits.js?v=202612290040';
-import { AWARDS } from './hotelsim.js?v=202612290040';
-import { ITEMS as EXHIBITS } from './museumdata.js?v=202612290040';
-import { itemPic } from './museumart.js?v=202612290040';
-import { SPECIES, SHELLS } from './aquadata.js?v=202612290040';
-import { animalSVG, turtleSVG } from './aquaart.js?v=202612290040';
-import { FILMS } from './cinedata.js?v=202612290040';
-import { posterPic } from './cineart.js?v=202612290040';
-import { CHAPTERS, FOLK } from './story.js?v=202612290040';
-import { WEAR, me, wearSVG, giveWear } from './mycow.js?v=202612290040';
-import { ALL_FESTIVALS } from './festcal.js?v=202612290040';
+import { G, save, changed } from './game.js?v=202612290234';
+import { COWS, FURNITURE } from './data.js?v=202612290234';
+import { SEEDS, flowerSVG } from './garden.js?v=202612290234';
+import { HOMES } from './homes.js?v=202612290234';
+import { LOOKS, PLACE_NAMES } from './looks.js?v=202612290234';
+import { LETTERS, GIFT_LVL } from './friends.js?v=202612290234';
+import { cowSVG, furnitureSVG } from './art.js?v=202612290234';
+import { esc, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { STICKERS } from './stickers.js?v=202612290234';
+import { FISH, FINDS } from './fishdata.js?v=202612290234';
+import { DECOR } from './bay.js?v=202612290234';
+import { PLUSHIES, PLUSH_ART } from './spirits.js?v=202612290234';
+import { AWARDS } from './hotelsim.js?v=202612290234';
+import { ITEMS as EXHIBITS } from './museumdata.js?v=202612290234';
+import { itemPic } from './museumart.js?v=202612290234';
+import { SPECIES, SHELLS } from './aquadata.js?v=202612290234';
+import { animalSVG, turtleSVG } from './aquaart.js?v=202612290234';
+import { FILMS } from './cinedata.js?v=202612290234';
+import { posterPic } from './cineart.js?v=202612290234';
+import { CHAPTERS, FOLK } from './story.js?v=202612290234';
+import { WEAR, me, wearSVG, giveWear } from './mycow.js?v=202612290234';
+import { ALL_FESTIVALS } from './festcal.js?v=202612290234';
 
 const BONUS = 200;
 // Prizes for filling pages: a piece for your cow at 5, 10 and 15 pages, and a golden crown for the lot.

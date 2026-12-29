@@ -3,16 +3,16 @@
 // time gives its sticker. New stickers wait in a little tray on their page until you tap them to stick
 // them in. When every spot on a page is filled, claim the page's reward: hearts and coins.
 // (The older Sticker Book in Settings is for achievements. This album is about collecting.)
-import { G, save, changed, earn, E } from './game.js?v=202612290040';
-import { COWS } from './data.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { CROPS, HONEY, produceSVG } from './crops.js?v=202612290040';
-import { SEEDS, flowerSVG } from './garden.js?v=202612290040';
-import { FISH } from './fishdata.js?v=202612290040';
-import { RECIPES, pieSVG } from './ovens.js?v=202612290040';
-import { OCCASIONS } from './flowershop.js?v=202612290040';
+import { G, save, changed, earn, E } from './game.js?v=202612290234';
+import { COWS } from './data.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { CROPS, HONEY, produceSVG } from './crops.js?v=202612290234';
+import { SEEDS, flowerSVG } from './garden.js?v=202612290234';
+import { FISH } from './fishdata.js?v=202612290234';
+import { RECIPES, pieSVG } from './ovens.js?v=202612290234';
+import { OCCASIONS } from './flowershop.js?v=202612290234';
 
 export const PAGE_MAX = 12;
 const has = (o, id) => !!(o && o[id]);
@@ -142,9 +142,4 @@ function draw(onClose) {
   if (all) all.onclick = () => { if (stickAll(pg.id)) play('yay'); draw(onClose); };
   const cl = m.querySelector('[data-albclaim]');
   if (cl) cl.onclick = () => { const r = claimPage(pg.id); if (r) { play('yay'); confetti(80); toast(`🎁 Page complete! +${r.hearts} ${ico('heart')} and +${money(r.coins)}.`, 3600); } draw(onClose); };
-}
-// For the Cowlection button.
-export function albumButtonHTML(s = G.state) {
-  const c = albumCounts(s); const n = c.fresh + c.rewards;
-  return `<button class="pill go cb-open alb-open" data-album="1">📒 Sticker album · ${c.stuck}/${c.total}${n ? ` · <b>${c.fresh ? `${c.fresh} to stick` : `${c.rewards} reward${c.rewards === 1 ? '' : 's'}`}!</b>` : ''}</button>`;
 }

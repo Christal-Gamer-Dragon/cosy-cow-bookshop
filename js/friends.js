@@ -1,12 +1,12 @@
 // Cow friendships: regular cows grow fond of you as you pat them and sell them books
 // (their favourite shelf counts triple). Each new level brings a short letter, some hearts,
 // and best friends leave an extra heart every time they buy a book.
-import { G, save, changed } from './game.js?v=202612290040';
-import { COWS, FURNITURE, SETS } from './data.js?v=202612290040';
-import { F2 } from './furniture2.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
+import { G, save, changed } from './game.js?v=202612290234';
+import { COWS, FURNITURE, SETS } from './data.js?v=202612290234';
+import { F2 } from './furniture2.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
 
 export const LEVELS = [
   { at: 0, name: 'New face' },
@@ -148,15 +148,12 @@ export function friendSale(id, shelf) {
   return 0;
 }
 
-// The little friendship row on each regular cow's Cowlection card.
-export function friendRow(id) {
-  if (!isRegular(id)) return '';
+// How close you are with a regular: her level, letters waiting and the way to the next level.
+export function friendInfo(id) {
   const f = fs()[id] || { pts: 0, lvl: 0 };
   const next = LEVELS[f.lvl + 1];
-  const pct = next ? Math.round((100 * (f.pts - LEVELS[f.lvl].at)) / (next.at - LEVELS[f.lvl].at)) : 100;
-  return `<div class="fr-row"><span class="fr-name">${'♥'.repeat(f.lvl)}${'♡'.repeat(MAX_LVL - f.lvl)} ${LEVELS[f.lvl].name}</span>
-    <i class="fr-bar"><span style="width:${pct}%"></span></i>
-    ${f.lvl ? `<button class="buy fr-read ${f.unread ? 'new' : ''}" data-letters="${id}">💌 Letters${f.unread ? ' (new)' : ''}</button>` : ''}</div>`;
+  return { lvl: f.lvl, unread: f.unread || 0, name: LEVELS[f.lvl].name, next: next ? next.name : null, left: next ? next.at - f.pts : 0,
+    pct: next ? Math.round((100 * (f.pts - LEVELS[f.lvl].at)) / (next.at - LEVELS[f.lvl].at)) : 100 };
 }
 
 export function openLetters(id) {

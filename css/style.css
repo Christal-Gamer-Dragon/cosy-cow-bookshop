@@ -391,7 +391,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .style-opt { background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 4px 2px 6px; font: 600 12px var(--body); color: var(--ink); }
 .style-opt svg { width: 100%; height: auto; display: block; }
 .style-opt.on { background: #ffe3ec; box-shadow: 0 0 0 3px #ff8fb1; }
-.cow-card.rare { background: #fff4d6; box-shadow: inset 0 0 0 2px #f2c94c; }
 
 .actionbar.second { padding-top: 2px; }
 .pill.patio-pill { background: #e2f5d9; }
@@ -700,9 +699,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cf-steam i { position: absolute; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 1.5px rgba(107,74,63,.25); animation: steam 1.1s ease-out forwards; }
 .cf-steam i:nth-child(1) { left: 10%; } .cf-steam i:nth-child(2) { left: 45%; animation-delay: .15s; } .cf-steam i:nth-child(3) { left: 80%; animation-delay: .3s; }
 @keyframes steam { from { transform: translateY(0) scale(.6); opacity: .9; } to { transform: translateY(-26px) scale(1.4); opacity: 0; } }
-.cow-card .reg-art { position: relative; }
-.cow-card .reg-cup { position: absolute; right: 0; bottom: 0; width: 38%; }
-.cow-card .reg-cup svg { width: 100%; height: auto; }
 .period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0; }
 .period-tabs button { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 2px; font: 700 12px var(--body); color: var(--ink); }
 .period-tabs button.on { background: #ffe3ec; box-shadow: 0 0 0 2.5px #ff8fb1; }
@@ -1178,12 +1174,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes tierShine { to { background-position: -200% 0; } }
 .cow.tier-legendary .body { filter: drop-shadow(0 0 6px #ffd36e); }
 .tier-badge { display: inline-block; font: 800 10px/1 var(--head); color: #fff; padding: 3px 8px; border-radius: 99px; margin-bottom: 2px; border: 1.5px solid var(--line); }
-.cow-card.rare.tier-rare { background: #f1edff; box-shadow: inset 0 0 0 2px #b9a3ec; }
-.cow-card.rare.tier-legendary { background: linear-gradient(160deg, #fff7d6, #ffe6b0); box-shadow: inset 0 0 0 2px #e0a93a, 0 0 10px rgba(247, 201, 72, .45); }
 .cow-card.unmet .tier-badge { filter: none; }
-.rc-prizes { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 10.5px; text-align: left; background: rgba(255, 255, 255, .7); border-radius: 8px; padding: 4px 6px; }
-.rc-prizes span { opacity: .65; }
-.rc-prizes span.got { opacity: 1; color: #2f7a4f; font-weight: 700; }
 .sw.big-sw { width: 120px; height: 90px; border-radius: 16px; border: 3px solid var(--line); margin: 0 auto; }
 .wp-rc-tartan {
   background-color: #b7465a;
@@ -1241,8 +1232,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* Ultra Rare visitors */
 .tier-tag.t-ultra, .tier-badge.t-ultra { background: linear-gradient(90deg, #ff8fb1, #b49af0, #7cc8f0, #9fdc8a, #ffd36e, #ff8fb1); background-size: 300% 100%; animation: tierShine 3s linear infinite; }
 .cow.tier-ultra .body { filter: drop-shadow(0 0 7px #ffc4e6); }
-.cow-card.rare.tier-ultra { background: linear-gradient(160deg, #fff0f7, #eef4ff); box-shadow: inset 0 0 0 2px #e6a6d6, 0 0 10px rgba(180, 154, 240, .45); }
-.cow-card.mystery .mystery-q { font: 800 48px/72px var(--head); color: #c9b2e6; height: 72px; }
 .rfx-glow.ultra-pig { background: radial-gradient(circle, rgba(255, 196, 207, .55), transparent 65%); }
 .rfx-glow.ultra-penguin { background: radial-gradient(circle, rgba(185, 220, 247, .6), transparent 65%); }
 
@@ -1403,8 +1392,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .critter.fly { animation-duration: 18s; }
 @keyframes critterFly { 0% { left: -10%; transform: translateY(0); } 25% { transform: translateY(-14px); } 50% { transform: translateY(8px); } 75% { transform: translateY(-10px); } 100% { left: 105%; transform: translateY(0); } }
 .pk-row .buy { min-width: 64px; }
-.book-page { margin-bottom: 8px; }
-.book-card svg { width: 70%; height: auto; display: block; margin: 0 auto; }
 .wp-dz-blueprint { background-color: #3f6fb0; background-image: linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px); background-size: 20px 20px; }
 .fl-dz-herring { background: #d9a877; background-image: linear-gradient(45deg, rgba(107,74,63,.2) 25%, transparent 25% 50%, rgba(107,74,63,.2) 50% 75%, transparent 75%); background-size: 24px 24px; }
 
@@ -1996,8 +1983,6 @@ body[data-fest="spooky"] .fest-bar { background: linear-gradient(90deg, #fff0e0,
 .fest-how { margin: 4px 0; padding-left: 4px; list-style: none; font-size: 13px; line-height: 1.6; }
 
 /* ---------- cow friendships ---------- */
-.fr-row { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-top: 4px; }
-.fr-name { font: 700 11.5px var(--body); color: var(--pink-d); letter-spacing: .5px; }
 .fr-bar { display: block; width: 90%; height: 7px; border: 1.5px solid var(--line); border-radius: 99px; background: #fff3f6; overflow: hidden; }
 .fr-bar span { display: block; height: 100%; background: var(--pink); }
 .fr-read { font-size: 11.5px; padding: 3px 8px; }
@@ -2410,7 +2395,6 @@ html.game-lock body { position: fixed; left: 0; right: 0; width: 100%; }
 .sea-list li { margin-bottom: 4px; }
 
 /* The Cow book */
-.cb-open { display: block; width: 100%; margin: 0 0 8px; }
 .cb-news { background: #fff8df; border: 2px solid var(--line); border-radius: 12px; padding: 6px 10px; margin: 6px 0; text-align: center; font-size: .9em; line-height: 1.45; animation: bc-pop .5s ease-out; }
 .cb-prog { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; }
 .cb-prog small { opacity: .8; font-size: .82em; text-align: center; }
@@ -3094,9 +3078,6 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 @media (prefers-reduced-motion: reduce) { .dn-stage *, .dn-stage *::after { animation: none !important; } }
 
 /* ---------- cow friends ---------- */
-.cb-row { display: flex; gap: 6px; }
-.cb-row .cb-open { flex: 1 1 0; width: auto; }
-.cf-open { background: #ffe1ec; }
 .cf-entry { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 10px; padding: 8px 10px; border: 2.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #fff3f8, #ffe4ee); text-align: left; cursor: pointer; box-shadow: 0 3px 0 rgba(107, 74, 63, .18); }
 .cfc-faces { display: flex; flex: 0 0 auto; }
 .cfc-face { width: 34px; height: 34px; margin-left: -10px; border: 2px solid var(--line); border-radius: 50%; background: #fffdf9; overflow: hidden; display: inline-block; }
@@ -3346,8 +3327,6 @@ body.photo-mode .view > .scene, body.photo-mode .view > .room { margin-top: 12px
 .occ-thanks { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
 
 /* ---------- sticker album (album.js) ---------- */
-.cb-row { flex-wrap: wrap; }
-.cb-row .alb-open { flex-basis: 100%; }
 .alb-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 4px 0 8px; }
 .alb-dot { position: relative; width: 34px; height: 34px; border: 2.5px solid var(--line); border-radius: 50%; background: #fff; font-size: 16px; padding: 0; opacity: .8; }
 .alb-dot.on { background: #ffe3ee; opacity: 1; transform: scale(1.1); }

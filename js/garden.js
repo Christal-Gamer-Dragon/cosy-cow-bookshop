@@ -1,9 +1,9 @@
 // Back patio garden: pots and seeds bought with money. Flowers grow in real time, even while
 // the game is closed, and stay on the patio as decor once they bloom.
-import { heart } from './cowstyles.js?v=202612290040';
+import { heart } from './cowstyles.js?v=202612290234';
 
-import { bluify } from './midnight.js?v=202612290040';
-import { cropOf, cropPlantSVG } from './crops.js?v=202612290040';
+import { bluify } from './midnight.js?v=202612290234';
+import { cropOf, cropPlantSVG } from './crops.js?v=202612290234';
 const OUT = '#6b4a3f';
 const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -257,15 +257,6 @@ export const BOOK_BLURBS = {
 export const BOOK_SECTIONS = [['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ['legendary', 'Legendary'], ['mythic', 'Mythic'], ['mutant', 'Mutations'], ['seasonal', 'Seasonal'], ['colour', 'Rare colours']];
 // The whole-book prize only needs the first five pages, so the new pages never take it away.
 export const BOOK_CORE = ['common', 'uncommon', 'rare', 'legendary', 'mutant'];
-// The Flower Collection Book, shown in the Cowlection.
-export function bookHTML(s) {
-  const b = s.garden.book || {};
-  const seen = SEEDS.filter((x) => bookSeen(s, x.id)).length;
-  return `<div class="swatch-head">Flower Collection Book</div><p class="hint">${seen} of ${SEEDS.length} flowers grown. Finish a page for 20 hearts and a Mystery seed packet. Finish the whole book for a special prize!${b.all ? ' <b>Book complete! 🏆</b>' : ''}</p>` +
-    BOOK_SECTIONS.map(([r, name]) => { const list = SEEDS.filter((x) => x.rarity === r); return `<div class="book-page"><b>${name} ${b[r] ? '✓' : `(${list.filter((x) => bookSeen(s, x.id)).length}/${list.length})`}</b><div class="cow-grid">${list.map((x) => bookSeen(s, x.id)
-      ? `<div class="cow-card book-card">${flowerSVG(x.id)}<div class="name">${x.name}</div><div class="sub">${BOOK_BLURBS[x.id] || ''}</div></div>`
-      : `<div class="cow-card book-card unmet"><div class="mystery-q">?</div><div class="name">???</div><div class="sub">${x.colour ? `Grow ${esc2(SEEDS.find((y) => y.id === colourOf(x.id).base).name)} next to ${colourOf(x.id).hint}` : x.mutant ? 'Made by cross-pollination' : x.season ? `A ${SEASONS[x.season].name.toLowerCase()} flower` : 'Not grown yet'}</div></div>`).join('')}</div></div>`; }).join('');
-}
 export const bookSeen = (s, id) => ((s.garden.grown || {})[id] || 0) > 0 || (s.garden.inv[id] || 0) > 0;
 export function mutationChance(s, i) {
   const slots = s.patio.slots; const slot = slots[i];

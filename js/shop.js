@@ -1,39 +1,33 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612290040';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612290040';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612290040';
-import { furnitureSVG } from './art.js?v=202612290040';
-import { floralOpen } from './floral.js?v=202612290040';
-import { pickNightCow } from './sky.js?v=202612290040';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612290040';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612290040';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612290040';
-import { arrivalMult } from './weather.js?v=202612290040';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612290040';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612290040';
+import { buyToyShelf } from './game.js?v=202612290234';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612290234';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612290234';
+import { furnitureSVG } from './art.js?v=202612290234';
+import { floralOpen } from './floral.js?v=202612290234';
+import { pickNightCow } from './sky.js?v=202612290234';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612290234';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612290234';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612290234';
+import { arrivalMult } from './weather.js?v=202612290234';
+import { TIERS, prizeLock, prizeHint } from './rarecows.js?v=202612290234';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612290234';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612290040';
-import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612290040';
-import { nextRider } from './van.js?v=202612290040';
-import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612290040';
-import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612290040';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612290040';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612290040';
-import { COUNTERS } from './counters.js?v=202612290040';
-import { CHURNS } from './churns.js?v=202612290040';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612290040';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { bookHTML } from './garden.js?v=202612290040';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612290040';
-import { openAlbum, albumButtonHTML } from './album.js?v=202612290040';
-import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612290040';
-import { openCowFriends } from './cowfriends.js?v=202612290040';
-import { galleryHTML } from './petshop.js?v=202612290040';
-import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612290040';
-import { setPlace } from './looks.js?v=202612290040';
-import { shopDressup, befriend, isFriend, sayOf, dressupButtonHTML, openDressup, PAT_HEARTS } from './dressup.js?v=202612290040';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612290234';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612290234';
+import { nextRider } from './van.js?v=202612290234';
+import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612290234';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612290234';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612290234';
+import { COUNTERS } from './counters.js?v=202612290234';
+import { CHURNS } from './churns.js?v=202612290234';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { cowlectionHTML, afterCowlection, cowlectionClick } from './cowlection.js?v=202612290234';
+import { friendPat, friendSale } from './friends.js?v=202612290234';
+import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612290234';
+import { setPlace } from './looks.js?v=202612290234';
+import { shopDressup, befriend, isFriend, sayOf, PAT_HEARTS } from './dressup.js?v=202612290234';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -749,62 +743,11 @@ function confirmFair() {
   };
 }
 
-function renderCowlection() {
-  const s = G.state;
-  const star = E.starInfo(s.reviewPoints);
-  const nextTxt = star.next ? `${Math.ceil(star.next.points - s.reviewPoints)} review points to ${star.next.stars} stars` : 'Top rating!';
-  const nb = newStamps(s);
-  let html = `<div class="cb-row"><button class="pill go cb-open" data-cowbook="1">📔 Cow book · ${stampCount(s)}/${TOTAL} stamps${nb ? ` · <b>${nb} new!</b>` : ''}</button><button class="pill go cb-open cf-open" data-cowfriends="1">💞 Cow friends</button>${albumButtonHTML(s)}${dressupButtonHTML(s)}</div><p class="hint">Every cow kind you have met, and how often they visit. ${esc(nextTxt)}.</p><div class="cow-grid">`;
-  const pats = s.rarePats || {};
-  for (const c of COWS) {
-    const n = s.cowsMet[c.id] || 0;
-    const sh = SHELVES.find((x) => x.id === c.shelf);
-    html += `<div class="cow-card ${n ? '' : 'unmet'}">${cowSVG(c)}<div class="name">${n ? esc(c.name) : '???'}</div>
-      <div class="sub">${n ? `${n} visits. ${esc(c.blurb)}` : `Comes when ${esc(sh ? sh.name : 'the Toy Shelf')} opens`}</div>${n ? friendRow(c.id) : ''}</div>`;
-  }
-  html += `<div class="cow-card">${cowSVG(CURIOUS)}<div class="name">Curious Cow</div><div class="sub">${s.totals.recs} recommendations</div></div>`;
-  html += `</div><div class="swatch-head">Rare and Legendary cows</div><p class="hint">Each Rare cow visits about once every 125 customers (roughly every 45 minutes of play). Legendary cows are shyer, about once every 250 to 333. Ultra Rare visitors come about once every 500 customers. Pat them for bonus hearts and prizes!</p><div class="cow-grid">`;
-  for (const r of RARE_COWS) {
-    const n = s.cowsMet[r.id] || 0;
-    const t = TIERS[r.tier] || TIERS.rare;
-    const p = pats[r.id] || 0;
-    const prize = RARE_PRIZES[r.id];
-    const kp = KEEPSAKES.find((k) => k.keepsake === r.id);
-    const hasPrize = prize && (prize.kind === 'wall' ? s.apartment.ownedWalls : s.apartment.ownedFloors).includes(prize.id);
-    const hasKp = kp && s.apartment.owned[kp.id];
-    const odds = r.odds;
-    if (r.tier === 'ultra' && !n) { html += `<div class="cow-card rare tier-ultra unmet mystery"><span class="tier-badge t-ultra">Ultra Rare</span><div class="mystery-q">?</div><div class="name">???</div><div class="sub">A secret visitor, about 1 in 500 customers. Who could it be?</div></div>`; continue; }
-    if (r.tier === 'ultra') { html += `<div class="cow-card rare tier-ultra"><span class="tier-badge t-ultra">Ultra Rare</span>${cowSVG(r)}<div class="name">${esc(r.name)}</div><div class="sub">Visits: ${n} · Pats: ${p}. About 1 in ${odds} customers. Tips an extra ${moneyExact(rareTip(r.id))}. Every pat gives +${t.patHearts} bonus hearts. ${esc(r.blurb)}</div><div class="rc-prizes"><span class="got">✓ ${r.id === 'pig' ? 'Cosy cottage set, pet pig and hay bed' : 'Snow crystal set'}</span></div></div>`; continue; }
-    const prizes = `<div class="rc-prizes"><span class="${hasPrize ? 'got' : ''}">${hasPrize ? `✓ ${esc(prize.name)}` : '○ Mystery prize'}</span><span class="${hasKp ? 'got' : ''}">${hasKp ? `✓ ${esc(kp.name)}` : '○ Mystery keepsake'}</span></div>`;
-    html += `<div class="cow-card rare tier-${r.tier} ${n ? '' : 'unmet'}"><span class="tier-badge t-${r.tier}">${t.label}</span>${cowSVG(r)}<div class="name">${n ? esc(r.name) : '???'}</div>
-      <div class="sub">${n ? `Visits: ${n} · Pats: ${p}. About 1 in ${odds} customers. Tips an extra ${moneyExact(rareTip(r.id))}. Every pat gives +${t.patHearts} bonus hearts. ${esc(r.blurb)}` : `A ${t.label.toLowerCase()} visitor, about 1 in ${odds} customers. Keep your shop open!`}</div>${prizes}</div>`;
-  }
-  const gallery = galleryHTML(s);
-  html += '</div>' + bookHTML(s) + (gallery ? flowerCowlectionHTML(s) + gallery : flowerCowlectionHTML(s)).replace(/<\/div>$/, '');
-  const regs = (s.games.cafe && s.games.cafe.regulars) || {};
-  html += `</div><div class="swatch-head">Café regulars</div><p class="hint">Serve a regular their favourite drink in Coffee Rush ${REGULAR_CARD_AT} times to earn their card.</p><div class="cow-grid">`;
-  for (const r of REGULARS) {
-    const c = COWS.find((x) => x.id === r.cow);
-    const n = regs[r.cow] || 0;
-    const got = n >= REGULAR_CARD_AT;
-    html += `<div class="cow-card regular ${got ? '' : 'unmet'}"><div class="reg-art">${cowSVG(c)}<span class="reg-cup">${cupSVG(['espresso', 'milk'], r.art)}</span></div><div class="name">${got ? esc(c.name) : '???'}</div>
-      <div class="sub">${got ? `Café regular! Served ${n} times.` : `${n} of ${REGULAR_CARD_AT} favourite drinks served`}</div></div>`;
-  }
-  html += `</div><div class="stats">
-    <div>Books sold: <b>${s.totals.sales.toLocaleString()}</b></div><div>Cows served: <b>${s.totals.cows.toLocaleString()}</b></div>
-    <div>Pats given: <b>${s.totals.pats.toLocaleString()}</b></div><div>Perfect picks: <b>${s.totals.perfect}</b></div>
-    <div>Review points: <b>${Math.floor(s.reviewPoints)}</b></div><div>Total earned: <b>${money(s.totals.earned)}</b></div></div>`;
-  $('#panel').innerHTML = html;
-}
+function renderCowlection() { $('#panel').innerHTML = cowlectionHTML(); afterCowlection($('#panel')); }
 
 export function bindShop() {
   $('#panel').addEventListener('click', (e) => {
-    const lt = e.target.closest('[data-letters]');
-    if (lt) { openLetters(lt.dataset.letters); renderPanel(); return; }
-    if (e.target.closest('[data-cowbook]')) { openCowBook(); renderPanel(); return; }
-    if (e.target.closest('[data-cowfriends]')) { openCowFriends(() => renderPanel()); return; }
-    if (e.target.closest('[data-dressup]')) { openDressup(); return; }
-    if (e.target.closest('[data-album]')) { openAlbum(null, () => renderPanel()); return; }
+    if (cowlectionClick(e, () => { if (panelTab === 'cows') renderPanel(); })) return;
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.restock) restock(b.dataset.restock);

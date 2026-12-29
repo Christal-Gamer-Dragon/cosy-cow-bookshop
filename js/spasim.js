@@ -1,7 +1,7 @@
 // The running of the Clover spa: herbs growing under the dome, towels in the wash, who is worn out, the lotus
 // rating, the guest book and which room stands where. No drawing here.
 // Everything catches up from timestamps in ten-minute steps, so the spa carries on while you are away.
-import { STAFF, SKILL_AT, HERBS, GROW_MINS, PICK, HERB_MAX, TOWELS, WASH_MINS, ROOMS, DECOR, SCENTS, SOUNDS, LIGHTS, LOTUS_AT } from './spadata.js?v=202612290040';
+import { STAFF, SKILL_AT, HERBS, GROW_MINS, PICK, HERB_MAX, TOWELS, WASH_MINS, ROOMS, DECOR, SCENTS, SOUNDS, LIGHTS, LOTUS_AT } from './spadata.js?v=202612290234';
 
 const MIN = 60000; const TICK = 10 * MIN; const MAX_TICKS = 432; // three days
 const GUEST_MINS = 30; export const JAR_MAX = 24;

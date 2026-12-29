@@ -5,15 +5,15 @@
 //  - home visits: each day one Close friend drops by your home, and you can invite one Pal or closer
 //    over. Tap a visitor to chat. The first chat of her visit, she gives you a present: hearts, and
 //    from Close friends sometimes a piece of furniture for Storage.
-import { G, save, changed, dayKey } from './game.js?v=202612290040';
-import { COWS, FURNITURE, SHELVES } from './data.js?v=202612290040';
-import { cowSVG, furnitureSVG } from './art.js?v=202612290040';
-import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { LEVELS, MAX_LVL, GIFT_LVL, isRegular, friendClub, openLetters } from './friends.js?v=202612290040';
-import { homeOf, fxOf, aptWidth } from './homes.js?v=202612290040';
-import { fxValue } from './homeart.js?v=202612290040';
-import { RECIPES } from './ovens.js?v=202612290040';
+import { G, save, changed, dayKey } from './game.js?v=202612290234';
+import { COWS, FURNITURE, SHELVES } from './data.js?v=202612290234';
+import { cowSVG, furnitureSVG } from './art.js?v=202612290234';
+import { esc, ico, openModal, closeModal, toast, confetti, burstAt } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { LEVELS, MAX_LVL, GIFT_LVL, isRegular, friendClub, openLetters } from './friends.js?v=202612290234';
+import { homeOf, fxOf, aptWidth } from './homes.js?v=202612290234';
+import { fxValue } from './homeart.js?v=202612290234';
+import { RECIPES } from './ovens.js?v=202612290234';
 
 export const INVITE_LVL = 2;   // Pals and up can be invited over
 export const DROP_LVL = GIFT_LVL; // Close friends and up drop by on their own
@@ -41,7 +41,7 @@ const REGULARS = Object.keys(LIKES);
 export const favDish = (id) => (LIKES[id] || {}).dish || null;
 const cowOf = (id) => COWS.find((c) => c.id === id);
 const first = (c) => c.name.replace(/ Cow$/, '');
-const dishName = (id) => { const r = RECIPES.find((x) => x.id === id); return r ? r.name : id; };
+export const dishName = (id) => { const r = RECIPES.find((x) => x.id === id); return r ? r.name : id; };
 const shelfName = (id) => { const sh = SHELVES.find((x) => x.id === id); return sh ? sh.name : 'Toy'; };
 const fdata = (id) => (G.state.friends || {})[id] || { pts: 0, lvl: 0 };
 const met = (s, id) => (s.cowsMet || {})[id] > 0;

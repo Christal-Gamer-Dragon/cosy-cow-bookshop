@@ -4,18 +4,18 @@
 // Pets you want to keep become Residents, and a Resident can move up to the apartment.
 // Nothing ever goes wrong here: no fail states, no timers to beat, and a capacity limit so it
 // never gets busy.
-import { giveTokens } from './festcal.js?v=202612290040';
-import { G, save, changed, earn, dayKey, E } from './game.js?v=202612290040';
-import { COWS } from './data.js?v=202612290040';
-import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612290040';
-import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612290040';
-import { FURNITURE } from './data.js?v=202612290040';
-import { F2 } from './furniture2.js?v=202612290040';
-import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612290040';
-import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
+import { giveTokens } from './festcal.js?v=202612290234';
+import { G, save, changed, earn, dayKey, E } from './game.js?v=202612290234';
+import { COWS } from './data.js?v=202612290234';
+import { FLOWER_COWS, friendLvl } from './flowershop.js?v=202612290234';
+import { PETS, petSVG, TREATS, treatSVG } from './pets.js?v=202612290234';
+import { FURNITURE } from './data.js?v=202612290234';
+import { F2 } from './furniture2.js?v=202612290234';
+import { petSlots, CARE_KINDS, buyTreat } from './petlife.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { kennelSVG, ROOM_LAYOUTS, KENNEL_LOOKS, deskSVG, PAW, PAW_RUG, RARE_REWARDS, REWARD_FURNITURE, REWARD_ART } from './petshopart.js?v=202612290234';
+import { $, esc, money, toast, openModal, closeModal, confetti, ico, modalOpen } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
 
 // ---------- unlocking ----------
 export const UNLOCK_AT = 5;        // flowers sold in the Flower Shop (all time, fshop.sold)
@@ -696,15 +696,21 @@ export function renderPetPanel() {
 }
 
 // ---------- the Pet Gallery (adopted pets, like the Cowlection) ----------
+// Every pet in the gallery, with how to find the ones you haven't homed yet (also used by the Cowlection).
+export function galleryList(s = G.state) {
+  const kinds = ['cat', 'dog', 'rabbit', 'hamster', 'bird', 'rare'];
+  return PETS.filter((x) => kinds.includes(x.kind)).map((pet) => ({ pet, n: s.pshop.gallery[pet.id] || 0,
+    hint: pet.kind === 'rare' ? 'A rare arrival. Keep an eye on the door!' : CARE_KINDS[pet.kind] && careLvl(s) < CARE_KINDS[pet.kind] ? 'Needs the Care corner' : `Maybe ${SPECIES_HINT[pet.kind]}...`,
+    reward: pet.kind === 'rare' && RARE_REWARDS[pet.id] ? { name: RARE_REWARDS[pet.id].name, got: rewardOwned(s, RARE_REWARDS[pet.id]) } : null }));
+}
 export function galleryHTML(s, inShop = false) {
   const p = s.pshop;
   if (!p.unlocked) return '';
-  const kinds = ['cat', 'dog', 'rabbit', 'hamster', 'bird', 'rare'];
-  const list = PETS.filter((x) => kinds.includes(x.kind));
-  const got = list.filter((x) => p.gallery[x.id]).length;
+  const list = galleryList(s);
+  const got = list.filter((x) => x.n).length;
   return `<div class="swatch-head">Pet Gallery <small>${got}/${list.length}</small></div><p class="hint">Every kind of pet that found a home through your Pet Shop. ${p.adopted} adoption${p.adopted === 1 ? '' : 's'} so far. Each new kind brings 5 bonus hearts.</p>
-    <div class="cow-grid ${inShop ? 'ps-gallery' : ''}">${list.map((x) => { const n = p.gallery[x.id] || 0;
-      return `<div class="cow-card ${n ? '' : 'unmet'} ${x.kind === 'rare' ? 'ps-rare-card' : ''}">${x.kind === 'rare' ? '<span class="tier-badge t-rare">Rare</span>' : ''}${petSVG(x)}<div class="name">${n ? esc(x.name) : '???'}</div><div class="sub">${n ? `${n} adopted` : x.kind === 'rare' ? 'A rare arrival. Keep an eye on the door!' : CARE_KINDS[x.kind] && careLvl(s) < CARE_KINDS[x.kind] ? 'Needs the Care corner' : `Maybe ${SPECIES_HINT[x.kind]}...`}</div>${x.kind === 'rare' && RARE_REWARDS[x.id] ? `<div class="ps-reward-tag ${rewardOwned(s, RARE_REWARDS[x.id]) ? 'got' : ''}">${rewardOwned(s, RARE_REWARDS[x.id]) ? `✓ ${esc(RARE_REWARDS[x.id].name)}` : '🎁 Thank-you gift'}</div>` : ''}</div>`; }).join('')}</div>`;
+    <div class="cow-grid ${inShop ? 'ps-gallery' : ''}">${list.map(({ pet: x, n, hint, reward }) => {
+      return `<div class="cow-card ${n ? '' : 'unmet'} ${x.kind === 'rare' ? 'ps-rare-card' : ''}">${x.kind === 'rare' ? '<span class="tier-badge t-rare">Rare</span>' : ''}${petSVG(x)}<div class="name">${n ? esc(x.name) : '???'}</div><div class="sub">${n ? `${n} adopted` : hint}</div>${reward ? `<div class="ps-reward-tag ${reward.got ? 'got' : ''}">${reward.got ? `✓ ${esc(reward.name)}` : '🎁 Thank-you gift'}</div>` : ''}</div>`; }).join('')}</div>`;
 }
 
 // ---------- pet cards and the stray at the door ----------

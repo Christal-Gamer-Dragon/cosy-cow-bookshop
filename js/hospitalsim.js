@@ -1,7 +1,7 @@
 // The running of Buttercup Hospital: who is on shift and how tired they are, tidying up, supplies on the shelf,
 // the star rating, patients' files, the calves in the nursery and where every room stands. No drawing here.
 // Everything catches up from timestamps in ten-minute steps, so the hospital carries on while you are away.
-import { STAFF, SKILL_AT, SUPPLIES, SHELF, CRATE, VAN_MINS, ROOMS, MESSES, COMFORTS, isHall } from './hospitaldata.js?v=202612290040';
+import { STAFF, SKILL_AT, SUPPLIES, SHELF, CRATE, VAN_MINS, ROOMS, MESSES, COMFORTS, isHall } from './hospitaldata.js?v=202612290234';
 
 const TICK = 10 * 60000; const MAX_TICKS = 432; // three days
 const DOC_MINS = 30; export const DOC_MAX = 24;

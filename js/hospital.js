@@ -8,20 +8,20 @@
 // hospitaldesk.js and the building in hospitalrooms.js.
 // Rooms, beds and staff make it grow, and ten hospital levels bring new ailments. Nothing ever goes wrong for
 // a patient: a slip only costs a star. Everything is saved, and beds and staff carry on while you are away.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612290040';
-import { COWS } from './data.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { friendClub, isRegular } from './friends.js?v=202612290040';
-import { bs, lvlOf, hospitalStarPay } from './bay.js?v=202612290040';
-import { hotelSeason, HS } from './hotelseason.js?v=202612290040';
-import { hospitalSVG } from './hospitalrooms.js?v=202612290040';
-import * as sim from './hospitalsim.js?v=202612290040';
-import { setDesk, triageCard, roomsCard, teamCard, suppliesCard, ratingCard, recordsCard, nurseryCard, fileCard, cardHTML, CARD_COLS } from './hospitaldesk.js?v=202612290040';
-import { CARE, PLASTER_AT } from './hospitalcare.js?v=202612290040';
-import { TOOLS, toolOf, FINDS, AILMENTS, ailOf, findingOf, STEPS, WASHES, NEEDS, SUPPLIES, USES, PAINTS, COMFORTS, BED_WISHES, CAST_COLORS, CAST_STICKERS, ROOMS, STAFF, CALF_GAP, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './hospitaldata.js?v=202612290040';
-import { plasterAt, toolSVG, findSVG, lookSVG, comfortSVG, stickerAt, stickerSVG, cowAt, badge, heart, star, flower } from './hospitalart.js?v=202612290040';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612290234';
+import { COWS } from './data.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal, modalOpen } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { friendClub, isRegular } from './friends.js?v=202612290234';
+import { bs, lvlOf, hospitalStarPay } from './bay.js?v=202612290234';
+import { hotelSeason, HS } from './hotelseason.js?v=202612290234';
+import { hospitalSVG } from './hospitalrooms.js?v=202612290234';
+import * as sim from './hospitalsim.js?v=202612290234';
+import { setDesk, triageCard, roomsCard, teamCard, suppliesCard, ratingCard, recordsCard, nurseryCard, fileCard, cardHTML, CARD_COLS } from './hospitaldesk.js?v=202612290234';
+import { CARE, PLASTER_AT } from './hospitalcare.js?v=202612290234';
+import { TOOLS, toolOf, FINDS, AILMENTS, ailOf, findingOf, STEPS, WASHES, NEEDS, SUPPLIES, USES, PAINTS, COMFORTS, BED_WISHES, CAST_COLORS, CAST_STICKERS, ROOMS, STAFF, CALF_GAP, LEVEL_UP_HEARTS, MAX_LEVEL, xpFor } from './hospitaldata.js?v=202612290234';
+import { plasterAt, toolSVG, findSVG, lookSVG, comfortSVG, stickerAt, stickerSVG, cowAt, badge, heart, star, flower } from './hospitalart.js?v=202612290234';
 
 export const HOSP_NAME = 'Buttercup Hospital';
 export const PATIENTS_A_DAY = 8;
