@@ -1,10 +1,10 @@
 // Pictures for the museum: souvenirs, treasures and Granny Moo's things (40 by 40), the cases they stand in, and
 // the building on the town map. Fish, finds, flowers and films use the pictures they already have.
-import { O, st } from './simshell.js?v=202612281921';
-import { flowerSVG } from './garden.js?v=202612281921';
-import { findSVG } from './bayart.js?v=202612281921';
-import { pondSVG } from './fishdata.js?v=202612281921';
-import { posterPic, star, heart } from './cineart.js?v=202612281921';
+import { O, st } from './simshell.js?v=202612290040';
+import { flowerSVG } from './garden.js?v=202612290040';
+import { findSVG } from './bayart.js?v=202612290040';
+import { pondSVG } from './fishdata.js?v=202612290040';
+import { posterPic, star, heart } from './cineart.js?v=202612290040';
 
 const w = st(1.8); const thin = st(1.2);
 const globe = (inside, base = '#b4835a') => `<path d="M9 31 H31 L34 38 H6Z" fill="${base}" ${w}/><circle cx="20" cy="18" r="14.5" fill="#dff3ff" ${w}/>${inside}<path d="M10 13 q3 -6 8 -7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;

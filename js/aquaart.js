@@ -1,6 +1,6 @@
 // Drawings for the aquarium: every animal, the foods, tank decor, the otters and the rescue turtles.
-import { O, st, svg } from './simshell.js?v=202612281921';
-import { speciesOf, shellOf, OTTERS } from './aquadata.js?v=202612281921';
+import { O, st, svg } from './simshell.js?v=202612290040';
+import { speciesOf, shellOf, OTTERS } from './aquadata.js?v=202612290040';
 
 const eye = (x, y, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${O}"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.38}" fill="#fff"/>`;
 const blush = (x, y, r = 2.6) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.62}" fill="#ff8fa8" opacity=".6"/>`;

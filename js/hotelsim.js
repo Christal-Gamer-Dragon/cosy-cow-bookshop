@@ -10,20 +10,21 @@
 //  - Regular guests: six cows who keep coming back, each with a wish for her room and a little story.
 //  - Turn-down service: when a special guest leaves, make the room up perfectly in the right order.
 //  - A daily ledger, and hotel awards to claim.
-import { G, save, changed, dayKey } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { inner } from './hotelart.js?v=202612281921';
-import { HS, hotelSeason } from './hotelseason.js?v=202612281921';
-import { buildPlace, openPetSpa, RESTAURANT, TOUR_DESK, PET_SPA } from './hotelplus.js?v=202612281921';
-import { hs, AMEN, LOST, ROOM_TYPES, buyExtra, redrawHotel } from './hotel.js?v=202612281921';
+import { dressupOf } from './costumes.js?v=202612290040';
+import { G, save, changed, dayKey } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { inner } from './hotelart.js?v=202612290040';
+import { HS, hotelSeason } from './hotelseason.js?v=202612290040';
+import { buildPlace, openPetSpa, RESTAURANT, TOUR_DESK, PET_SPA } from './hotelplus.js?v=202612290040';
+import { hs, AMEN, LOST, ROOM_TYPES, buyExtra, redrawHotel } from './hotel.js?v=202612290040';
 
 const MIN = 60000;
 const rnd = (n) => Math.floor(Math.random() * n);
 const pick = (a) => a[rnd(a.length)];
-const cowOf = (id) => COWS.find((c) => c.id === id) || COWS[0];
+const cowOf = (id) => COWS.find((c) => c.id === id) || dressupOf(id) || COWS[0];
 const cowPic = (id, mood = 'happy') => `<svg viewBox="0 0 100 112">${inner(cowSVG(cowOf(id), mood))}</svg>`;
 export const simNews = []; // level-ups and finished events, for the hotel screen to show
 

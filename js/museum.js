@@ -1,15 +1,15 @@
 // The town museum. Things you have found all over town go on show here: dust each one, put it in its case, choose
 // three for the front hall, and take calves round on tours. Visiting cows leave donations while you are away.
 // Nothing is used up: an exhibit never leaves the place it came from.
-import { G, E, save, changed, earn, dayKey } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { O, st, svg, word, plaque, pick, shuffle, plural, makeShell, drag, tab, fitView } from './simshell.js?v=202612281921';
-import { WINGS, ITEMS, itemOf, wingOf, found, MUSEUM_COST, TOURS_A_DAY, TOUR_STOPS, CURATOR, HELPERS } from './museumdata.js?v=202612281921';
-import { itemPic, place, MUSEUM_ART } from './museumart.js?v=202612281921';
-import { isBuilt } from './town.js?v=202612281921';
+import { G, E, save, changed, earn, dayKey } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { O, st, svg, word, plaque, pick, shuffle, plural, makeShell, drag, tab, fitView } from './simshell.js?v=202612290040';
+import { WINGS, ITEMS, itemOf, wingOf, found, MUSEUM_COST, TOURS_A_DAY, TOUR_STOPS, CURATOR, HELPERS } from './museumdata.js?v=202612290040';
+import { itemPic, place, MUSEUM_ART } from './museumart.js?v=202612290040';
+import { isBuilt } from './town.js?v=202612290040';
 
 const MIN = 60000; const sh = makeShell('muw');
 const inner = (c, mood = 'happy') => cowSVG(c, mood).replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');

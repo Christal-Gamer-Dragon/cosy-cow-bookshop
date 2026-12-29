@@ -9,21 +9,22 @@
 //  - Room design: see hoteldesign.js, the full-screen room designer.
 //  - The Seaview Gazette: a daily paper with the hotel's news, reviews, gossip and three rival hotels.
 //  - Hotel pets: Marmalade the lobby cat, guests who bring their pets (they want a pet bed), and a pet spa.
-import { G, save, changed, dayKey } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { inner } from './hotelart.js?v=202612281921';
-import { hs, redrawHotel, roomInfo, hotelStars } from './hotel.js?v=202612281921';
-import { roomOfDay, ROTD_HEARTS } from './hoteldesign.js?v=202612281921';
-import { STYLES } from './hoteldecor.js?v=202612281921';
-import { addXP, hotelLevel, ledger, ledgerAdd, onDuty, work, regOf } from './hotelsim.js?v=202612281921';
+import { dressupOf } from './costumes.js?v=202612290040';
+import { G, save, changed, dayKey } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { inner } from './hotelart.js?v=202612290040';
+import { hs, redrawHotel, roomInfo, hotelStars } from './hotel.js?v=202612290040';
+import { roomOfDay, ROTD_HEARTS } from './hoteldesign.js?v=202612290040';
+import { STYLES } from './hoteldecor.js?v=202612290040';
+import { addXP, hotelLevel, ledger, ledgerAdd, onDuty, work, regOf } from './hotelsim.js?v=202612290040';
 
 const MIN = 60000;
 const rnd = (n) => Math.floor(Math.random() * n);
 const pick = (a) => a[rnd(a.length)];
-const cowOf = (id) => COWS.find((c) => c.id === id) || COWS[0];
+const cowOf = (id) => COWS.find((c) => c.id === id) || dressupOf(id) || COWS[0];
 const cowPic = (id, mood = 'happy') => `<svg viewBox="0 0 100 112">${inner(cowSVG(cowOf(id), mood))}</svg>`;
 const gName = (g) => (g.reg ? regOf(g.reg).name : cowOf(g.cow).name);
 const roomOf = (h, slot) => h.rooms.find((r) => r.slot === slot);

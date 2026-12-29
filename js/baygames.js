@@ -5,12 +5,13 @@
 //  - Starlight cinema, Find your seat: seat each cow in the row and colour on her ticket;
 //  - Aquarium, Fish spotting: tap the fish on the keeper's card as it swims past.
 // Rewards grow with the building's level: coins worth some minutes of what it earns, and hearts.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612281921';
-import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612281921';
-import { cowSVG, furnitureSVG } from './art.js?v=202612281921';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612281921';
+import { DRESSUP } from './costumes.js?v=202612290040';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612290040';
+import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612290040';
+import { cowSVG, furnitureSVG } from './art.js?v=202612290040';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612290040';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -536,7 +537,7 @@ function spaGame() {
     const hotelG = queue.shift();
     const len = Math.max(2, Math.min(5, 3 + Math.floor(score / 4)) - robes);
     const list = Array.from({ length: len }, () => pick(SPA_TREATS));
-    guest = { hotel: hotelG || null, kind: hotelG ? ([...COWS, ...RARE_COWS].find((c) => c.id === hotelG.cow) || COWS[0]) : pick(COWS), list, step: 0, pat: 1, speed: 1 / ((5 + len * 1.6) * (1 + 0.2 * aroma)) };
+    guest = { hotel: hotelG || null, kind: hotelG ? ([...COWS, ...RARE_COWS, ...DRESSUP].find((c) => c.id === hotelG.cow) || COWS[0]) : pick(COWS), list, step: 0, pat: 1, speed: 1 / ((5 + len * 1.6) * (1 + 0.2 * aroma)) };
     field.querySelector('#spCow').innerHTML = cowArt(guest.kind, 'sleepy');
     field.querySelector('#spTag').innerHTML = hotelG ? `🏨 Hotel guest${hotelG.vip ? ' ⭐ VIP' : ''}` : 'Day visitor';
     drawList();

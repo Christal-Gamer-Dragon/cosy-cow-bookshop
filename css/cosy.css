@@ -205,3 +205,13 @@ body.photo-mode .bay-wrap .bay-top, body.photo-mode .bay-wrap .bay-bar, body.pho
 .cosy-row .fest-bar { padding: 5px 8px; gap: 4px; height: 34px; }
 .mc-cell .ico, .fq-row .ico, .fq-prize .ico, .cc-tile small .ico, .st-row .ico { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.18em; }
 .mc-cell .ico svg, .fq-row .ico svg, .fq-prize .ico svg { width: 100%; height: 100%; }
+
+/* ---------- dress-up guests (dressup.js) ---------- */
+.dg-card { position: relative; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.dg-card > svg.cw { width: 78px; height: 87px; }
+.dg-card.friend { background: #fff3f7; border-color: #f7b6cc; }
+.dg-card .dg-gift { position: absolute; right: 4px; top: 4px; font-size: 14px; line-height: 1; }
+.dg-card .dg-gift svg { width: 26px; height: 24px; filter: none; }
+.dg-card.unmet .dg-gift { opacity: .5; }
+.dg-hero svg { width: 150px; height: 168px; }
+.dg-row { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 14px; }

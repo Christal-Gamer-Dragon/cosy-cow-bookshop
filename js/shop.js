@@ -1,38 +1,39 @@
 // The bookshop: the scene, the wandering cows, and the shelves / upgrades / cowlection panel.
-import { buyToyShelf } from './game.js?v=202612281921';
-import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612281921';
-import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612281921';
-import { furnitureSVG } from './art.js?v=202612281921';
-import { floralOpen } from './floral.js?v=202612281921';
-import { pickNightCow } from './sky.js?v=202612281921';
-import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612281921';
-import { highlandCow, rareLookCow } from './cowstyles.js?v=202612281921';
-import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612281921';
-import { arrivalMult } from './weather.js?v=202612281921';
-import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612281921';
-import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612281921';
+import { buyToyShelf } from './game.js?v=202612290040';
+import { G, changed, sale, pat, unlockShelf, restock, buyUpgrade, recommend, meetCow, patRare, collectChurn, save, buySurface, buyShopStyle, hostBookFair, E } from './game.js?v=202612290040';
+import { renderShopProps, PROP_ICON, startArrange } from './shopprops.js?v=202612290040';
+import { furnitureSVG } from './art.js?v=202612290040';
+import { floralOpen } from './floral.js?v=202612290040';
+import { pickNightCow } from './sky.js?v=202612290040';
+import { FURNITURE, SHELVES, UPGRADES, COWS, CURIOUS, BOOKS, WALLPAPERS, FLOORS, RARE_COWS } from './data.js?v=202612290040';
+import { highlandCow, rareLookCow } from './cowstyles.js?v=202612290040';
+import { RARE_FX, rareTip, arrivalBurst } from './rarefx.js?v=202612290040';
+import { arrivalMult } from './weather.js?v=202612290040';
+import { TIERS, RARE_PRIZES, KEEPSAKES, prizeLock, prizeHint } from './rarecows.js?v=202612290040';
+import { pigSVG, penguinSVG, ULTRA_SET } from './ultra.js?v=202612290040';
 const RARE_ART = { highland: highlandCow, cloud: rareLookCow('cloud'), bee: rareLookCow('bee'), marigold: rareLookCow('marigold'), golden: rareLookCow('golden'), pig: pigSVG, penguin: penguinSVG };
 for (const r of RARE_COWS) { r.draw = RARE_ART[r.id]; r.odds = Math.round(1 / r.chance); }
-import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612281921';
-import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612281921';
-import { nextRider } from './van.js?v=202612281921';
-import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612281921';
-import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612281921';
-import { SHELF_DECOR } from './shelfdecor.js?v=202612281921';
-import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612281921';
-import { COUNTERS } from './counters.js?v=202612281921';
-import { CHURNS } from './churns.js?v=202612281921';
-import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612281921';
-import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { bookHTML } from './garden.js?v=202612281921';
-import { flowerCowlectionHTML } from './flowershop.js?v=202612281921';
-import { openAlbum, albumButtonHTML } from './album.js?v=202612281921';
-import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612281921';
-import { openCowFriends } from './cowfriends.js?v=202612281921';
-import { galleryHTML } from './petshop.js?v=202612281921';
-import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612281921';
-import { setPlace } from './looks.js?v=202612281921';
+import { cowSVG, shelfBooksSVG, bookCoverSVG, ICONS } from './art.js?v=202612290040';
+import { makeRequest, judge, hintText, clueChips, bookById, GENRE_SHELVES, onShelfNow } from './bookreq.js?v=202612290040';
+import { nextRider } from './van.js?v=202612290040';
+import { openCowBook, newStamps, stampCount, TOTAL } from './cowbook.js?v=202612290040';
+import { seasonOf, seasonShelf, SEASON_INFO, IN_DEMAND } from './seasonal.js?v=202612290040';
+import { SHELF_DECOR } from './shelfdecor.js?v=202612290040';
+import { themedShelfSVG, shelfBg } from './shelfthemes.js?v=202612290040';
+import { COUNTERS } from './counters.js?v=202612290040';
+import { CHURNS } from './churns.js?v=202612290040';
+import { REGULARS, REGULAR_CARD_AT, cupSVG } from './minigames.js?v=202612290040';
+import { $, $$, esc, money, moneyExact, ico, openModal, closeModal, toast, modalOpen, confetti } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { bookHTML } from './garden.js?v=202612290040';
+import { flowerCowlectionHTML } from './flowershop.js?v=202612290040';
+import { openAlbum, albumButtonHTML } from './album.js?v=202612290040';
+import { friendPat, friendSale, friendRow, openLetters } from './friends.js?v=202612290040';
+import { openCowFriends } from './cowfriends.js?v=202612290040';
+import { galleryHTML } from './petshop.js?v=202612290040';
+import { toyCellHTML, openToyStore, wishesWaiting } from './toystore.js?v=202612290040';
+import { setPlace } from './looks.js?v=202612290040';
+import { shopDressup, befriend, isFriend, sayOf, dressupButtonHTML, openDressup, PAT_HEARTS } from './dressup.js?v=202612290040';
 
 const scene = () => $('#scene');
 const cows = [];
@@ -125,6 +126,8 @@ function spawnCow({ curious = false, rider = null } = {}) {
   if (!curious && !rider) { let roll = Math.random(); for (const r of RARE_COWS) { if (roll < r.chance) { kind = r; break; } roll -= r.chance; } }
   // After dark, night cows come in now and then in place of a day cow (sky.js).
   if (!curious && !rider && !kind.rare) { const nc = pickNightCow(); if (nc) kind = nc; }
+  // Now and then a highland cow in costume comes by (dressup.js).
+  if (!curious && !rider && !kind.rare && !kind.night) { const dg = shopDressup(); if (dg) kind = dg; }
   const shelves = E.unlockedShelves(s);
   let shelf = shelves[Math.floor(Math.random() * shelves.length)];
   if (!curious && kind.fav && E.isUnlocked(s, kind.fav) && Math.random() < 0.4) shelf = SHELVES.find((x) => x.id === kind.fav);
@@ -149,6 +152,7 @@ function spawnCow({ curious = false, rider = null } = {}) {
   const firstVisit = !curious && meetCow(kind.id);
   if (firstVisit && kind.tier === 'ultra') unlockUltra(kind);
   else if (firstVisit && kind.night) toast(`🌙 A night visitor! <b>${esc(kind.name)}</b> only comes out after dark. ${esc(kind.blurb)}`, 5200);
+  else if (kind.dressup && !isFriend(kind.id)) { play('yay'); toast(`🎭 A dress-up guest! <b>${esc(kind.name)}</b> is here. Pat for a costume gift for your cow.`, 4200); }
   else if (firstVisit) toast(`New friend! <b>${esc(kind.name)}</b> visited for the first time.`);
   else if (kind.tier === 'ultra') toast(`The <b>Ultra Rare</b> ${esc(kind.name)} is back! Pat her for hearts.`);
   else if (kind.rare && kind.tier !== 'ultra') toast(kind.id === 'golden' ? `The <b>Legendary Golden Cow</b> is here! Lucky minute: every cow tips an extra $1. Pat her!` : `A ${kind.tier === 'legendary' ? '<b>Legendary</b>' : 'Rare'} <b>${esc(kind.name)}</b> is visiting! Pat her for a prize.`);
@@ -276,7 +280,9 @@ function onCowTap(cow) {
   const rp = cow.kind.rare ? patRare(cow.kind.id) : null;
   if (rp) showRarePrize(cow.kind, rp, secretOpen || modalOpen());
   setFace(cow, 'happy');
-  const bonus = (gotHeart || 0) + (rp ? rp.hearts : 0);
+  const dg = cow.kind.dressup ? PAT_HEARTS : 0;
+  if (dg) { G.state.hearts += dg; changed('hearts'); if (!befriend(cow.kind.id)) toast(`<b>${esc(cow.kind.name)}</b>: "${esc(sayOf(cow.kind))}"`, 2600); }
+  const bonus = (gotHeart || 0) + (rp ? rp.hearts : 0) + dg;
   floater(cow.x, cow.y - 22, bonus ? `+${bonus} ${ico('heart')}` : 'Moo!', 'heart');
   setTimeout(() => { if (cow.el.isConnected) setFace(cow, 'normal'); }, 1400);
 }
@@ -748,7 +754,7 @@ function renderCowlection() {
   const star = E.starInfo(s.reviewPoints);
   const nextTxt = star.next ? `${Math.ceil(star.next.points - s.reviewPoints)} review points to ${star.next.stars} stars` : 'Top rating!';
   const nb = newStamps(s);
-  let html = `<div class="cb-row"><button class="pill go cb-open" data-cowbook="1">📔 Cow book · ${stampCount(s)}/${TOTAL} stamps${nb ? ` · <b>${nb} new!</b>` : ''}</button><button class="pill go cb-open cf-open" data-cowfriends="1">💞 Cow friends</button>${albumButtonHTML(s)}</div><p class="hint">Every cow kind you have met, and how often they visit. ${esc(nextTxt)}.</p><div class="cow-grid">`;
+  let html = `<div class="cb-row"><button class="pill go cb-open" data-cowbook="1">📔 Cow book · ${stampCount(s)}/${TOTAL} stamps${nb ? ` · <b>${nb} new!</b>` : ''}</button><button class="pill go cb-open cf-open" data-cowfriends="1">💞 Cow friends</button>${albumButtonHTML(s)}${dressupButtonHTML(s)}</div><p class="hint">Every cow kind you have met, and how often they visit. ${esc(nextTxt)}.</p><div class="cow-grid">`;
   const pats = s.rarePats || {};
   for (const c of COWS) {
     const n = s.cowsMet[c.id] || 0;
@@ -797,6 +803,7 @@ export function bindShop() {
     if (lt) { openLetters(lt.dataset.letters); renderPanel(); return; }
     if (e.target.closest('[data-cowbook]')) { openCowBook(); renderPanel(); return; }
     if (e.target.closest('[data-cowfriends]')) { openCowFriends(() => renderPanel()); return; }
+    if (e.target.closest('[data-dressup]')) { openDressup(); return; }
     if (e.target.closest('[data-album]')) { openAlbum(null, () => renderPanel()); return; }
     const b = e.target.closest('button');
     if (!b || b.disabled) return;

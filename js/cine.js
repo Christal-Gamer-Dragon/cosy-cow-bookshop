@@ -1,16 +1,16 @@
 // The Starlight cinema in Mall Square: pick films the queue would like, focus the projector, make popcorn and
 // drinks, decorate up to three screens, and hold a premiere with a red carpet every day.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612281921';
-import { COWS } from './data.js?v=202612281921';
-import { cowSVG } from './art.js?v=202612281921';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612281921';
-import { play } from './audio.js?v=202612281921';
-import { friendClub, isRegular } from './friends.js?v=202612281921';
-import { bs, lvlOf, bldRate, bldStarPay } from './bay.js?v=202612281921';
-import { openBayGame, playsLeft } from './baygames.js?v=202612281921';
-import { O, st, svg, word, plaque, rnd, pick, shuffle, clamp, plural, makeShell, drag, frames, hold, levelInfo, levelBar, tab, fitView } from './simshell.js?v=202612281921';
-import { GENRES, FILMS, filmOf, SCREENS, FLAVOURS, DRINKS, SNACK_EVERY, SNACK_MAX, SNACK_PAID, PARTS, STYLES, styleOf, GOWNS, HEADS, EXTRAS, GUESTS, TEAM, MAX_LEVEL, xpFor, LEVEL_HEARTS } from './cinedata.js?v=202612281921';
-import { filmArt, filmPic, posterPic, genreArt, genreSVG, popcorn, popcornSVG, cup, drinkSVG, machine, puff, star, wallArt, curtainArt, lightArt, seatArt, gown, headwear, extra, trophy, trophySVG, clapper, curtainIcon } from './cineart.js?v=202612281921';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612290040';
+import { COWS } from './data.js?v=202612290040';
+import { cowSVG } from './art.js?v=202612290040';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612290040';
+import { play } from './audio.js?v=202612290040';
+import { friendClub, isRegular } from './friends.js?v=202612290040';
+import { bs, lvlOf, bldRate, bldStarPay } from './bay.js?v=202612290040';
+import { openBayGame, playsLeft } from './baygames.js?v=202612290040';
+import { O, st, svg, word, plaque, rnd, pick, shuffle, clamp, plural, makeShell, drag, frames, hold, levelInfo, levelBar, tab, fitView } from './simshell.js?v=202612290040';
+import { GENRES, FILMS, filmOf, SCREENS, FLAVOURS, DRINKS, SNACK_EVERY, SNACK_MAX, SNACK_PAID, PARTS, STYLES, styleOf, GOWNS, HEADS, EXTRAS, GUESTS, TEAM, MAX_LEVEL, xpFor, LEVEL_HEARTS } from './cinedata.js?v=202612290040';
+import { filmArt, filmPic, posterPic, genreArt, genreSVG, popcorn, popcornSVG, cup, drinkSVG, machine, puff, star, wallArt, curtainArt, lightArt, seatArt, gown, headwear, extra, trophy, trophySVG, clapper, curtainIcon } from './cineart.js?v=202612290040';
 
 const MIN = 60000; const sh = makeShell('cnw');
 const cowOf = (id) => COWS.find((c) => c.id === id) || COWS[0];
