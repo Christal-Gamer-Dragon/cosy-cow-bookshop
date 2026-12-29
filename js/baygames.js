@@ -5,13 +5,13 @@
 //  - Starlight cinema, Find your seat: seat each cow in the row and colour on her ticket;
 //  - Aquarium, Fish spotting: tap the fish on the keeper's card as it swims past.
 // Rewards grow with the building's level: coins worth some minutes of what it earns, and hearts.
-import { DRESSUP } from './costumes.js?v=202612290040';
-import { G, save, changed, earn, dayKey } from './game.js?v=202612290040';
-import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612290040';
-import { cowSVG, furnitureSVG } from './art.js?v=202612290040';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612290040';
+import { DRESSUP } from './costumes.js?v=202612290234';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612290234';
+import { COWS, RARE_COWS, FURNITURE } from './data.js?v=202612290234';
+import { cowSVG, furnitureSVG } from './art.js?v=202612290234';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { BUILDINGS, lvlOf, rateAt, bayMult, bs } from './bay.js?v=202612290234';
 
 const O = '#6b4a3f';
 const st = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

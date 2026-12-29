@@ -1,6 +1,6 @@
 // Pictures for the Starlight cinema: a little scene for every film, popcorn, drinks, seats, curtains and gowns.
-import { O, st, svg, word } from './simshell.js?v=202612290040';
-import { FLAVOURS, DRINKS, GOWNS, styleOf, filmOf } from './cinedata.js?v=202612290040';
+import { O, st, svg, word } from './simshell.js?v=202612290234';
+import { FLAVOURS, DRINKS, GOWNS, styleOf, filmOf } from './cinedata.js?v=202612290234';
 
 const star = (x, y, r = 3, c = '#fff3b0', w = 0) => { let d = ''; for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2; const q = i % 2 ? r * 0.48 : r; d += `${i ? 'L' : 'M'}${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; } return `<path d="${d}Z" fill="${c}" ${w ? st(w) : ''}/>`; };
 const heart = (x, y, s = 1, c = '#ff7d9c') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 5 C-10 -2 -6 -10 0 -5 C6 -10 10 -2 0 5Z" fill="${c}" ${st(1.4)}/>`;

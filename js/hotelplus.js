@@ -9,17 +9,17 @@
 //  - Room design: see hoteldesign.js, the full-screen room designer.
 //  - The Seaview Gazette: a daily paper with the hotel's news, reviews, gossip and three rival hotels.
 //  - Hotel pets: Marmalade the lobby cat, guests who bring their pets (they want a pet bed), and a pet spa.
-import { dressupOf } from './costumes.js?v=202612290040';
-import { G, save, changed, dayKey } from './game.js?v=202612290040';
-import { COWS } from './data.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { inner } from './hotelart.js?v=202612290040';
-import { hs, redrawHotel, roomInfo, hotelStars } from './hotel.js?v=202612290040';
-import { roomOfDay, ROTD_HEARTS } from './hoteldesign.js?v=202612290040';
-import { STYLES } from './hoteldecor.js?v=202612290040';
-import { addXP, hotelLevel, ledger, ledgerAdd, onDuty, work, regOf } from './hotelsim.js?v=202612290040';
+import { dressupOf } from './costumes.js?v=202612290234';
+import { G, save, changed, dayKey } from './game.js?v=202612290234';
+import { COWS } from './data.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { esc, money, ico, openModal, closeModal, toast, confetti } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { inner } from './hotelart.js?v=202612290234';
+import { hs, redrawHotel, roomInfo, hotelStars } from './hotel.js?v=202612290234';
+import { roomOfDay, ROTD_HEARTS } from './hoteldesign.js?v=202612290234';
+import { STYLES } from './hoteldecor.js?v=202612290234';
+import { addXP, hotelLevel, ledger, ledgerAdd, onDuty, work, regOf } from './hotelsim.js?v=202612290234';
 
 const MIN = 60000;
 const rnd = (n) => Math.floor(Math.random() * n);

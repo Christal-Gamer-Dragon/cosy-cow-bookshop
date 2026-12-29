@@ -10,6 +10,8 @@ const star5 = (cx, cy, R, r, fill) => { let d = ''; for (let i = 0; i < 10; i++)
 const petals = (cx, cy, n, rx, ry, off, fill) => Array.from({ length: n }, (_, i) => `<ellipse cx="${cx}" cy="${cy - off}" rx="${rx}" ry="${ry}" transform="rotate(${(360 / n) * i} ${cx} ${cy})" fill="${fill}" ${s(1.2)}/>`).join('');
 
 export const EMOJI_ICONS = {
+  '📒': svg(`<rect x="5" y="3" width="15" height="18" rx="2.5" fill="#ffe08a" ${s()}/><path d="M8.5 3 V21" ${s(1.2)}/><path d="M3.5 7 H6.5 M3.5 12 H6.5 M3.5 17 H6.5" ${s(1.6)}/>${star5(14.2, 9.5, 3.4, 1.6, '#fff')}${heartP(14.2, 16.4, 0.45, '#f48fb1', 1.1)}`),
+  '🎭': svg(`<path d="M10 8.5 H21 V14 C21 18 18.5 20.5 15.5 20.5 C12.5 20.5 10 18 10 14Z" fill="#cfe0fb" ${s(1.5)}/><path d="M13.5 17.5 Q15.5 15.6 17.5 17.5" fill="none" ${s(1.4)}/><path d="M3 4 H14 V9.5 C14 13.5 11.5 16 8.5 16 C5.5 16 3 13.5 3 9.5Z" fill="#ffc4d6" ${s(1.5)}/><path d="M5.5 8 Q6.4 7 7.3 8 M9.7 8 Q10.6 7 11.5 8" fill="none" ${s(1.4)}/><path d="M5.8 11 Q8.5 14.6 11.2 11Z" fill="#fff" ${s(1.3)}/>`),
   '✨': svg(`${star4(10, 11, 7, '#ffe08a')}${star4(18.5, 5, 3.2, '#ffc4d6')}${star4(18.5, 18, 2.6, '#cfe9f7')}`),
   '🌟': svg(`${star5(12, 12.5, 9.5, 4.3, '#ffe08a')}<path d="M9 9.5 l1.4 -1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`),
   '⭐': svg(star5(12, 12.5, 9.5, 4.3, '#ffd36e')),

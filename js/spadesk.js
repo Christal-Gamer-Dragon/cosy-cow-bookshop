@@ -1,12 +1,12 @@
 // The cards you run the Clover spa from: the lounge, rooms and the garden pieces, the herb garden, the laundry,
 // the team, the lotus rating, and the guest book with the menu, your own ritual and the album of makeovers.
-import { G, save, changed } from './game.js?v=202612290040';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { hotelSeason, HS } from './hotelseason.js?v=202612290040';
-import { HERBS, GROW_MINS, PICK, HERB_MAX, POT_COST, TOWELS, SCENTS, SOUNDS, LIGHTS, STEPS, RITUALS, ritualOf, LOTUS_AT, LOTUS_NAMES, SIG_WORDS, SIG_LVL, LOUNGE_WISHES, POOLS, ROOMS, DECOR, STAFF, SKILL_AT, TRAIN } from './spadata.js?v=202612290040';
-import { svg, st, O, herbSVG, treatSVG, moodSVG, lotus, stoneAt, polishSVG, hairSVG, duck, flower, star } from './spaart.js?v=202612290040';
-import * as sim from './spasim.js?v=202612290040';
+import { G, save, changed } from './game.js?v=202612290234';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { hotelSeason, HS } from './hotelseason.js?v=202612290234';
+import { HERBS, GROW_MINS, PICK, HERB_MAX, POT_COST, TOWELS, SCENTS, SOUNDS, LIGHTS, STEPS, RITUALS, ritualOf, LOTUS_AT, LOTUS_NAMES, SIG_WORDS, SIG_LVL, LOUNGE_WISHES, POOLS, ROOMS, DECOR, STAFF, SKILL_AT, TRAIN } from './spadata.js?v=202612290234';
+import { svg, st, O, herbSVG, treatSVG, moodSVG, lotus, stoneAt, polishSVG, hairSVG, duck, flower, star } from './spaart.js?v=202612290234';
+import * as sim from './spasim.js?v=202612290234';
 
 let K = null; // what spa.js lends us
 export const setDesk = (k) => { K = k; };

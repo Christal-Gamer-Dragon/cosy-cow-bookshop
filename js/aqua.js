@@ -2,17 +2,17 @@
 // each tank the food it loves, wipe the glass, toss snacks to the otters, help visitors find a fish, and look after
 // turtles until they are ready to go back to the sea. The ticket box fills while you are away.
 // Nothing ever goes wrong for an animal: a hungry tank only means fewer visitors.
-import { G, save, changed, earn, dayKey } from './game.js?v=202612290040';
-import { COWS } from './data.js?v=202612290040';
-import { cowSVG } from './art.js?v=202612290040';
-import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612290040';
-import { play } from './audio.js?v=202612290040';
-import { friendClub, isRegular } from './friends.js?v=202612290040';
-import { bs, lvlOf, bldRate, bldStarPay } from './bay.js?v=202612290040';
-import { openBayGame, playsLeft } from './baygames.js?v=202612290040';
-import { O, st, svg, word, plaque, rnd, pick, shuffle, clamp, plural, makeShell, drag, frames, hold, levelInfo, levelBar, tab, stageH, fitView } from './simshell.js?v=202612290040';
-import { SPECIES, speciesOf, GROW_MINS, TANK_ROOM, TANKS, FOODS, HUNGRY_HOURS, DIRTY_HOURS, DECOR, OTTERS, OTTER_FOODS, OTTER_PLAYS, OTTER_TOSSES, TURTLE_STEPS, SHELLS, shellOf, TURTLE_EVERY, REST_MINS, TURTLE_HEARTS, TEAM, ASK_EVERY, ASK_MAX, MAX_LEVEL, xpFor, LEVEL_HEARTS } from './aquadata.js?v=202612290040';
-import { animal, animalSVG, eggSVG, swimmer, foodSVG, snackSVG, snackArt, decorArt, decorSVG, otter, turtleTop, turtleSide, turtleSVG } from './aquaart.js?v=202612290040';
+import { G, save, changed, earn, dayKey } from './game.js?v=202612290234';
+import { COWS } from './data.js?v=202612290234';
+import { cowSVG } from './art.js?v=202612290234';
+import { esc, money, ico, toast, confetti, burstAt, openModal, closeModal } from './ui.js?v=202612290234';
+import { play } from './audio.js?v=202612290234';
+import { friendClub, isRegular } from './friends.js?v=202612290234';
+import { bs, lvlOf, bldRate, bldStarPay } from './bay.js?v=202612290234';
+import { openBayGame, playsLeft } from './baygames.js?v=202612290234';
+import { O, st, svg, word, plaque, rnd, pick, shuffle, clamp, plural, makeShell, drag, frames, hold, levelInfo, levelBar, tab, stageH, fitView } from './simshell.js?v=202612290234';
+import { SPECIES, speciesOf, GROW_MINS, TANK_ROOM, TANKS, FOODS, HUNGRY_HOURS, DIRTY_HOURS, DECOR, OTTERS, OTTER_FOODS, OTTER_PLAYS, OTTER_TOSSES, TURTLE_STEPS, SHELLS, shellOf, TURTLE_EVERY, REST_MINS, TURTLE_HEARTS, TEAM, ASK_EVERY, ASK_MAX, MAX_LEVEL, xpFor, LEVEL_HEARTS } from './aquadata.js?v=202612290234';
+import { animal, animalSVG, eggSVG, swimmer, foodSVG, snackSVG, snackArt, decorArt, decorSVG, otter, turtleTop, turtleSide, turtleSVG } from './aquaart.js?v=202612290234';
 
 const MIN = 60000; const sh = makeShell('aqw');
 const cowOf = (id) => COWS.find((c) => c.id === id) || COWS[0];

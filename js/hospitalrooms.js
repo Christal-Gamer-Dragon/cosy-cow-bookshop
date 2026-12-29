@@ -1,8 +1,8 @@
 // Buttercup Hospital seen from the front with its walls off: every room, the hallways, the beds, the mess on the
 // floor and the ambulance outside. Rooms stand wherever the player has put them (see grid in hospitalsim.js).
-import { O, st, heart, flower, star, badge, comfortAt, cowAt } from './hospitalart.js?v=202612290040';
-import { PAINTS, ROOMS, HALLS } from './hospitaldata.js?v=202612290040';
-import { floorsOf } from './hospitalsim.js?v=202612290040';
+import { O, st, heart, flower, star, badge, comfortAt, cowAt } from './hospitalart.js?v=202612290234';
+import { PAINTS, ROOMS, HALLS } from './hospitaldata.js?v=202612290234';
+import { floorsOf } from './hospitalsim.js?v=202612290234';
 
 export const HW = 360; const CW = 96; const CH = 118; const GAP = 6; const WARD_H = 144; const WAIT_H = 128; const TOP = 126;
 const win = (x, y, w, h, sky) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${sky[0]}" ${st(1.8)}/><path d="M${x + 1} ${y + h * 0.66} h${w - 2} v${h * 0.34 - 2} h${-(w - 2)}Z" fill="${sky[1]}"/><path d="M${x + w / 2} ${y} v${h} M${x} ${y + h * 0.45} h${w}" stroke="#fff" stroke-width="2.4"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" ${st(1.8)}/><path d="M${x - 3} ${y + h + 1} h${w + 6}" ${st(3)}/>`;
